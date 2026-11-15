@@ -1,0 +1,6 @@
+{
+  "name": "fxFine",
+  "description": "fxFine — Offline mobile backtesting candlestick chart viewer with CSV import, multi-timeframe resampling, Bar Replay, and paper trading.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
