@@ -1,11 +1,19 @@
 package com.example
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ContentValues
+import android.content.Context
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -28,10 +36,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
+import java.nio.charset.StandardCharsets
 
 class MainActivity : ComponentActivity() {
 
   private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
+  private var pendingExportContent: String? = null
+  private var activeWebView: WebView? = null
 
   private val openCsvLauncher =
     registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -43,6 +54,89 @@ class MainActivity : ComponentActivity() {
         callback?.onReceiveValue(null)
       }
     }
+
+  private val createCsvLauncher =
+    registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
+      val content = pendingExportContent
+      pendingExportContent = null
+      if (uri != null && content != null) {
+        try {
+          contentResolver.openOutputStream(uri)?.use { os ->
+            os.write(content.toByteArray(StandardCharsets.UTF_8))
+          }
+          notifyJsExport("Saved to device storage")
+        } catch (e: Exception) {
+          notifyJsExport("Export failed: ${e.message ?: "write error"}")
+        }
+      }
+    }
+
+  private fun notifyJsExport(message: String) {
+    val safeMsg = message.replace("\\", "\\\\").replace("'", "\\'")
+    activeWebView?.post {
+      activeWebView?.evaluateJavascript(
+        "if(window.__fxFineExportToast){window.__fxFineExportToast('$safeMsg');}",
+        null
+      )
+    }
+  }
+
+  private inner class FxFineAndroidBridge(private val ctx: Context) {
+    @JavascriptInterface
+    fun saveCsvFile(fileName: String, content: String): Boolean {
+      val cleanName =
+        fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifBlank { "fxFine_export.csv" }
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        return try {
+          val values =
+            ContentValues().apply {
+              put(MediaStore.Downloads.DISPLAY_NAME, cleanName)
+              put(MediaStore.Downloads.MIME_TYPE, "text/csv")
+              put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+              put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+          val resolver = ctx.contentResolver
+          val uri =
+            resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+              ?: throw IllegalStateException("MediaStore insert returned null")
+          resolver.openOutputStream(uri)?.use { os ->
+            os.write(content.toByteArray(StandardCharsets.UTF_8))
+          } ?: throw IllegalStateException("Cannot open output stream")
+          values.clear()
+          values.put(MediaStore.Downloads.IS_PENDING, 0)
+          resolver.update(uri, values, null, null)
+          true
+        } catch (_: Exception) {
+          runOnUiThread {
+            pendingExportContent = content
+            createCsvLauncher.launch(cleanName)
+          }
+          true
+        }
+      } else {
+        runOnUiThread {
+          pendingExportContent = content
+          createCsvLauncher.launch(cleanName)
+        }
+        return true
+      }
+    }
+
+    @JavascriptInterface
+    fun copyText(text: String): Boolean {
+      return try {
+        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        if (cm != null) {
+          cm.setPrimaryClip(ClipData.newPlainText("fxFine Quantitative Export", text))
+          true
+        } else {
+          false
+        }
+      } catch (_: Exception) {
+        false
+      }
+    }
+  }
 
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +155,7 @@ class MainActivity : ComponentActivity() {
 
       DisposableEffect(Unit) {
         onDispose {
+          activeWebView = null
           webViewHolder[0]?.destroy()
           webViewHolder[0] = null
         }
@@ -70,7 +165,7 @@ class MainActivity : ComponentActivity() {
         val wv = webViewHolder[0]
         if (wv != null) {
           wv.evaluateJavascript(
-            "(function(){ var bd = document.getElementById('drawerBackdrop'); if(bd && bd.classList.contains('open')){ bd.classList.remove('open'); return true; } return false; })()"
+            "(function(){ var em = document.getElementById('exportModalBackdrop'); if(em && em.classList.contains('open')){ em.classList.remove('open'); return true; } var cp = document.getElementById('colorPaletteBackdrop'); if(cp && cp.classList.contains('open')){ cp.classList.remove('open'); return true; } var bd = document.getElementById('drawerBackdrop'); if(bd && bd.classList.contains('open')){ bd.classList.remove('open'); return true; } return false; })()"
           ) { result ->
             if (result != "true") {
               finish()
@@ -116,6 +211,7 @@ class MainActivity : ComponentActivity() {
                 displayZoomControls = false
               }
 
+              addJavascriptInterface(FxFineAndroidBridge(this@MainActivity), "FxFineAndroidBridge")
               webViewClient = WebViewClient()
               webChromeClient =
                 object : WebChromeClient() {
@@ -139,6 +235,7 @@ class MainActivity : ComponentActivity() {
 
               loadUrl("file:///android_asset/index.html")
               webViewHolder[0] = this
+              activeWebView = this
             }
           }
         )
@@ -149,6 +246,8 @@ class MainActivity : ComponentActivity() {
   override fun onDestroy() {
     pendingFileCallback?.onReceiveValue(null)
     pendingFileCallback = null
+    pendingExportContent = null
+    activeWebView = null
     super.onDestroy()
   }
 }

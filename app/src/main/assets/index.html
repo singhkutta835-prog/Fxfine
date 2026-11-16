@@ -661,6 +661,17 @@
       border-color: rgba(242, 54, 69, 0.55);
       color: var(--tv-danger-text);
     }
+    .tv-rpl-btn.confirm-cut {
+      background: #089981;
+      border-color: #089981;
+      color: #FFFFFF;
+      padding: 0 10px;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .tv-rpl-btn.confirm-cut:active {
+      background: #067a67;
+    }
     .tv-rpl-btn.speed {
       background: var(--tv-bg);
       border-color: var(--tv-border);
@@ -1736,6 +1747,124 @@
       flex-shrink: 0;
     }
     .tv-btn-accent:active { background: var(--tv-blue-hover); }
+
+    /* Quantitative Trade History Export Modal */
+    .tv-export-modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--tv-panel);
+      border: 1px solid var(--tv-border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--tv-shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+    .tv-export-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tv-export-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--tv-text-bright);
+    }
+    .tv-export-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(8, 153, 129, 0.14);
+      border: 1px solid rgba(8, 153, 129, 0.42);
+      color: var(--tv-bull);
+      flex-shrink: 0;
+    }
+    .tv-export-msg {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--tv-text);
+      margin: 0;
+    }
+    .tv-export-meta-box {
+      background: var(--tv-bg);
+      border: 1px solid var(--tv-border);
+      border-radius: 9px;
+      padding: 10px 11px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tv-export-meta-lbl {
+      color: var(--tv-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .tv-export-meta-val {
+      color: var(--tv-text-bright);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .tv-export-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .tv-export-btn-primary {
+      flex: 1.3;
+      height: 40px;
+      border-radius: 8px;
+      border: none;
+      background: var(--tv-blue);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .tv-export-btn-primary:active { background: var(--tv-blue-hover); }
+    .tv-export-btn-secondary {
+      flex: 1;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--tv-bg);
+      border: 1px solid var(--tv-border);
+      color: var(--tv-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .tv-export-btn-secondary:active { background: var(--tv-panel-elevated); }
+    .tv-export-main-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 8px;
+      background: rgba(41, 98, 255, 0.14);
+      border: 1px solid rgba(41, 98, 255, 0.5);
+      color: var(--tv-blue-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .tv-export-main-btn:active { background: rgba(41, 98, 255, 0.25); }
   </style>
 </head>
 <body>
@@ -1977,6 +2106,11 @@
     <div class="tv-palette-popover" id="colorPalettePopover"></div>
   </div>
 
+  <!-- Quantitative Trade History Export Confirmation Modal -->
+  <div class="tv-palette-backdrop" id="exportModalBackdrop" role="dialog" aria-modal="true" aria-label="Export Complete Trading Dataset">
+    <div class="tv-export-modal" id="exportQuantModal"></div>
+  </div>
+
   <!-- Toast -->
   <div class="tv-toast" id="toastEl"></div>
 
@@ -2017,6 +2151,10 @@
         priceMin: 0,
         priceMax: 100,
         pricePrecision: 2,
+        isUserPanning: false,
+        isUserZooming: false,
+        manualScrollActive: false,
+        lockToLatest: true,
 
         // Crosshair State
         crosshairMode: false,
@@ -2228,6 +2366,8 @@
             rightBarIndex: AppState.rightBarIndex,
             barSpacing: AppState.barSpacing,
             autoScale: AppState.autoScale,
+            manualScrollActive: !!AppState.manualScrollActive,
+            lockToLatest: !!AppState.lockToLatest,
             priceMin: AppState.priceMin,
             priceMax: AppState.priceMax,
             drawings: AppState.drawings,
@@ -2335,7 +2475,17 @@
               }
             }
             if (Array.isArray(ws.drawings)) {
-              AppState.drawings = ws.drawings;
+              AppState.drawings = ws.drawings.map(d => {
+                if (d && (d.type === 'long' || d.type === 'short')) {
+                  return { ...d, locked: !!d.locked };
+                }
+                if (d && 'locked' in d) {
+                  const copy = { ...d };
+                  delete copy.locked;
+                  return copy;
+                }
+                return d;
+              });
             }
             if (typeof ws.nextDrawingSeq === 'number' && ws.nextDrawingSeq >= 1) {
               AppState.nextDrawingSeq = ws.nextDrawingSeq;
@@ -2397,21 +2547,27 @@
             }
 
             if (ws && Number.isFinite(ws.barSpacing)) {
-              AppState.barSpacing = Math.max(2, Math.min(48, ws.barSpacing));
+              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(ws.barSpacing);
+            } else {
+              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(AppState.barSpacing);
             }
             if (ws && Number.isFinite(ws.rightBarIndex)) {
               AppState.rightBarIndex = ws.rightBarIndex;
               GestureEngine.clampPan();
+              const defaultManual = AppState.rightBarIndex < AppState.candles.length - 1;
+              AppState.manualScrollActive = (typeof ws.manualScrollActive === 'boolean') ? ws.manualScrollActive : defaultManual;
+              AppState.lockToLatest = (typeof ws.lockToLatest === 'boolean') ? ws.lockToLatest : !AppState.manualScrollActive;
             } else {
               UIController.resetViewToLatest();
             }
 
             if (ws && typeof ws.autoScale === 'boolean') {
               AppState.autoScale = ws.autoScale;
-              if (!AppState.autoScale && Number.isFinite(ws.priceMin) && Number.isFinite(ws.priceMax) && ws.priceMax > ws.priceMin) {
-                AppState.priceMin = ws.priceMin;
-                AppState.priceMax = ws.priceMax;
-              }
+            }
+            const preserveSavedRange = Number.isFinite(ws?.priceMin) && Number.isFinite(ws?.priceMax) && ws.priceMax > ws.priceMin && (!AppState.autoScale || (AppState.replay.active && !AppState.replay.awaitingCut));
+            if (preserveSavedRange) {
+              AppState.priceMin = ws.priceMin;
+              AppState.priceMax = ws.priceMax;
             }
 
             UIController.updateTimeframeAvailability();
@@ -2709,6 +2865,7 @@
 
         init() {
           this.canvas = document.getElementById('chartCanvas');
+          this.canvas.style.touchAction = 'none';
           this.ctx = this.canvas.getContext('2d', { alpha: false });
           this.resize();
 
@@ -2719,8 +2876,11 @@
             window.addEventListener('resize', () => this.resize());
           }
 
-          const loop = () => {
+          const loop = (now) => {
             requestAnimationFrame(loop);
+            if (typeof GestureEngine !== 'undefined' && GestureEngine.tickFrame) {
+              GestureEngine.tickFrame(now);
+            }
             if (AppState.needsRender) {
               AppState.needsRender = false;
               try {
@@ -2740,8 +2900,8 @@
           const w = Math.max(1, Math.floor(rect.width));
           const h = Math.max(1, Math.floor(rect.height));
 
-          this.canvas.width = Math.floor(w * dpr);
-          this.canvas.height = Math.floor(h * dpr);
+          this.canvas.width = Math.max(1, Math.round(w * dpr));
+          this.canvas.height = Math.max(1, Math.round(h * dpr));
           this.canvas.style.width = w + 'px';
           this.canvas.style.height = h + 'px';
 
@@ -2752,6 +2912,8 @@
           AppState.layout.timeAxisHeight = 26;
           AppState.layout.plotWidth = Math.max(40, w - AppState.layout.priceAxisWidth);
           AppState.layout.plotHeight = Math.max(40, h - AppState.layout.timeAxisHeight);
+          if (this.ctx) this.ctx.imageSmoothingEnabled = false;
+          AppState.barSpacing = this.clampSnapBarSpacing(AppState.barSpacing);
           AppState.needsRender = true;
         },
 
@@ -2768,17 +2930,117 @@
           }
         },
 
+        getStepBoundsPx() {
+          const dpr = AppState.layout.dpr || 1;
+          const minStepPx = Math.max(2, Math.round(1.5 * dpr));
+          const maxStepPx = Math.max(minStepPx, Math.round(48 * dpr));
+          return { dpr, minStepPx, maxStepPx };
+        },
+
+        clampSnapBarSpacing(rawSpacing) {
+          const { dpr, minStepPx, maxStepPx } = this.getStepBoundsPx();
+          const safe = Number.isFinite(rawSpacing) ? rawSpacing : 9;
+          const stepPx = Math.max(minStepPx, Math.min(maxStepPx, Math.round(safe * dpr)));
+          return stepPx / dpr;
+        },
+
+        stepBarSpacing(curSpacing, zoomFactor) {
+          const { dpr, minStepPx, maxStepPx } = this.getStepBoundsPx();
+          const curStepPx = Math.max(minStepPx, Math.min(maxStepPx, Math.round((curSpacing || 9) * dpr)));
+          let nextStepPx = Math.round(curStepPx * zoomFactor);
+          if (nextStepPx === curStepPx) {
+            nextStepPx = zoomFactor > 1 ? curStepPx + 1 : curStepPx - 1;
+          }
+          nextStepPx = Math.max(minStepPx, Math.min(maxStepPx, nextStepPx));
+          return nextStepPx / dpr;
+        },
+
+        getStepPx() {
+          const { dpr, minStepPx, maxStepPx } = this.getStepBoundsPx();
+          return Math.max(minStepPx, Math.min(maxStepPx, Math.round(AppState.barSpacing * dpr)));
+        },
+
+        getBar0Px() {
+          const dpr = AppState.layout.dpr || 1;
+          const stepPx = this.getStepPx();
+          const plotWPx = Math.round(AppState.layout.plotWidth * dpr);
+          return plotWPx - Math.round(AppState.rightBarIndex * stepPx);
+        },
+
+        getCandleMetricsPx(stepPx, dpr) {
+          const normalWickPx = Math.max(1, Math.round(dpr * 0.8));
+          const wideWickPx = Math.max(normalWickPx, Math.round(dpr * 1.15));
+          let wickWPx;
+          let bodyWPx;
+
+          if (stepPx <= 3) {
+            wickWPx = 1;
+            bodyWPx = 1;
+          } else if (stepPx <= 5) {
+            wickWPx = Math.min(2, normalWickPx);
+            const maxBody = stepPx - 1;
+            bodyWPx = Math.max(wickWPx, Math.min(maxBody, Math.round(stepPx * 0.72)));
+            if ((bodyWPx - wickWPx) % 2 !== 0) {
+              if (bodyWPx - 1 >= wickWPx) bodyWPx -= 1;
+              else if (bodyWPx + 1 <= maxBody) bodyWPx += 1;
+            }
+          } else {
+            wickWPx = stepPx >= Math.round(14 * dpr) ? wideWickPx : normalWickPx;
+            const minGapPx = Math.max(1, Math.round(dpr * 0.85));
+            const targetGapPx = Math.max(minGapPx, Math.round(stepPx * 0.26));
+            const maxBody = Math.max(1, stepPx - minGapPx);
+            bodyWPx = Math.max(wickWPx, Math.min(maxBody, stepPx - targetGapPx));
+            if ((bodyWPx - wickWPx) % 2 !== 0) {
+              if (bodyWPx - 1 >= wickWPx) bodyWPx -= 1;
+              else if (bodyWPx + 1 <= maxBody) bodyWPx += 1;
+            }
+          }
+
+          if (stepPx >= 2 && bodyWPx >= stepPx) {
+            bodyWPx = Math.max(1, stepPx - 1);
+          }
+
+          const halfBodyFloorPx = Math.floor(bodyWPx * 0.5);
+          const wickOffsetPx = Math.max(0, Math.floor((bodyWPx - wickWPx) * 0.5));
+          const borderThickPx = Math.max(1, Math.floor(dpr * 0.5));
+          return { bodyWPx, wickWPx, halfBodyFloorPx, wickOffsetPx, borderThickPx };
+        },
+
         getVisibleRange() {
           const { plotWidth } = AppState.layout;
           const candles = AppState.candles;
           if (!candles.length) return { startIdx: 0, endIdx: -1 };
 
-          const visibleBarsCount = plotWidth / AppState.barSpacing;
-          const leftBarFloat = AppState.rightBarIndex - visibleBarsCount;
+          const dpr = AppState.layout.dpr || 1;
+          const stepPx = this.getStepPx();
+          const bar0Px = this.getBar0Px();
+          const plotWPx = Math.round(plotWidth * dpr);
+          const leftFloat = (0 - bar0Px) / stepPx;
+          const rightFloat = (plotWPx - bar0Px) / stepPx;
 
-          const startIdx = Math.max(0, Math.floor(leftBarFloat) - 1);
-          const endIdx = Math.min(candles.length - 1, Math.ceil(AppState.rightBarIndex) + 1);
+          const startIdx = Math.max(0, Math.floor(leftFloat));
+          const endIdx = Math.min(candles.length - 1, Math.floor(rightFloat));
+          if (endIdx < startIdx) {
+            const clamped = Math.max(0, Math.min(candles.length - 1, Math.round(AppState.rightBarIndex)));
+            return { startIdx: clamped, endIdx: clamped };
+          }
           return { startIdx, endIdx };
+        },
+
+        getRenderRange() {
+          const { startIdx, endIdx } = this.getVisibleRange();
+          const len = AppState.candles.length;
+          if (!len) return { startIdx: 0, endIdx: -1 };
+          return {
+            startIdx: Math.max(0, startIdx - 1),
+            endIdx: Math.min(len - 1, endIdx + 1)
+          };
+        },
+
+        fitVisiblePriceRange() {
+          if (!AppState.candles.length) return;
+          const { startIdx, endIdx } = this.getVisibleRange();
+          this.computeAutoPriceRange(startIdx, endIdx);
         },
 
         computeAutoPriceRange(startIdx, endIdx) {
@@ -2804,13 +3066,13 @@
         },
 
         barIndexToX(idx) {
-          const { plotWidth } = AppState.layout;
-          return plotWidth - (AppState.rightBarIndex - idx) * AppState.barSpacing;
+          const dpr = AppState.layout.dpr || 1;
+          return (this.getBar0Px() + idx * this.getStepPx()) / dpr;
         },
 
         xToBarIndex(x) {
-          const { plotWidth } = AppState.layout;
-          return AppState.rightBarIndex - (plotWidth - x) / AppState.barSpacing;
+          const dpr = AppState.layout.dpr || 1;
+          return (x * dpr - this.getBar0Px()) / this.getStepPx();
         },
 
         // Time <-> BarIndex continuous mapping for time-locked drawings across pan/zoom/timeframes
@@ -3343,82 +3605,30 @@
           const slTop = Math.min(yEntry, ySl);
           const slH = Math.max(1, Math.abs(ySl - yEntry));
 
-          const profitDiff = Math.abs(d.tpPrice - d.entryPrice);
-          const stopDiff = Math.abs(d.entryPrice - d.slPrice);
-          const rr = stopDiff > 0 ? (profitDiff / stopDiff) : 0;
-          const tpPct = d.entryPrice > 0 ? (profitDiff / d.entryPrice) * 100 : 0;
-          const slPct = d.entryPrice > 0 ? (stopDiff / d.entryPrice) * 100 : 0;
+          const showEditControls = isSelected && !d.locked;
+          const pal = this.getThemePalette();
 
           ctx.save();
 
-          // Profit Target Box (Green)
-          ctx.fillStyle = isSelected ? 'rgba(8, 153, 129, 0.28)' : 'rgba(8, 153, 129, 0.20)';
+          // Clean filled Profit Target (Green) and Stop Loss (Red) blocks — zero border outlines or text clutter
+          ctx.fillStyle = showEditControls ? 'rgba(8, 153, 129, 0.28)' : 'rgba(8, 153, 129, 0.20)';
           ctx.fillRect(left, tpTop, boxW, tpH);
-          ctx.strokeStyle = '#089981';
-          ctx.lineWidth = isSelected ? 1.6 : 1;
-          ctx.strokeRect(Math.round(left) + 0.5, Math.round(tpTop) + 0.5, Math.round(boxW), Math.round(tpH));
 
-          // Stop Loss Box (Red)
-          ctx.fillStyle = isSelected ? 'rgba(242, 54, 69, 0.28)' : 'rgba(242, 54, 69, 0.20)';
+          ctx.fillStyle = showEditControls ? 'rgba(242, 54, 69, 0.28)' : 'rgba(242, 54, 69, 0.20)';
           ctx.fillRect(left, slTop, boxW, slH);
-          ctx.strokeStyle = '#F23645';
-          ctx.lineWidth = isSelected ? 1.6 : 1;
-          ctx.strokeRect(Math.round(left) + 0.5, Math.round(slTop) + 0.5, Math.round(boxW), Math.round(slH));
 
-          const pal = this.getThemePalette();
-
-          // Entry Price Line
+          // Minimal Entry Price Line dividing TP & SL zones
           const ey = Math.round(yEntry) + 0.5;
           ctx.strokeStyle = pal.entryLine;
-          ctx.lineWidth = isSelected ? 2 : 1.5;
+          ctx.lineWidth = showEditControls ? 2 : 1.4;
           ctx.beginPath();
           ctx.moveTo(left, ey);
           ctx.lineTo(left + boxW, ey);
           ctx.stroke();
 
-          // Live Metric Labels inside TP, Entry, and SL zones
-          ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          const midX = left + boxW * 0.5;
-
-          // Target Metric Label
-          if (tpH >= 18) {
-            const tpLabel = `Target: +${this.formatPrice(profitDiff)} (+${tpPct.toFixed(2)}%)`;
-            const rrLabel = `R:R  1:${rr.toFixed(2)}`;
-            const textToShow = boxW >= 150 ? `${tpLabel}  |  ${rrLabel}` : (tpH >= 32 ? tpLabel : rrLabel);
-            ctx.fillStyle = '#089981';
-            if (tpH >= 34 && boxW < 150) {
-              ctx.fillText(tpLabel, midX, tpTop + tpH * 0.36);
-              ctx.fillStyle = pal.entryLine;
-              ctx.fillText(rrLabel, midX, tpTop + tpH * 0.68);
-            } else {
-              ctx.fillStyle = pal.tpZoneText;
-              ctx.fillText(textToShow, midX, tpTop + tpH * 0.5);
-            }
-          }
-
-          // Stop Loss Metric Label
-          if (slH >= 18) {
-            const slLabel = `Stop: -${this.formatPrice(stopDiff)} (-${slPct.toFixed(2)}%)`;
-            ctx.fillStyle = pal.slZoneText;
-            ctx.fillText(slLabel, midX, slTop + slH * 0.5);
-          }
-
-          // Compact Floating Entry / R:R Pill Badge
-          const entryBadgeText = `${d.type === 'long' ? 'LONG' : 'SHORT'}  1:${rr.toFixed(2)}`;
-          const badgeW = Math.min(boxW + 24, ctx.measureText(entryBadgeText).width + 14);
-          const badgeH = 18;
-          ctx.fillStyle = pal.overlayPillBg;
-          ctx.strokeStyle = '#787B86';
-          ctx.lineWidth = 1;
-          ctx.fillRect(midX - badgeW / 2, ey - badgeH / 2, badgeW, badgeH);
-          ctx.strokeRect(midX - badgeW / 2, ey - badgeH / 2, badgeW, badgeH);
-          ctx.fillStyle = pal.entryLine;
-          ctx.fillText(entryBadgeText, midX, ey + 0.5);
-
-          // Selection Control Handles (TP, Entry, SL, Left/Right Width) + Floating Checkmark (✔) Lock Badge
-          if (isSelected) {
+          // Selection Control Handles & Exclusive Tick (✔) Lock Action Button when unlocked/selected
+          if (showEditControls) {
+            const midX = left + boxW * 0.5;
             const activeH = AppState.activeDrawingConfirm?.id === d.id
               ? AppState.activeDrawingConfirm.activeHandle
               : 'tp';
@@ -3434,11 +3644,7 @@
               badgeAnchorX = midX;
               badgeAnchorY = ySl;
               badgeColor = '#F23645';
-            } else if (activeH === 'entry' || activeH === 'body') {
-              badgeAnchorX = left + boxW;
-              badgeAnchorY = ey;
-              badgeColor = '#2962FF';
-            } else if (activeH === 'widthRight') {
+            } else if (activeH === 'entry' || activeH === 'body' || activeH === 'widthRight') {
               badgeAnchorX = left + boxW;
               badgeAnchorY = ey;
               badgeColor = '#2962FF';
@@ -3510,14 +3716,32 @@
           const openList = TradingEngine.getSymbolOpenPositions();
           for (const pos of openList) {
             const stats = TradingEngine.getPositionStats(pos, activeBar);
+            const effEntry = TradingEngine.getEffectiveLevel(pos, 'entryPrice');
             const effSl = TradingEngine.getEffectiveLevel(pos, 'slPrice');
             const effTp = TradingEngine.getEffectiveLevel(pos, 'tpPrice');
-            const isPendingSl = !!(pending && pending.posId === pos.id && pending.field === 'slPrice');
-            const isPendingTp = !!(pending && pending.posId === pos.id && pending.field === 'tpPrice');
+            const isSlTpUnlocked = pos.isLocked === false;
+            const isEntryUnlocked = pos.isEntryLocked === false;
+            const isPendingSl = isSlTpUnlocked && !!(pending && pending.posId === pos.id && pending.field === 'slPrice');
+            const isPendingTp = isSlTpUnlocked && !!(pending && pending.posId === pos.id && pending.field === 'tpPrice');
+            const isPendingEntry = isEntryUnlocked && !!(pending && pending.posId === pos.id && pending.field === 'entryPrice');
+            const badgeField = isEntryUnlocked
+              ? 'entryPrice'
+              : (isSlTpUnlocked
+                ? ((pending && pending.posId === pos.id && pending.field !== 'entryPrice') ? pending.field : (effSl !== null && Number.isFinite(effSl) ? 'slPrice' : 'tpPrice'))
+                : null);
+
+            let rrLabel = '';
+            if (effSl !== null && Number.isFinite(effSl) && effTp !== null && Number.isFinite(effTp)) {
+              const slDist = Math.abs(effEntry - effSl);
+              const tpDist = Math.abs(effTp - effEntry);
+              if (slDist > 0) {
+                rrLabel = ` · 1:${(tpDist / slDist).toFixed(2)}R`;
+              }
+            }
 
             // 1. Entry Marker Arrow on entry bar (if visible)
             const entryX = this.timeToX(pos.entryTime);
-            const yEntry = Math.round(this.priceToY(pos.entryPrice)) + 0.5;
+            const yEntry = Math.round(this.priceToY(effEntry)) + 0.5;
             if (entryX >= -12 && entryX <= plotWidth + 12 && yEntry >= 0 && yEntry <= plotHeight) {
               ctx.save();
               ctx.fillStyle = pos.side === 'long' ? '#089981' : '#F23645';
@@ -3541,12 +3765,13 @@
               const ySl = Math.round(this.priceToY(effSl)) + 0.5;
               if (ySl >= -20 && ySl <= plotHeight + 20) {
                 const slProjPnl = TradingEngine.calcPnL(pos, effSl);
-                const slText = `SL ${this.formatPrice(effSl)} (${TradingEngine.formatCurrency(slProjPnl, true)})`;
+                const slPrefix = isSlTpUnlocked ? '≡  ' : '';
+                const slText = `${slPrefix}SL ${this.formatPrice(effSl)} (${TradingEngine.formatCurrency(slProjPnl, true)})`;
 
                 ctx.save();
                 ctx.strokeStyle = '#F23645';
-                ctx.lineWidth = isPendingSl ? 2.2 : 1.5;
-                ctx.setLineDash(isPendingSl ? [] : [5, 4]);
+                ctx.lineWidth = isPendingSl ? 2.2 : (isSlTpUnlocked ? 1.8 : 1.4);
+                ctx.setLineDash(isSlTpUnlocked ? [] : [5, 4]);
                 ctx.beginPath();
                 ctx.moveTo(0, ySl);
                 ctx.lineTo(plotWidth, ySl);
@@ -3555,7 +3780,7 @@
 
                 const pal = this.getThemePalette();
                 ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
-                const pillW = ctx.measureText(slText).width + 24;
+                const pillW = ctx.measureText(slText).width + 16;
                 const pillH = 20;
                 const pillX = Math.max(8, plotWidth - pillW - 10);
                 const pillY = ySl - pillH / 2;
@@ -3568,13 +3793,15 @@
                 ctx.fillStyle = isPendingSl ? '#FFFFFF' : pal.slZoneText;
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(`≡  ${slText}`, pillX + 6, ySl + 0.5);
+                ctx.fillText(slText, pillX + 8, ySl + 0.5);
                 ctx.restore();
 
-                if (isPendingSl) {
-                  this.drawAnchorHandle(ctx, Math.max(24, pillX - 18), ySl, '#F23645', true, true);
-                  const rects = this.drawConfirmBadge(ctx, Math.max(40, pillX - 42), ySl, '#F23645', true);
-                  TradingEngine.confirmHitRects = { ...rects, posId: pos.id, field: 'slPrice' };
+                if (isSlTpUnlocked) {
+                  this.drawAnchorHandle(ctx, Math.max(24, pillX - 18), ySl, '#F23645', true, isPendingSl);
+                  if (badgeField === 'slPrice') {
+                    const rects = this.drawConfirmBadge(ctx, Math.max(40, pillX - 42), ySl, '#F23645', true);
+                    TradingEngine.confirmHitRects = { ...rects, posId: pos.id, field: 'slPrice' };
+                  }
                 }
               }
             }
@@ -3584,12 +3811,13 @@
               const yTp = Math.round(this.priceToY(effTp)) + 0.5;
               if (yTp >= -20 && yTp <= plotHeight + 20) {
                 const tpProjPnl = TradingEngine.calcPnL(pos, effTp);
-                const tpText = `TP ${this.formatPrice(effTp)} (${TradingEngine.formatCurrency(tpProjPnl, true)})`;
+                const tpPrefix = isSlTpUnlocked ? '≡  ' : '';
+                const tpText = `${tpPrefix}TP ${this.formatPrice(effTp)} (${TradingEngine.formatCurrency(tpProjPnl, true)}${rrLabel})`;
 
                 ctx.save();
                 ctx.strokeStyle = '#089981';
-                ctx.lineWidth = isPendingTp ? 2.2 : 1.5;
-                ctx.setLineDash(isPendingTp ? [] : [5, 4]);
+                ctx.lineWidth = isPendingTp ? 2.2 : (isSlTpUnlocked ? 1.8 : 1.4);
+                ctx.setLineDash(isSlTpUnlocked ? [] : [5, 4]);
                 ctx.beginPath();
                 ctx.moveTo(0, yTp);
                 ctx.lineTo(plotWidth, yTp);
@@ -3598,7 +3826,7 @@
 
                 const pal = this.getThemePalette();
                 ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
-                const pillW = ctx.measureText(tpText).width + 24;
+                const pillW = ctx.measureText(tpText).width + 16;
                 const pillH = 20;
                 const pillX = Math.max(8, plotWidth - pillW - 10);
                 const pillY = yTp - pillH / 2;
@@ -3611,28 +3839,34 @@
                 ctx.fillStyle = isPendingTp ? '#FFFFFF' : pal.tpZoneText;
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(`≡  ${tpText}`, pillX + 6, yTp + 0.5);
+                ctx.fillText(tpText, pillX + 8, yTp + 0.5);
                 ctx.restore();
 
-                if (isPendingTp) {
-                  this.drawAnchorHandle(ctx, Math.max(24, pillX - 18), yTp, '#089981', true, true);
-                  const rects = this.drawConfirmBadge(ctx, Math.max(40, pillX - 42), yTp, '#089981', true);
-                  TradingEngine.confirmHitRects = { ...rects, posId: pos.id, field: 'tpPrice' };
+                if (isSlTpUnlocked) {
+                  this.drawAnchorHandle(ctx, Math.max(24, pillX - 18), yTp, '#089981', true, isPendingTp);
+                  if (badgeField === 'tpPrice') {
+                    const rects = this.drawConfirmBadge(ctx, Math.max(40, pillX - 42), yTp, '#089981', true);
+                    TradingEngine.confirmHitRects = { ...rects, posId: pos.id, field: 'tpPrice' };
+                  }
                 }
               }
             }
 
-            // 4. Entry Price Line (Blue) + Live PnL Tag + Quick Close [×]
+            // 4. Entry Price Line (Blue) + Live PnL Tag + Quick Close [×] + Optional Unlocked Drag Handle & Tick (✓)
             if (yEntry >= -20 && yEntry <= plotHeight + 20) {
               ctx.save();
               ctx.strokeStyle = '#2962FF';
-              ctx.lineWidth = 1.6;
+              ctx.lineWidth = isPendingEntry ? 2.4 : (isEntryUnlocked ? 2.1 : 1.6);
+              if (isEntryUnlocked) {
+                ctx.setLineDash([]);
+              }
               ctx.beginPath();
               ctx.moveTo(0, yEntry);
               ctx.lineTo(plotWidth, yEntry);
               ctx.stroke();
 
-              const sideText = `${pos.side === 'long' ? 'LONG' : 'SHORT'} ${pos.size}`;
+              const entryPrefix = isEntryUnlocked ? '≡  ' : '';
+              const sideText = `${entryPrefix}${pos.side === 'long' ? 'LONG' : 'SHORT'} ${pos.size}`;
               const pnlText = TradingEngine.formatCurrency(stats.floatingPnL, true);
               ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
               const wSide = ctx.measureText(sideText).width + 14;
@@ -3643,7 +3877,7 @@
               const topY = yEntry - pillH / 2;
 
               // Left blue side/qty block
-              ctx.fillStyle = '#2962FF';
+              ctx.fillStyle = isPendingEntry ? '#1E53E5' : '#2962FF';
               ctx.fillRect(startX, topY, wSide, pillH);
               ctx.fillStyle = '#FFFFFF';
               ctx.textAlign = 'center';
@@ -3660,8 +3894,8 @@
               const closeX = startX + wSide + wPnl;
               ctx.fillStyle = '#2A2E39';
               ctx.fillRect(closeX, topY, wClose, pillH);
-              ctx.strokeStyle = '#363A45';
-              ctx.lineWidth = 1;
+              ctx.strokeStyle = isEntryUnlocked ? '#2962FF' : '#363A45';
+              ctx.lineWidth = isEntryUnlocked ? 1.5 : 1;
               ctx.strokeRect(startX + 0.5, topY + 0.5, wSide + wPnl + wClose - 1, pillH - 1);
               ctx.fillStyle = '#F0F3FA';
               ctx.fillText('×', closeX + wClose / 2, yEntry + 0.5);
@@ -3675,6 +3909,19 @@
               });
 
               ctx.restore();
+
+              if (isEntryUnlocked) {
+                const handleX = Math.min(plotWidth - 28, closeX + wClose + 18);
+                this.drawAnchorHandle(ctx, handleX, yEntry, '#2962FF', true, isPendingEntry);
+                if (badgeField === 'entryPrice') {
+                  const badgeW = 74;
+                  const fitsRight = (handleX + 30 + badgeW) <= (plotWidth - 8);
+                  const badgeAnchorX = fitsRight ? (handleX + 10) : Math.max(8, Math.min(plotWidth - badgeW - 28, handleX - badgeW));
+                  const badgeAnchorY = fitsRight ? yEntry : (yEntry > plotHeight * 0.5 ? Math.max(26, yEntry - 32) : Math.min(plotHeight - 26, yEntry + 32));
+                  const rects = this.drawConfirmBadge(ctx, badgeAnchorX, badgeAnchorY, '#2962FF', true);
+                  TradingEngine.confirmHitRects = { ...rects, posId: pos.id, field: 'entryPrice' };
+                }
+              }
             }
           }
         },
@@ -3689,9 +3936,10 @@
           ctx.textBaseline = 'middle';
 
           for (const pos of openList) {
+            const effEntry = TradingEngine.getEffectiveLevel(pos, 'entryPrice');
             const effSl = TradingEngine.getEffectiveLevel(pos, 'slPrice');
             const effTp = TradingEngine.getEffectiveLevel(pos, 'tpPrice');
-            const tags = [{ p: pos.entryPrice, bg: '#2962FF' }];
+            const tags = [{ p: effEntry, bg: '#2962FF' }];
             if (effSl !== null && Number.isFinite(effSl)) tags.push({ p: effSl, bg: '#F23645' });
             if (effTp !== null && Number.isFinite(effTp)) tags.push({ p: effTp, bg: '#089981' });
 
@@ -3713,61 +3961,69 @@
           const s = AppState.settings;
           const pal = this.getThemePalette();
 
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const canvasWPx = this.canvas.width;
+          const canvasHPx = this.canvas.height;
+          const plotWPx = Math.max(1, Math.min(canvasWPx - 1, Math.round(plotWidth * dpr)));
+          const plotHPx = Math.max(1, Math.min(canvasHPx - 1, Math.round(plotHeight * dpr)));
+          const stepPx = this.getStepPx();
+          const bar0Px = this.getBar0Px();
+          const plotWidthCss = plotWPx / dpr;
+          const plotHeightCss = plotHPx / dpr;
 
-          // 1. Background (Custom Canvas Background)
+          // 1. Background (Physical Pixel Space, Antialiasing Disabled)
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.imageSmoothingEnabled = false;
           ctx.fillStyle = pal.bg;
-          ctx.fillRect(0, 0, width, height);
+          ctx.fillRect(0, 0, canvasWPx, canvasHPx);
 
           const candles = AppState.candles;
-          const { startIdx, endIdx } = this.getVisibleRange();
+          const { startIdx, endIdx } = this.getRenderRange();
 
-          if (candles.length > 0 && AppState.autoScale) {
-            this.computeAutoPriceRange(startIdx, endIdx);
+          const isReplaySliced = AppState.replay.active && !AppState.replay.awaitingCut;
+          const needsInitScale = !Number.isFinite(AppState.priceMin) || !Number.isFinite(AppState.priceMax) || AppState.priceMax <= AppState.priceMin;
+          if (candles.length > 0 && (needsInitScale || (AppState.autoScale && !isReplaySliced))) {
+            this.fitVisiblePriceRange();
           }
 
-          // 2. Gridlines (Independent Horizontal & Vertical Grid Lines)
           const priceSpan = Math.max(1e-8, AppState.priceMax - AppState.priceMin);
           const targetYTicks = Math.max(3, Math.floor(plotHeight / 52));
           const priceStep = Math.max(1e-8, this.getNicePriceStep(priceSpan, targetYTicks));
-          const firstPriceTick = Math.ceil(AppState.priceMin / priceStep) * priceStep;
+          const firstTickMult = Math.ceil(AppState.priceMin / priceStep);
+          const tickCount = Math.max(0, Math.min(80, Math.floor((AppState.priceMax / priceStep) - firstTickMult) + 1));
+          const priceToPxY = (p) => Math.round(((AppState.priceMax - p) / priceSpan) * plotHPx);
 
           ctx.save();
           ctx.beginPath();
-          ctx.rect(0, 0, plotWidth, plotHeight);
+          ctx.rect(0, 0, plotWPx, plotHPx);
           ctx.clip();
 
-          if (s.horzGridEnabled !== false && priceStep > 0) {
-            ctx.strokeStyle = this.hexToRgba(s.horzGridColor || pal.defaultGrid, s.horzGridOpacity ?? 0.55);
-            ctx.lineWidth = 1;
+          // 2. Gridlines (Exact Integer Physical Pixels, Batched)
+          if (s.horzGridEnabled !== false && priceStep > 0 && tickCount > 0) {
+            ctx.fillStyle = this.hexToRgba(s.horzGridColor || pal.defaultGrid, s.horzGridOpacity ?? 0.55);
             ctx.beginPath();
-            let tickGuard = 0;
-            for (let p = firstPriceTick; p <= AppState.priceMax && tickGuard++ < 80; p += priceStep) {
-              const y = Math.floor(this.priceToY(p)) + 0.5;
-              if (y >= 0 && y <= plotHeight) {
-                ctx.moveTo(0, y);
-                ctx.lineTo(plotWidth, y);
+            for (let k = 0; k < tickCount; k++) {
+              const p = (firstTickMult + k) * priceStep;
+              const yPx = priceToPxY(p);
+              if (yPx >= 0 && yPx < plotHPx) {
+                ctx.rect(0, yPx, plotWPx, 1);
               }
             }
-            ctx.stroke();
+            ctx.fill();
           }
 
+          const barStep = Math.max(1, Math.ceil((76 * dpr) / stepPx));
           if (s.vertGridEnabled !== false && candles.length > 0 && endIdx >= startIdx) {
-            ctx.strokeStyle = this.hexToRgba(s.vertGridColor || pal.defaultGrid, s.vertGridOpacity ?? 0.55);
-            ctx.lineWidth = 1;
+            ctx.fillStyle = this.hexToRgba(s.vertGridColor || pal.defaultGrid, s.vertGridOpacity ?? 0.55);
             ctx.beginPath();
-            const minLabelSpacingPx = 76;
-            const barStep = Math.max(1, Math.ceil(minLabelSpacingPx / AppState.barSpacing));
             const firstTimeIdx = Math.floor(startIdx / barStep) * barStep;
             for (let i = firstTimeIdx; i <= endIdx; i += barStep) {
               if (i < 0 || i >= candles.length) continue;
-              const x = Math.floor(this.barIndexToX(i)) + 0.5;
-              if (x >= 0 && x <= plotWidth) {
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, plotHeight);
+              const xPx = bar0Px + i * stepPx;
+              if (xPx >= 0 && xPx < plotWPx) {
+                ctx.rect(xPx, 0, 1, plotHPx);
               }
             }
-            ctx.stroke();
+            ctx.fill();
           }
 
           const bodyUp = s.candleBodyUp || this.COLORS.bull;
@@ -3786,115 +4042,214 @@
             return cur.close >= cur.open;
           };
 
-          // 3. Volume Histogram
+          const metrics = this.getCandleMetricsPx(stepPx, dpr);
+          const { bodyWPx, wickWPx, halfBodyFloorPx, wickOffsetPx, borderThickPx } = metrics;
+          const isGhostCutMode = !!(AppState.replay.active && AppState.replay.awaitingCut && candles.length > 0);
+          const ghostCutIdx = isGhostCutMode ? Math.max(0, Math.min(candles.length - 1, AppState.replay.hoverCutIdx)) : (candles.length - 1);
+          ReplayEngine.cutHitState = null;
+
+          // 3. Volume Histogram (Integer Physical Pixels, Aligned to Candle Bodies + Ghost 0.28 Fade)
           if (candles.length > 0 && endIdx >= startIdx && s.showVolume) {
             let maxVol = 0;
             for (let i = startIdx; i <= endIdx; i++) {
               if (candles[i].volume > maxVol) maxVol = candles[i].volume;
             }
             if (maxVol > 0) {
-              const volMaxHeight = plotHeight * 0.18;
-              const bodyW = Math.max(1, Math.floor(AppState.barSpacing * 0.72));
-              const halfBody = bodyW * 0.5;
+              const volMaxHPx = Math.round(plotHPx * 0.18);
               const bullVolCol = this.hexToRgba(bodyUp, 0.28);
               const bearVolCol = this.hexToRgba(bodyDown, 0.28);
-              for (let i = startIdx; i <= endIdx; i++) {
-                const c = candles[i];
-                if (c.volume <= 0) continue;
-                const cx = Math.round(this.barIndexToX(i));
-                const vh = Math.max(1, (c.volume / maxVol) * volMaxHeight);
-                ctx.fillStyle = isBarUp(i) ? bullVolCol : bearVolCol;
-                ctx.fillRect(cx - halfBody, plotHeight - vh, bodyW, vh);
+              const drawVolRange = (vStart, vEnd, alpha) => {
+                if (vEnd < vStart) return;
+                ctx.globalAlpha = alpha;
+                for (let wantUp = 1; wantUp >= 0; wantUp--) {
+                  ctx.fillStyle = wantUp ? bullVolCol : bearVolCol;
+                  ctx.beginPath();
+                  for (let i = vStart; i <= vEnd; i++) {
+                    const c = candles[i];
+                    if (c.volume <= 0 || (isBarUp(i) ? 1 : 0) !== wantUp) continue;
+                    const cxPx = bar0Px + i * stepPx;
+                    const bodyLeftPx = cxPx - halfBodyFloorPx;
+                    if (bodyLeftPx + bodyWPx < 0 || bodyLeftPx >= plotWPx) continue;
+                    const vhPx = Math.max(1, Math.round((c.volume / maxVol) * volMaxHPx));
+                    ctx.rect(bodyLeftPx, plotHPx - vhPx, bodyWPx, vhPx);
+                  }
+                  ctx.fill();
+                }
+              };
+              if (!isGhostCutMode) {
+                drawVolRange(startIdx, endIdx, 1);
+              } else {
+                drawVolRange(startIdx, Math.min(endIdx, ghostCutIdx), 1);
+                drawVolRange(Math.max(startIdx, ghostCutIdx + 1), endIdx, 0.28);
               }
+              ctx.globalAlpha = 1;
             }
           }
 
-          // 4. Japanese Candlesticks (Custom Body, Borders, Wicks & Prev-Close Coloring)
+          // 4. Japanese Candlesticks (Batched Integer Physical Pixels, Center-Symmetric Wicks & Ghost 0.28 Fade)
           if (candles.length > 0 && endIdx >= startIdx) {
-            const rawBodyW = AppState.barSpacing * 0.72;
-            const bodyW = Math.max(1, rawBodyW >= 2 ? Math.floor(rawBodyW) : 1);
-            const halfW = bodyW / 2;
             const drawBody = s.candleBodyEnabled !== false;
             const drawBorder = s.candleBorderEnabled !== false;
             const drawWick = s.candleWickEnabled !== false;
+            const minDojiPx = Math.max(1, Math.round(dpr * 0.5));
 
-            for (let i = startIdx; i <= endIdx; i++) {
+            // Precompute integer Y bounds once for visible bars
+            const barCount = endIdx - startIdx + 1;
+            const barUpArr = new Uint8Array(barCount);
+            const barBodyLeftArr = new Int32Array(barCount);
+            const barWickLeftArr = new Int32Array(barCount);
+            const barYHighArr = new Int32Array(barCount);
+            const barYLowArr = new Int32Array(barCount);
+            const barBodyTopArr = new Int32Array(barCount);
+            const barBodyHArr = new Int32Array(barCount);
+
+            for (let k = 0; k < barCount; k++) {
+              const i = startIdx + k;
               const c = candles[i];
-              const up = isBarUp(i);
-              const cBody = up ? bodyUp : bodyDown;
-              const cBorder = up ? borderUp : borderDown;
-              const cWick = up ? wickUp : wickDown;
+              barUpArr[k] = isBarUp(i) ? 1 : 0;
 
-              const cx = Math.floor(this.barIndexToX(i)) + 0.5;
-              const yHigh = Math.round(this.priceToY(c.high));
-              const yLow = Math.round(this.priceToY(c.low));
-              const yOpen = this.priceToY(c.open);
-              const yClose = this.priceToY(c.close);
+              const cxPx = bar0Px + i * stepPx;
+              const bodyLeftPx = cxPx - halfBodyFloorPx;
+              barBodyLeftArr[k] = bodyLeftPx;
+              barWickLeftArr[k] = bodyLeftPx + wickOffsetPx;
 
-              const top = Math.min(yOpen, yClose);
-              const bottom = Math.max(yOpen, yClose);
-              const bodyY = Math.round(top);
-              const bodyH = Math.max(1, Math.round(bottom - top));
-              const bodyX = Math.round(cx - halfW);
+              const yHighPx = priceToPxY(c.high);
+              const yLowPx = Math.max(yHighPx, priceToPxY(c.low));
+              const yOpenRaw = ((AppState.priceMax - c.open) / priceSpan) * plotHPx;
+              const yCloseRaw = ((AppState.priceMax - c.close) / priceSpan) * plotHPx;
+              const bodyTopPx = Math.round(Math.min(yOpenRaw, yCloseRaw));
+              const bodyBotPx = Math.round(Math.max(yOpenRaw, yCloseRaw));
+              const bodyHPx = Math.max(minDojiPx, bodyBotPx - bodyTopPx);
 
-              if (drawWick) {
-                ctx.strokeStyle = cWick;
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                if (!drawBody && drawBorder && bodyH >= 2) {
-                  if (yHigh < bodyY) {
-                    ctx.moveTo(cx, yHigh);
-                    ctx.lineTo(cx, bodyY);
-                  }
-                  if (yLow > bodyY + bodyH) {
-                    ctx.moveTo(cx, bodyY + bodyH);
-                    ctx.lineTo(cx, yLow);
-                  }
-                } else {
-                  ctx.moveTo(cx, yHigh);
-                  ctx.lineTo(cx, Math.max(yLow, yHigh + 1));
-                }
-                ctx.stroke();
-              }
-
-              if (drawBody) {
-                ctx.fillStyle = cBody;
-                ctx.fillRect(bodyX, bodyY, bodyW, bodyH);
-              }
-
-              if (drawBorder) {
-                ctx.strokeStyle = cBorder;
-                ctx.lineWidth = 1;
-                if (bodyW >= 2) {
-                  ctx.strokeRect(bodyX + 0.5, bodyY + 0.5, Math.max(1, bodyW - 1), Math.max(1, bodyH - 1));
-                } else if (!drawBody) {
-                  ctx.beginPath();
-                  ctx.moveTo(cx, bodyY);
-                  ctx.lineTo(cx, bodyY + bodyH);
-                  ctx.stroke();
-                }
-              }
+              barYHighArr[k] = yHighPx;
+              barYLowArr[k] = yLowPx;
+              barBodyTopArr[k] = bodyTopPx;
+              barBodyHArr[k] = bodyHPx;
             }
 
-            // 5. Last Price Line
+            const drawCandleBatchRange = (kStart, kEnd, alpha) => {
+              if (kEnd < kStart) return;
+              ctx.globalAlpha = alpha;
+
+              // Pass A: Wicks
+              if (drawWick) {
+                for (let wantUp = 1; wantUp >= 0; wantUp--) {
+                  ctx.fillStyle = wantUp ? wickUp : wickDown;
+                  ctx.beginPath();
+                  for (let k = kStart; k <= kEnd; k++) {
+                    if (barUpArr[k] !== wantUp) continue;
+                    const wickLeftPx = barWickLeftArr[k];
+                    if (wickLeftPx + wickWPx < 0 || wickLeftPx >= plotWPx) continue;
+                    const yHighPx = barYHighArr[k];
+                    const yLowPx = barYLowArr[k];
+                    const bodyTopPx = barBodyTopArr[k];
+                    const bodyBotEdgePx = bodyTopPx + barBodyHArr[k];
+
+                    if (drawBody || drawBorder) {
+                      if (yHighPx < bodyTopPx) {
+                        ctx.rect(wickLeftPx, yHighPx, wickWPx, bodyTopPx - yHighPx);
+                      }
+                      if (yLowPx > bodyBotEdgePx) {
+                        ctx.rect(wickLeftPx, bodyBotEdgePx, wickWPx, yLowPx - bodyBotEdgePx);
+                      }
+                    } else {
+                      ctx.rect(wickLeftPx, yHighPx, wickWPx, Math.max(1, yLowPx - yHighPx));
+                    }
+                  }
+                  ctx.fill();
+                }
+              }
+
+              // Pass B: Bodies
+              if (drawBody) {
+                for (let wantUp = 1; wantUp >= 0; wantUp--) {
+                  ctx.fillStyle = wantUp ? bodyUp : bodyDown;
+                  ctx.beginPath();
+                  for (let k = kStart; k <= kEnd; k++) {
+                    if (barUpArr[k] !== wantUp) continue;
+                    const bodyLeftPx = barBodyLeftArr[k];
+                    if (bodyLeftPx + bodyWPx < 0 || bodyLeftPx >= plotWPx) continue;
+                    ctx.rect(bodyLeftPx, barBodyTopArr[k], bodyWPx, barBodyHArr[k]);
+                  }
+                  ctx.fill();
+                }
+              }
+
+              // Pass C: Borders (Hollow candles always, filled candles only when border differs & bar is wide enough)
+              if (drawBorder) {
+                for (let wantUp = 1; wantUp >= 0; wantUp--) {
+                  const cBorder = wantUp ? borderUp : borderDown;
+                  const cBody = wantUp ? bodyUp : bodyDown;
+                  if (drawBody && (cBorder === cBody || bodyWPx < borderThickPx * 3)) continue;
+
+                  ctx.fillStyle = cBorder;
+                  ctx.beginPath();
+                  for (let k = kStart; k <= kEnd; k++) {
+                    if (barUpArr[k] !== wantUp) continue;
+                    const bodyLeftPx = barBodyLeftArr[k];
+                    if (bodyLeftPx + bodyWPx < 0 || bodyLeftPx >= plotWPx) continue;
+                    const bodyTopPx = barBodyTopArr[k];
+                    const bodyHPx = barBodyHArr[k];
+
+                    if (drawBody && bodyHPx < borderThickPx * 3) continue;
+
+                    if (bodyWPx <= borderThickPx * 2 || bodyHPx <= borderThickPx * 2) {
+                      ctx.rect(bodyLeftPx, bodyTopPx, bodyWPx, bodyHPx);
+                    } else {
+                      const sideH = bodyHPx - borderThickPx * 2;
+                      ctx.rect(bodyLeftPx, bodyTopPx, bodyWPx, borderThickPx);
+                      ctx.rect(bodyLeftPx, bodyTopPx + bodyHPx - borderThickPx, bodyWPx, borderThickPx);
+                      if (sideH > 0) {
+                        ctx.rect(bodyLeftPx, bodyTopPx + borderThickPx, borderThickPx, sideH);
+                        ctx.rect(bodyLeftPx + bodyWPx - borderThickPx, bodyTopPx + borderThickPx, borderThickPx, sideH);
+                      }
+                    }
+                  }
+                  ctx.fill();
+                }
+              }
+            };
+
+            if (!isGhostCutMode) {
+              drawCandleBatchRange(0, barCount - 1, 1);
+            } else {
+              const cutK = ghostCutIdx - startIdx;
+              drawCandleBatchRange(0, Math.min(barCount - 1, cutK), 1);
+              drawCandleBatchRange(Math.max(0, cutK + 1), barCount - 1, 0.28);
+            }
+            ctx.globalAlpha = 1;
+
+            // 5. Last Price Line (Crisp Integer Pixel Row)
             if (s.showLastPriceLine) {
-              const lastIdx = candles.length - 1;
+              const lastIdx = isGhostCutMode ? ghostCutIdx : (candles.length - 1);
               const last = candles[lastIdx];
-              const ly = Math.floor(this.priceToY(last.close)) + 0.5;
-              if (ly >= 0 && ly <= plotHeight) {
+              const lyPx = priceToPxY(last.close);
+              if (lyPx >= 0 && lyPx < plotHPx) {
                 const lastColor = isBarUp(lastIdx) ? bodyUp : bodyDown;
+                const dashPx = Math.max(2, Math.round(4 * dpr));
                 ctx.save();
                 ctx.strokeStyle = lastColor;
                 ctx.lineWidth = 1;
-                ctx.setLineDash([4, 4]);
+                ctx.setLineDash([dashPx, dashPx]);
                 ctx.beginPath();
-                ctx.moveTo(0, ly);
-                ctx.lineTo(plotWidth, ly);
+                ctx.moveTo(0, lyPx + 0.5);
+                ctx.lineTo(plotWPx, lyPx + 0.5);
                 ctx.stroke();
                 ctx.restore();
               }
             }
           }
+
+          ctx.restore(); // End bitmap plot clip
+
+          // Switch to Logical CSS Space for Drawings, Trade Lines & Interactive Handles
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.imageSmoothingEnabled = true;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, plotWidthCss, plotHeightCss);
+          ctx.clip();
 
           // 6. Phase 2 Drawings Layer (Anchored to Time & Price, filtered by Replay cut-off)
           if (candles.length > 0) {
@@ -3902,104 +4257,244 @@
             this.renderTradeLines(ctx);
           }
 
-          // 7. Phase 3 Replay Red Dashed Vertical Cut-Off Line
-          if (AppState.replay.active && candles.length > 0) {
-            const rpl = AppState.replay;
-            const cutX = rpl.awaitingCut
-              ? this.barIndexToX(rpl.hoverCutIdx)
-              : this.barIndexToX(candles.length - 1) + AppState.barSpacing * 0.5;
-            const lineX = Math.floor(cutX) + 0.5;
+          ctx.restore(); // End CSS plot clip
 
-            if (rpl.awaitingCut && cutX < plotWidth) {
-              ctx.fillStyle = 'rgba(242, 54, 69, 0.08)';
-              ctx.fillRect(Math.max(0, cutX), 0, plotWidth - Math.max(0, cutX), plotHeight);
+          // 7. Phase 3 Replay Cut Line & 8. Crosshair (Integer Bitmap Space)
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.imageSmoothingEnabled = false;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, plotWPx, plotHPx);
+          ctx.clip();
+
+          const rplCutXPx = AppState.replay.active && candles.length > 0
+            ? (isGhostCutMode
+              ? (bar0Px + ghostCutIdx * stepPx)
+              : (bar0Px + (candles.length - 1) * stepPx + Math.round(stepPx * 0.5)))
+            : null;
+
+          if (rplCutXPx !== null) {
+            if (isGhostCutMode && rplCutXPx < plotWPx) {
+              const shadeX = Math.max(0, rplCutXPx);
+              ctx.fillStyle = 'rgba(242, 54, 69, 0.065)';
+              ctx.fillRect(shadeX, 0, plotWPx - shadeX, plotHPx);
             }
 
-            if (lineX >= -2 && lineX <= plotWidth + 2) {
+            if (rplCutXPx >= -2 && rplCutXPx <= plotWPx + 2) {
+              const lineXPx = rplCutXPx;
               ctx.save();
               ctx.strokeStyle = '#F23645';
-              ctx.lineWidth = rpl.awaitingCut ? 2 : 1.5;
-              ctx.setLineDash([6, 4]);
+              if (isGhostCutMode) {
+                ctx.lineWidth = Math.max(2, Math.round(2 * dpr));
+                ctx.setLineDash([]);
+              } else {
+                const dashA = Math.max(3, Math.round(6 * dpr));
+                const dashB = Math.max(2, Math.round(4 * dpr));
+                ctx.lineWidth = Math.max(1, Math.round(1.5 * dpr));
+                ctx.setLineDash([dashA, dashB]);
+              }
               ctx.beginPath();
-              ctx.moveTo(lineX, 0);
-              ctx.lineTo(lineX, plotHeight);
+              ctx.moveTo(lineXPx + 0.5, 0);
+              ctx.lineTo(lineXPx + 0.5, plotHPx);
               ctx.stroke();
               ctx.restore();
             }
           }
 
-          // 8. Magnetic Crosshair
+          let chSnapXPx = 0;
+          let chSnapYPx = 0;
           if (AppState.crosshair.active && candles.length > 0) {
             const ch = AppState.crosshair;
-            const cx = Math.floor(ch.x) + 0.5;
-            const cy = Math.floor(ch.y) + 0.5;
+            chSnapXPx = (ch.barIndex >= 0 && ch.barIndex < candles.length)
+              ? (bar0Px + ch.barIndex * stepPx)
+              : Math.round(ch.x * dpr);
+            chSnapYPx = Math.round(ch.y * dpr);
+            const dashPx = Math.max(2, Math.round(4 * dpr));
 
             ctx.save();
             ctx.strokeStyle = pal.crosshair;
             ctx.lineWidth = 1;
-            ctx.setLineDash([4, 4]);
+            ctx.setLineDash([dashPx, dashPx]);
             ctx.beginPath();
-            ctx.moveTo(cx, 0);
-            ctx.lineTo(cx, plotHeight);
-            ctx.moveTo(0, cy);
-            ctx.lineTo(plotWidth, cy);
+            ctx.moveTo(chSnapXPx + 0.5, 0);
+            ctx.lineTo(chSnapXPx + 0.5, plotHPx);
+            ctx.moveTo(0, chSnapYPx + 0.5);
+            ctx.lineTo(plotWPx, chSnapYPx + 0.5);
             ctx.stroke();
             ctx.restore();
-
-            if (ch.snappedOclc) {
-              ctx.save();
-              ctx.fillStyle = '#FFFFFF';
-              ctx.strokeStyle = this.COLORS.blue;
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.stroke();
-              ctx.restore();
-            }
           }
 
-          ctx.restore(); // End plot clip
+          ctx.restore(); // End bitmap plot clip
 
-          // 8. Axis Separators
-          ctx.strokeStyle = pal.border;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(Math.floor(plotWidth) + 0.5, 0);
-          ctx.lineTo(Math.floor(plotWidth) + 0.5, height);
-          ctx.moveTo(0, Math.floor(plotHeight) + 0.5);
-          ctx.lineTo(width, Math.floor(plotHeight) + 0.5);
-          ctx.stroke();
+          // Axis Background Clear & Crisp 1px Bitmap Separators
+          ctx.fillStyle = pal.bg;
+          ctx.fillRect(plotWPx + 1, 0, canvasWPx - plotWPx - 1, plotHPx);
+          ctx.fillRect(0, plotHPx + 1, canvasWPx, canvasHPx - plotHPx - 1);
+
+          ctx.fillStyle = pal.border;
+          ctx.fillRect(plotWPx, 0, 1, canvasHPx);
+          ctx.fillRect(0, plotHPx, canvasWPx, 1);
+
+          // Switch back to CSS Space for Crisp Vector Snap Dot, Replay Cut Handle/Tooltip & Axis Typography
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.imageSmoothingEnabled = true;
+
+          if (isGhostCutMode && rplCutXPx !== null) {
+            const cutBar = candles[ghostCutIdx];
+            const cutXCss = rplCutXPx / dpr;
+            const isDraggingCut = GestureEngine.mode === 'replayCutDrag';
+
+            const d = new Date(cutBar.time * 1000);
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const dd = String(d.getUTCDate()).padStart(2, '0');
+            const mon = months[d.getUTCMonth()];
+            const yy = String(d.getUTCFullYear()).slice(-2);
+            const hh = String(d.getUTCHours()).padStart(2, '0');
+            const mm = String(d.getUTCMinutes()).padStart(2, '0');
+            const cutTooltipText = `${dd} ${mon} '${yy} ${hh}:${mm} UTC · ${this.formatPrice(cutBar.close)}`;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, plotWidthCss, plotHeightCss);
+            ctx.clip();
+
+            // 1. Top Snapped Candle Tooltip Pill
+            ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+            const tipW = ctx.measureText(cutTooltipText).width + 20;
+            const tipH = 22;
+            const tipX = Math.max(8, Math.min(plotWidthCss - tipW - 8, cutXCss - tipW * 0.5));
+            const tipY = 8;
+
+            ctx.fillStyle = pal.overlayPillBg;
+            ctx.strokeStyle = '#F23645';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') ctx.roundRect(tipX, tipY, tipW, tipH, 6);
+            else ctx.rect(tipX, tipY, tipW, tipH);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#F23645';
+            ctx.beginPath();
+            ctx.arc(tipX + 9, tipY + tipH * 0.5, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.entryLine;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(cutTooltipText, tipX + 16, tipY + tipH * 0.5 + 0.5);
+
+            // 2. Draggable Magnetic Handle Knob + On-Canvas "✓ Cut Here" Pill
+            if (cutXCss >= -24 && cutXCss <= plotWidthCss + 24) {
+              const handleX = Math.max(16, Math.min(plotWidthCss - 16, cutXCss));
+              const handleY = Math.max(66, Math.min(plotHeightCss - 118, Math.round(plotHeightCss * 0.44)));
+
+              if (isDraggingCut) {
+                ctx.fillStyle = 'rgba(242, 54, 69, 0.24)';
+                ctx.beginPath();
+                ctx.arc(handleX, handleY, 21, 0, Math.PI * 2);
+                ctx.fill();
+              }
+
+              ctx.fillStyle = '#F23645';
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(handleX, handleY, 13.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              // Triple vertical grip bars inside handle
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.7;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(handleX - 3.5, handleY - 4.5);
+              ctx.lineTo(handleX - 3.5, handleY + 4.5);
+              ctx.moveTo(handleX, handleY - 5.5);
+              ctx.lineTo(handleX, handleY + 5.5);
+              ctx.moveTo(handleX + 3.5, handleY - 4.5);
+              ctx.lineTo(handleX + 3.5, handleY + 4.5);
+              ctx.stroke();
+
+              // On-Canvas "✓ Cut Here" button right below the draggable handle
+              const btnText = '✓ Cut Here';
+              ctx.font = '700 11px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+              const btnW = ctx.measureText(btnText).width + 18;
+              const btnH = 26;
+              const btnX = Math.max(8, Math.min(plotWidthCss - btnW - 8, handleX - btnW * 0.5));
+              const btnY = Math.min(plotHeightCss - 96, handleY + 20);
+
+              ctx.fillStyle = '#089981';
+              ctx.beginPath();
+              if (typeof ctx.roundRect === 'function') ctx.roundRect(btnX, btnY, btnW, btnH, 13);
+              else ctx.rect(btnX, btnY, btnW, btnH);
+              ctx.fill();
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+
+              ctx.fillStyle = '#FFFFFF';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(btnText, btnX + btnW * 0.5, btnY + btnH * 0.5 + 0.5);
+
+              ReplayEngine.cutHitState = {
+                lineX: cutXCss,
+                handleCircle: { x: handleX, y: handleY, r: 26 },
+                confirmRect: { x: btnX - 8, y: btnY - 8, w: btnW + 16, h: btnH + 16 }
+              };
+            } else {
+              ReplayEngine.cutHitState = {
+                lineX: cutXCss,
+                handleCircle: null,
+                confirmRect: null
+              };
+            }
+            ctx.restore();
+          }
+
+          if (AppState.crosshair.active && candles.length > 0 && AppState.crosshair.snappedOclc) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, plotWidthCss, plotHeightCss);
+            ctx.clip();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = this.COLORS.blue;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc((chSnapXPx + 0.5) / dpr, (chSnapYPx + 0.5) / dpr, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
 
           // 9. Right-Side Price Scale Labels
-          ctx.fillStyle = pal.bg;
-          ctx.fillRect(plotWidth + 1, 0, priceAxisWidth - 1, plotHeight);
-
           ctx.font = '500 11px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = pal.axisText;
 
           if (candles.length > 0 && priceStep > 0) {
-            let labelGuard = 0;
-            for (let p = firstPriceTick; p <= AppState.priceMax && labelGuard++ < 80; p += priceStep) {
-              const y = Math.round(this.priceToY(p));
-              if (y >= 10 && y <= plotHeight - 10) {
-                ctx.fillText(this.formatPrice(p), plotWidth + 6, y);
+            for (let k = 0; k < tickCount; k++) {
+              const p = (firstTickMult + k) * priceStep;
+              const yCss = priceToPxY(p) / dpr;
+              if (yCss >= 10 && yCss <= plotHeightCss - 10) {
+                ctx.fillText(this.formatPrice(p), plotWidth + 6, yCss);
               }
             }
 
             if (s.showLastPriceLine) {
-              const lastIdx = candles.length - 1;
+              const lastIdx = isGhostCutMode ? ghostCutIdx : (candles.length - 1);
               const last = candles[lastIdx];
-              const ly = Math.round(this.priceToY(last.close));
-              if (ly >= 8 && ly <= plotHeight - 8) {
+              const lyCss = priceToPxY(last.close) / dpr;
+              if (lyCss >= 8 && lyCss <= plotHeightCss - 8) {
                 const badgeColor = isBarUp(lastIdx) ? bodyUp : bodyDown;
                 ctx.fillStyle = badgeColor;
-                ctx.fillRect(plotWidth + 1, ly - 10, priceAxisWidth - 1, 20);
+                ctx.fillRect(plotWidth + 1, lyCss - 10, priceAxisWidth - 1, 20);
                 ctx.fillStyle = '#FFFFFF';
                 ctx.font = '600 11px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
-                ctx.fillText(this.formatPrice(last.close), plotWidth + 6, ly + 0.5);
+                ctx.fillText(this.formatPrice(last.close), plotWidth + 6, lyCss + 0.5);
               }
             }
 
@@ -4010,7 +4505,7 @@
             this.renderAxisTradeTags(ctx);
 
             if (AppState.crosshair.active) {
-              const cy = Math.max(10, Math.min(plotHeight - 10, Math.round(AppState.crosshair.y)));
+              const cy = Math.max(10, Math.min(plotHeightCss - 10, chSnapYPx / dpr));
               ctx.fillStyle = pal.crosshairPillBg;
               ctx.fillRect(plotWidth + 1, cy - 10, priceAxisWidth - 1, 20);
               ctx.fillStyle = '#FFFFFF';
@@ -4020,13 +4515,8 @@
           }
 
           // 10. Bottom Time Scale Labels
-          ctx.fillStyle = pal.bg;
-          ctx.fillRect(0, plotHeight + 1, width, timeAxisHeight - 1);
-
           if (candles.length > 0 && endIdx >= startIdx) {
             const tfSec = TF_MAP[AppState.activeTf]?.sec || 60;
-            const minLabelSpacingPx = 76;
-            const barStep = Math.max(1, Math.ceil(minLabelSpacingPx / AppState.barSpacing));
             const firstTimeIdx = Math.floor(startIdx / barStep) * barStep;
 
             ctx.font = '500 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
@@ -4034,11 +4524,11 @@
             ctx.textBaseline = 'middle';
             ctx.fillStyle = pal.axisText;
 
-            const ty = plotHeight + timeAxisHeight * 0.5 + 1;
+            const ty = plotHeightCss + timeAxisHeight * 0.5 + 1;
             for (let i = firstTimeIdx; i <= endIdx; i += barStep) {
               if (i < 0 || i >= candles.length) continue;
-              const x = this.barIndexToX(i);
-              if (x > 26 && x < plotWidth - 26) {
+              const x = (bar0Px + i * stepPx) / dpr;
+              if (x > 26 && x < plotWidthCss - 26) {
                 const label = this.formatTimeLabel(candles[i].time, tfSec, false);
                 ctx.fillText(label, x, ty);
               }
@@ -4049,25 +4539,22 @@
               const label = this.formatTimeLabel(c.time, tfSec, true);
               ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
               const tw = ctx.measureText(label).width + 14;
-              const cx = Math.max(tw / 2 + 2, Math.min(plotWidth - tw / 2 - 2, AppState.crosshair.x));
+              const cx = Math.max(tw / 2 + 2, Math.min(plotWidthCss - tw / 2 - 2, (bar0Px + AppState.crosshair.barIndex * stepPx) / dpr));
               ctx.fillStyle = pal.crosshairPillBg;
-              ctx.fillRect(cx - tw / 2, plotHeight + 2, tw, timeAxisHeight - 4);
+              ctx.fillRect(cx - tw / 2, plotHeightCss + 2, tw, timeAxisHeight - 4);
               ctx.fillStyle = '#FFFFFF';
               ctx.fillText(label, cx, ty);
             }
 
             // Phase 3 Replay Cut-Off Badge on Bottom Time Scale
-            if (AppState.replay.active) {
-              const rpl = AppState.replay;
-              const cutX = rpl.awaitingCut
-                ? this.barIndexToX(rpl.hoverCutIdx)
-                : this.barIndexToX(candles.length - 1) + AppState.barSpacing * 0.5;
-              const badgeText = rpl.awaitingCut ? 'CUT-OFF' : 'REPLAY';
+            if (AppState.replay.active && rplCutXPx !== null) {
+              const cutX = rplCutXPx / dpr;
+              const badgeText = AppState.replay.awaitingCut ? 'CUT-OFF' : 'REPLAY';
               ctx.font = '700 9.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
               const bw = ctx.measureText(badgeText).width + 12;
-              const bx = Math.max(bw / 2 + 2, Math.min(plotWidth - bw / 2 - 2, cutX));
+              const bx = Math.max(bw / 2 + 2, Math.min(plotWidthCss - bw / 2 - 2, cutX));
               ctx.fillStyle = '#F23645';
-              ctx.fillRect(bx - bw / 2, plotHeight + 3, bw, timeAxisHeight - 6);
+              ctx.fillRect(bx - bw / 2, plotHeightCss + 3, bw, timeAxisHeight - 6);
               ctx.fillStyle = '#FFFFFF';
               ctx.fillText(badgeText, bx, ty);
             }
@@ -4352,6 +4839,7 @@
                 return { drawing: d, handle: 'body' };
               }
             } else if (d.type === 'long' || d.type === 'short') {
+              if (d.locked) continue;
               const x1 = CanvasEngine.timeToX(d.t1);
               const x2 = CanvasEngine.timeToX(d.t2);
               const left = Math.min(x1, x2);
@@ -4392,10 +4880,36 @@
           return null;
         },
 
+        // Double-tap target hit test strictly & exclusively for locked Long/Short position tools
+        hitTestLockedPosition(x, y) {
+          for (let i = AppState.drawings.length - 1; i >= 0; i--) {
+            const d = AppState.drawings[i];
+            if ((d.type !== 'long' && d.type !== 'short') || !d.locked) continue;
+            if (!this.isVisibleInReplay(d)) continue;
+            const x1 = CanvasEngine.timeToX(d.t1);
+            const x2 = CanvasEngine.timeToX(d.t2);
+            const left = Math.min(x1, x2);
+            const right = Math.max(x1, x2);
+            const boxW = Math.max(28, right - left);
+            const effectiveRight = left + boxW;
+
+            const yEntry = CanvasEngine.priceToY(d.entryPrice);
+            const yTp = CanvasEngine.priceToY(d.tpPrice);
+            const ySl = CanvasEngine.priceToY(d.slPrice);
+            const top = Math.min(yEntry, yTp, ySl);
+            const bottom = Math.max(yEntry, yTp, ySl);
+
+            if (x >= left - 8 && x <= effectiveRight + 8 && y >= top - 8 && y <= bottom + 8) {
+              return d;
+            }
+          }
+          return null;
+        },
+
         placePositionTool(type, x, y) {
-          if (AppState.candles.length > 0 && (AppState.priceMax <= AppState.priceMin || AppState.autoScale)) {
-            const { startIdx, endIdx } = CanvasEngine.getVisibleRange();
-            CanvasEngine.computeAutoPriceRange(startIdx, endIdx);
+          const isReplaySliced = AppState.replay.active && !AppState.replay.awaitingCut;
+          if (AppState.candles.length > 0 && (AppState.priceMax <= AppState.priceMin || (AppState.autoScale && !isReplaySliced))) {
+            CanvasEngine.fitVisiblePriceRange();
           }
 
           const snap = this.snapToCandleWick(x, y);
@@ -4426,6 +4940,7 @@
             entryPrice,
             tpPrice: isLong ? entryPrice + rewardDist : entryPrice - rewardDist,
             slPrice: isLong ? entryPrice - riskDist : entryPrice + riskDist,
+            locked: false,
             replayAnchorTime
           };
           AppState.drawings.push(drawing);
@@ -4445,6 +4960,7 @@
 
         selectDrawing(d, handle = 'entry') {
           if (!d) return;
+          if ((d.type === 'long' || d.type === 'short') && d.locked) return;
           AppState.selectedDrawingId = d.id;
           AppState.activeDrawingConfirm = {
             id: d.id,
@@ -4456,11 +4972,18 @@
           CanvasEngine.renderNow();
         },
 
-        confirmSelected(silent = false) {
+        unlockPosition(d) {
+          if (!d || (d.type !== 'long' && d.type !== 'short')) return;
+          d.locked = false;
+          this.selectDrawing(d, 'entry');
+          PersistenceEngine.saveWorkspace();
+          UIController.showToast('Position unlocked — drag handles & tap ✔ to lock');
+        },
+
+        deselectDrawing() {
           const sel = this.getSelectedDrawing();
           if (!sel && !AppState.selectedDrawingId) return;
           if (sel) this.syncToolDefaultsFromDrawing(sel);
-          const wasPos = sel && (sel.type === 'long' || sel.type === 'short');
           AppState.selectedDrawingId = null;
           AppState.activeDrawingConfirm = null;
           AppState.drawSnapPoint = null;
@@ -4468,8 +4991,25 @@
           UIController.syncDrawingUI();
           CanvasEngine.renderNow();
           PersistenceEngine.saveWorkspace();
-          if (!silent) {
-            UIController.showToast(wasPos ? 'Position locked' : 'Drawing locked');
+        },
+
+        confirmSelected(silent = false) {
+          const sel = this.getSelectedDrawing();
+          if (!sel && !AppState.selectedDrawingId) return;
+          if (sel) this.syncToolDefaultsFromDrawing(sel);
+          const isPos = !!(sel && (sel.type === 'long' || sel.type === 'short'));
+          if (isPos) {
+            sel.locked = true;
+          }
+          AppState.selectedDrawingId = null;
+          AppState.activeDrawingConfirm = null;
+          AppState.drawSnapPoint = null;
+          this.confirmHitRects = null;
+          UIController.syncDrawingUI();
+          CanvasEngine.renderNow();
+          PersistenceEngine.saveWorkspace();
+          if (!silent && isPos) {
+            UIController.showToast('Position locked — double-tap to unlock');
           }
         },
 
@@ -4521,7 +5061,7 @@
 
       /* ==================== MODULE 7: TOUCH & GESTURE ENGINE ==================== */
       const GestureEngine = {
-        mode: 'none', // 'pan' | 'pinch' | 'priceScale' | 'timeScale' | 'crosshair' | 'drawCreate' | 'drawEdit'
+        mode: 'none', // 'pan' | 'pinch' | 'priceScale' | 'timeScale' | 'crosshair' | 'drawCreate' | 'drawEdit' | 'tradeEdit' | 'confirmBadgeTap' | 'tradeCloseTap' | 'justPlaced'
         longPressTimer: null,
         startX: 0,
         startY: 0,
@@ -4531,22 +5071,53 @@
         startPriceMin: 0,
         startPriceMax: 0,
         startBarSpacing: 9,
-        pinchStartDistX: 0,
-        pinchStartDistY: 0,
-        pinchAnchorBar: 0,
-        pinchAnchorX: 0,
-        velocityX: 0,
+
+        // Multi-touch state machine & pointer tracking map (Identifier -> point)
+        activePointers: new Map(),
+        touch1Id: null,
+        touch2Id: null,
+        pinchStartDist: 0,
+        pinchPrevDist: 0,
+        pinchPrevMidX: 0,
+        pinchPrevMidY: 0,
+        pinchCurrMidX: 0,
+        pinchCurrMidY: 0,
+        pinchCurrDist: 0,
+        pinchFloatSpacing: 9,
+        pendingPinchDirty: false,
+
+        // Single-touch rAF-batched move state
+        pendingSingleDirty: false,
+        pendingSinglePt: null,
+
+        // Kinetic inertia & 3-sample velocity tracker
+        velocitySamples: [],
+        velocityX: 0, // px per 60Hz frame (16.6667ms)
+        velocityY: 0,
+        inertiaActive: false,
+        lastInertiaTime: 0,
         lastMoveTime: 0,
-        inertiaRaf: null,
+
+        // Double-tap detectors
         lastTapTime: 0,
         lastTapZone: '',
+        lastPosTapTime: 0,
+        lastPosTapId: null,
+        lastTradeTapTime: 0,
+        lastTradeTapKey: '',
+        lastCutTapTime: 0,
+        lastCutTapIdx: -1,
+        didMoveOrZoom: false,
 
         // Drawing & trade drag session snapshots
         editSession: null,
         tradeEditSession: null,
+        badgeTapAction: null,
+        tradeCloseTargetId: null,
 
         init() {
           const canvas = document.getElementById('chartCanvas');
+          canvas.style.touchAction = 'none';
 
           canvas.addEventListener('touchstart', (e) => this.onTouchStart(e), { passive: false });
           canvas.addEventListener('touchmove', (e) => this.onTouchMove(e), { passive: false });
@@ -4560,11 +5131,11 @@
         },
 
         cancelInertia() {
-          if (this.inertiaRaf) {
-            cancelAnimationFrame(this.inertiaRaf);
-            this.inertiaRaf = null;
-          }
+          this.inertiaActive = false;
           this.velocityX = 0;
+          this.velocityY = 0;
+          this.velocitySamples = [];
+          this.lastInertiaTime = 0;
         },
 
         clearLongPress() {
@@ -4576,14 +5147,268 @@
 
         getCanvasCoords(clientX, clientY) {
           const rect = CanvasEngine.canvas.getBoundingClientRect();
-          return { x: clientX - rect.left, y: clientY - rect.top };
+          const w = AppState.layout.width || rect.width || 1;
+          const h = AppState.layout.height || rect.height || 1;
+          const scaleX = rect.width > 0 ? (w / rect.width) : 1;
+          const scaleY = rect.height > 0 ? (h / rect.height) : 1;
+          return {
+            x: (clientX - rect.left) * scaleX,
+            y: (clientY - rect.top) * scaleY
+          };
+        },
+
+        recordVelocitySample(dx, dy, now) {
+          this.velocitySamples.push({ dx, dy, t: now });
+          if (this.velocitySamples.length > 3) {
+            this.velocitySamples.shift();
+          }
+        },
+
+        computeReleaseVelocity(now) {
+          if (!this.velocitySamples.length) return { vx: 0, vy: 0 };
+          // Discard stale samples (> 90ms old) so holding still before lift produces 0 momentum
+          const fresh = this.velocitySamples.filter(s => (now - s.t) <= 90);
+          if (!fresh.length) return { vx: 0, vy: 0 };
+          let sumDx = 0;
+          let sumDy = 0;
+          const firstT = fresh[0].t;
+          const lastT = fresh[fresh.length - 1].t;
+          for (let i = 0; i < fresh.length; i++) {
+            sumDx += fresh[i].dx;
+            sumDy += fresh[i].dy;
+          }
+          const spanMs = Math.max(12, Math.min(80, (now - firstT) || (lastT - firstT) || 16.6667));
+          const scale60Hz = 16.6667 / spanMs;
+          const vx = Math.max(-95, Math.min(95, sumDx * scale60Hz));
+          const vy = Math.max(-75, Math.min(75, sumDy * scale60Hz));
+          return { vx, vy };
+        },
+
+        beginPinchFromPointers(p1, p2) {
+          if (!p1 || !p2) return;
+          this.clearLongPress();
+          this.cancelInertia();
+          this.pendingSingleDirty = false;
+          this.pendingSinglePt = null;
+          AppState.draftDrawing = null;
+          AppState.drawSnapPoint = null;
+          this.editSession = null;
+          this.tradeEditSession = null;
+          this.badgeTapAction = null;
+          this.tradeCloseTargetId = null;
+
+          this.touch1Id = p1.id;
+          this.touch2Id = p2.id;
+          this.didMoveOrZoom = true;
+          this.lastTapTime = 0;
+          this.lastTapZone = '';
+          this.lastPosTapTime = 0;
+          this.lastPosTapId = null;
+          this.lastTradeTapTime = 0;
+          this.lastTradeTapKey = '';
+          this.mode = 'pinch';
+
+          AppState.isUserZooming = true;
+          AppState.isUserPanning = false;
+          AppState.manualScrollActive = true;
+          AppState.lockToLatest = false;
+
+          const dist = Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+          const midX = (p1.x + p2.x) * 0.5;
+          const midY = (p1.y + p2.y) * 0.5;
+
+          this.pinchStartDist = dist;
+          this.pinchPrevDist = dist;
+          this.pinchCurrDist = dist;
+          this.pinchPrevMidX = midX;
+          this.pinchPrevMidY = midY;
+          this.pinchCurrMidX = midX;
+          this.pinchCurrMidY = midY;
+          this.pinchFloatSpacing = AppState.barSpacing;
+          this.startBarSpacing = AppState.barSpacing;
+          this.startPriceMin = AppState.priceMin;
+          this.startPriceMax = AppState.priceMax;
+          this.pendingPinchDirty = false;
+        },
+
+        applyPendingPinch() {
+          if (!this.pendingPinchDirty || this.mode !== 'pinch') return;
+          this.pendingPinchDirty = false;
+          if (!AppState.candles.length) return;
+
+          const prevDist = Math.max(12, this.pinchPrevDist || 12);
+          const currDist = Math.max(12, this.pinchCurrDist || prevDist);
+          const midX = this.pinchCurrMidX;
+          const midY = this.pinchCurrMidY;
+
+          // 1. Capture bar index currently pinned under previous midpoint BEFORE scaling
+          const prevAnchorBar = CanvasEngine.xToBarIndex(this.pinchPrevMidX);
+
+          // 2. Scale candle spacing incrementally (S = D_t / D_{t-1}) with smooth float precision
+          const ratio = Math.max(0.5, Math.min(2.0, currDist / prevDist));
+          const { dpr, minStepPx, maxStepPx } = CanvasEngine.getStepBoundsPx();
+          const minSpacing = minStepPx / dpr;
+          const maxSpacing = maxStepPx / dpr;
+          this.pinchFloatSpacing = Math.max(minSpacing, Math.min(maxSpacing, this.pinchFloatSpacing * ratio));
+          AppState.barSpacing = this.pinchFloatSpacing;
+
+          // 3. Simultaneously anchor-lock candle under midX AND pan horizontally by midpoint delta
+          const effSpacing = CanvasEngine.getStepPx() / (dpr || 1);
+          AppState.rightBarIndex = prevAnchorBar + (AppState.layout.plotWidth - midX) / effSpacing;
+          this.clampPan();
+
+          // 4. Simultaneous vertical midpoint pan (when manual Y-axis scale is active)
+          if (!AppState.autoScale && AppState.layout.plotHeight > 0) {
+            const dyMid = midY - this.pinchPrevMidY;
+            const span = AppState.priceMax - AppState.priceMin;
+            const priceShift = (dyMid / AppState.layout.plotHeight) * span;
+            AppState.priceMin += priceShift;
+            AppState.priceMax += priceShift;
+          }
+
+          this.pinchPrevDist = currDist;
+          this.pinchPrevMidX = midX;
+          this.pinchPrevMidY = midY;
+
+          AppState.isUserZooming = true;
+          AppState.manualScrollActive = true;
+          AppState.lockToLatest = false;
+
+          UIController.updateJumpLatestVisibility();
+          CanvasEngine.requestRender();
+        },
+
+        applyPendingSingle() {
+          if (!this.pendingSingleDirty || !this.pendingSinglePt) return;
+          this.pendingSingleDirty = false;
+          const pt = this.pendingSinglePt;
+          if (!AppState.candles.length) return;
+
+          const dx = pt.x - this.lastX;
+          const dy = pt.y - this.lastY;
+          const totalDx = pt.x - this.startX;
+          const totalDy = pt.y - this.startY;
+
+          if (Math.hypot(totalDx, totalDy) > 7) {
+            this.clearLongPress();
+            this.didMoveOrZoom = true;
+            this.lastTapTime = 0;
+            this.lastTapZone = '';
+            this.lastPosTapTime = 0;
+            this.lastPosTapId = null;
+            this.lastTradeTapTime = 0;
+            this.lastTradeTapKey = '';
+          }
+
+          if (this.mode === 'replayCutDrag') {
+            ReplayEngine.setHoverCutAtX(pt.x);
+          } else if (this.mode === 'drawCreate') {
+            this.moveDrawingCreate(pt);
+          } else if (this.mode === 'drawEdit') {
+            this.moveDrawingEdit(pt);
+          } else if (this.mode === 'tradeEdit') {
+            this.moveTradeEdit(pt);
+          } else if (this.mode === 'crosshair') {
+            this.updateCrosshairAt(pt.x, pt.y);
+          } else if (this.mode === 'pan') {
+            if (Math.abs(dx) > 0 || Math.abs(totalDx) > 3) {
+              AppState.isUserPanning = true;
+              AppState.manualScrollActive = true;
+              AppState.lockToLatest = false;
+            }
+            const effSpacing = CanvasEngine.getStepPx() / (AppState.layout.dpr || 1);
+            AppState.rightBarIndex -= dx / effSpacing;
+            this.clampPan();
+
+            if (!AppState.autoScale && AppState.layout.plotHeight > 0) {
+              const span = AppState.priceMax - AppState.priceMin;
+              const priceShift = (dy / AppState.layout.plotHeight) * span;
+              AppState.priceMin += priceShift;
+              AppState.priceMax += priceShift;
+            }
+
+            UIController.updateJumpLatestVisibility();
+            CanvasEngine.requestRender();
+          } else if (this.mode === 'priceScale') {
+            if (Math.abs(totalDy) > 4) {
+              AppState.autoScale = false;
+            }
+            const factor = Math.exp(totalDy * 0.0055);
+            const center = (this.startPriceMin + this.startPriceMax) * 0.5;
+            const halfSpan = Math.max(1e-7, ((this.startPriceMax - this.startPriceMin) * 0.5) * Math.max(0.15, Math.min(8, factor)));
+            AppState.priceMin = center - halfSpan;
+            AppState.priceMax = center + halfSpan;
+            CanvasEngine.requestRender();
+          } else if (this.mode === 'timeScale') {
+            AppState.isUserZooming = true;
+            AppState.manualScrollActive = true;
+            AppState.lockToLatest = false;
+            const scale = Math.exp(-totalDx * 0.006);
+            AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(this.startBarSpacing * scale);
+            this.clampPan();
+            UIController.updateJumpLatestVisibility();
+            CanvasEngine.requestRender();
+          }
+
+          this.lastX = pt.x;
+          this.lastY = pt.y;
+        },
+
+        tickFrame(now) {
+          if (this.pendingPinchDirty && this.mode === 'pinch') {
+            this.applyPendingPinch();
+          } else if (this.pendingSingleDirty) {
+            this.applyPendingSingle();
+          }
+
+          if (this.inertiaActive) {
+            if (!this.lastInertiaTime) {
+              this.lastInertiaTime = now;
+              return;
+            }
+            const dtMs = Math.max(4, Math.min(48, now - this.lastInertiaTime));
+            this.lastInertiaTime = now;
+            const frameUnits = dtMs / 16.6667;
+            const decay = Math.pow(0.92, frameUnits);
+
+            this.velocityX *= decay;
+            this.velocityY *= decay;
+
+            const speed = Math.hypot(this.velocityX, this.velocityY);
+            if (speed < 0.1) {
+              this.inertiaActive = false;
+              this.velocityX = 0;
+              this.velocityY = 0;
+              AppState.isUserPanning = false;
+              PersistenceEngine.scheduleWorkspaceSave();
+              return;
+            }
+
+            const effSpacing = CanvasEngine.getStepPx() / (AppState.layout.dpr || 1);
+            const stepDx = this.velocityX * frameUnits;
+            const stepDy = this.velocityY * frameUnits;
+
+            AppState.rightBarIndex -= stepDx / effSpacing;
+            this.clampPan();
+
+            if (!AppState.autoScale && AppState.layout.plotHeight > 0 && Math.abs(stepDy) > 0.01) {
+              const span = AppState.priceMax - AppState.priceMin;
+              const priceShift = (stepDy / AppState.layout.plotHeight) * span;
+              AppState.priceMin += priceShift;
+              AppState.priceMax += priceShift;
+            }
+
+            UIController.updateJumpLatestVisibility();
+            CanvasEngine.requestRender();
+          }
         },
 
         clampPan() {
           const len = AppState.candles.length;
           if (!len) return;
           const minRight = 1.5;
-          const maxRight = len + (AppState.layout.plotWidth / AppState.barSpacing) * 0.45;
+          const effSpacing = Math.max(1.5, CanvasEngine.getStepPx() / (AppState.layout.dpr || 1));
+          const maxRight = len + (AppState.layout.plotWidth / effSpacing) * 0.45;
           AppState.rightBarIndex = Math.max(minRight, Math.min(maxRight, AppState.rightBarIndex));
         },
 
@@ -4657,7 +5482,7 @@
             };
             AppState.draftDrawing = d;
             this.mode = 'drawCreate';
-            CanvasEngine.renderNow();
+            CanvasEngine.requestRender();
             return;
           }
 
@@ -4677,7 +5502,7 @@
             };
             AppState.draftDrawing = d;
             this.mode = 'drawCreate';
-            CanvasEngine.renderNow();
+            CanvasEngine.requestRender();
             return;
           }
 
@@ -4715,7 +5540,7 @@
             }
             AppState.draftDrawing = d;
             this.mode = 'drawCreate';
-            CanvasEngine.renderNow();
+            CanvasEngine.requestRender();
           }
         },
 
@@ -4800,6 +5625,7 @@
         moveDrawingEdit(pt) {
           if (!this.editSession) return;
           const { drawing: d, handle, startTime, startPrice, snapshot } = this.editSession;
+          if ((d.type === 'long' || d.type === 'short') && d.locked) return;
           const clampedX = Math.max(0, Math.min(AppState.layout.plotWidth, pt.x));
           const clampedY = Math.max(0, Math.min(AppState.layout.plotHeight, pt.y));
           const curTime = CanvasEngine.xToTime(clampedX);
@@ -4910,9 +5736,38 @@
           this.cancelInertia();
           this.clearLongPress();
 
-          if (e.touches.length === 1) {
-            const t = e.touches[0];
+          // Sync all active touches into pointer Map
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
             const pt = this.getCanvasCoords(t.clientX, t.clientY);
+            this.activePointers.set(t.identifier, {
+              id: t.identifier,
+              x: pt.x,
+              y: pt.y,
+              startX: pt.x,
+              startY: pt.y,
+              lastX: pt.x,
+              lastY: pt.y
+            });
+          }
+          // Prune stale pointer IDs if OS missed an end event
+          const liveIds = new Set();
+          for (let i = 0; i < e.touches.length; i++) liveIds.add(e.touches[i].identifier);
+          for (const key of this.activePointers.keys()) {
+            if (!liveIds.has(key)) this.activePointers.delete(key);
+          }
+
+          if (this.activePointers.size >= 2) {
+            const iter = this.activePointers.values();
+            this.beginPinchFromPointers(iter.next().value, iter.next().value);
+            return;
+          }
+
+          if (this.activePointers.size === 1) {
+            const p = this.activePointers.values().next().value;
+            this.touch1Id = p.id;
+            this.touch2Id = null;
+            const pt = { x: p.x, y: p.y };
             const { plotWidth, plotHeight } = AppState.layout;
 
             this.startX = pt.x;
@@ -4920,11 +5775,29 @@
             this.lastX = pt.x;
             this.lastY = pt.y;
             this.lastMoveTime = performance.now();
+            this.didMoveOrZoom = false;
+            this.pendingSingleDirty = false;
+            this.pendingSinglePt = null;
+            this.pendingPinchDirty = false;
             this.startRightBarIndex = AppState.rightBarIndex;
             this.startPriceMin = AppState.priceMin;
             this.startPriceMax = AppState.priceMax;
 
-            // 0. Check floating Checkmark (✔) / Cancel (✕) confirmation badges first
+            // 0. Check Replay Cut Placement handles / buttons first when awaitingCut is active
+            if (AppState.replay.active && AppState.replay.awaitingCut && pt.y <= plotHeight && !AppState.crosshairMode) {
+              if (ReplayEngine.hitTestConfirmCut(pt.x, pt.y)) {
+                this.mode = 'replayConfirmCutTap';
+                return;
+              }
+              if (ReplayEngine.hitTestCutLineHandle(pt.x, pt.y)) {
+                this.mode = 'replayCutDrag';
+                AppState.isUserPanning = false;
+                ReplayEngine.setHoverCutAtX(pt.x);
+                return;
+              }
+            }
+
+            // 0b. Check floating Tick (✓) / Cancel (✕) confirmation badges first
             if (pt.y <= plotHeight && !AppState.crosshairMode) {
               const tradeBadge = TradingEngine.hitTestConfirmBadge(pt.x, pt.y);
               if (tradeBadge) {
@@ -4952,7 +5825,7 @@
               }
             }
 
-            // 2. If an open trade SL/TP line is touched -> drag SL/TP in real time without panning
+            // 2. Executed trade lines: ONLY unlocked Entry or SL/TP handles intercept drag; locked lines pass straight to chart pan/zoom
             if (pt.y <= plotHeight && !AppState.crosshairMode && !(AppState.replay.active && AppState.replay.awaitingCut)) {
               const closeHit = TradingEngine.hitTestCloseBtn(pt.x, pt.y);
               if (closeHit) {
@@ -4960,14 +5833,14 @@
                 this.tradeCloseTargetId = closeHit.posId;
                 return;
               }
-              const hitTrade = TradingEngine.hitTestTradeLine(pt.x, pt.y);
+              const hitTrade = TradingEngine.hitTestTradeLine(pt.x, pt.y, { includeLocked: false, tolerance: 15 });
               if (hitTrade) {
                 this.beginTradeEdit(hitTrade, pt);
                 return;
               }
             }
 
-            // 3. If an existing drawing is currently selected & touched on handle/body -> edit without panning
+            // 3. Existing unlocked/selected drawing handle/body edit
             if (pt.x <= plotWidth && pt.y <= plotHeight && AppState.selectedDrawingId && !AppState.crosshairMode) {
               const hitSelected = DrawingEngine.hitTest(pt.x, pt.y, true);
               if (hitSelected) {
@@ -4976,55 +5849,28 @@
               }
             }
 
-            // 4. Double-tap auto-fit check (skip while awaiting replay cut-off tap)
-            if (!(AppState.replay.active && AppState.replay.awaitingCut)) {
-              const now = Date.now();
-              const zone = pt.x > plotWidth ? 'price' : (pt.y > plotHeight ? 'time' : 'plot');
-              if (now - this.lastTapTime < 280 && this.lastTapZone === zone) {
-                this.lastTapTime = 0;
-                if (zone === 'price' || zone === 'plot') {
-                  AppState.autoScale = true;
-                  if (zone === 'plot') UIController.resetViewToLatest();
-                  CanvasEngine.requestRender();
-                  UIController.showToast('Auto-fit scale restored');
-                  return;
-                }
-              }
-              this.lastTapTime = now;
-              this.lastTapZone = zone;
-            }
-
             if (pt.x > plotWidth && pt.y <= plotHeight) {
               this.mode = 'priceScale';
             } else if (pt.y > plotHeight && pt.x <= plotWidth) {
               this.mode = 'timeScale';
               this.startBarSpacing = AppState.barSpacing;
+              AppState.isUserZooming = true;
+              AppState.isUserPanning = false;
             } else if (AppState.crosshairMode) {
               this.mode = 'crosshair';
               this.updateCrosshairAt(pt.x, pt.y);
             } else {
               this.mode = 'pan';
+              AppState.isUserPanning = true;
+              AppState.isUserZooming = false;
               this.longPressTimer = setTimeout(() => {
+                if (this.didMoveOrZoom || this.mode !== 'pan') return;
                 this.mode = 'crosshair';
+                AppState.isUserPanning = false;
                 this.updateCrosshairAt(pt.x, pt.y);
                 if (navigator.vibrate) navigator.vibrate(12);
               }, 240);
             }
-          } else if (e.touches.length === 2) {
-            AppState.draftDrawing = null;
-            AppState.drawSnapPoint = null;
-            this.editSession = null;
-            this.mode = 'pinch';
-            const p1 = this.getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
-            const p2 = this.getCanvasCoords(e.touches[1].clientX, e.touches[1].clientY);
-
-            this.pinchStartDistX = Math.max(24, Math.abs(p2.x - p1.x));
-            this.pinchStartDistY = Math.max(24, Math.abs(p2.y - p1.y));
-            this.startBarSpacing = AppState.barSpacing;
-            this.startPriceMin = AppState.priceMin;
-            this.startPriceMax = AppState.priceMax;
-            this.pinchAnchorX = (p1.x + p2.x) * 0.5;
-            this.pinchAnchorBar = CanvasEngine.xToBarIndex(this.pinchAnchorX);
           }
         },
 
@@ -5032,105 +5878,141 @@
           if (!AppState.candles.length) return;
           e.preventDefault();
 
-          if (e.touches.length === 1) {
-            const t = e.touches[0];
+          const now = performance.now();
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
             const pt = this.getCanvasCoords(t.clientX, t.clientY);
-            const dx = pt.x - this.lastX;
-            const dy = pt.y - this.lastY;
-            const totalDx = pt.x - this.startX;
-            const totalDy = pt.y - this.startY;
+            const rec = this.activePointers.get(t.identifier);
+            if (rec) {
+              rec.lastX = rec.x;
+              rec.lastY = rec.y;
+              rec.x = pt.x;
+              rec.y = pt.y;
+            } else {
+              this.activePointers.set(t.identifier, {
+                id: t.identifier,
+                x: pt.x,
+                y: pt.y,
+                startX: pt.x,
+                startY: pt.y,
+                lastX: pt.x,
+                lastY: pt.y
+              });
+            }
+          }
 
-            if (Math.hypot(totalDx, totalDy) > 7) {
+          if (this.activePointers.size >= 2) {
+            let p1 = this.activePointers.get(this.touch1Id);
+            let p2 = this.activePointers.get(this.touch2Id);
+            if (!p1 || !p2 || p1.id === p2.id) {
+              const iter = this.activePointers.values();
+              p1 = iter.next().value;
+              p2 = iter.next().value;
+              this.beginPinchFromPointers(p1, p2);
+              return;
+            }
+            if (this.mode !== 'pinch') {
+              this.beginPinchFromPointers(p1, p2);
+              return;
+            }
+
+            this.clearLongPress();
+            this.didMoveOrZoom = true;
+            this.pinchCurrDist = Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+            this.pinchCurrMidX = (p1.x + p2.x) * 0.5;
+            this.pinchCurrMidY = (p1.y + p2.y) * 0.5;
+            this.pendingPinchDirty = true;
+            CanvasEngine.requestRender();
+            return;
+          }
+
+          if (this.activePointers.size === 1) {
+            const p = this.activePointers.get(this.touch1Id) || this.activePointers.values().next().value;
+            this.touch1Id = p.id;
+            const pt = { x: p.x, y: p.y };
+
+            if (this.mode === 'pinch') {
+              this.mode = 'pan';
+              this.touch2Id = null;
+              this.pendingPinchDirty = false;
+              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(this.pinchFloatSpacing);
+              p.startX = pt.x;
+              p.startY = pt.y;
+              p.lastX = pt.x;
+              p.lastY = pt.y;
+              this.startX = pt.x;
+              this.startY = pt.y;
+              this.lastX = pt.x;
+              this.lastY = pt.y;
+              this.velocitySamples = [];
+              this.velocityX = 0;
+              this.velocityY = 0;
+              this.lastMoveTime = now;
+              AppState.isUserZooming = false;
+              AppState.isUserPanning = true;
+              return;
+            }
+
+            if (this.mode === 'pan') {
+              const dx = pt.x - (this.pendingSingleDirty && this.pendingSinglePt ? this.pendingSinglePt.x : this.lastX);
+              const dy = pt.y - (this.pendingSingleDirty && this.pendingSinglePt ? this.pendingSinglePt.y : this.lastY);
+              this.recordVelocitySample(dx, dy, now);
+              this.lastMoveTime = now;
+            }
+
+            if (Math.hypot(pt.x - this.startX, pt.y - this.startY) > 7) {
               this.clearLongPress();
             }
 
-            if (this.mode === 'drawCreate') {
-              this.moveDrawingCreate(pt);
-            } else if (this.mode === 'drawEdit') {
-              this.moveDrawingEdit(pt);
-            } else if (this.mode === 'tradeEdit') {
-              this.moveTradeEdit(pt);
-            } else if (this.mode === 'crosshair') {
-              this.updateCrosshairAt(pt.x, pt.y);
-            } else if (this.mode === 'pan') {
-              const now = performance.now();
-              const dt = Math.max(1, now - this.lastMoveTime);
-              this.velocityX = dx / dt;
-              this.lastMoveTime = now;
-
-              AppState.rightBarIndex -= dx / AppState.barSpacing;
-              this.clampPan();
-
-              if (!AppState.autoScale) {
-                const span = AppState.priceMax - AppState.priceMin;
-                const priceShift = (dy / AppState.layout.plotHeight) * span;
-                AppState.priceMin += priceShift;
-                AppState.priceMax += priceShift;
-              }
-
-              UIController.updateJumpLatestVisibility();
-              CanvasEngine.requestRender();
-            } else if (this.mode === 'priceScale') {
-              if (Math.abs(totalDy) > 4) {
-                AppState.autoScale = false;
-              }
-              const factor = Math.exp(totalDy * 0.0055);
-              const center = (this.startPriceMin + this.startPriceMax) * 0.5;
-              const halfSpan = Math.max(1e-7, ((this.startPriceMax - this.startPriceMin) * 0.5) * Math.max(0.15, Math.min(8, factor)));
-              AppState.priceMin = center - halfSpan;
-              AppState.priceMax = center + halfSpan;
-              CanvasEngine.requestRender();
-            } else if (this.mode === 'timeScale') {
-              const scale = Math.exp(-totalDx * 0.006);
-              AppState.barSpacing = Math.max(2, Math.min(48, this.startBarSpacing * scale));
-              this.clampPan();
-              CanvasEngine.requestRender();
-            }
-
-            this.lastX = pt.x;
-            this.lastY = pt.y;
-          } else if (e.touches.length === 2 && this.mode === 'pinch') {
-            const p1 = this.getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
-            const p2 = this.getCanvasCoords(e.touches[1].clientX, e.touches[1].clientY);
-
-            const currDistX = Math.max(24, Math.abs(p2.x - p1.x));
-            const currDistY = Math.max(24, Math.abs(p2.y - p1.y));
-            const midX = (p1.x + p2.x) * 0.5;
-
-            const scaleX = currDistX / this.pinchStartDistX;
-            const nextSpacing = Math.max(2, Math.min(48, this.startBarSpacing * scaleX));
-            AppState.barSpacing = nextSpacing;
-            AppState.rightBarIndex = this.pinchAnchorBar + (AppState.layout.plotWidth - midX) / nextSpacing;
-            this.clampPan();
-
-            const scaleY = currDistY / this.pinchStartDistY;
-            if (Math.abs(scaleY - 1) > 0.22) {
-              AppState.autoScale = false;
-              const center = (this.startPriceMin + this.startPriceMax) * 0.5;
-              const halfSpan = ((this.startPriceMax - this.startPriceMin) * 0.5) / Math.max(0.25, Math.min(4, scaleY));
-              AppState.priceMin = center - halfSpan;
-              AppState.priceMax = center + halfSpan;
-            }
-
-            UIController.updateJumpLatestVisibility();
+            this.pendingSinglePt = pt;
+            this.pendingSingleDirty = true;
             CanvasEngine.requestRender();
           }
         },
 
         onTouchEnd(e) {
           this.clearLongPress();
+          const nowMs = performance.now();
 
-          if (e.touches.length === 0) {
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            const pt = this.getCanvasCoords(t.clientX, t.clientY);
+            const rec = this.activePointers.get(t.identifier);
+            if (rec) {
+              rec.lastX = rec.x;
+              rec.lastY = rec.y;
+              rec.x = pt.x;
+              rec.y = pt.y;
+            }
+            this.activePointers.delete(t.identifier);
+          }
+
+          if (this.activePointers.size === 0) {
+            if (this.pendingPinchDirty && this.mode === 'pinch') {
+              this.applyPendingPinch();
+            } else if (this.pendingSingleDirty) {
+              this.applyPendingSingle();
+            }
+
+            this.touch1Id = null;
+            this.touch2Id = null;
             const endPt = { x: this.lastX, y: this.lastY };
             const movedDist = Math.hypot(this.lastX - this.startX, this.lastY - this.startY);
+            let startedInertia = false;
+            AppState.isUserZooming = false;
 
-            if (this.mode === 'justPlaced') {
+            if (this.mode === 'pinch') {
+              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(this.pinchFloatSpacing);
+              CanvasEngine.requestRender();
+              PersistenceEngine.scheduleWorkspaceSave();
+            } else if (this.mode === 'justPlaced') {
+              AppState.isUserPanning = false;
               this.mode = 'none';
               return;
             } else if (this.mode === 'confirmBadgeTap') {
-              if (movedDist < 12 && this.badgeTapAction) {
+              if (movedDist < 14 && this.badgeTapAction) {
                 if (this.badgeTapAction.engine === 'trading') {
-                  if (this.badgeTapAction.action === 'confirm') TradingEngine.commitPendingEdit();
+                  if (this.badgeTapAction.action === 'confirm') TradingEngine.commitPendingEdit(false, true);
                   else TradingEngine.revertPendingEdit();
                 } else {
                   if (this.badgeTapAction.action === 'confirm') DrawingEngine.confirmSelected();
@@ -5149,60 +6031,188 @@
               UIController.syncDrawingUI();
               CanvasEngine.requestRender();
               PersistenceEngine.saveWorkspace();
+            } else if (this.mode === 'replayConfirmCutTap') {
+              if (movedDist < 14) {
+                ReplayEngine.confirmCut();
+              }
+            } else if (this.mode === 'replayCutDrag') {
+              ReplayEngine.setHoverCutAtX(endPt.x);
+              CanvasEngine.requestRender();
+              PersistenceEngine.scheduleWorkspaceSave();
             } else if (this.mode === 'tradeCloseTap') {
-              if (movedDist < 10 && this.tradeCloseTargetId) {
+              if (movedDist < 12 && this.tradeCloseTargetId) {
                 TradingEngine.closePosition(this.tradeCloseTargetId, 'Manual');
               }
               this.tradeCloseTargetId = null;
             } else if (this.mode === 'tradeEdit') {
               this.finishTradeEdit();
             } else if ((this.mode === 'pan' || this.mode === 'priceScale' || this.mode === 'timeScale') &&
-                       movedDist < 8 && AppState.replay.active && AppState.replay.awaitingCut) {
-              ReplayEngine.setCutoffAtCanvasPoint(endPt.x, endPt.y);
-            } else if (this.mode === 'pan' && movedDist < 7) {
-              // Tap outside or select drawing on chart
+                       !this.didMoveOrZoom && movedDist < 8 && AppState.replay.active && AppState.replay.awaitingCut) {
+              const snappedIdx = ReplayEngine.setHoverCutAtX(endPt.x);
+              const now = Date.now();
+              if (now - this.lastCutTapTime < 340 && this.lastCutTapIdx === snappedIdx) {
+                this.lastCutTapTime = 0;
+                this.lastCutTapIdx = -1;
+                ReplayEngine.confirmCut();
+              } else {
+                this.lastCutTapTime = now;
+                this.lastCutTapIdx = snappedIdx;
+              }
+            } else if (this.mode === 'priceScale' && !this.didMoveOrZoom && movedDist < 7) {
+              // Stationary double-tap strictly on the Price Axis restores vertical Y-fit only
+              const now = Date.now();
+              if (now - this.lastTapTime < 280 && this.lastTapZone === 'price') {
+                this.lastTapTime = 0;
+                this.lastTapZone = '';
+                AppState.autoScale = true;
+                CanvasEngine.fitVisiblePriceRange();
+                CanvasEngine.requestRender();
+                UIController.showToast('Price auto-scale restored');
+              } else {
+                this.lastTapTime = now;
+                this.lastTapZone = 'price';
+              }
+            } else if (this.mode === 'pan' && !this.didMoveOrZoom && movedDist < 10) {
+              this.lastTapTime = 0;
+              this.lastTapZone = '';
               const { plotWidth, plotHeight } = AppState.layout;
-              if (AppState.trading.pendingEdit) {
-                TradingEngine.commitPendingEdit();
-              } else if (endPt.x <= plotWidth && endPt.y <= plotHeight) {
+              if (endPt.x <= plotWidth && endPt.y <= plotHeight) {
                 const hit = DrawingEngine.hitTest(endPt.x, endPt.y, false);
+                const lockedTradeHit = !hit ? TradingEngine.hitTestLockedTradeLine(endPt.x, endPt.y, 15) : null;
+                const lockedPos = (!hit && !lockedTradeHit) ? DrawingEngine.hitTestLockedPosition(endPt.x, endPt.y) : null;
+
                 if (hit) {
+                  this.lastPosTapTime = 0;
+                  this.lastPosTapId = null;
+                  this.lastTradeTapTime = 0;
+                  this.lastTradeTapKey = '';
                   DrawingEngine.selectDrawing(hit.drawing, hit.handle);
-                } else if (AppState.selectedDrawingId) {
-                  DrawingEngine.confirmSelected();
-                } else if (AppState.crosshair.active && !AppState.crosshairMode) {
-                  this.dismissCrosshair();
+                } else if (lockedTradeHit) {
+                  if (AppState.selectedDrawingId) {
+                    DrawingEngine.deselectDrawing();
+                  }
+                  this.lastPosTapTime = 0;
+                  this.lastPosTapId = null;
+                  const now = Date.now();
+                  const key = `${lockedTradeHit.pos.id}:${lockedTradeHit.field}`;
+                  if (now - this.lastTradeTapTime < 340 && this.lastTradeTapKey === key) {
+                    this.lastTradeTapTime = 0;
+                    this.lastTradeTapKey = '';
+                    TradingEngine.unlockPosition(lockedTradeHit.pos, lockedTradeHit.field);
+                  } else {
+                    this.lastTradeTapTime = now;
+                    this.lastTradeTapKey = key;
+                  }
+                } else if (lockedPos) {
+                  if (AppState.selectedDrawingId) {
+                    DrawingEngine.deselectDrawing();
+                  }
+                  this.lastTradeTapTime = 0;
+                  this.lastTradeTapKey = '';
+                  const now = Date.now();
+                  if (now - this.lastPosTapTime < 340 && this.lastPosTapId === lockedPos.id) {
+                    this.lastPosTapTime = 0;
+                    this.lastPosTapId = null;
+                    DrawingEngine.unlockPosition(lockedPos);
+                  } else {
+                    this.lastPosTapTime = now;
+                    this.lastPosTapId = lockedPos.id;
+                  }
+                } else {
+                  this.lastPosTapTime = 0;
+                  this.lastPosTapId = null;
+                  this.lastTradeTapTime = 0;
+                  this.lastTradeTapKey = '';
+                  if (AppState.selectedDrawingId) {
+                    DrawingEngine.deselectDrawing();
+                  } else if (AppState.crosshair.active && !AppState.crosshairMode) {
+                    this.dismissCrosshair();
+                  }
                 }
               }
-            } else if (this.mode === 'pan' && Math.abs(this.velocityX) > 0.12) {
-              this.startInertia();
-            } else if (this.mode === 'pan' || this.mode === 'pinch' || this.mode === 'priceScale' || this.mode === 'timeScale') {
+            } else if (this.mode === 'pan') {
+              this.lastTapTime = 0;
+              this.lastTapZone = '';
+              this.lastPosTapTime = 0;
+              this.lastPosTapId = null;
+              this.lastTradeTapTime = 0;
+              this.lastTradeTapKey = '';
+              const vel = this.computeReleaseVelocity(nowMs);
+              const speed = Math.hypot(vel.vx, vel.vy);
+              if (speed > 1.2) {
+                this.velocityX = vel.vx;
+                this.velocityY = AppState.autoScale ? 0 : vel.vy;
+                this.inertiaActive = true;
+                this.lastInertiaTime = nowMs;
+                AppState.isUserPanning = true;
+                AppState.manualScrollActive = true;
+                AppState.lockToLatest = false;
+                startedInertia = true;
+                CanvasEngine.requestRender();
+              } else {
+                PersistenceEngine.scheduleWorkspaceSave();
+              }
+            } else if (this.mode === 'priceScale' || this.mode === 'timeScale') {
+              this.lastTapTime = 0;
+              this.lastTapZone = '';
+              this.lastPosTapTime = 0;
+              this.lastPosTapId = null;
+              this.lastTradeTapTime = 0;
+              this.lastTradeTapKey = '';
               PersistenceEngine.scheduleWorkspaceSave();
             }
-            this.mode = 'none';
-          } else if (e.touches.length === 1 && this.mode === 'pinch') {
-            const pt = this.getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
-            this.mode = 'pan';
-            this.lastX = pt.x;
-            this.lastY = pt.y;
-            PersistenceEngine.scheduleWorkspaceSave();
-          }
-        },
 
-        startInertia() {
-          const step = () => {
-            this.velocityX *= 0.92;
-            if (Math.abs(this.velocityX) < 0.02) {
-              this.inertiaRaf = null;
-              return;
+            if (!startedInertia) {
+              AppState.isUserPanning = false;
             }
-            AppState.rightBarIndex -= (this.velocityX * 16) / AppState.barSpacing;
-            this.clampPan();
-            UIController.updateJumpLatestVisibility();
+            this.velocitySamples = [];
+            this.mode = 'none';
+          } else if (this.activePointers.size === 1 && this.mode === 'pinch') {
+            // 2 -> 1 Finger Lift Guard: flush pending pinch, snap spacing, reset remaining finger anchor -> 0px jump
+            if (this.pendingPinchDirty) {
+              this.applyPendingPinch();
+            }
+            AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(this.pinchFloatSpacing);
+            const rem = this.activePointers.values().next().value;
+            this.touch1Id = rem.id;
+            this.touch2Id = null;
+            this.mode = 'pan';
+            this.didMoveOrZoom = true;
+            this.lastTapTime = 0;
+            this.lastTapZone = '';
+            this.lastPosTapTime = 0;
+            this.lastPosTapId = null;
+            this.lastTradeTapTime = 0;
+            this.lastTradeTapKey = '';
+            rem.startX = rem.x;
+            rem.startY = rem.y;
+            rem.lastX = rem.x;
+            rem.lastY = rem.y;
+            this.startX = rem.x;
+            this.startY = rem.y;
+            this.lastX = rem.x;
+            this.lastY = rem.y;
+            this.startRightBarIndex = AppState.rightBarIndex;
+            this.velocitySamples = [];
+            this.velocityX = 0;
+            this.velocityY = 0;
+            this.lastMoveTime = nowMs;
+            this.pendingPinchDirty = false;
+            this.pendingSingleDirty = false;
+            AppState.isUserZooming = false;
+            AppState.isUserPanning = true;
+            AppState.manualScrollActive = true;
+            AppState.lockToLatest = false;
             CanvasEngine.requestRender();
-            this.inertiaRaf = requestAnimationFrame(step);
-          };
-          this.inertiaRaf = requestAnimationFrame(step);
+            PersistenceEngine.scheduleWorkspaceSave();
+          } else if (this.activePointers.size >= 2 && this.mode === 'pinch') {
+            const p1 = this.activePointers.get(this.touch1Id);
+            const p2 = this.activePointers.get(this.touch2Id);
+            if (!p1 || !p2) {
+              const iter = this.activePointers.values();
+              this.beginPinchFromPointers(iter.next().value, iter.next().value);
+            }
+          }
         },
 
         // Desktop / Emulator Pointer Support
@@ -5222,6 +6232,19 @@
           this.startPriceMin = AppState.priceMin;
           this.startPriceMax = AppState.priceMax;
           this.startBarSpacing = AppState.barSpacing;
+
+          if (AppState.replay.active && AppState.replay.awaitingCut && pt.y <= plotHeight && !AppState.crosshairMode) {
+            if (ReplayEngine.hitTestConfirmCut(pt.x, pt.y)) {
+              this.mode = 'replayConfirmCutTap';
+              return;
+            }
+            if (ReplayEngine.hitTestCutLineHandle(pt.x, pt.y)) {
+              this.mode = 'replayCutDrag';
+              AppState.isUserPanning = false;
+              ReplayEngine.setHoverCutAtX(pt.x);
+              return;
+            }
+          }
 
           if (pt.y <= plotHeight && !AppState.crosshairMode) {
             const tradeBadge = TradingEngine.hitTestConfirmBadge(pt.x, pt.y);
@@ -5250,7 +6273,7 @@
               this.tradeCloseTargetId = closeHit.posId;
               return;
             }
-            const hitTrade = TradingEngine.hitTestTradeLine(pt.x, pt.y);
+            const hitTrade = TradingEngine.hitTestTradeLine(pt.x, pt.y, { includeLocked: false, tolerance: 15 });
             if (hitTrade) {
               this.beginTradeEdit(hitTrade, pt);
               return;
@@ -5269,32 +6292,25 @@
             this.mode = 'priceScale';
           } else if (pt.y > plotHeight) {
             this.mode = 'timeScale';
+            AppState.isUserZooming = true;
           } else if (AppState.crosshairMode) {
             this.mode = 'crosshair';
             this.updateCrosshairAt(pt.x, pt.y);
           } else {
             this.mode = 'pan';
+            AppState.isUserPanning = true;
           }
         },
 
         onMouseMove(e) {
-          if (AppState.replay.active && AppState.replay.awaitingCut && this.mode === 'none' && AppState.candles.length) {
-            const pt = this.getCanvasCoords(e.clientX, e.clientY);
-            if (pt.x >= 0 && pt.x <= AppState.layout.plotWidth) {
-              const idx = Math.max(0, Math.min(AppState.candles.length - 1, Math.round(CanvasEngine.xToBarIndex(pt.x))));
-              if (idx !== AppState.replay.hoverCutIdx) {
-                AppState.replay.hoverCutIdx = idx;
-                ReplayEngine.updateCounterDisplay();
-                CanvasEngine.requestRender();
-              }
-            }
-          }
           if (this.mode === 'none' || !AppState.candles.length) return;
           const pt = this.getCanvasCoords(e.clientX, e.clientY);
           const dx = pt.x - this.lastX;
           const dy = pt.y - this.lastY;
 
-          if (this.mode === 'drawCreate') {
+          if (this.mode === 'replayCutDrag') {
+            ReplayEngine.setHoverCutAtX(pt.x);
+          } else if (this.mode === 'drawCreate') {
             this.moveDrawingCreate(pt);
           } else if (this.mode === 'drawEdit') {
             this.moveDrawingEdit(pt);
@@ -5303,9 +6319,15 @@
           } else if (this.mode === 'crosshair') {
             this.updateCrosshairAt(pt.x, pt.y);
           } else if (this.mode === 'pan') {
-            AppState.rightBarIndex -= dx / AppState.barSpacing;
+            if (Math.abs(dx) > 0) {
+              AppState.isUserPanning = true;
+              AppState.manualScrollActive = true;
+              AppState.lockToLatest = false;
+            }
+            const effSpacing = CanvasEngine.getStepPx() / (AppState.layout.dpr || 1);
+            AppState.rightBarIndex -= dx / effSpacing;
             this.clampPan();
-            if (!AppState.autoScale) {
+            if (!AppState.autoScale && AppState.layout.plotHeight > 0) {
               const span = AppState.priceMax - AppState.priceMin;
               const shift = (dy / AppState.layout.plotHeight) * span;
               AppState.priceMin += shift;
@@ -5324,9 +6346,13 @@
             AppState.priceMax = center + halfSpan;
             CanvasEngine.requestRender();
           } else if (this.mode === 'timeScale') {
+            AppState.isUserZooming = true;
+            AppState.manualScrollActive = true;
+            AppState.lockToLatest = false;
             const scale = Math.exp(-(pt.x - this.startX) * 0.006);
-            AppState.barSpacing = Math.max(2, Math.min(48, this.startBarSpacing * scale));
+            AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(this.startBarSpacing * scale);
             this.clampPan();
+            UIController.updateJumpLatestVisibility();
             CanvasEngine.requestRender();
           }
 
@@ -5334,10 +6360,14 @@
           this.lastY = pt.y;
         },
 
-        beginTradeEdit(hit, pt) {
+        beginTradeEdit(hit) {
+          if (!hit || !hit.pos) return;
+          if (hit.field === 'entryPrice' && hit.pos.isEntryLocked !== false) return;
+          if (hit.field !== 'entryPrice' && hit.pos.isLocked !== false) return;
           const prev = AppState.trading.pendingEdit;
           if (prev && (prev.posId !== hit.pos.id || prev.field !== hit.field)) {
-            TradingEngine.commitPendingEdit(true);
+            const sameTrade = prev.posId === hit.pos.id && prev.field !== 'entryPrice' && hit.field !== 'entryPrice';
+            TradingEngine.commitPendingEdit(true, !sameTrade);
           }
           TradingEngine.beginPendingEdit(hit.pos, hit.field);
           this.mode = 'tradeEdit';
@@ -5345,47 +6375,61 @@
             pos: hit.pos,
             field: hit.field
           };
-          CanvasEngine.renderNow();
+          CanvasEngine.requestRender();
         },
 
         moveTradeEdit(pt) {
           if (!this.tradeEditSession) return;
           const { pos, field } = this.tradeEditSession;
+          if (field === 'entryPrice' && pos.isEntryLocked !== false) return;
+          if (field !== 'entryPrice' && pos.isLocked !== false) return;
           const clampedY = Math.max(0, Math.min(AppState.layout.plotHeight, pt.y));
-          let newPrice = CanvasEngine.yToPrice(clampedY);
-          const bar = AppState.candles[AppState.candles.length - 1];
-          const marketPrice = bar ? bar.close : pos.entryPrice;
-          const minTick = Math.pow(10, -AppState.pricePrecision);
-
-          if (pos.side === 'long') {
-            if (field === 'slPrice') newPrice = Math.min(marketPrice - minTick, newPrice);
-            else if (field === 'tpPrice') newPrice = Math.max(marketPrice + minTick, newPrice);
-          } else {
-            if (field === 'slPrice') newPrice = Math.max(marketPrice + minTick, newPrice);
-            else if (field === 'tpPrice') newPrice = Math.min(marketPrice - minTick, newPrice);
-          }
+          const rawPrice = CanvasEngine.yToPrice(clampedY);
+          const clampedPrice = TradingEngine.clampTradeLevel(pos, field, rawPrice);
 
           if (AppState.trading.pendingEdit && AppState.trading.pendingEdit.posId === pos.id && AppState.trading.pendingEdit.field === field) {
-            AppState.trading.pendingEdit.draftPrice = Number(newPrice.toFixed(AppState.pricePrecision));
+            AppState.trading.pendingEdit.draftPrice = clampedPrice;
           }
+          TradingEngine.syncUI();
           CanvasEngine.requestRender();
         },
 
         finishTradeEdit() {
           if (!this.tradeEditSession) return;
+          const { pos, field } = this.tradeEditSession;
+          if (pos && AppState.trading.pendingEdit && AppState.trading.pendingEdit.posId === pos.id && AppState.trading.pendingEdit.field === field) {
+            pos[field] = AppState.trading.pendingEdit.draftPrice;
+            if (field === 'entryPrice') {
+              pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
+            }
+          }
           this.tradeEditSession = null;
-          CanvasEngine.renderNow();
+          TradingEngine.syncUI();
+          CanvasEngine.requestRender();
         },
 
         onMouseUp() {
           if (this.mode === 'justPlaced') {
             this.mode = 'none';
             return;
+          } else if (this.mode === 'replayConfirmCutTap') {
+            const movedDist = Math.hypot(this.lastX - this.startX, this.lastY - this.startY);
+            if (movedDist < 12) {
+              ReplayEngine.confirmCut();
+            }
+            this.mode = 'none';
+            return;
+          } else if (this.mode === 'replayCutDrag') {
+            ReplayEngine.setHoverCutAtX(this.lastX);
+            CanvasEngine.requestRender();
+            PersistenceEngine.scheduleWorkspaceSave();
+            this.mode = 'none';
+            return;
           } else if (this.mode === 'confirmBadgeTap') {
             const movedDist = Math.hypot(this.lastX - this.startX, this.lastY - this.startY);
             if (movedDist < 12 && this.badgeTapAction) {
               if (this.badgeTapAction.engine === 'trading') {
-                if (this.badgeTapAction.action === 'confirm') TradingEngine.commitPendingEdit();
+                if (this.badgeTapAction.action === 'confirm') TradingEngine.commitPendingEdit(false, true);
                 else TradingEngine.revertPendingEdit();
               } else {
                 if (this.badgeTapAction.action === 'confirm') DrawingEngine.confirmSelected();
@@ -5415,39 +6459,99 @@
           } else if (this.mode === 'pan' || this.mode === 'priceScale' || this.mode === 'timeScale') {
             const movedDist = Math.hypot(this.lastX - this.startX, this.lastY - this.startY);
             if (movedDist < 6 && AppState.replay.active && AppState.replay.awaitingCut) {
-              ReplayEngine.setCutoffAtCanvasPoint(this.lastX, this.lastY);
+              const snappedIdx = ReplayEngine.setHoverCutAtX(this.lastX);
+              const now = Date.now();
+              if (now - this.lastCutTapTime < 340 && this.lastCutTapIdx === snappedIdx) {
+                this.lastCutTapTime = 0;
+                this.lastCutTapIdx = -1;
+                ReplayEngine.confirmCut();
+              } else {
+                this.lastCutTapTime = now;
+                this.lastCutTapIdx = snappedIdx;
+              }
               this.mode = 'none';
               return;
             }
             const { plotWidth, plotHeight } = AppState.layout;
             if (this.mode === 'pan' && movedDist < 5) {
-              if (AppState.trading.pendingEdit) {
-                TradingEngine.commitPendingEdit();
-              } else if (this.lastX <= plotWidth && this.lastY <= plotHeight) {
+              if (this.lastX <= plotWidth && this.lastY <= plotHeight) {
                 const hit = DrawingEngine.hitTest(this.lastX, this.lastY, false);
+                const lockedTradeHit = !hit ? TradingEngine.hitTestLockedTradeLine(this.lastX, this.lastY, 15) : null;
+                const lockedPos = (!hit && !lockedTradeHit) ? DrawingEngine.hitTestLockedPosition(this.lastX, this.lastY) : null;
                 if (hit) {
+                  this.lastPosTapTime = 0;
+                  this.lastPosTapId = null;
+                  this.lastTradeTapTime = 0;
+                  this.lastTradeTapKey = '';
                   DrawingEngine.selectDrawing(hit.drawing, hit.handle);
-                } else if (AppState.selectedDrawingId) {
-                  DrawingEngine.confirmSelected();
+                } else if (lockedTradeHit) {
+                  if (AppState.selectedDrawingId) {
+                    DrawingEngine.deselectDrawing();
+                  }
+                  this.lastPosTapTime = 0;
+                  this.lastPosTapId = null;
+                  const now = Date.now();
+                  const key = `${lockedTradeHit.pos.id}:${lockedTradeHit.field}`;
+                  if (now - this.lastTradeTapTime < 340 && this.lastTradeTapKey === key) {
+                    this.lastTradeTapTime = 0;
+                    this.lastTradeTapKey = '';
+                    TradingEngine.unlockPosition(lockedTradeHit.pos, lockedTradeHit.field);
+                  } else {
+                    this.lastTradeTapTime = now;
+                    this.lastTradeTapKey = key;
+                  }
+                } else if (lockedPos) {
+                  if (AppState.selectedDrawingId) {
+                    DrawingEngine.deselectDrawing();
+                  }
+                  this.lastTradeTapTime = 0;
+                  this.lastTradeTapKey = '';
+                  const now = Date.now();
+                  if (now - this.lastPosTapTime < 340 && this.lastPosTapId === lockedPos.id) {
+                    this.lastPosTapTime = 0;
+                    this.lastPosTapId = null;
+                    DrawingEngine.unlockPosition(lockedPos);
+                  } else {
+                    this.lastPosTapTime = now;
+                    this.lastPosTapId = lockedPos.id;
+                  }
+                } else {
+                  this.lastPosTapTime = 0;
+                  this.lastPosTapId = null;
+                  this.lastTradeTapTime = 0;
+                  this.lastTradeTapKey = '';
+                  if (AppState.selectedDrawingId) {
+                    DrawingEngine.deselectDrawing();
+                  }
                 }
               }
             } else {
+              this.lastPosTapTime = 0;
+              this.lastPosTapId = null;
+              this.lastTradeTapTime = 0;
+              this.lastTradeTapKey = '';
               PersistenceEngine.scheduleWorkspaceSave();
             }
           }
+          AppState.isUserPanning = false;
+          AppState.isUserZooming = false;
           this.mode = 'none';
         },
 
         onWheel(e) {
           if (!AppState.candles.length) return;
           e.preventDefault();
+          AppState.isUserZooming = true;
+          AppState.manualScrollActive = true;
+          AppState.lockToLatest = false;
           const pt = this.getCanvasCoords(e.clientX, e.clientY);
           const anchorBar = CanvasEngine.xToBarIndex(pt.x);
           const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
-          const nextSpacing = Math.max(2, Math.min(48, AppState.barSpacing * zoomFactor));
+          const nextSpacing = CanvasEngine.stepBarSpacing(AppState.barSpacing, zoomFactor);
           AppState.barSpacing = nextSpacing;
           AppState.rightBarIndex = anchorBar + (AppState.layout.plotWidth - pt.x) / nextSpacing;
           this.clampPan();
+          AppState.isUserZooming = false;
           UIController.updateJumpLatestVisibility();
           CanvasEngine.requestRender();
           PersistenceEngine.scheduleWorkspaceSave();
@@ -5457,6 +6561,7 @@
       /* ==================== MODULE 8: BAR REPLAY ENGINE (PHASE 3) ==================== */
       const ReplayEngine = {
         SPEEDS: [0.5, 1, 2, 5],
+        cutHitState: null,
 
         toggle() {
           if (!AppState.fullCandles.length) {
@@ -5491,7 +6596,7 @@
           UIController.syncDrawingUI();
           this.syncUI();
           CanvasEngine.requestRender();
-          UIController.showToast('Tap chart or price/time scale to set cut-off');
+          UIController.showToast('Drag red cut line or tap candle · tap ✓ Cut Here');
         },
 
         enterCutMode() {
@@ -5505,30 +6610,70 @@
           UIController.updateHUD(null);
           this.syncUI();
           CanvasEngine.requestRender();
-          UIController.showToast('Tap chart to move cut-off point');
+          UIController.showToast('Drag red cut line · tap ✓ Cut Here to slice');
         },
 
-        setCutoffAtCanvasPoint(x, y) {
-          const full = AppState.fullCandles;
-          if (!full.length) return;
-          const { plotWidth } = AppState.layout;
+        hitTestConfirmCut(x, y) {
+          const r = this.cutHitState && this.cutHitState.confirmRect;
+          if (!r) return false;
+          return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+        },
 
-          let idx;
-          if (x > plotWidth) {
-            idx = Math.round(AppState.rightBarIndex - 2);
-          } else {
-            idx = Math.round(CanvasEngine.xToBarIndex(x));
+        hitTestCutLineHandle(x, y) {
+          const st = this.cutHitState;
+          if (!st || !AppState.replay.active || !AppState.replay.awaitingCut) return false;
+          if (st.handleCircle) {
+            const c = st.handleCircle;
+            if (Math.hypot(x - c.x, y - c.y) <= c.r) return true;
           }
+          if (Number.isFinite(st.lineX) && x >= 0 && x <= AppState.layout.plotWidth) {
+            if (Math.abs(x - st.lineX) <= 20) return true;
+          }
+          return false;
+        },
+
+        setHoverCutAtX(x) {
+          const full = AppState.fullCandles;
+          if (!full.length) return 0;
+          const { plotWidth } = AppState.layout;
+          let idx = x > plotWidth
+            ? Math.round(AppState.rightBarIndex - 2)
+            : Math.round(CanvasEngine.xToBarIndex(x));
           idx = Math.max(0, Math.min(full.length - 1, idx));
+          if (idx !== AppState.replay.hoverCutIdx) {
+            AppState.replay.hoverCutIdx = idx;
+            this.updateCounterDisplay();
+            CanvasEngine.requestRender();
+          }
+          return idx;
+        },
+
+        confirmCut() {
+          const full = AppState.fullCandles;
+          if (!AppState.replay.active || !full.length) return;
+          const idx = Math.max(0, Math.min(full.length - 1, AppState.replay.hoverCutIdx));
 
           AppState.replay.cutoffTime = full[idx].time;
           AppState.replay.cutoffIdx = idx;
           AppState.replay.hoverCutIdx = idx;
           AppState.replay.awaitingCut = false;
+          this.cutHitState = null;
 
-          this.applySlice(true);
+          const visibleBars = Math.max(10, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
+          const leftBar = AppState.rightBarIndex - visibleBars;
+          const barsRight = AppState.rightBarIndex - idx;
+          const needsRecenter = idx < leftBar + 1 || barsRight < 1 || barsRight > visibleBars - 1;
+
+          this.applySlice(needsRecenter);
           PersistenceEngine.saveWorkspace();
           UIController.showToast(`Replay set at bar ${idx + 1} of ${full.length.toLocaleString()}`);
+        },
+
+        setCutoffAtCanvasPoint(x, y) {
+          const full = AppState.fullCandles;
+          if (!full.length) return;
+          this.setHoverCutAtX(x);
+          this.confirmCut();
         },
 
         findCutoffIndex(fullCandles, cutoffTime) {
@@ -5561,9 +6706,12 @@
             AppState.candles = full.slice(0, idx + 1);
 
             if (recenter) {
-              const visibleBars = Math.max(10, AppState.layout.plotWidth / AppState.barSpacing);
+              const visibleBars = Math.max(10, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
               AppState.rightBarIndex = idx + Math.max(4, Math.round(visibleBars * 0.22));
               GestureEngine.clampPan();
+              if (AppState.autoScale) {
+                CanvasEngine.fitVisiblePriceRange();
+              }
             }
           }
 
@@ -5587,6 +6735,64 @@
           CanvasEngine.requestRender();
         },
 
+        stepBackward() {
+          const full = AppState.fullCandles;
+          const rpl = AppState.replay;
+          if (!rpl.active || !full.length) return;
+          this.pause();
+
+          if (rpl.awaitingCut) {
+            const target = Math.max(0, rpl.hoverCutIdx - 1);
+            rpl.hoverCutIdx = target;
+            rpl.cutoffIdx = target;
+            rpl.cutoffTime = full[target].time;
+            rpl.awaitingCut = false;
+            this.cutHitState = null;
+            this.applySlice(false);
+            PersistenceEngine.saveWorkspace();
+            return;
+          }
+
+          if (rpl.cutoffIdx <= 0) {
+            UIController.showToast('At first candle');
+            return;
+          }
+
+          TradingEngine.commitPendingEdit(true, true);
+
+          const visibleBars = Math.max(8, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
+          rpl.cutoffIdx -= 1;
+          rpl.cutoffTime = full[rpl.cutoffIdx].time;
+          rpl.hoverCutIdx = rpl.cutoffIdx;
+          AppState.candles = full.slice(0, rpl.cutoffIdx + 1);
+
+          if (!AppState.isUserPanning && !AppState.isUserZooming) {
+            if (rpl.cutoffIdx < AppState.rightBarIndex - visibleBars + 1) {
+              AppState.rightBarIndex -= 1;
+            }
+            GestureEngine.clampPan();
+          }
+
+          if (AppState.selectedDrawingId) {
+            const sel = DrawingEngine.getSelectedDrawing();
+            if (!sel || !DrawingEngine.isVisibleInReplay(sel)) {
+              AppState.selectedDrawingId = null;
+            }
+          }
+          if (AppState.crosshair.active && AppState.crosshair.barIndex >= AppState.candles.length) {
+            GestureEngine.dismissCrosshair();
+          }
+
+          TradingEngine.syncUI();
+          document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
+          UIController.updateJumpLatestVisibility();
+          UIController.updateHUD(null);
+          UIController.syncDrawingUI();
+          this.updateCounterDisplay();
+          CanvasEngine.requestRender();
+          PersistenceEngine.saveWorkspace();
+        },
+
         stepForward() {
           const full = AppState.fullCandles;
           const rpl = AppState.replay;
@@ -5596,6 +6802,7 @@
             rpl.cutoffIdx = Math.max(0, Math.min(full.length - 1, rpl.hoverCutIdx));
             rpl.cutoffTime = full[rpl.cutoffIdx].time;
             rpl.awaitingCut = false;
+            this.cutHitState = null;
             this.syncUI();
           }
 
@@ -5605,18 +6812,28 @@
             return;
           }
 
+          const prevIdx = rpl.cutoffIdx;
+          const visibleBars = Math.max(8, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
+          const prevWasInView = prevIdx <= AppState.rightBarIndex + 0.5 && prevIdx >= (AppState.rightBarIndex - visibleBars);
+
           rpl.cutoffIdx += 1;
           rpl.cutoffTime = full[rpl.cutoffIdx].time;
+          rpl.hoverCutIdx = rpl.cutoffIdx;
           AppState.candles = full.slice(0, rpl.cutoffIdx + 1);
 
-          // Follow newly revealed candle cleanly when near right edge
-          if (rpl.cutoffIdx > AppState.rightBarIndex - 2) {
+          // Follow newly revealed candle cleanly only if user is not actively panning/zooming and was tracking the cut-off edge
+          if (!AppState.isUserPanning && !AppState.isUserZooming && prevWasInView && rpl.cutoffIdx > AppState.rightBarIndex - 1.5) {
             AppState.rightBarIndex += 1;
             GestureEngine.clampPan();
           }
 
+          const revealedBar = full[rpl.cutoffIdx];
+          if (AppState.autoScale && revealedBar && (revealedBar.high > AppState.priceMax || revealedBar.low < AppState.priceMin)) {
+            CanvasEngine.fitVisiblePriceRange();
+          }
+
           // Phase 4: Evaluate SL/TP triggers & live wick/close PnL on the revealed bar
-          TradingEngine.onBarRevealed(full[rpl.cutoffIdx]);
+          TradingEngine.onBarRevealed(revealedBar);
 
           document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
           UIController.updateJumpLatestVisibility();
@@ -5649,7 +6866,12 @@
             rpl.cutoffIdx = Math.max(0, Math.min(full.length - 1, rpl.hoverCutIdx));
             rpl.cutoffTime = full[rpl.cutoffIdx].time;
             rpl.awaitingCut = false;
-            this.applySlice(true);
+            this.cutHitState = null;
+            const visibleBars = Math.max(10, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
+            const leftBar = AppState.rightBarIndex - visibleBars;
+            const barsRight = AppState.rightBarIndex - rpl.cutoffIdx;
+            const needsRecenter = rpl.cutoffIdx < leftBar + 1 || barsRight < 2 || barsRight > visibleBars - 1;
+            this.applySlice(needsRecenter);
           }
 
           if (rpl.playing) {
@@ -5705,6 +6927,7 @@
 
         exit() {
           this.stopTimer();
+          this.cutHitState = null;
           AppState.replay.active = false;
           AppState.replay.awaitingCut = false;
           AppState.replay.playing = false;
@@ -5753,13 +6976,19 @@
                 <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
               </svg>
             </button>
-            ${rpl.awaitingCut ? `<span class="tv-rpl-hint">Tap bar to slice</span>` : ''}
+            ${rpl.awaitingCut ? `<button class="tv-rpl-btn confirm-cut" id="rplConfirmCutBtn" title="Confirm Cut Point">✓ Cut Here</button>` : ''}
             <div class="tv-rpl-divider"></div>
             <button class="tv-rpl-btn ${rpl.playing ? 'primary' : ''}" id="rplPlayBtn" title="${rpl.playing ? 'Pause' : 'Play'}">
               ${rpl.playing
                 ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`
                 : `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`
               }
+            </button>
+            <button class="tv-rpl-btn" id="rplStepBackBtn" title="Step Backward 1 Candle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="5" x2="5" y2="19"></line>
+                <polygon points="19 4 9 12 19 20 19 4" fill="currentColor"></polygon>
+              </svg>
             </button>
             <button class="tv-rpl-btn" id="rplStepBtn" title="Step Forward 1 Candle">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -5779,7 +7008,12 @@
           `;
 
           document.getElementById('rplCutBtn').addEventListener('click', () => this.enterCutMode());
+          const confirmCutBtn = document.getElementById('rplConfirmCutBtn');
+          if (confirmCutBtn) {
+            confirmCutBtn.addEventListener('click', () => this.confirmCut());
+          }
           document.getElementById('rplPlayBtn').addEventListener('click', () => this.togglePlay());
+          document.getElementById('rplStepBackBtn').addEventListener('click', () => this.stepBackward());
           document.getElementById('rplStepBtn').addEventListener('click', () => {
             this.pause();
             this.stepForward();
@@ -5795,6 +7029,7 @@
         LEGACY_KEY: 'chartreplay_paper_trading_v1',
         closeBtnHits: [],
         confirmHitRects: null,
+        unlockSnapshots: {},
 
         init() {
           this.loadState();
@@ -5813,7 +7048,11 @@
             AppState.trading.leverage = parsed.leverage;
           }
           if (Array.isArray(parsed.openPositions)) {
-            AppState.trading.openPositions = parsed.openPositions;
+            AppState.trading.openPositions = parsed.openPositions.map(p => ({
+              ...p,
+              isLocked: true,      // Always boot active trade SL/TP lines in strict locked state
+              isEntryLocked: true  // Always boot active trade Entry line in strict locked state
+            }));
           }
           if (Array.isArray(parsed.history)) {
             AppState.trading.history = parsed.history;
@@ -5827,6 +7066,9 @@
           if (parsed.ticket && typeof parsed.ticket === 'object') {
             Object.assign(AppState.trading.ticket, parsed.ticket);
           }
+          AppState.trading.pendingEdit = null;
+          this.confirmHitRects = null;
+          this.unlockSnapshots = {};
         },
 
         loadState() {
@@ -5882,14 +7124,64 @@
         },
 
         calcPnL(pos, targetPrice) {
+          const effEntry = this.getEffectiveLevel(pos, 'entryPrice');
           const dir = pos.side === 'long' ? 1 : -1;
-          return (targetPrice - pos.entryPrice) * dir * pos.size * (pos.contractSize || 1);
+          return (targetPrice - effEntry) * dir * pos.size * (pos.contractSize || 1);
+        },
+
+        clampTradeLevel(pos, field, rawPrice) {
+          const prec = Math.max(0, Math.min(8, Number.isFinite(AppState.pricePrecision) ? AppState.pricePrecision : 2));
+          const minTick = Math.pow(10, -prec);
+          let p = rawPrice;
+
+          if (field === 'entryPrice') {
+            const effSl = this.getEffectiveLevel(pos, 'slPrice');
+            const effTp = this.getEffectiveLevel(pos, 'tpPrice');
+            const hasSl = effSl !== null && Number.isFinite(effSl);
+            const hasTp = effTp !== null && Number.isFinite(effTp);
+
+            let lowBound = -Infinity;
+            let highBound = Infinity;
+            if (pos.side === 'long') {
+              if (hasSl) lowBound = effSl + minTick;
+              if (hasTp) highBound = effTp - minTick;
+            } else {
+              if (hasTp) lowBound = effTp + minTick;
+              if (hasSl) highBound = effSl - minTick;
+            }
+
+            if (lowBound > highBound && Number.isFinite(lowBound) && Number.isFinite(highBound)) {
+              p = (lowBound + highBound) * 0.5;
+            } else {
+              p = Math.max(lowBound, Math.min(highBound, p));
+            }
+            let rounded = Number(p.toFixed(prec));
+            if (Number.isFinite(lowBound) && rounded < lowBound) {
+              rounded = Number(lowBound.toFixed(prec));
+            }
+            if (Number.isFinite(highBound) && rounded > highBound) {
+              rounded = Number(highBound.toFixed(prec));
+            }
+            return rounded;
+          }
+
+          const bar = AppState.candles[AppState.candles.length - 1];
+          const marketPrice = bar ? bar.close : this.getEffectiveLevel(pos, 'entryPrice');
+          if (pos.side === 'long') {
+            if (field === 'slPrice') p = Math.min(marketPrice - minTick, p);
+            else if (field === 'tpPrice') p = Math.max(marketPrice + minTick, p);
+          } else {
+            if (field === 'slPrice') p = Math.max(marketPrice + minTick, p);
+            else if (field === 'tpPrice') p = Math.min(marketPrice - minTick, p);
+          }
+          return Number(p.toFixed(prec));
         },
 
         getPositionStats(pos, bar) {
+          const effEntry = this.getEffectiveLevel(pos, 'entryPrice');
           if (!bar || pos.symbol !== AppState.symbol) {
             const pnl = pos.lastMarkPnL || 0;
-            return { floatingPnL: pnl, wickLowPnL: pnl, wickHighPnL: pnl, currentPrice: pos.entryPrice };
+            return { floatingPnL: pnl, wickLowPnL: pnl, wickHighPnL: pnl, currentPrice: effEntry };
           }
           const floatingPnL = this.calcPnL(pos, bar.close);
           const pnlAtLow = this.calcPnL(pos, bar.low);
@@ -6046,6 +7338,7 @@
           const pos = {
             id: 'pos_' + (AppState.trading.nextPosSeq++),
             symbol: AppState.symbol,
+            timeframe: AppState.activeTf,
             side,
             size,
             contractSize,
@@ -6053,6 +7346,9 @@
             entryTime: bar.time,
             slPrice,
             tpPrice,
+            isLocked: true,      // Strictly auto-locked SL/TP upon trade execution
+            isEntryLocked: true, // Strictly auto-locked Entry Price upon trade execution
+            balanceBefore: Number(AppState.trading.balance.toFixed(2)),
             marginUsed: marginRequired,
             lastMarkPnL: 0
           };
@@ -6062,24 +7358,32 @@
           this.syncUI();
           CanvasEngine.renderNow();
           UIController.closeDrawer();
-          UIController.showToast(`${side === 'long' ? 'Bought' : 'Sold'} ${size} ${AppState.symbol} · SL/TP attached (drag & tap ✔)`);
+          UIController.showToast(`${side === 'long' ? 'Bought' : 'Sold'} ${size} ${AppState.symbol} · Entry/SL/TP locked (double-tap line to edit)`);
           return true;
         },
 
         closePosition(posId, reason = 'Manual', overrideExitPrice = null, overrideExitTime = null) {
-          if (AppState.trading.pendingEdit && AppState.trading.pendingEdit.posId === posId) {
-            AppState.trading.pendingEdit = null;
-            this.confirmHitRects = null;
-          }
           const idx = AppState.trading.openPositions.findIndex(p => p.id === posId);
           if (idx === -1) return null;
 
           const pos = AppState.trading.openPositions[idx];
+          const pending = AppState.trading.pendingEdit;
+          if (pending && pending.posId === posId) {
+            pos[pending.field] = pending.draftPrice;
+            if (pending.field === 'entryPrice') {
+              pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
+            }
+            AppState.trading.pendingEdit = null;
+            this.confirmHitRects = null;
+          }
+          delete this.unlockSnapshots[posId];
+
           const candles = AppState.candles;
           const activeBar = candles.length ? candles[candles.length - 1] : null;
           const exitPrice = overrideExitPrice !== null ? overrideExitPrice : (activeBar ? activeBar.close : pos.entryPrice);
           const exitTime = overrideExitTime !== null ? overrideExitTime : (activeBar ? activeBar.time : pos.entryTime);
           const pnl = this.calcPnL(pos, exitPrice);
+          const balanceBefore = Number(AppState.trading.balance.toFixed(2));
 
           AppState.trading.openPositions.splice(idx, 1);
           AppState.trading.balance = Number((AppState.trading.balance + pnl).toFixed(2));
@@ -6087,6 +7391,7 @@
           const record = {
             id: pos.id,
             symbol: pos.symbol,
+            timeframe: pos.timeframe || AppState.activeTf,
             side: pos.side,
             size: pos.size,
             contractSize: pos.contractSize,
@@ -6096,6 +7401,8 @@
             exitTime,
             slPrice: pos.slPrice,
             tpPrice: pos.tpPrice,
+            balanceBefore,
+            balanceAfter: AppState.trading.balance,
             pnl: Number(pnl.toFixed(2)),
             reason
           };
@@ -6120,7 +7427,7 @@
         },
 
         onBarRevealed(bar) {
-          this.commitPendingEdit(true);
+          this.commitPendingEdit(true, true);
           if (!bar || !AppState.trading.openPositions.length) {
             this.syncUI();
             return;
@@ -6168,10 +7475,93 @@
           return pos[field];
         },
 
+        unlockPosition(pos, field = 'slPrice') {
+          if (!pos) return false;
+          // Lock any previously unlocked trade or opposite lock mode cleanly first so only 1 confirm badge is active
+          for (const other of AppState.trading.openPositions) {
+            if (other.id !== pos.id && (other.isLocked === false || other.isEntryLocked === false)) {
+              this.lockPosition(other.id, true);
+            }
+          }
+          if (field === 'entryPrice' && pos.isLocked === false) {
+            this.commitPendingEdit(true, false);
+            pos.isLocked = true;
+          } else if (field !== 'entryPrice' && pos.isEntryLocked === false) {
+            this.commitPendingEdit(true, false);
+            pos.isEntryLocked = true;
+          }
+
+          if (!this.unlockSnapshots[pos.id]) {
+            this.unlockSnapshots[pos.id] = { slPrice: pos.slPrice, tpPrice: pos.tpPrice, entryPrice: pos.entryPrice };
+          } else {
+            this.unlockSnapshots[pos.id][field] = pos[field];
+          }
+
+          if (field === 'entryPrice') {
+            pos.isEntryLocked = false;
+            this.beginPendingEdit(pos, 'entryPrice');
+            this.saveState();
+            CanvasEngine.requestRender();
+            UIController.showToast('Entry line unlocked · drag & tap ✓ to lock');
+            return true;
+          }
+
+          pos.isLocked = false;
+          const targetField = (field === 'tpPrice' && pos.tpPrice !== null)
+            ? 'tpPrice'
+            : (pos.slPrice !== null ? 'slPrice' : 'tpPrice');
+          if (targetField) {
+            this.beginPendingEdit(pos, targetField);
+          }
+          this.saveState();
+          CanvasEngine.requestRender();
+          UIController.showToast('SL/TP unlocked · drag line & tap ✓ to lock');
+          return true;
+        },
+
+        lockPosition(posId, silent = false) {
+          const pending = AppState.trading.pendingEdit;
+          const pos = AppState.trading.openPositions.find(p => p.id === posId);
+          if (pending && pending.posId === posId) {
+            if (pos) {
+              pos[pending.field] = pending.draftPrice;
+              if (pending.field === 'entryPrice') {
+                pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
+              }
+            }
+            AppState.trading.pendingEdit = null;
+            this.confirmHitRects = null;
+          }
+          if (pos) {
+            pos.isLocked = true;
+            pos.isEntryLocked = true;
+          }
+          delete this.unlockSnapshots[posId];
+          this.saveState();
+          this.syncUI();
+          if (UIController.currentDrawer === 'trading') {
+            UIController.renderTradingDrawer();
+          }
+          CanvasEngine.requestRender();
+          if (!silent) {
+            UIController.showToast('Trade lines locked');
+          }
+        },
+
         beginPendingEdit(pos, field) {
           const existing = AppState.trading.pendingEdit;
           if (existing && existing.posId === pos.id && existing.field === field) {
             return;
+          }
+          if (existing && existing.posId === pos.id) {
+            // Apply active field draft before switching handle on same unlocked trade
+            pos[existing.field] = existing.draftPrice;
+            if (existing.field === 'entryPrice') {
+              pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
+            }
+          }
+          if (!this.unlockSnapshots[pos.id]) {
+            this.unlockSnapshots[pos.id] = { slPrice: pos.slPrice, tpPrice: pos.tpPrice, entryPrice: pos.entryPrice };
           }
           AppState.trading.pendingEdit = {
             posId: pos.id,
@@ -6181,34 +7571,91 @@
           };
         },
 
-        commitPendingEdit(silent = false) {
+        commitPendingEdit(silent = false, shouldLock = true) {
           const pending = AppState.trading.pendingEdit;
-          if (!pending) return false;
+          if (!pending) {
+            if (shouldLock) {
+              const unlocked = AppState.trading.openPositions.find(p => p.isLocked === false || p.isEntryLocked === false);
+              if (unlocked) {
+                this.lockPosition(unlocked.id, silent);
+                return true;
+              }
+            }
+            return false;
+          }
           const pos = AppState.trading.openPositions.find(p => p.id === pending.posId);
-          AppState.trading.pendingEdit = null;
-          this.confirmHitRects = null;
           if (pos) {
             pos[pending.field] = pending.draftPrice;
-            this.saveState();
-            this.syncUI();
-            if (UIController.currentDrawer === 'trading') {
-              UIController.renderTradingDrawer();
+            if (pending.field === 'entryPrice') {
+              pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
             }
-            if (!silent) {
-              const label = pending.field === 'slPrice' ? 'SL' : 'TP';
-              UIController.showToast(`${label} locked at ${CanvasEngine.formatPrice(pending.draftPrice)}`);
+            if (shouldLock) {
+              if (pending.field === 'entryPrice') {
+                pos.isEntryLocked = true;
+              } else {
+                pos.isLocked = true;
+              }
+              if (pos.isLocked !== false && pos.isEntryLocked !== false) {
+                delete this.unlockSnapshots[pos.id];
+              }
             }
           }
-          CanvasEngine.renderNow();
+          if (shouldLock) {
+            AppState.trading.pendingEdit = null;
+            this.confirmHitRects = null;
+          }
+          this.saveState();
+          this.syncUI();
+          if (UIController.currentDrawer === 'trading') {
+            UIController.renderTradingDrawer();
+          }
+          if (!silent && pos) {
+            const label = pending.field === 'entryPrice' ? 'Entry' : (pending.field === 'slPrice' ? 'SL' : 'TP');
+            UIController.showToast(
+              shouldLock
+                ? `${label} locked at ${CanvasEngine.formatPrice(pending.draftPrice)}`
+                : `${label} updated to ${CanvasEngine.formatPrice(pending.draftPrice)}`
+            );
+          }
+          CanvasEngine.requestRender();
           return true;
         },
 
         revertPendingEdit() {
-          if (!AppState.trading.pendingEdit) return;
+          const pending = AppState.trading.pendingEdit;
+          const unlocked = pending
+            ? AppState.trading.openPositions.find(p => p.id === pending.posId)
+            : AppState.trading.openPositions.find(p => p.isLocked === false || p.isEntryLocked === false);
+          if (!pending && !unlocked) return;
+
+          if (unlocked) {
+            const snap = this.unlockSnapshots[unlocked.id];
+            if (pending && pending.field === 'entryPrice') {
+              unlocked.entryPrice = snap ? snap.entryPrice : pending.originalPrice;
+              unlocked.marginUsed = (unlocked.size * (unlocked.contractSize || 1) * unlocked.entryPrice) / AppState.trading.leverage;
+              unlocked.isEntryLocked = true;
+            } else if (snap) {
+              unlocked.slPrice = snap.slPrice;
+              unlocked.tpPrice = snap.tpPrice;
+              unlocked.entryPrice = snap.entryPrice;
+              unlocked.marginUsed = (unlocked.size * (unlocked.contractSize || 1) * unlocked.entryPrice) / AppState.trading.leverage;
+              unlocked.isLocked = true;
+              unlocked.isEntryLocked = true;
+            } else if (pending) {
+              unlocked[pending.field] = pending.originalPrice;
+              unlocked.isLocked = true;
+              unlocked.isEntryLocked = true;
+            }
+            if (unlocked.isLocked !== false && unlocked.isEntryLocked !== false) {
+              delete this.unlockSnapshots[unlocked.id];
+            }
+          }
           AppState.trading.pendingEdit = null;
           this.confirmHitRects = null;
-          CanvasEngine.renderNow();
-          UIController.showToast('Adjustment cancelled');
+          this.saveState();
+          this.syncUI();
+          CanvasEngine.requestRender();
+          UIController.showToast('Changes discarded & locked');
         },
 
         hitTestConfirmBadge(x, y) {
@@ -6234,23 +7681,87 @@
           return null;
         },
 
-        hitTestTradeLine(x, y) {
+        hitTestTradeLine(x, y, options = {}) {
+          const includeLocked = options.includeLocked === true;
+          const tol = Number.isFinite(options.tolerance) ? options.tolerance : 15;
           const openList = this.getSymbolOpenPositions();
-          const tol = 18;
+          const onCloseBtn = !!this.hitTestCloseBtn(x, y);
+          let bestHit = null;
+          let bestDist = tol + 0.0001;
+
           for (let i = openList.length - 1; i >= 0; i--) {
             const pos = openList[i];
-            const effSl = this.getEffectiveLevel(pos, 'slPrice');
-            const effTp = this.getEffectiveLevel(pos, 'tpPrice');
-            if (effSl !== null && Number.isFinite(effSl)) {
-              const ySl = CanvasEngine.priceToY(effSl);
-              if (Math.abs(y - ySl) <= tol) return { pos, field: 'slPrice' };
+            if (!onCloseBtn && (includeLocked || pos.isEntryLocked === false)) {
+              const effEntry = this.getEffectiveLevel(pos, 'entryPrice');
+              if (effEntry !== null && Number.isFinite(effEntry)) {
+                const dist = Math.abs(y - CanvasEngine.priceToY(effEntry));
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  bestHit = { pos, field: 'entryPrice' };
+                }
+              }
             }
-            if (effTp !== null && Number.isFinite(effTp)) {
-              const yTp = CanvasEngine.priceToY(effTp);
-              if (Math.abs(y - yTp) <= tol) return { pos, field: 'tpPrice' };
+            if (includeLocked || pos.isLocked === false) {
+              const effSl = this.getEffectiveLevel(pos, 'slPrice');
+              const effTp = this.getEffectiveLevel(pos, 'tpPrice');
+              if (effSl !== null && Number.isFinite(effSl)) {
+                const dist = Math.abs(y - CanvasEngine.priceToY(effSl));
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  bestHit = { pos, field: 'slPrice' };
+                }
+              }
+              if (effTp !== null && Number.isFinite(effTp)) {
+                const dist = Math.abs(y - CanvasEngine.priceToY(effTp));
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  bestHit = { pos, field: 'tpPrice' };
+                }
+              }
             }
           }
-          return null;
+          return bestHit;
+        },
+
+        hitTestLockedTradeLine(x, y, tolerance = 15) {
+          const tol = Number.isFinite(tolerance) ? tolerance : 15;
+          const openList = this.getSymbolOpenPositions();
+          const onCloseBtn = !!this.hitTestCloseBtn(x, y);
+          let bestHit = null;
+          let bestDist = tol + 0.0001;
+
+          for (let i = openList.length - 1; i >= 0; i--) {
+            const pos = openList[i];
+            if (!onCloseBtn && pos.isEntryLocked !== false) {
+              const effEntry = this.getEffectiveLevel(pos, 'entryPrice');
+              if (effEntry !== null && Number.isFinite(effEntry)) {
+                const dist = Math.abs(y - CanvasEngine.priceToY(effEntry));
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  bestHit = { pos, field: 'entryPrice' };
+                }
+              }
+            }
+            if (pos.isLocked !== false) {
+              const effSl = this.getEffectiveLevel(pos, 'slPrice');
+              const effTp = this.getEffectiveLevel(pos, 'tpPrice');
+              if (effSl !== null && Number.isFinite(effSl)) {
+                const dist = Math.abs(y - CanvasEngine.priceToY(effSl));
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  bestHit = { pos, field: 'slPrice' };
+                }
+              }
+              if (effTp !== null && Number.isFinite(effTp)) {
+                const dist = Math.abs(y - CanvasEngine.priceToY(effTp));
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  bestHit = { pos, field: 'tpPrice' };
+                }
+              }
+            }
+          }
+          return bestHit;
         },
 
         attachDefaultSlTp(posId) {
@@ -6269,13 +7780,14 @@
           if (pos.tpPrice === null) {
             pos.tpPrice = Number((pos.side === 'long' ? refPrice + tpDist : refPrice - tpDist).toFixed(AppState.pricePrecision));
           }
+          pos.isLocked = true;
           this.saveState();
           this.syncUI();
           if (UIController.currentDrawer === 'trading') {
             UIController.renderTradingDrawer();
           }
           CanvasEngine.requestRender();
-          UIController.showToast('SL & TP lines attached — drag on chart to adjust');
+          UIController.showToast('SL & TP attached (locked · double-tap line to edit)');
         },
 
         setCustomInitialBalance(rawValue) {
@@ -6309,6 +7821,7 @@
             AppState.trading.pendingEdit = null;
             this.confirmHitRects = null;
           }
+          this.unlockSnapshots = {};
           AppState.trading.balance = AppState.trading.initialBalance;
           AppState.trading.openPositions = [];
           AppState.trading.history = [];
@@ -6353,6 +7866,221 @@
           const winRate = total > 0 ? (wins / total) * 100 : 0;
           const profitFactor = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? Infinity : 0);
           return { netPnl, wins, losses, total, winRate, profitFactor };
+        },
+
+        getUtcSessionTag(timeSec) {
+          const ts = Number(timeSec);
+          if (!Number.isFinite(ts)) return 'LONDON';
+          const h = new Date(ts * 1000).getUTCHours();
+          if (h < 7) return 'ASIAN';
+          if (h < 12) return 'LONDON';
+          if (h < 16) return 'NY_OVERLAP';
+          if (h < 21) return 'NEW_YORK';
+          return 'LATE_NY';
+        },
+
+        normalizeExitReason(reason) {
+          const raw = String(reason || '').trim().toUpperCase();
+          if (raw === 'TP HIT' || raw === 'TP_HIT') return 'TP_HIT';
+          if (raw === 'SL HIT' || raw === 'SL_HIT') return 'SL_HIT';
+          if (raw.includes('PARTIAL')) return 'PARTIAL_CLOSE';
+          return 'MANUAL_CLOSE';
+        },
+
+        escapeCsvCell(val) {
+          if (val === null || val === undefined) return '';
+          const s = String(val);
+          if (s === 'NaN' || s === 'undefined' || s === 'null') return '';
+          if (/[",\n\r]/.test(s)) {
+            return '"' + s.replace(/"/g, '""') + '"';
+          }
+          return s;
+        },
+
+        buildQuantitativeExportData() {
+          const headers = [
+            'trade_id',
+            'symbol',
+            'timeframe',
+            'direction',
+            'entry_timestamp_utc',
+            'exit_timestamp_utc',
+            'holding_duration_minutes',
+            'session_tag',
+            'account_balance_before',
+            'entry_price',
+            'stop_loss_price',
+            'take_profit_price',
+            'exit_price',
+            'position_size_lots',
+            'risk_amount_usd',
+            'risk_percent_of_balance',
+            'planned_rr_ratio',
+            'realized_pnl_usd',
+            'realized_pnl_percent',
+            'realized_r_multiple',
+            'account_balance_after',
+            'peak_balance_to_date',
+            'drawdown_from_peak_usd',
+            'drawdown_from_peak_percent',
+            'trade_outcome',
+            'exit_reason'
+          ];
+
+          // Chronological order (oldest -> newest closed trade)
+          const chrono = [...AppState.trading.history].reverse();
+          const totalHistPnl = chrono.reduce((sum, tr) => sum + (Number(tr.pnl) || 0), 0);
+          let runningBalance = chrono.length
+            ? Number(Math.max(0.01, AppState.trading.balance - totalHistPnl).toFixed(2))
+            : Number((AppState.trading.balance || AppState.trading.initialBalance || 10000).toFixed(2));
+          let peakBalance = Math.max(runningBalance, Number(AppState.trading.initialBalance) || runningBalance);
+
+          const pricePrec = Math.max(2, Math.min(6, Number.isFinite(AppState.pricePrecision) ? AppState.pricePrecision : 2));
+          const rows = [headers.join(',')];
+
+          let wins = 0;
+          let losses = 0;
+          let grossWin = 0;
+          let grossLoss = 0;
+          let sumR = 0;
+          let countR = 0;
+          let maxDrawdownPct = 0;
+          let minTime = Infinity;
+          let maxTime = -Infinity;
+
+          for (let i = 0; i < chrono.length; i++) {
+            const tr = chrono[i] || {};
+            const tradeId = tr.id || `pos_${i + 1}`;
+            const symbol = tr.symbol || AppState.symbol || 'UNKNOWN';
+            const timeframe = tr.timeframe || AppState.activeTf || '1m';
+            const direction = tr.side === 'short' ? 'SHORT' : 'LONG';
+
+            const entrySec = Number.isFinite(Number(tr.entryTime)) ? Number(tr.entryTime) : 0;
+            const exitSec = Number.isFinite(Number(tr.exitTime)) ? Number(tr.exitTime) : entrySec;
+            minTime = Math.min(minTime, entrySec, exitSec);
+            maxTime = Math.max(maxTime, entrySec, exitSec);
+
+            const entryIso = new Date(entrySec * 1000).toISOString();
+            const exitIso = new Date(exitSec * 1000).toISOString();
+            const durationMin = Math.max(0, (exitSec - entrySec) / 60);
+            const sessionTag = this.getUtcSessionTag(entrySec);
+
+            const balanceBefore = runningBalance;
+            const entryPrice = Number.isFinite(Number(tr.entryPrice)) ? Number(tr.entryPrice) : 0;
+            const exitPrice = Number.isFinite(Number(tr.exitPrice)) ? Number(tr.exitPrice) : entryPrice;
+            const hasSl = tr.slPrice !== null && tr.slPrice !== undefined && Number.isFinite(Number(tr.slPrice));
+            const hasTp = tr.tpPrice !== null && tr.tpPrice !== undefined && Number.isFinite(Number(tr.tpPrice));
+            const slPrice = hasSl ? Number(tr.slPrice) : null;
+            const tpPrice = hasTp ? Number(tr.tpPrice) : null;
+
+            const sizeLots = Number.isFinite(Number(tr.size)) ? Number(tr.size) : 0;
+            const contractSize = Number.isFinite(Number(tr.contractSize)) && Number(tr.contractSize) > 0
+              ? Number(tr.contractSize)
+              : this.resolveContractSize(entryPrice, symbol);
+
+            const slDist = slPrice !== null ? Math.abs(entryPrice - slPrice) : 0;
+            const tpDist = tpPrice !== null ? Math.abs(tpPrice - entryPrice) : 0;
+            const riskAmountUsd = slDist > 0 ? (slDist * sizeLots * contractSize) : 0;
+            const riskPct = balanceBefore > 0 ? (riskAmountUsd / balanceBefore) * 100 : 0;
+            const plannedRr = (slDist > 0 && tpDist > 0) ? (tpDist / slDist) : 0;
+
+            const pnlUsd = Number.isFinite(Number(tr.pnl)) ? Number(tr.pnl) : 0;
+            const pnlPct = balanceBefore > 0 ? (pnlUsd / balanceBefore) * 100 : 0;
+            const realizedR = riskAmountUsd > 0 ? (pnlUsd / riskAmountUsd) : 0;
+
+            const balanceAfter = Number((balanceBefore + pnlUsd).toFixed(2));
+            runningBalance = balanceAfter;
+            if (balanceAfter > peakBalance) {
+              peakBalance = balanceAfter;
+            }
+            const ddUsd = Math.max(0, peakBalance - balanceAfter);
+            const ddPct = peakBalance > 0 ? (ddUsd / peakBalance) * 100 : 0;
+            if (ddPct > maxDrawdownPct) maxDrawdownPct = ddPct;
+
+            const outcome = pnlUsd > 0 ? 'WIN' : (pnlUsd < 0 ? 'LOSS' : 'BREAKEVEN');
+            const exitReason = this.normalizeExitReason(tr.reason);
+
+            if (pnlUsd > 0) {
+              wins++;
+              grossWin += pnlUsd;
+            } else if (pnlUsd < 0) {
+              losses++;
+              grossLoss += Math.abs(pnlUsd);
+            }
+            if (riskAmountUsd > 0) {
+              sumR += realizedR;
+              countR++;
+            }
+
+            const cells = [
+              tradeId,
+              symbol,
+              timeframe,
+              direction,
+              entryIso,
+              exitIso,
+              durationMin.toFixed(2),
+              sessionTag,
+              balanceBefore.toFixed(2),
+              entryPrice.toFixed(pricePrec),
+              slPrice !== null ? slPrice.toFixed(pricePrec) : '',
+              tpPrice !== null ? tpPrice.toFixed(pricePrec) : '',
+              exitPrice.toFixed(pricePrec),
+              Number(sizeLots.toFixed(4)).toString(),
+              riskAmountUsd.toFixed(2),
+              riskPct.toFixed(4),
+              plannedRr.toFixed(4),
+              pnlUsd.toFixed(2),
+              pnlPct.toFixed(4),
+              realizedR.toFixed(4),
+              balanceAfter.toFixed(2),
+              peakBalance.toFixed(2),
+              ddUsd.toFixed(2),
+              ddPct.toFixed(4),
+              outcome,
+              exitReason
+            ];
+
+            rows.push(cells.map(c => this.escapeCsvCell(c)).join(','));
+          }
+
+          const total = chrono.length;
+          const winRate = total > 0 ? (wins / total) * 100 : 0;
+          const profitFactor = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? Infinity : 0);
+          const avgR = countR > 0 ? (sumR / countR) : 0;
+
+          const avgWinUsd = wins > 0 ? (grossWin / wins) : 0;
+          const avgLossUsd = losses > 0 ? (grossLoss / losses) : 0;
+          const wProb = total > 0 ? (wins / total) : 0;
+          let kellyFractionPct = 0;
+          if (wins > 0 && losses > 0 && avgLossUsd > 0) {
+            const payoffRatio = avgWinUsd / avgLossUsd;
+            kellyFractionPct = Math.max(0, Math.min(100, (wProb - (1 - wProb) / payoffRatio) * 100));
+          } else if (wins > 0 && losses === 0) {
+            kellyFractionPct = 100;
+          }
+          const halfKellyPct = kellyFractionPct * 0.5;
+
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const fileName = `fxFine_TradeHistory_QuantData_${todayStr}.csv`;
+          const dateRangeText = (total > 0 && Number.isFinite(minTime) && Number.isFinite(maxTime))
+            ? `${new Date(minTime * 1000).toISOString().slice(0, 10)} → ${new Date(maxTime * 1000).toISOString().slice(0, 10)}`
+            : 'No closed trades';
+
+          return {
+            headers,
+            csv: rows.join('\n'),
+            fileName,
+            tradeCount: total,
+            winRate,
+            profitFactor,
+            avgR,
+            kellyFractionPct,
+            halfKellyPct,
+            maxDrawdownPct,
+            netPnl: totalHistPnl,
+            dateRangeText
+          };
         },
 
         syncUI() {
@@ -6738,6 +8466,18 @@
             });
           }
 
+          // Close Export Quant Modal on Backdrop Tap
+          const exportBackdrop = document.getElementById('exportModalBackdrop');
+          if (exportBackdrop) {
+            exportBackdrop.addEventListener('click', (e) => {
+              if (e.target === e.currentTarget) this.closeExportQuantModal();
+            });
+          }
+
+          window.__fxFineExportToast = (msg) => {
+            if (msg) this.showToast(String(msg));
+          };
+
           // Drag & Drop CSV support
           const viewport = document.getElementById('chartViewport');
           viewport.addEventListener('dragover', (e) => e.preventDefault());
@@ -6884,19 +8624,40 @@
             AppState.resampledCache.set(tfId, series);
           }
 
+          const preserveHistoricalAnchor = !isInitialLoad && AppState.candles.length > 0 && AppState.manualScrollActive && !AppState.lockToLatest;
+          const prevRightTime = preserveHistoricalAnchor ? CanvasEngine.barIndexToTime(AppState.rightBarIndex) : null;
+
           AppState.fullCandles = series;
           AppState.autoScale = true;
           AppState.crosshair.active = false;
 
           if (isInitialLoad) {
-            AppState.barSpacing = 9;
+            AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(9);
+            AppState.manualScrollActive = false;
+            AppState.lockToLatest = true;
           }
 
           if (AppState.replay.active && !AppState.replay.awaitingCut && AppState.replay.cutoffTime !== null) {
-            ReplayEngine.applySlice(true);
+            if (prevRightTime !== null) {
+              ReplayEngine.applySlice(false);
+              AppState.rightBarIndex = CanvasEngine.timeToBarIndex(prevRightTime);
+              GestureEngine.clampPan();
+              CanvasEngine.fitVisiblePriceRange();
+              this.updateJumpLatestVisibility();
+              CanvasEngine.requestRender();
+            } else {
+              ReplayEngine.applySlice(true);
+            }
           } else {
             AppState.candles = series;
-            this.resetViewToLatest();
+            if (prevRightTime !== null) {
+              AppState.rightBarIndex = CanvasEngine.timeToBarIndex(prevRightTime);
+              GestureEngine.clampPan();
+              CanvasEngine.fitVisiblePriceRange();
+              this.updateJumpLatestVisibility();
+            } else {
+              this.resetViewToLatest();
+            }
             if (AppState.replay.active && AppState.replay.awaitingCut) {
               AppState.replay.hoverCutIdx = Math.max(0, Math.min(series.length - 1, Math.round(series.length * 0.65)));
               ReplayEngine.syncUI();
@@ -6916,6 +8677,9 @@
           if (!len) return;
           AppState.rightBarIndex = len - 1 + 4;
           AppState.autoScale = true;
+          AppState.manualScrollActive = false;
+          AppState.lockToLatest = true;
+          CanvasEngine.fitVisiblePriceRange();
           this.updateJumpLatestVisibility();
         },
 
@@ -6925,7 +8689,7 @@
             btn.style.display = 'none';
             return;
           }
-          const isScrolledBack = AppState.rightBarIndex < AppState.candles.length - 12;
+          const isScrolledBack = AppState.rightBarIndex < AppState.candles.length - 8;
           btn.style.display = isScrolledBack ? 'inline-flex' : 'none';
         },
 
@@ -7115,7 +8879,7 @@
                 <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
               </svg>
             </button>
-            <button class="tv-sel-done-btn" id="selDoneBtn" title="Done">
+            <button class="tv-sel-done-btn" id="selDoneBtn" title="${(sel.type === 'long' || sel.type === 'short') ? 'Lock Position' : 'Done'}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
@@ -7571,9 +9335,15 @@
                 if (key === 'autoScale') {
                   AppState.autoScale = !AppState.autoScale;
                   sw.classList.toggle('on', AppState.autoScale);
+                  if (AppState.autoScale) {
+                    CanvasEngine.fitVisiblePriceRange();
+                  }
                 } else {
                   AppState.settings[key] = !AppState.settings[key];
                   sw.classList.toggle('on', AppState.settings[key]);
+                  if (key === 'showVolume' && AppState.autoScale) {
+                    CanvasEngine.fitVisiblePriceRange();
+                  }
                 }
                 CanvasEngine.requestRender();
                 PersistenceEngine.saveWorkspace();
@@ -7591,7 +9361,7 @@
               document.getElementById('csvFileInput').click();
             });
             document.getElementById('drawerResetViewBtn').addEventListener('click', () => {
-              AppState.barSpacing = 9;
+              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(9);
               this.resetViewToLatest();
               CanvasEngine.requestRender();
               PersistenceEngine.saveWorkspace();
@@ -7881,6 +9651,9 @@
             } else {
               const cards = AppState.trading.openPositions.map(pos => {
                 const stats = TradingEngine.getPositionStats(pos, activeBar);
+                const effEntry = TradingEngine.getEffectiveLevel(pos, 'entryPrice');
+                const effSl = TradingEngine.getEffectiveLevel(pos, 'slPrice');
+                const effTp = TradingEngine.getEffectiveLevel(pos, 'tpPrice');
                 const pnlCls = stats.floatingPnL >= 0 ? 'bull-text' : 'bear-text';
                 const wickText = (pos.symbol === AppState.symbol && activeBar)
                   ? `Wick Low/High: ${TradingEngine.formatCurrency(stats.wickLowPnL, true)} / ${TradingEngine.formatCurrency(stats.wickHighPnL, true)}`
@@ -7895,13 +9668,13 @@
                       <span class="tv-acc-card-val ${pnlCls}" style="font-size:13.5px;">${TradingEngine.formatCurrency(stats.floatingPnL, true)}</span>
                     </div>
                     <div class="tv-pos-meta">
-                      <div>Entry<b>${CanvasEngine.formatPrice(pos.entryPrice)}</b></div>
-                      <div>SL<b class="bear-text">${pos.slPrice !== null ? CanvasEngine.formatPrice(pos.slPrice) : '--'}</b></div>
-                      <div>TP<b class="bull-text">${pos.tpPrice !== null ? CanvasEngine.formatPrice(pos.tpPrice) : '--'}</b></div>
+                      <div>Entry<b>${CanvasEngine.formatPrice(effEntry)}</b></div>
+                      <div>SL<b class="bear-text">${effSl !== null ? CanvasEngine.formatPrice(effSl) : '--'}</b></div>
+                      <div>TP<b class="bull-text">${effTp !== null ? CanvasEngine.formatPrice(effTp) : '--'}</b></div>
                     </div>
                     <div class="tv-setting-desc" style="margin-bottom:8px;font-variant-numeric:tabular-nums;">${wickText}</div>
                     <div style="display:flex;gap:8px;">
-                      ${(pos.slPrice === null || pos.tpPrice === null) ? `<button class="tv-btn-ghost" data-attach-sltp="${pos.id}" style="flex:1;height:36px;font-size:11.5px;">+ Attach SL/TP</button>` : ''}
+                      ${(effSl === null || effTp === null) ? `<button class="tv-btn-ghost" data-attach-sltp="${pos.id}" style="flex:1;height:36px;font-size:11.5px;">+ Attach SL/TP</button>` : ''}
                       <button class="tv-close-pos-btn" data-close-pos="${pos.id}" style="flex:1.4;">Close (${TradingEngine.formatCurrency(stats.floatingPnL, true)})</button>
                     </div>
                   </div>
@@ -7950,6 +9723,14 @@
                   <div class="tv-acc-card-val" style="font-size:12.5px;">${pfText}</div>
                 </div>
               </div>
+              <button type="button" class="tv-export-main-btn" id="trdExportAllBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Export All Data</span>
+              </button>
               ${histCount ? rows + `<button class="tv-btn-ghost" id="trdClearHistBtn" style="width:100%;height:36px;margin-top:4px;">Clear History</button>`
                 : `<p class="tv-setting-desc" style="text-align:center;padding:20px 8px;">No closed trades yet. Close a position or hit SL/TP during Bar Replay.</p>`}
             `;
@@ -8046,12 +9827,193 @@
             const closeAll = document.getElementById('trdCloseAllBtn');
             if (closeAll) closeAll.addEventListener('click', () => TradingEngine.closeAllPositions());
           } else {
+            const exportAllBtn = document.getElementById('trdExportAllBtn');
+            if (exportAllBtn) exportAllBtn.addEventListener('click', () => this.openExportQuantModal());
             const clearHist = document.getElementById('trdClearHistBtn');
             if (clearHist) clearHist.addEventListener('click', () => TradingEngine.clearHistory());
           }
         },
 
+        closeExportQuantModal() {
+          const backdrop = document.getElementById('exportModalBackdrop');
+          if (backdrop) backdrop.classList.remove('open');
+        },
+
+        triggerQuantCsvDownload(fileName, csvContent) {
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          if (window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.saveCsvFile === 'function') {
+            try {
+              const ok = window.FxFineAndroidBridge.saveCsvFile(fileName, csvContent);
+              if (ok) {
+                this.showToast(`Downloaded ${fileName}`);
+                return true;
+              }
+            } catch (_) {
+              // Fall through to browser Blob download
+            }
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          this.showToast(`Downloaded ${fileName}`);
+          return true;
+        },
+
+        async copyQuantRawData(csvContent) {
+          let copied = false;
+          if (window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.copyText === 'function') {
+            try {
+              copied = !!window.FxFineAndroidBridge.copyText(csvContent);
+            } catch (_) {
+              copied = false;
+            }
+          }
+          if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+              await navigator.clipboard.writeText(csvContent);
+              copied = true;
+            } catch (_) {
+              copied = false;
+            }
+          }
+          if (!copied) {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = csvContent;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              copied = document.execCommand('copy');
+              document.body.removeChild(ta);
+            } catch (_) {
+              copied = false;
+            }
+          }
+          this.showToast(copied ? 'Copied raw CSV to clipboard' : 'Clipboard copy unavailable');
+          return copied;
+        },
+
+        openExportQuantModal() {
+          const backdrop = document.getElementById('exportModalBackdrop');
+          const modal = document.getElementById('exportQuantModal');
+          if (!backdrop || !modal) return;
+
+          const histCount = AppState.trading.history.length;
+          if (!histCount) {
+            this.showToast('Close at least 1 trade before exporting quantitative dataset');
+            return;
+          }
+
+          const preview = TradingEngine.buildQuantitativeExportData();
+
+          const renderConfirmStep = () => {
+            modal.innerHTML = `
+              <div class="tv-export-header">
+                <span class="tv-export-title">Export Complete Trading Dataset</span>
+                <span class="tv-export-badge">26 Quant Cols</span>
+              </div>
+              <p class="tv-export-msg">
+                Generate and download your complete quantitative trade history file (AI-ready for Monte Carlo Simulation, Kelly Criterion &amp; Risk Analytics)?
+              </p>
+              <div class="tv-export-meta-box">
+                <div>
+                  <div class="tv-export-meta-lbl">Closed Trades</div>
+                  <div class="tv-export-meta-val">${preview.tradeCount} trades</div>
+                </div>
+                <div>
+                  <div class="tv-export-meta-lbl">Date Range (UTC)</div>
+                  <div class="tv-export-meta-val" style="font-size:11px;">${preview.dateRangeText}</div>
+                </div>
+                <div style="grid-column:span 2;">
+                  <div class="tv-export-meta-lbl">Target CSV File</div>
+                  <div class="tv-export-meta-val" style="font-size:11px;word-break:break-all;">${preview.fileName}</div>
+                </div>
+              </div>
+              <div class="tv-export-actions">
+                <button type="button" class="tv-export-btn-secondary" id="expCancelBtn">Cancel</button>
+                <button type="button" class="tv-export-btn-primary" id="expAllowBtn">Allow &amp; Generate File</button>
+              </div>
+            `;
+
+            document.getElementById('expCancelBtn').addEventListener('click', () => this.closeExportQuantModal());
+            document.getElementById('expAllowBtn').addEventListener('click', () => {
+              const dataset = TradingEngine.buildQuantitativeExportData();
+              this.triggerQuantCsvDownload(dataset.fileName, dataset.csv);
+              renderReadyStep(dataset);
+            });
+          };
+
+          const renderReadyStep = (dataset) => {
+            const pfLabel = dataset.profitFactor === Infinity ? '∞' : dataset.profitFactor.toFixed(2);
+            const avgRSign = dataset.avgR >= 0 ? `+${dataset.avgR.toFixed(2)}R` : `${dataset.avgR.toFixed(2)}R`;
+            modal.innerHTML = `
+              <div class="tv-export-header">
+                <span class="tv-export-title">Dataset Generated</span>
+                <span class="tv-export-badge">Monte Carlo Ready</span>
+              </div>
+              <p class="tv-export-msg">
+                Pure 26-column CSV generated cleanly for <b>${dataset.tradeCount}</b> chronological trades (<b>${dataset.fileName}</b>).
+              </p>
+              <div class="tv-export-meta-box">
+                <div>
+                  <div class="tv-export-meta-lbl">Win Rate / Expectancy</div>
+                  <div class="tv-export-meta-val">${dataset.winRate.toFixed(1)}% · ${avgRSign}</div>
+                </div>
+                <div>
+                  <div class="tv-export-meta-lbl">Profit Factor / Max DD</div>
+                  <div class="tv-export-meta-val">${pfLabel} · ${dataset.maxDrawdownPct.toFixed(2)}%</div>
+                </div>
+                <div>
+                  <div class="tv-export-meta-lbl">Full Kelly Fraction</div>
+                  <div class="tv-export-meta-val">${dataset.kellyFractionPct.toFixed(2)}%</div>
+                </div>
+                <div>
+                  <div class="tv-export-meta-lbl">Half-Kelly Safe Risk</div>
+                  <div class="tv-export-meta-val bull-text">${dataset.halfKellyPct.toFixed(2)}%</div>
+                </div>
+              </div>
+              <div class="tv-export-actions">
+                <button type="button" class="tv-export-btn-primary" id="expDownloadCsvBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>Download CSV</span>
+                </button>
+                <button type="button" class="tv-export-btn-secondary" id="expCopyRawBtn">Copy Raw Data</button>
+              </div>
+              <button type="button" class="tv-btn-ghost" id="expDoneBtn" style="width:100%;height:34px;font-size:12px;">Done</button>
+            `;
+
+            document.getElementById('expDownloadCsvBtn').addEventListener('click', () => {
+              this.triggerQuantCsvDownload(dataset.fileName, dataset.csv);
+            });
+            document.getElementById('expCopyRawBtn').addEventListener('click', async () => {
+              const ok = await this.copyQuantRawData(dataset.csv);
+              const btn = document.getElementById('expCopyRawBtn');
+              if (ok && btn) {
+                btn.textContent = 'Copied ✓';
+                setTimeout(() => { if (btn) btn.textContent = 'Copy Raw Data'; }, 1600);
+              }
+            });
+            document.getElementById('expDoneBtn').addEventListener('click', () => this.closeExportQuantModal());
+          };
+
+          renderConfirmStep();
+          backdrop.classList.add('open');
+        },
+
         closeDrawer() {
+          this.closeExportQuantModal();
           this.closeColorPalette();
           this.currentDrawer = null;
           document.getElementById('drawerBackdrop').classList.remove('open');
