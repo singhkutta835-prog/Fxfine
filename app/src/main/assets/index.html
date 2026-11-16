@@ -51,25 +51,40 @@
       --tv-blue-text: #448AFF;
       --tv-danger-text: #FF5147;
       --tv-account-bg: #000000;
-      --tv-overlay-bg: rgba(22, 22, 24, 0.58);
-      --tv-fab-bg: rgba(22, 22, 24, 0.58);
-      --tv-glass-bg: rgba(22, 22, 24, 0.58);
-      --tv-glass-border: 1px solid rgba(255, 255, 255, 0.12);
-      --tv-glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      --tv-overlay-bg: rgba(18, 18, 22, 0.48);
+      --tv-fab-bg: rgba(255, 255, 255, 0.08);
+      --tv-glass-bg: rgba(18, 18, 22, 0.48);
+      --tv-glass-water: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.09) 100%);
+      --tv-glass-border: 0.5px solid rgba(255, 255, 255, 0.24);
+      --tv-glass-shadow:
+        0 20px 44px -10px rgba(0, 0, 0, 0.72),
+        0 4px 16px -2px rgba(0, 0, 0, 0.45),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.55),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.18),
+        inset 1px 0 1px rgba(180, 220, 255, 0.25),
+        inset -1px 0 1px rgba(255, 210, 190, 0.22);
+      --tv-glass-popover-shadow:
+        0 24px 52px -12px rgba(0, 0, 0, 0.82),
+        0 6px 18px -2px rgba(0, 0, 0, 0.52),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.44),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.14),
+        inset 1px 0 1px rgba(180, 220, 255, 0.20),
+        inset -1px 0 1px rgba(255, 210, 190, 0.18);
+      --tv-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
       --tv-soft-surface: rgba(255, 255, 255, 0.06);
-      --tv-hover-tint: rgba(255, 255, 255, 0.10);
-      --tv-backdrop: rgba(0, 0, 0, 0.62);
+      --tv-hover-tint: rgba(255, 255, 255, 0.12);
+      --tv-backdrop: rgba(0, 0, 0, 0.56);
       --tv-empty-backdrop: #000000;
-      --tv-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.55);
-      --tv-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
+      --tv-shadow-sm: 0 10px 28px -6px rgba(0, 0, 0, 0.62);
+      --tv-shadow-lg: 0 22px 48px -10px rgba(0, 0, 0, 0.76);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     :root.light-theme {
       --tv-bg: #FFFFFF;
-      --tv-panel: rgba(248, 249, 253, 0.88);
-      --tv-panel-elevated: rgba(236, 239, 246, 0.92);
+      --tv-panel: rgba(248, 249, 253, 0.78);
+      --tv-panel-elevated: rgba(236, 239, 246, 0.88);
       --tv-border: rgba(15, 23, 42, 0.10);
       --tv-border-soft: rgba(15, 23, 42, 0.06);
       --tv-bull: #089981;
@@ -85,17 +100,38 @@
       --tv-blue-text: #2962FF;
       --tv-danger-text: #D32F2F;
       --tv-account-bg: #F6F7FB;
-      --tv-overlay-bg: rgba(255, 255, 255, 0.72);
-      --tv-fab-bg: rgba(255, 255, 255, 0.78);
-      --tv-glass-bg: rgba(255, 255, 255, 0.76);
-      --tv-glass-border: 1px solid rgba(15, 23, 42, 0.09);
-      --tv-glass-shadow: 0 16px 40px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --tv-overlay-bg: rgba(255, 255, 255, 0.62);
+      --tv-fab-bg: rgba(255, 255, 255, 0.44);
+      --tv-glass-bg: rgba(255, 255, 255, 0.62);
+      --tv-glass-water: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.34) 48%, rgba(240, 244, 255, 0.52) 100%);
+      --tv-glass-border: 0.5px solid rgba(15, 23, 42, 0.12);
+      --tv-glass-shadow:
+        0 18px 40px -10px rgba(15, 23, 42, 0.16),
+        0 4px 14px -2px rgba(15, 23, 42, 0.09),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
+        inset 0 -1.5px 2px rgba(15, 23, 42, 0.06),
+        inset 1px 0 1px rgba(160, 205, 255, 0.45),
+        inset -1px 0 1px rgba(255, 205, 185, 0.35);
+      --tv-glass-popover-shadow:
+        0 22px 46px -10px rgba(15, 23, 42, 0.20),
+        0 6px 16px -2px rgba(15, 23, 42, 0.10),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 2px rgba(15, 23, 42, 0.06),
+        inset 1px 0 1px rgba(160, 205, 255, 0.35),
+        inset -1px 0 1px rgba(255, 205, 185, 0.28);
       --tv-soft-surface: rgba(15, 23, 42, 0.05);
-      --tv-hover-tint: rgba(19, 23, 34, 0.06);
-      --tv-backdrop: rgba(15, 23, 42, 0.36);
-      --tv-empty-backdrop: #FFFFFF;
-      --tv-shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.12);
-      --tv-shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.16);
+      --tv-hover-tint: rgba(19, 23, 34, 0.08);
+      --tv-backdrop: rgba(15, 23, 42, 0.32);
+      --tv-empty-backdrop: #000000;
+      --tv-shadow-sm: 0 8px 22px -6px rgba(15, 23, 42, 0.14);
+      --tv-shadow-lg: 0 20px 44px -10px rgba(15, 23, 42, 0.18);
+    }
+
+    @keyframes liquidSheen {
+      0% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
+      28% { opacity: 0.72; }
+      62% { opacity: 0.72; }
+      100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
     }
 
     * {
@@ -132,11 +168,26 @@
       padding-bottom: var(--safe-bottom);
     }
 
+    /* Strict Pre-CSV Launch Screen Isolation */
+    .tv-app.pre-csv {
+      background: #000000 !important;
+    }
+    .tv-app.pre-csv .tv-header,
+    .tv-app.pre-csv #chartCanvas,
+    .tv-app.pre-csv #ohlcvHud,
+    .tv-app.pre-csv #floatingControls,
+    .tv-app.pre-csv #quickMenuWrap,
+    .tv-app.pre-csv #replayDock,
+    .tv-app.pre-csv #selectionBar,
+    .tv-app.pre-csv #activeToolBanner {
+      display: none !important;
+    }
+
     /* Top Header Bar */
     .tv-header {
       position: relative;
       background: var(--tv-bg);
-      border-bottom: 1px solid var(--tv-border-soft);
+      border-bottom: 0.5px solid var(--tv-border-soft);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
@@ -147,63 +198,124 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 46px;
+      height: 50px;
       padding: 0 10px;
-      gap: 6px;
+      gap: 8px;
     }
 
+    .tv-header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    /* Variant A: Ultra-Clear Watery Cylindrical Capsules */
     .tv-brand-pill {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      height: 26px;
-      padding: 0 9px;
-      border-radius: 999px;
-      background: var(--tv-soft-surface);
-      border: none;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.09) 100%);
+      backdrop-filter: blur(8px) saturate(210%) contrast(108%);
+      -webkit-backdrop-filter: blur(8px) saturate(210%) contrast(108%);
+      border: 0.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: var(--tv-glass-shadow);
       color: var(--tv-text-bright);
       font-size: 12.5px;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
       flex-shrink: 0;
+    }
+    .tv-brand-pill::before,
+    .tv-symbol-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      filter: url(#liquid-glass-refraction);
+      background: radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.22), transparent 68%);
+      opacity: 0.85;
+    }
+    .tv-brand-pill::after,
+    .tv-symbol-btn::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: 0;
+      width: 42%;
+      height: 140%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      pointer-events: none;
+      animation: liquidSheen 5.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .tv-brand-pill > *,
+    .tv-symbol-btn > * {
+      position: relative;
+      z-index: 1;
     }
     .tv-brand-pill-accent {
       color: var(--tv-blue-text);
     }
 
     .tv-symbol-btn {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      min-height: 36px;
+      height: 32px;
+      min-height: 32px;
       min-width: 0;
-      flex: 1 1 auto;
-      padding: 4px 6px;
-      border-radius: 8px;
-      background: transparent;
-      border: none;
+      max-width: 100%;
+      flex: 0 1 auto;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.09) 100%);
+      backdrop-filter: blur(8px) saturate(210%) contrast(108%);
+      -webkit-backdrop-filter: blur(8px) saturate(210%) contrast(108%);
+      border: 0.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: var(--tv-glass-shadow);
       color: var(--tv-text-bright);
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: transform 0.28s var(--tv-spring), box-shadow 0.24s ease;
     }
-    .tv-symbol-btn:active { background: var(--tv-hover-tint); }
+    .tv-symbol-btn::after {
+      animation-delay: 1.6s;
+    }
+    .tv-symbol-btn:active {
+      transform: scale(0.95);
+    }
+
+    :root.light-theme .tv-brand-pill,
+    :root.light-theme .tv-symbol-btn {
+      background: var(--tv-glass-water);
+      border: 0.5px solid rgba(15, 23, 42, 0.12);
+    }
 
     .tv-symbol-dot {
       width: 7px;
       height: 7px;
-      border-radius: 999px;
+      border-radius: 9999px;
       background: var(--tv-muted);
       flex-shrink: 0;
     }
     .tv-symbol-dot.active {
       background: var(--tv-profit);
-      box-shadow: 0 0 8px rgba(41, 98, 255, 0.75);
+      box-shadow: 0 0 9px rgba(41, 98, 255, 0.85);
     }
 
     .tv-symbol-name {
-      font-size: 14.5px;
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -212,10 +324,10 @@
     .tv-tf-badge {
       font-size: 10.5px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
+      padding: 2px 8px;
+      border-radius: 9999px;
       background: var(--tv-soft-surface);
-      border: none;
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
       color: var(--tv-text);
       flex-shrink: 0;
     }
@@ -233,28 +345,38 @@
       justify-content: center;
       gap: 5px;
       height: 32px;
-      padding: 0 11px;
-      border-radius: 999px;
-      background: var(--tv-soft-surface);
-      border: none;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background: var(--tv-glass-water);
+      backdrop-filter: blur(10px) saturate(190%);
+      -webkit-backdrop-filter: blur(10px) saturate(190%);
+      border: var(--tv-glass-border);
+      box-shadow:
+        0 10px 24px -8px rgba(0, 0, 0, 0.55),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.12);
       color: var(--tv-text-bright);
       font-size: 12px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: transform 0.28s var(--tv-spring), background 0.18s ease;
     }
     .tv-btn-ghost:active {
       background: var(--tv-hover-tint);
-      transform: scale(0.97);
+      transform: scale(0.95);
     }
 
     .tv-btn-upload {
-      background: rgba(41, 98, 255, 0.22);
-      border: none;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(68, 138, 255, 0.34) 0%, rgba(41, 98, 255, 0.14) 55%, rgba(41, 98, 255, 0.24) 100%);
+      border: 0.5px solid rgba(110, 168, 255, 0.38);
+      color: #82B1FF;
+    }
+    :root.light-theme .tv-btn-upload {
       color: var(--tv-blue-text);
     }
     .tv-btn-upload:active {
-      background: rgba(41, 98, 255, 0.34);
+      transform: scale(0.95);
     }
 
     /* Top-Bar Timeframe Trigger & Floating Capsule Switcher */
@@ -265,42 +387,50 @@
       gap: 4px;
       height: 32px;
       padding: 0 11px;
-      border-radius: 999px;
-      background: var(--tv-soft-surface);
-      border: none;
+      border-radius: 9999px;
+      background: var(--tv-glass-water);
+      backdrop-filter: blur(10px) saturate(200%);
+      -webkit-backdrop-filter: blur(10px) saturate(200%);
+      border: var(--tv-glass-border);
+      box-shadow:
+        0 10px 24px -8px rgba(0, 0, 0, 0.55),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.44),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.14);
       color: var(--tv-text-bright);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+      transition: transform 0.28s var(--tv-spring), background 0.2s ease, color 0.18s ease;
     }
-    .tv-tf-trigger:active { transform: scale(0.96); }
+    .tv-tf-trigger:active { transform: scale(0.94); }
     .tv-tf-trigger.open {
-      background: rgba(41, 98, 255, 0.24);
-      color: var(--tv-blue-text);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(100, 160, 255, 0.45) 0%, rgba(41, 98, 255, 0.26) 100%);
+      color: #FFFFFF;
+      transform: scale(1.03);
     }
     .tv-tf-trigger svg {
-      transition: transform 0.16s ease;
+      transition: transform 0.26s var(--tv-spring);
     }
     .tv-tf-trigger.open svg {
       transform: rotate(180deg);
     }
 
+    /* Variant C: Deep Frosted Floating Popover + Dynamic Island Capsule */
     .tv-tf-capsule {
       position: absolute;
-      top: calc(100% + 6px);
+      top: calc(100% + 8px);
       left: 50%;
-      transform: translate(-50%, -6px) scale(0.97);
+      transform: translate(-50%, -8px) scale(0.92);
       width: max-content;
       max-width: calc(100% - 16px);
       padding: 6px 8px;
-      border-radius: 999px;
+      border-radius: 9999px;
       background: var(--tv-glass-bg);
       border: var(--tv-glass-border);
-      box-shadow: var(--tv-glass-shadow);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      box-shadow: var(--tv-glass-popover-shadow);
+      backdrop-filter: blur(32px) saturate(200%) contrast(106%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%) contrast(106%);
       display: flex;
       align-items: center;
       gap: 4px;
@@ -310,7 +440,7 @@
       opacity: 0;
       pointer-events: none;
       z-index: 32;
-      transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.22s ease, transform 0.34s var(--tv-spring);
     }
     .tv-tf-capsule::-webkit-scrollbar { display: none; }
     .tv-tf-capsule.open {
@@ -319,13 +449,14 @@
       transform: translate(-50%, 0) scale(1);
     }
 
+    /* Variant B: Dynamic Island Active-Selection Morphing Pill */
     .tv-tf-pill {
       flex-shrink: 0;
       min-width: 36px;
       height: 28px;
-      padding: 0 10px;
-      border-radius: 999px;
-      border: 1px solid transparent;
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: 0.5px solid transparent;
       background: transparent;
       color: var(--tv-muted);
       font-size: 12px;
@@ -334,13 +465,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.12s ease;
+      transition: transform 0.34s var(--tv-spring), background 0.28s var(--tv-spring), box-shadow 0.28s ease, color 0.2s ease, padding 0.28s var(--tv-spring);
     }
-    .tv-tf-pill:active { background: var(--tv-hover-tint); }
+    .tv-tf-pill:active { background: var(--tv-hover-tint); transform: scale(0.93); }
     .tv-tf-pill.active {
-      background: var(--tv-blue);
-      border-color: var(--tv-blue);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(115, 168, 255, 0.52) 0%, rgba(41, 98, 255, 0.88) 52%, rgba(30, 80, 235, 0.96) 100%);
+      border: 0.5px solid rgba(170, 210, 255, 0.52);
       color: #FFFFFF;
+      padding: 0 14px;
+      transform: scale(1.04);
+      box-shadow:
+        0 8px 20px -4px rgba(41, 98, 255, 0.58),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.58),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.22);
     }
     .tv-tf-pill.disabled {
       opacity: 0.32;
@@ -478,7 +615,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Active Drawing Tool Banner (Phase 2) */
+    /* Active Drawing Tool Banner (Variant C Deep Frosted Popover) */
     .tv-active-tool-banner {
       position: absolute;
       top: 8px;
@@ -488,12 +625,12 @@
       align-items: center;
       gap: 8px;
       background: var(--tv-glass-bg);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      backdrop-filter: blur(32px) saturate(200%) contrast(106%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%) contrast(106%);
       border: var(--tv-glass-border);
-      border-radius: 16px;
-      padding: 7px 11px;
-      box-shadow: var(--tv-glass-shadow);
+      border-radius: 9999px;
+      padding: 7px 12px;
+      box-shadow: var(--tv-glass-popover-shadow);
       max-width: calc(100% - 86px);
     }
     .tv-active-tool-banner.visible { display: inline-flex; }
@@ -519,7 +656,7 @@
     .tv-active-tool-cancel {
       width: 24px;
       height: 24px;
-      border-radius: 999px;
+      border-radius: 9999px;
       background: var(--tv-soft-surface);
       border: none;
       color: var(--tv-text);
@@ -531,7 +668,7 @@
     }
     .tv-active-tool-cancel:active { background: rgba(255, 59, 48, 0.25); color: #FF3B30; }
 
-    /* Floating Selection / Edit / Delete Bar (Phase 2) */
+    /* Floating Selection / Edit / Delete Bar (Variant C) */
     .tv-selection-bar {
       position: absolute;
       bottom: 34px;
@@ -541,12 +678,12 @@
       align-items: center;
       gap: 6px;
       background: var(--tv-glass-bg);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      backdrop-filter: blur(32px) saturate(200%) contrast(106%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%) contrast(106%);
       border: var(--tv-glass-border);
-      border-radius: 18px;
-      padding: 6px 9px;
-      box-shadow: var(--tv-glass-shadow);
+      border-radius: 9999px;
+      padding: 6px 10px;
+      box-shadow: var(--tv-glass-popover-shadow);
       max-width: calc(100% - 82px);
       overflow-x: auto;
       scrollbar-width: none;
@@ -572,38 +709,39 @@
     .tv-swatch-btn {
       width: 22px;
       height: 22px;
-      border-radius: 999px;
+      border-radius: 9999px;
       border: 2px solid transparent;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.1s ease;
+      transition: transform 0.2s var(--tv-spring);
     }
     .tv-swatch-btn.active {
       border-color: var(--tv-text-bright);
-      transform: scale(1.1);
+      transform: scale(1.12);
     }
 
     .tv-sel-chip-btn {
       height: 28px;
-      padding: 0 9px;
-      border-radius: 999px;
+      padding: 0 10px;
+      border-radius: 9999px;
       background: var(--tv-soft-surface);
-      border: none;
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
       color: var(--tv-text-bright);
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      transition: transform 0.24s var(--tv-spring), background 0.16s ease;
     }
-    .tv-sel-chip-btn:active { background: var(--tv-hover-tint); }
+    .tv-sel-chip-btn:active { background: var(--tv-hover-tint); transform: scale(0.95); }
 
     .tv-sel-delete-btn {
       width: 30px;
       height: 30px;
-      border-radius: 999px;
+      border-radius: 9999px;
       background: rgba(255, 59, 48, 0.18);
-      border: none;
+      border: 0.5px solid rgba(255, 59, 48, 0.32);
       color: #FF3B30;
       display: inline-flex;
       align-items: center;
@@ -616,9 +754,9 @@
     .tv-sel-done-btn {
       width: 30px;
       height: 30px;
-      border-radius: 999px;
-      background: rgba(41, 98, 255, 0.22);
-      border: none;
+      border-radius: 9999px;
+      background: rgba(41, 98, 255, 0.24);
+      border: 0.5px solid rgba(115, 168, 255, 0.4);
       color: #448AFF;
       display: inline-flex;
       align-items: center;
@@ -627,7 +765,7 @@
       flex-shrink: 0;
     }
 
-    /* Bar Replay Floating Control Dock (Phase 3) */
+    /* Bar Replay Floating Control Dock (Variant C Deep Frosted Popover) */
     .tv-replay-dock {
       position: absolute;
       bottom: 34px;
@@ -638,15 +776,16 @@
       align-items: center;
       gap: 4px;
       background: var(--tv-glass-bg);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      backdrop-filter: blur(32px) saturate(200%) contrast(106%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%) contrast(106%);
       border: var(--tv-glass-border);
-      border-radius: 20px;
+      border-radius: 26px;
       padding: 5px 8px;
-      box-shadow: var(--tv-glass-shadow);
+      box-shadow: var(--tv-glass-popover-shadow);
       max-width: calc(100% - 20px);
       overflow-x: auto;
       scrollbar-width: none;
+      transition: bottom 0.26s var(--tv-spring);
     }
     .tv-replay-dock::-webkit-scrollbar { display: none; }
     .tv-replay-dock.visible { display: inline-flex; }
@@ -655,9 +794,9 @@
     .tv-rpl-btn {
       height: 34px;
       min-width: 34px;
-      padding: 0 8px;
-      border-radius: 10px;
-      border: none;
+      padding: 0 9px;
+      border-radius: 9999px;
+      border: 0.5px solid transparent;
       background: transparent;
       color: var(--tv-text);
       font-size: 12px;
@@ -668,35 +807,48 @@
       gap: 4px;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.12s ease, transform 0.1s ease;
+      transition: transform 0.34s var(--tv-spring), background 0.24s var(--tv-spring), box-shadow 0.24s ease;
     }
     .tv-rpl-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.92);
       background: var(--tv-hover-tint);
     }
     .tv-rpl-btn.primary {
-      background: var(--tv-blue);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(115, 168, 255, 0.52) 0%, rgba(41, 98, 255, 0.90) 54%, rgba(30, 80, 235, 0.96) 100%);
+      border: 0.5px solid rgba(170, 210, 255, 0.48);
       color: #FFFFFF;
+      padding: 0 12px;
+      box-shadow:
+        0 8px 20px -4px rgba(41, 98, 255, 0.55),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.55);
     }
     .tv-rpl-btn.cut-active {
-      background: rgba(255, 59, 48, 0.2);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 120, 110, 0.36) 0%, rgba(255, 59, 48, 0.24) 100%);
+      border: 0.5px solid rgba(255, 90, 80, 0.45);
       color: var(--tv-danger-text);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.32);
     }
     .tv-rpl-btn.confirm-cut {
-      background: var(--tv-blue);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(115, 168, 255, 0.52) 0%, rgba(41, 98, 255, 0.92) 100%);
+      border: 0.5px solid rgba(170, 210, 255, 0.48);
       color: #FFFFFF;
-      padding: 0 11px;
+      padding: 0 13px;
       font-size: 11.5px;
       white-space: nowrap;
-      border-radius: 999px;
+      border-radius: 9999px;
+      box-shadow:
+        0 8px 20px -4px rgba(41, 98, 255, 0.55),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.52);
     }
     .tv-rpl-btn.confirm-cut:active {
-      background: var(--tv-blue-hover);
+      transform: scale(0.95);
     }
     .tv-rpl-btn.speed {
-      background: var(--tv-soft-surface);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.40);
       font-variant-numeric: tabular-nums;
-      min-width: 44px;
+      min-width: 46px;
     }
     .tv-rpl-btn.close {
       color: var(--tv-muted);
@@ -737,18 +889,18 @@
       align-items: center;
       gap: 8px;
       z-index: 12;
-      transition: bottom 0.16s ease;
+      transition: bottom 0.28s var(--tv-spring);
     }
     .tv-floating-controls.above-dock { bottom: 84px; }
     .tv-floating-controls.above-both { bottom: 132px; }
 
     .tv-fab-mini {
-      width: 36px;
-      height: 36px;
-      border-radius: 999px;
-      background: var(--tv-glass-bg);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: var(--tv-glass-water);
+      backdrop-filter: blur(14px) saturate(210%) contrast(108%);
+      -webkit-backdrop-filter: blur(14px) saturate(210%) contrast(108%);
       border: var(--tv-glass-border);
       color: var(--tv-text-bright);
       display: inline-flex;
@@ -756,16 +908,20 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: var(--tv-glass-shadow);
-      transition: transform 0.12s ease, background 0.12s ease;
+      transition: transform 0.34s var(--tv-spring), background 0.22s ease;
     }
-    .tv-fab-mini:active { transform: scale(0.93); }
+    .tv-fab-mini:active { transform: scale(0.91); }
     .tv-fab-mini.active {
-      background: var(--tv-blue);
-      border-color: transparent;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(115, 168, 255, 0.55) 0%, rgba(41, 98, 255, 0.92) 100%);
+      border: 0.5px solid rgba(170, 210, 255, 0.52);
       color: #FFFFFF;
+      transform: scale(1.06);
+      box-shadow:
+        0 10px 26px -4px rgba(41, 98, 255, 0.62),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.58);
     }
 
-    /* Bottom-Left Floating Expandable Menu */
+    /* Bottom-Left Floating Expandable Menu (Variant C Deep Frosted Popover) */
     .tv-quick-fab-wrap {
       position: absolute;
       bottom: 36px;
@@ -774,19 +930,19 @@
       display: none;
       flex-direction: column;
       align-items: flex-start;
-      transition: bottom 0.16s ease;
+      transition: bottom 0.28s var(--tv-spring);
     }
     .tv-quick-fab-wrap.visible { display: flex; }
     .tv-quick-fab-wrap.above-dock { bottom: 84px; }
     .tv-quick-fab-wrap.above-both { bottom: 132px; }
 
     .tv-quick-fab {
-      width: 42px;
-      height: 42px;
-      border-radius: 999px;
-      background: var(--tv-glass-bg);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: var(--tv-glass-water);
+      backdrop-filter: blur(14px) saturate(210%) contrast(108%);
+      -webkit-backdrop-filter: blur(14px) saturate(210%) contrast(108%);
       border: var(--tv-glass-border);
       color: var(--tv-text-bright);
       display: inline-flex;
@@ -794,16 +950,20 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: var(--tv-glass-shadow);
-      transition: transform 0.14s ease, background 0.15s ease, color 0.15s ease;
+      transition: transform 0.34s var(--tv-spring), background 0.24s ease, color 0.18s ease;
     }
-    .tv-quick-fab:active { transform: scale(0.92); }
+    .tv-quick-fab:active { transform: scale(0.91); }
     .tv-quick-fab.open {
-      background: var(--tv-blue);
-      border-color: transparent;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(115, 168, 255, 0.55) 0%, rgba(41, 98, 255, 0.92) 100%);
+      border: 0.5px solid rgba(170, 210, 255, 0.52);
       color: #FFFFFF;
+      transform: scale(1.06);
+      box-shadow:
+        0 12px 28px -4px rgba(41, 98, 255, 0.62),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.58);
     }
     .tv-quick-fab svg {
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.32s var(--tv-spring);
     }
     .tv-quick-fab.open svg {
       transform: rotate(90deg);
@@ -811,24 +971,24 @@
 
     .tv-quick-drawer {
       position: absolute;
-      bottom: calc(100% + 10px);
+      bottom: calc(100% + 12px);
       left: 0;
-      width: 218px;
+      width: 232px;
       background: var(--tv-glass-bg);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      backdrop-filter: blur(32px) saturate(200%) contrast(106%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%) contrast(106%);
       border: var(--tv-glass-border);
-      border-radius: 22px;
-      padding: 7px;
-      box-shadow: var(--tv-glass-shadow);
+      border-radius: 26px;
+      padding: 8px;
+      box-shadow: var(--tv-glass-popover-shadow);
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       opacity: 0;
-      transform: translateY(10px) scale(0.95);
+      transform: translateY(14px) scale(0.9);
       transform-origin: bottom left;
       pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.22s ease, transform 0.36s var(--tv-spring);
     }
     .tv-quick-drawer.open {
       opacity: 1;
@@ -836,28 +996,40 @@
       pointer-events: auto;
     }
 
+    /* Variant B: Dynamic Island Active-Selection Morphing Row */
     .tv-quick-item {
       width: 100%;
-      min-height: 40px;
-      padding: 7px 11px;
-      border-radius: 14px;
-      border: none;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      border: 0.5px solid transparent;
       background: transparent;
       color: var(--tv-text-bright);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       cursor: pointer;
       text-align: left;
-      transition: background 0.12s ease, color 0.12s ease;
+      transition: transform 0.34s var(--tv-spring), background 0.28s var(--tv-spring), border-radius 0.28s var(--tv-spring), box-shadow 0.28s ease, color 0.18s ease;
     }
-    .tv-quick-item:active { background: var(--tv-hover-tint); }
+    .tv-quick-item:active { background: var(--tv-hover-tint); transform: scale(0.97); }
     .tv-quick-item.active {
-      background: rgba(41, 98, 255, 0.22);
-      color: var(--tv-blue-text);
+      border-radius: 9999px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(110, 168, 255, 0.36) 0%, rgba(41, 98, 255, 0.24) 60%, rgba(41, 98, 255, 0.30) 100%);
+      border: 0.5px solid rgba(155, 200, 255, 0.42);
+      color: #FFFFFF;
+      transform: scale(1.015);
+      box-shadow:
+        0 10px 24px -6px rgba(41, 98, 255, 0.48),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.48),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.16);
+    }
+    :root.light-theme .tv-quick-item.active {
+      color: #0B38A8;
     }
     .tv-quick-item-left {
       display: inline-flex;
@@ -868,26 +1040,29 @@
     .tv-quick-pill {
       font-size: 10px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
+      padding: 2px 8px;
+      border-radius: 9999px;
       background: var(--tv-soft-surface);
       color: var(--tv-muted);
-      border: none;
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
+      transition: background 0.24s var(--tv-spring), color 0.2s ease, transform 0.28s var(--tv-spring);
     }
     .tv-quick-item.active .tv-quick-pill {
       background: var(--tv-blue);
+      border-color: rgba(255, 255, 255, 0.4);
       color: #FFFFFF;
+      transform: scale(1.05);
     }
 
     /* Enhanced Rectangle / Shape Selection Bar Controls */
     .tv-sel-prop-btn {
       height: 28px;
-      padding: 0 9px;
-      border-radius: 999px;
+      padding: 0 10px;
+      border-radius: 9999px;
       background: var(--tv-soft-surface);
-      border: none;
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
       color: var(--tv-text-bright);
       font-size: 11px;
       font-weight: 600;
@@ -897,11 +1072,13 @@
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      transition: transform 0.28s var(--tv-spring), background 0.2s ease;
     }
-    .tv-sel-prop-btn:active { background: var(--tv-hover-tint); }
+    .tv-sel-prop-btn:active { background: var(--tv-hover-tint); transform: scale(0.95); }
     .tv-sel-prop-btn.active {
-      background: rgba(41, 98, 255, 0.22);
-      color: var(--tv-blue-text);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(110, 168, 255, 0.36) 0%, rgba(41, 98, 255, 0.28) 100%);
+      border-color: rgba(155, 200, 255, 0.42);
+      color: #82B1FF;
     }
     .tv-sel-prop-btn.muted {
       opacity: 0.52;
@@ -915,7 +1092,7 @@
       display: inline-block;
     }
 
-    /* Empty State / Minimal Pure Black Liquid Glass Launch Screen */
+    /* Minimalist Pure-Black Launch Screen (Pre-CSV State) */
     .tv-empty-state {
       position: absolute;
       inset: 0;
@@ -923,89 +1100,127 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      overflow-y: auto;
-      background: var(--tv-empty-backdrop);
+      padding: 24px;
+      background: #000000;
     }
     .tv-empty-state.hidden { display: none; }
 
-    .tv-empty-card {
+    .tv-launch-stack {
       width: 100%;
-      max-width: 344px;
-      max-height: 100%;
-      overflow-y: auto;
-      background: var(--tv-glass-bg);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border: var(--tv-glass-border);
-      border-radius: 26px;
-      padding: 28px 22px 24px;
-      text-align: center;
-      box-shadow: var(--tv-glass-shadow);
+      max-width: 300px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .tv-empty-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      background: rgba(41, 98, 255, 0.16);
-      border: 1px solid rgba(41, 98, 255, 0.28);
-      display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--tv-blue-text);
-      flex-shrink: 0;
+      gap: 18px;
+      text-align: center;
     }
 
-    .tv-empty-title {
-      font-size: 19px;
+    .tv-launch-upload-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 248px;
+      height: 56px;
+      padding: 0 24px;
+      border-radius: 9999px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.11) 100%);
+      backdrop-filter: blur(14px) saturate(210%) contrast(108%);
+      -webkit-backdrop-filter: blur(14px) saturate(210%) contrast(108%);
+      border: 0.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 20px 44px -10px rgba(0, 0, 0, 0.72),
+        0 4px 16px -2px rgba(0, 0, 0, 0.45),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.58),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.18),
+        inset 1px 0 1px rgba(180, 220, 255, 0.25),
+        inset -1px 0 1px rgba(255, 210, 190, 0.22);
+      color: #FFFFFF;
+      font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: var(--tv-text-bright);
-      margin: 0;
-      line-height: 1.25;
-    }
-
-    .tv-empty-sub {
-      font-size: 12.5px;
-      color: var(--tv-muted);
-      margin: 0;
-      line-height: 1.45;
-    }
-
-    .tv-empty-actions {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       gap: 10px;
-      margin-top: 2px;
+      cursor: pointer;
+      transition: transform 0.34s var(--tv-spring), box-shadow 0.24s ease;
+    }
+    .tv-launch-upload-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      filter: url(#liquid-glass-refraction);
+      background: radial-gradient(120% 55% at 50% 0%, rgba(255, 255, 255, 0.24), transparent 70%);
+    }
+    .tv-launch-upload-btn::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: 0;
+      width: 38%;
+      height: 140%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+      pointer-events: none;
+      animation: liquidSheen 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .tv-launch-upload-btn > * {
+      position: relative;
+      z-index: 1;
+    }
+    .tv-launch-upload-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tv-launch-guide-link {
+      min-height: 48px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 9999px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.18s ease, transform 0.28s var(--tv-spring), background 0.18s ease;
+    }
+    .tv-launch-guide-link:active {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+      transform: scale(0.96);
     }
 
     .tv-btn-primary {
       width: 100%;
       height: 48px;
-      border-radius: 14px;
-      background: var(--tv-blue);
-      border: none;
+      border-radius: 9999px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(115, 168, 255, 0.45) 0%, var(--tv-blue) 52%, #1D4ED8 100%);
+      border: 0.5px solid rgba(170, 210, 255, 0.45);
       color: #FFFFFF;
       font-size: 14.5px;
       font-weight: 700;
+      letter-spacing: -0.01em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(41, 98, 255, 0.35);
-      transition: background 0.15s ease, transform 0.1s ease;
+      box-shadow:
+        0 12px 28px -6px rgba(41, 98, 255, 0.48),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.50);
+      transition: transform 0.28s var(--tv-spring), filter 0.15s ease;
       flex-shrink: 0;
     }
     .tv-btn-primary:active {
-      background: var(--tv-blue-hover);
-      transform: scale(0.985);
+      filter: brightness(1.08);
+      transform: scale(0.97);
     }
 
     /* Mobile Bottom Drawers */
@@ -1031,15 +1246,15 @@
       max-width: 540px;
       max-height: 82vh;
       background: var(--tv-glass-bg);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      backdrop-filter: blur(32px) saturate(200%) contrast(106%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%) contrast(106%);
       border-top: var(--tv-glass-border);
-      border-top-left-radius: 24px;
-      border-top-right-radius: 24px;
-      box-shadow: var(--tv-glass-shadow);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      box-shadow: var(--tv-glass-popover-shadow);
       padding: 10px 16px calc(22px + var(--safe-bottom));
       transform: translateY(100%);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.32s var(--tv-spring);
       overflow-y: auto;
       touch-action: pan-y;
     }
@@ -1227,21 +1442,21 @@
     .loss-text { color: var(--tv-loss); }
     .muted-text { color: var(--tv-muted); }
 
-    /* Phase 4 Trading Drawer & Analytics Styles */
+    /* Phase 4 Trading Drawer & Analytics Styles (Variant B Dynamic Island Morphing Pills) */
     .tv-drawer-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       background: var(--tv-soft-surface);
-      border: none;
-      border-radius: 12px;
+      border: 0.5px solid rgba(255, 255, 255, 0.10);
+      border-radius: 9999px;
       padding: 3px;
       margin-bottom: 12px;
     }
     .tv-drawer-tab {
       height: 32px;
-      border: none;
-      border-radius: 9px;
+      border: 0.5px solid transparent;
+      border-radius: 9999px;
       background: transparent;
       color: var(--tv-muted);
       font-size: 11.5px;
@@ -1249,11 +1464,16 @@
       cursor: pointer;
       padding: 0 4px;
       white-space: nowrap;
-      transition: background 0.14s ease, color 0.14s ease;
+      transition: transform 0.34s var(--tv-spring), background 0.28s var(--tv-spring), box-shadow 0.28s ease, color 0.18s ease;
     }
     .tv-drawer-tab.active {
-      background: var(--tv-blue);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(115, 168, 255, 0.52) 0%, rgba(41, 98, 255, 0.92) 54%, rgba(30, 80, 235, 0.96) 100%);
+      border: 0.5px solid rgba(170, 210, 255, 0.48);
       color: #FFFFFF;
+      transform: scale(1.03);
+      box-shadow:
+        0 8px 18px -4px rgba(41, 98, 255, 0.52),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.54);
     }
 
     .tv-acc-grid {
@@ -1361,24 +1581,31 @@
     .tv-an-mode-pills {
       display: inline-flex;
       background: var(--tv-soft-surface);
-      border-radius: 999px;
+      border: 0.5px solid rgba(255, 255, 255, 0.10);
+      border-radius: 9999px;
       padding: 3px;
       gap: 3px;
     }
     .tv-an-mode-btn {
-      border: none;
+      border: 0.5px solid transparent;
       background: transparent;
       color: var(--tv-muted);
       font-size: 11px;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
+      padding: 5px 11px;
+      border-radius: 9999px;
       cursor: pointer;
       white-space: nowrap;
+      transition: transform 0.34s var(--tv-spring), background 0.28s var(--tv-spring), box-shadow 0.28s ease, color 0.18s ease;
     }
     .tv-an-mode-btn.active {
-      background: var(--tv-blue);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(115, 168, 255, 0.52) 0%, rgba(41, 98, 255, 0.92) 54%, rgba(30, 80, 235, 0.96) 100%);
+      border: 0.5px solid rgba(170, 210, 255, 0.48);
       color: #FFFFFF;
+      transform: scale(1.03);
+      box-shadow:
+        0 8px 18px -4px rgba(41, 98, 255, 0.52),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.54);
     }
     .tv-an-scrub-readout {
       font-size: 11px;
@@ -2007,23 +2234,404 @@
       margin-bottom: 10px;
     }
     .tv-export-main-btn:active { background: rgba(41, 98, 255, 0.25); }
+
+    /* ==================== UPGRADE 3: WHITE-TO-LIQUID-GLASS CSV GUIDE PAGE ==================== */
+    .tv-guide-page {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: none;
+      flex-direction: column;
+      background: #FFFFFF;
+      background-image:
+        radial-gradient(85% 42% at 15% 0%, rgba(41, 98, 255, 0.08) 0%, rgba(255, 255, 255, 0) 68%),
+        radial-gradient(80% 38% at 92% 6%, rgba(56, 189, 248, 0.09) 0%, rgba(255, 255, 255, 0) 66%),
+        radial-gradient(90% 45% at 50% 100%, rgba(41, 98, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%);
+      color: #0A0A0C;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(28px + var(--safe-bottom));
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.24s ease, transform 0.34s var(--tv-spring);
+    }
+    .tv-guide-page.open {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Variant D: Crystal-Transparent Overlay Glass on White Base */
+    .lg-crystal-light {
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.32) 48%, rgba(246, 249, 255, 0.44) 100%);
+      backdrop-filter: blur(8px) saturate(180%);
+      -webkit-backdrop-filter: blur(8px) saturate(180%);
+      border: 0.5px solid rgba(15, 23, 42, 0.10);
+      box-shadow:
+        0 20px 44px -12px rgba(15, 23, 42, 0.14),
+        0 4px 16px -2px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
+        inset 0 -1.5px 2px rgba(15, 23, 42, 0.05),
+        inset 1px 0 1px rgba(160, 205, 255, 0.48),
+        inset -1px 0 1px rgba(255, 205, 185, 0.36);
+    }
+
+    .tv-guide-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(10px) saturate(180%);
+      -webkit-backdrop-filter: blur(10px) saturate(180%);
+      border-bottom: 0.5px solid rgba(15, 23, 42, 0.07);
+    }
+
+    .tv-guide-pill-btn {
+      position: relative;
+      height: 40px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.34) 55%, rgba(242, 246, 255, 0.52) 100%);
+      backdrop-filter: blur(8px) saturate(180%);
+      -webkit-backdrop-filter: blur(8px) saturate(180%);
+      border: 0.5px solid rgba(15, 23, 42, 0.11);
+      box-shadow:
+        0 12px 26px -8px rgba(15, 23, 42, 0.15),
+        0 2px 8px -1px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
+        inset 1px 0 1px rgba(160, 205, 255, 0.42),
+        inset -1px 0 1px rgba(255, 205, 185, 0.32);
+      color: #0A0A0C;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.34s var(--tv-spring), box-shadow 0.22s ease;
+    }
+    .tv-guide-pill-btn:active { transform: scale(0.94); }
+    .tv-guide-page[dir="rtl"] .tv-guide-back-icon {
+      transform: scaleX(-1);
+    }
+
+    .tv-lang-wrap {
+      position: relative;
+    }
+    .tv-lang-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 168px;
+      padding: 6px;
+      border-radius: 22px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.58) 55%, rgba(244, 247, 255, 0.72) 100%);
+      backdrop-filter: blur(18px) saturate(190%);
+      -webkit-backdrop-filter: blur(18px) saturate(190%);
+      border: 0.5px solid rgba(15, 23, 42, 0.11);
+      box-shadow:
+        0 24px 48px -12px rgba(15, 23, 42, 0.22),
+        0 6px 16px -2px rgba(15, 23, 42, 0.10),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.9);
+      transform-origin: top right;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.34s var(--tv-spring);
+      z-index: 20;
+    }
+    .tv-guide-page[dir="rtl"] .tv-lang-dropdown {
+      right: auto;
+      left: 0;
+      transform-origin: top left;
+    }
+    .tv-lang-dropdown.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .tv-lang-opt {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      border: 0.5px solid transparent;
+      background: transparent;
+      color: #0A0A0C;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.34s var(--tv-spring), background 0.26s var(--tv-spring), border-radius 0.26s var(--tv-spring), color 0.16s ease;
+    }
+    .tv-lang-opt:active { transform: scale(0.96); background: rgba(15, 23, 42, 0.05); }
+    .tv-lang-opt.active {
+      border-radius: 9999px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(115, 168, 255, 0.45) 0%, rgba(41, 98, 255, 0.92) 55%, rgba(30, 80, 235, 0.96) 100%);
+      border: 0.5px solid rgba(170, 210, 255, 0.55);
+      color: #FFFFFF;
+      transform: scale(1.02);
+      box-shadow:
+        0 8px 18px -4px rgba(41, 98, 255, 0.45),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.56);
+    }
+
+    .tv-guide-body {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tv-guide-hero {
+      padding: 6px 2px 4px;
+    }
+    .tv-guide-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #2962FF;
+      margin-bottom: 10px;
+    }
+    .tv-guide-title {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: #0A0A0C;
+    }
+    .tv-guide-sub {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #484B56;
+    }
+
+    .tv-guide-card {
+      border-radius: 24px;
+      padding: 18px;
+    }
+    .tv-guide-sec-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0A0A0C;
+    }
+    .tv-guide-p {
+      margin: 0 0 10px;
+      font-size: 13.8px;
+      line-height: 1.58;
+      color: #272A34;
+    }
+    .tv-guide-p:last-child { margin-bottom: 0; }
+
+    .tv-guide-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .tv-guide-col-chip {
+      border-radius: 14px;
+      padding: 9px 11px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 0.5px solid rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    }
+    .tv-guide-col-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #2962FF;
+      margin-bottom: 2px;
+    }
+    .tv-guide-col-desc {
+      font-size: 11.5px;
+      color: #484B56;
+      line-height: 1.35;
+    }
+
+    .tv-guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .tv-guide-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.52);
+      border: 0.5px solid rgba(15, 23, 42, 0.08);
+    }
+    .tv-guide-step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: #2962FF;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -3px rgba(41, 98, 255, 0.45);
+    }
+    .tv-guide-step-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0A0A0C;
+      margin-bottom: 2px;
+    }
+    .tv-guide-step-desc {
+      font-size: 12.5px;
+      color: #484B56;
+      line-height: 1.45;
+    }
+
+    .tv-guide-code-box {
+      margin-top: 12px;
+      border-radius: 16px;
+      padding: 12px 13px;
+      background: #0A0A0C;
+      color: #E5E5EA;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+      direction: ltr;
+      text-align: left;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .tv-guide-code-hdr {
+      color: #82B1FF;
+      font-weight: 700;
+    }
+
+    .tv-guide-sources {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .tv-guide-src-card {
+      border-radius: 16px;
+      padding: 11px 13px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 0.5px solid rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.92);
+    }
+    .tv-guide-src-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .tv-guide-src-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0A0A0C;
+    }
+    .tv-guide-src-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(41, 98, 255, 0.10);
+      color: #2962FF;
+      flex-shrink: 0;
+    }
+    .tv-guide-src-desc {
+      font-size: 12.5px;
+      color: #484B56;
+      line-height: 1.45;
+    }
+
+    .tv-guide-cta {
+      width: 100%;
+      height: 52px;
+      border-radius: 9999px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(105, 162, 255, 0.46) 0%, #2962FF 52%, #1D4ED8 100%);
+      border: 0.5px solid rgba(170, 210, 255, 0.5);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow:
+        0 16px 32px -8px rgba(41, 98, 255, 0.45),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.55);
+      transition: transform 0.34s var(--tv-spring);
+    }
+    .tv-guide-cta:active { transform: scale(0.96); }
   </style>
 </head>
 <body>
+  <!-- Global WWDC25 Optical Liquid Glass SVG Displacement & Specular Refraction Filter -->
+  <svg aria-hidden="true" focusable="false" style="position:fixed;width:0;height:0;pointer-events:none;overflow:hidden;">
+    <defs>
+      <filter id="liquid-glass-refraction" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.032" numOctaves="2" seed="7" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="2.2" result="softNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="refracted" />
+        <feSpecularLighting in="softNoise" surfaceScale="2.6" specularConstant="0.65" specularExponent="22" lighting-color="#ffffff" result="spec">
+          <fePointLight x="-80" y="-120" z="180" />
+        </feSpecularLighting>
+        <feComposite in="spec" in2="refracted" operator="in" result="clippedSpec" />
+        <feBlend in="refracted" in2="clippedSpec" mode="screen" />
+      </filter>
+    </defs>
+  </svg>
 
   <!-- ==================== MODULE 2: HTML LAYOUT & UI SHELL ==================== -->
-  <div class="tv-app" id="appRoot">
+  <div class="tv-app pre-csv" id="appRoot">
     <!-- Hidden File Input -->
     <input type="file" id="csvFileInput" accept=".csv,text/csv,text/comma-separated-values,text/plain,*/*" style="display:none" />
 
     <!-- Top Header Bar -->
     <header class="tv-header">
       <div class="tv-header-row">
-        <span class="tv-brand-pill" aria-label="fxFine">fx<span class="tv-brand-pill-accent">Fine</span></span>
-        <button class="tv-symbol-btn" id="symbolInfoBtn" title="Dataset Info">
-          <span class="tv-symbol-dot" id="symbolStatusDot"></span>
-          <span class="tv-symbol-name" id="headerSymbol">NO CSV LOADED</span>
-        </button>
+        <div class="tv-header-left">
+          <span class="tv-brand-pill" aria-label="fx Fine"><span>fx </span><span class="tv-brand-pill-accent">Fine</span></span>
+          <button class="tv-symbol-btn" id="symbolInfoBtn" title="Dataset Info">
+            <span class="tv-symbol-dot" id="symbolStatusDot"></span>
+            <span class="tv-symbol-name" id="headerSymbol">XAUUSD</span>
+          </button>
+        </div>
 
         <div class="tv-header-actions">
           <button type="button" class="tv-tf-trigger" id="headerTfBtn" aria-expanded="false" aria-controls="tfCapsuleMenu" title="Switch Timeframe">
@@ -2195,38 +2803,58 @@
         </button>
       </div>
 
-      <!-- Minimal Pure Black Liquid Glass CSV Import Screen -->
+      <!-- Minimalist Pure-Black Launch Screen (Zero Clutter Before CSV Upload) -->
       <section class="tv-empty-state" id="emptyState">
-        <div class="tv-empty-card" id="csvModal">
-          <div class="tv-empty-icon">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="tv-launch-stack" id="csvModal">
+          <button type="button" class="tv-launch-upload-btn" id="emptyUploadBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="17 8 12 3 7 8"></polyline>
               <line x1="12" y1="3" x2="12" y2="15"></line>
             </svg>
-          </div>
-          <h1 class="tv-empty-title">fxFine</h1>
-          <p class="tv-empty-sub" id="emptySubText">
-            Import historical OHLCV CSV data to start offline backtesting.
-          </p>
-          <div class="tv-empty-actions">
-            <button class="tv-btn-primary" id="emptyUploadBtn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              <span>Upload CSV File</span>
-            </button>
-            <button class="tv-btn-ghost" id="emptySampleBtn" style="width:100%; height:40px; font-size:12px;">
-              <span>Load Sample 1m CSV</span>
-            </button>
-          </div>
+            <span>Upload CSV</span>
+          </button>
+          <button type="button" class="tv-launch-guide-link" id="emptyWhatIsCsvBtn">What is CSV?</button>
           <div id="restoreStatusText" style="font-size:11px;color:var(--tv-blue-text);min-height:16px;display:none;"></div>
         </div>
       </section>
     </main>
   </div>
+
+  <!-- Full-Screen White-to-Liquid-Glass "What is CSV?" Educational Guide Page -->
+  <section class="tv-guide-page" id="csvGuidePage" dir="ltr" role="dialog" aria-modal="true" aria-label="What is CSV Guide">
+    <div class="tv-guide-topbar">
+      <button type="button" class="tv-guide-pill-btn" id="csvGuideBackBtn">
+        <svg class="tv-guide-back-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span id="csvGuideBackLabel">Back</span>
+      </button>
+
+      <div class="tv-lang-wrap" id="csvLangWrap">
+        <button type="button" class="tv-guide-pill-btn" id="csvLangBtn" aria-expanded="false" aria-controls="csvLangMenu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span id="csvLangCurrentLabel">English</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="tv-lang-dropdown" id="csvLangMenu" role="menu" aria-label="Select Language">
+          <button type="button" class="tv-lang-opt active" data-guide-lang="en"><span>English</span><span>EN</span></button>
+          <button type="button" class="tv-lang-opt" data-guide-lang="hi"><span>हिन्दी</span><span>HI</span></button>
+          <button type="button" class="tv-lang-opt" data-guide-lang="hinglish"><span>Hinglish</span><span>EN-HI</span></button>
+          <button type="button" class="tv-lang-opt" data-guide-lang="ru"><span>Русский</span><span>RU</span></button>
+          <button type="button" class="tv-lang-opt" data-guide-lang="ur"><span>اردو</span><span>UR</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tv-guide-body" id="csvGuideContent"></div>
+  </section>
 
   <!-- Mobile Drawer Modal -->
   <div class="tv-drawer-backdrop" id="drawerBackdrop">
@@ -2693,6 +3321,11 @@
             } else {
               AppState.candles = series;
             }
+
+            const appRoot = document.getElementById('appRoot');
+            if (appRoot) appRoot.classList.remove('pre-csv');
+            UIController.closeCsvGuide();
+            CanvasEngine.resize();
 
             if (ws && Number.isFinite(ws.barSpacing)) {
               AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(ws.barSpacing);
@@ -8885,6 +9518,193 @@
         currentDrawer: null,
         quickMenuOpen: false,
         tfCapsuleOpen: false,
+        GUIDE_LANG_STORAGE_KEY: 'fxfine_guide_lang_v1',
+        guideOpen: false,
+        guideLang: 'en',
+        langMenuOpen: false,
+
+        CSV_GUIDE_I18N: {
+          en: {
+            dir: 'ltr',
+            langName: 'English',
+            backLabel: 'Back',
+            badge: 'fx Fine · Data Guide',
+            title: 'What is a CSV File?',
+            subtitle: 'Understand OHLCV market history files, how to prepare them cleanly, and where to download free datasets for offline backtesting.',
+            sec1Title: '1. Understanding Market CSV Files',
+            sec1Intro: 'A CSV (Comma-Separated Values) file stores historical price bars in plain text. Each line represents a single candlestick, and columns separated by commas, semicolons, or tabs store time, prices, and volume.',
+            cols: [
+              { name: 'timestamp / time', desc: 'Candle start time as ISO date, YYYY-MM-DD HH:MM, or Unix seconds/milliseconds.' },
+              { name: 'open', desc: 'Opening market price at the exact start of the bar.' },
+              { name: 'high', desc: 'Highest traded price reached during the candlestick.' },
+              { name: 'low', desc: 'Lowest traded price reached during the candlestick.' },
+              { name: 'close', desc: 'Final closing price when the candlestick finishes.' },
+              { name: 'volume (optional)', desc: 'Tick count or traded volume for that bar (defaults to 0 if omitted).' }
+            ],
+            sec2Title: '2. How to Upload a CSV File in fxFine',
+            sec2Intro: 'Follow these three steps to load your own historical market data onto the offline chart engine:',
+            steps: [
+              { title: 'Export or Save Your Dataset', desc: 'Save your historical price bars as a standard .csv file with a header row (e.g., timestamp,open,high,low,close,volume).' },
+              { title: 'Tap "Upload CSV" on Launch', desc: 'Press the Upload CSV button on the launch screen (or the CSV button in the chart header anytime) and pick your .csv file.' },
+              { title: 'Analyze & Backtest Offline', desc: 'fxFine automatically detects symbol name, decimal precision, and base interval, then builds 1m–1D timeframes and Replay mode locally.' }
+            ],
+            codeLabel: 'Example Valid CSV Format',
+            sec3Title: '3. Where to Download Free Historical CSV Data',
+            sec3Intro: 'You can export clean OHLCV datasets for Forex, Gold (XAUUSD), Indices, Crypto, and Stocks from these reliable free sources:',
+            sources: [
+              { name: 'TradingView', tag: 'Charts · Export', desc: 'Open any symbol chart, click the layout menu at top right, and choose "Export chart data..." to save ISO or Unix CSV candles.' },
+              { name: 'Dukascopy', tag: 'Forex & XAUUSD', desc: 'Use Dukascopy Historical Data Feed to download institutional-grade tick and 1-minute bid/ask CSV bars for major FX pairs and Gold.' },
+              { name: 'HistData.com', tag: 'Free 1M FX', desc: 'Offers free 1-minute historical ASCII/CSV archives for Forex pairs and commodities ready for multi-year backtesting.' },
+              { name: 'MetaTrader 5', tag: 'Broker History', desc: 'In MT5 Desktop, open View -> Symbols -> Bars, choose your symbol and timeframe, and click "Export Bars" to create a clean CSV file.' },
+              { name: 'Yahoo Finance', tag: 'Stocks & Indices', desc: 'Search a ticker, open the Historical Data tab, pick your date range and frequency, and export daily OHLCV CSV history.' }
+            ],
+            ctaUpload: 'Upload CSV File'
+          },
+          hi: {
+            dir: 'ltr',
+            langName: 'हिन्दी',
+            backLabel: 'वापस',
+            badge: 'fx Fine · डेटा गाइड',
+            title: 'CSV फ़ाइल क्या होती है?',
+            subtitle: 'OHLCV मार्केट हिस्ट्री फ़ाइलों को समझें, उन्हें सही फॉर्मेट में तैयार करें, और ऑफ़लाइन बैकटेस्टिंग के लिए मुफ़्त डेटासेट डाउनलोड करना सीखें।',
+            sec1Title: '1. मार्केट CSV फ़ाइल को समझें',
+            sec1Intro: 'CSV (Comma-Separated Values) एक सादा टेक्स्ट फ़ाइल होती है जिसमें ऐतिहासिक कैंडलस्टिक प्राइस डेटा सेव रहता है। हर लाइन एक कैंडल को दर्शाती है और कॉमा, सेमीकोलन या टैब से अलग कॉलम में समय, प्राइस और वॉल्यूम होता है।',
+            cols: [
+              { name: 'timestamp / time', desc: 'कैंडल शुरू होने का समय — ISO तारीख, YYYY-MM-DD HH:MM, या Unix सेकंड/मिलीसेकंड।' },
+              { name: 'open', desc: 'कैंडल की शुरुआत के ठीक समय पर मार्केट की ओपनिंग कीमत।' },
+              { name: 'high', desc: 'उस कैंडल के दौरान बना सबसे ऊँचा (High) प्राइस।' },
+              { name: 'low', desc: 'उस कैंडल के दौरान बना सबसे निचला (Low) प्राइस।' },
+              { name: 'close', desc: 'कैंडल बंद होने पर मार्केट की अंतिम क्लोज़िंग कीमत।' },
+              { name: 'volume (वैकल्पिक)', desc: 'उस कैंडल का ट्रेड वॉल्यूम या टिक काउंट (न होने पर 0 माना जाता है)।' }
+            ],
+            sec2Title: '2. fxFine में CSV फ़ाइल कैसे अपलोड करें',
+            sec2Intro: 'ऑफ़लाइन चार्ट इंजन पर अपना ऐतिहासिक डेटा लोड करने के लिए ये तीन आसान चरण अपनाएँ:',
+            steps: [
+              { title: 'डेटासेट को सही फॉर्मेट में सेव करें', desc: 'अपने प्राइस डेटा को हेडर लाइन (जैसे timestamp,open,high,low,close,volume) के साथ एक .csv फ़ाइल के रूप में सेव करें।' },
+              { title: 'लॉन्च स्क्रीन पर "Upload CSV" दबाएँ', desc: 'लॉन्च स्क्रीन पर Upload CSV बटन (या चार्ट हेडर में CSV बटन) दबाएँ और अपने डिवाइस से .csv फ़ाइल चुनें।' },
+              { title: 'ऑफ़लाइन एनालिसिस और बैकटेस्ट शुरू करें', desc: 'fxFine अपने-आप सिंबल, प्राइस डेसिमल और टाइमफ़्रेम पहचानकर 1m–1D चार्ट व रीप्ले मोड तैयार कर देता है।' }
+            ],
+            codeLabel: 'सही CSV फॉर्मेट का उदाहरण',
+            sec3Title: '3. मुफ़्त हिस्टोरिकल CSV डेटा कहाँ से डाउनलोड करें',
+            sec3Intro: 'आप फ़ॉरेक्स, गोल्ड (XAUUSD), इंडाइसेस, क्रिप्टो और स्टॉक्स का साफ़ OHLCV डेटा इन मुफ़्त प्लेटफ़ॉर्म से डाउनलोड कर सकते हैं:',
+            sources: [
+              { name: 'TradingView', tag: 'चार्ट · एक्सपोर्ट', desc: 'किसी भी चार्ट को खोलकर ऊपर दाएँ मेन्यू से "Export chart data..." चुनें और ISO या Unix टाइम फॉर्मेट में CSV सेव करें।' },
+              { name: 'Dukascopy', tag: 'फ़ॉरेक्स व गोल्ड', desc: 'Dukascopy Historical Data Feed से प्रमुख फ़ॉरेक्स पेयर और XAUUSD का सटीक 1-मिनट व टिक CSV डेटा मुफ़्त डाउनलोड करें।' },
+              { name: 'HistData.com', tag: 'मुफ़्त 1M डेटा', desc: 'मल्टी-ईयर बैकटेस्टिंग के लिए प्रमुख फ़ॉरेक्स पेयर और कमोडिटीज़ का 1-मिनट ASCII/CSV आर्काइव मुफ़्त उपलब्ध कराता है।' },
+              { name: 'MetaTrader 5', tag: 'ब्रोकर हिस्ट्री', desc: 'MT5 डेस्कटॉप में View -> Symbols -> Bars खोलें, सिंबल व टाइमफ़्रेम चुनें और "Export Bars" पर क्लिक करके CSV सेव करें।' },
+              { name: 'Yahoo Finance', tag: 'स्टॉक्स व इंडेक्स', desc: 'कोई भी टिकर खोजें, Historical Data टैब में तारीख चुनें और डेली OHLCV CSV डेटा डाउनलोड करें।' }
+            ],
+            ctaUpload: 'CSV फ़ाइल अपलोड करें'
+          },
+          hinglish: {
+            dir: 'ltr',
+            langName: 'Hinglish',
+            backLabel: 'Back',
+            badge: 'fx Fine · CSV Guide',
+            title: 'CSV File Kya Hoti Hai?',
+            subtitle: 'OHLCV market history files ko samjhein, unhe sahi format mein ready karein, aur offline backtesting ke liye free data download karna seekhein.',
+            sec1Title: '1. Market CSV File Ko Samjhein',
+            sec1Intro: 'CSV (Comma-Separated Values) ek simple plain-text file hoti hai jisme historical candle prices store hote hain. Har line ek candle hoti hai aur comma, semicolon ya tab se alag columns mein time, OHLC prices aur volume hota hai.',
+            cols: [
+              { name: 'timestamp / time', desc: 'Candle start hone ka exact time — ISO date, YYYY-MM-DD HH:MM, ya Unix seconds/ms.' },
+              { name: 'open', desc: 'Candle start hote hi market ka pehla opening price.' },
+              { name: 'high', desc: 'Candle ke dauran market ne jo sabse high price touch kiya.' },
+              { name: 'low', desc: 'Candle ke dauran market ne jo sabse low price touch kiya.' },
+              { name: 'close', desc: 'Candle complete hone par market ka final closing price.' },
+              { name: 'volume (optional)', desc: 'Us bar ka traded volume ya tick count (agar missing ho toh default 0 rehta hai).' }
+            ],
+            sec2Title: '2. fxFine Mein CSV File Upload Kaise Karein',
+            sec2Intro: 'Apna historical chart data offline engine mein load karne ke liye yeh 3 easy steps follow karein:',
+            steps: [
+              { title: 'Dataset Ko .csv Mein Save Karein', desc: 'Apni price history ko valid header row (jaise timestamp,open,high,low,close,volume) ke saath .csv file mein export karein.' },
+              { title: 'Launch Screen Par "Upload CSV" Tap Karein', desc: 'Launch screen par Upload CSV button (ya chart ke upar CSV button) tap karein aur apne phone se .csv file select karein.' },
+              { title: 'Offline Charting & Replay Shuru Karein', desc: 'fxFine khud symbol name, decimal precision aur base interval detect karke 1m–1D timeframes aur Bar Replay ready kar deta hai.' }
+            ],
+            codeLabel: 'Valid CSV Format Example',
+            sec3Title: '3. Free Historical CSV Data Kahan Se Download Karein',
+            sec3Intro: 'Forex, Gold (XAUUSD), Indices, Crypto aur Stocks ka clean OHLCV CSV data aap in trusted free sources se le sakte hain:',
+            sources: [
+              { name: 'TradingView', tag: 'Chart Export', desc: 'Kisi bhi symbol ka chart open karein, top-right menu se "Export chart data..." click karein aur CSV file save karein.' },
+              { name: 'Dukascopy', tag: 'Forex & XAUUSD', desc: 'Dukascopy Historical Data Feed se major Forex pairs aur Gold ka accurate 1-minute aur tick CSV data free download karein.' },
+              { name: 'HistData.com', tag: 'Free 1M Data', desc: 'Multi-year backtesting ke liye free 1-minute Forex aur commodities ASCII/CSV files provide karta hai.' },
+              { name: 'MetaTrader 5', tag: 'Broker History', desc: 'MT5 Desktop mein View -> Symbols -> Bars open karein, pair aur timeframe choose karein aur "Export Bars" se CSV save karein.' },
+              { name: 'Yahoo Finance', tag: 'Stocks & Indices', desc: 'Apna ticker search karein, Historical Data tab kholein, date range select karein aur daily OHLCV CSV export karein.' }
+            ],
+            ctaUpload: 'Upload CSV File'
+          },
+          ru: {
+            dir: 'ltr',
+            langName: 'Русский',
+            backLabel: 'Назад',
+            badge: 'fx Fine · Гид по данным',
+            title: 'Что такое CSV-файл?',
+            subtitle: 'Узнайте, как устроены исторические данные OHLCV, как подготовить файл без ошибок и где бесплатно скачать котировки для офлайн-бэктестинга.',
+            sec1Title: '1. Как устроен рыночный CSV-файл',
+            sec1Intro: 'CSV (Comma-Separated Values) — это обычный текстовый файл с историей котировок. Каждая строка соответствует одной свече, а столбцы, разделённые запятой, точкой с запятой или табуляцией, содержат время, цены и объём.',
+            cols: [
+              { name: 'timestamp / time', desc: 'Время открытия свечи: дата ISO, ГГГГ-ММ-ДД ЧЧ:ММ или Unix-время в секундах/мс.' },
+              { name: 'open', desc: 'Цена открытия рынка в момент начала свечи.' },
+              { name: 'high', desc: 'Максимальная цена, достигнутая за время формирования свечи.' },
+              { name: 'low', desc: 'Минимальная цена, достигнутая за время формирования свечи.' },
+              { name: 'close', desc: 'Итоговая цена закрытия при завершении свечи.' },
+              { name: 'volume (необязат.)', desc: 'Торговый или тиковый объём свечи (при отсутствии принимается за 0).' }
+            ],
+            sec2Title: '2. Как загрузить CSV-файл в fxFine',
+            sec2Intro: 'Выполните три простых шага, чтобы открыть свои исторические котировки в офлайн-терминале:',
+            steps: [
+              { title: 'Подготовьте или экспортируйте файл', desc: 'Сохраните историю цен в стандартный файл .csv со строкой заголовков (например: timestamp,open,high,low,close,volume).' },
+              { title: 'Нажмите «Upload CSV»', desc: 'Нажмите кнопку Upload CSV на стартовом экране (или кнопку CSV в шапке графика) и выберите нужный .csv файл на устройстве.' },
+              { title: 'Анализируйте и тестируйте офлайн', desc: 'fxFine автоматически определит тикер, точность цены и базовый интервал, пересчитает таймфреймы 1m–1D и запустит режим симуляции.' }
+            ],
+            codeLabel: 'Пример корректного CSV',
+            sec3Title: '3. Где бесплатно скачать исторические CSV-данные',
+            sec3Intro: 'Чистые котировки OHLCV для Форекс, золота (XAUUSD), индексов, криптовалют и акций доступны на следующих бесплатных площадках:',
+            sources: [
+              { name: 'TradingView', tag: 'Экспорт графика', desc: 'Откройте нужный график, выберите в правом верхнем меню «Экспортировать данные графика...» и сохраните свечи в формате CSV.' },
+              { name: 'Dukascopy', tag: 'Форекс и XAUUSD', desc: 'Бесплатная лента исторических данных Dukascopy позволяет выгружать точные 1-минутные и тиковые бары по валютам и золоту.' },
+              { name: 'HistData.com', tag: 'Архив 1M баров', desc: 'Предоставляет бесплатные минутные архивы ASCII/CSV для валютных пар и сырья, удобные для глубокого бэктестинга.' },
+              { name: 'MetaTrader 5', tag: 'История брокера', desc: 'В MT5 откройте Вид -> Символы -> Бары, выберите инструмент и период, затем нажмите «Экспорт баров» для сохранения CSV.' },
+              { name: 'Yahoo Finance', tag: 'Акции и индексы', desc: 'Найдите нужный тикер, перейдите во вкладку Historical Data, укажите период и скачайте дневные свечи OHLCV в CSV.' }
+            ],
+            ctaUpload: 'Загрузить CSV-файл'
+          },
+          ur: {
+            dir: 'rtl',
+            langName: 'اردو',
+            backLabel: 'واپس',
+            badge: 'fx Fine · ڈیٹا گائیڈ',
+            title: 'CSV فائل کیا ہوتی ہے؟',
+            subtitle: 'OHLCV مارکیٹ ہسٹری فائلوں کو سمجھیں، انہیں درست فارمیٹ میں تیار کریں، اور آف لائن بیک ٹیسٹنگ کے لیے مفت ڈیٹا ڈاؤن لوڈ کرنے کا طریقہ جانیں۔',
+            sec1Title: '1. مارکیٹ CSV فائل کو سمجھیں',
+            sec1Intro: 'CSV (کاما سے الگ کردہ قدریں) ایک سادہ ٹیکسٹ فائل ہے جس میں تاریخی کینڈل اسٹک قیمتوں کا ریکارڈ محفوظ ہوتا ہے۔ ہر سطر ایک کینڈل کو ظاہر کرتی ہے اور کاما، سیمی کولن یا ٹیب سے الگ کالمز میں وقت، قیمت اور والیوم درج ہوتا ہے۔',
+            cols: [
+              { name: 'timestamp / time', desc: 'کینڈل شروع ہونے کا درست وقت — ISO تاریخ، YYYY-MM-DD HH:MM، یا Unix سیکنڈز/ملی سیکنڈز۔' },
+              { name: 'open', desc: 'کینڈل کے آغاز کے وقت مارکیٹ کی ابتدائی قیمت۔' },
+              { name: 'high', desc: 'اس کینڈل کے دوران بننے والی سب سے بلند ترین قیمت۔' },
+              { name: 'low', desc: 'اس کینڈل کے دوران بننے والی سب سے کم ترین قیمت۔' },
+              { name: 'close', desc: 'کینڈل مکمل ہونے پر مارکیٹ کی حتمی بند ہونے والی قیمت۔' },
+              { name: 'volume (اختیاری)', desc: 'اس کینڈل کا تجارتی والیوم یا ٹک تعداد (نہ ہونے پر 0 شمار ہوتا ہے)۔' }
+            ],
+            sec2Title: '2. fxFine میں CSV فائل اپ لوڈ کرنے کا طریقہ',
+            sec2Intro: 'آف لائن چارٹ انجن پر اپنا تاریخی مارکیٹ ڈیٹا لوڈ کرنے کے لیے ان تین آسان مراحل پر عمل کریں:',
+            steps: [
+              { title: 'اپنا ڈیٹا .csv میں محفوظ کریں', desc: 'تاریخی قیمتوں کو ہیڈر سطر (مثلاً timestamp,open,high,low,close,volume) کے ساتھ معیاری .csv فائل میں محفوظ کریں۔' },
+              { title: 'لانچ اسکرین پر "Upload CSV" دبائیں', desc: 'ابتدائی اسکرین پر Upload CSV بٹن (یا چارٹ ہیڈر میں CSV بٹن) دبائیں اور اپنی .csv فائل منتخب کریں۔' },
+              { title: 'آف لائن تجزیہ اور بیک ٹیسٹ شروع کریں', desc: 'fxFine خودکار طور پر سمبل، قیمت کے اعشاریے اور ٹائم فریم پہچان کر 1m–1D چارٹس اور ری پلے موڈ تیار کر دیتا ہے۔' }
+            ],
+            codeLabel: 'درست CSV فارمیٹ کی مثال',
+            sec3Title: '3. مفت تاریخی CSV ڈیٹا کہاں سے ڈاؤن لوڈ کریں',
+            sec3Intro: 'آپ فاریکس، گولڈ (XAUUSD)، انڈیکس، کرپٹو اور اسٹاکس کا صاف OHLCV ڈیٹا ان قابلِ اعتماد مفت ذرائع سے حاصل کر سکتے ہیں:',
+            sources: [
+              { name: 'TradingView', tag: 'چارٹ ایکسپورٹ', desc: 'کوئی بھی چارٹ کھولیں، اوپر دائیں مینو سے "Export chart data..." منتخب کریں اور ISO یا Unix فارمیٹ میں CSV محفوظ کریں۔' },
+              { name: 'Dukascopy', tag: 'فاریکس اور گولڈ', desc: 'Dukascopy ہسٹاریکل ڈیٹا فیڈ سے بڑے فاریکس جوڑوں اور XAUUSD کا درست 1 منٹ اور ٹک CSV ڈیٹا مفت ڈاؤن لوڈ کریں۔' },
+              { name: 'HistData.com', tag: 'مفت 1M ڈیٹا', desc: 'طویل مدتی بیک ٹیسٹنگ کے لیے فاریکس جوڑوں اور کموڈٹیز کی مفت 1 منٹ ASCII/CSV فائلیں فراہم کرتا ہے۔' },
+              { name: 'MetaTrader 5', tag: 'بروکر ہسٹری', desc: 'MT5 ڈیسک ٹاپ میں View -> Symbols -> Bars کھولیں، سمبل اور ٹائم فریم چنیں اور "Export Bars" سے CSV محفوظ کریں۔' },
+              { name: 'Yahoo Finance', tag: 'اسٹاکس اور انڈیکس', desc: 'اپنا ٹکر تلاش کریں، Historical Data ٹیب کھولیں، تاریخ منتخب کریں اور روزانہ OHLCV CSV ڈیٹا ڈاؤن لوڈ کریں۔' }
+            ],
+            ctaUpload: 'CSV فائل اپ لوڈ کریں'
+          }
+        },
 
         TOOL_META: {
           trendline: { name: 'Trendline', hint: 'Drag 2 points · magnetic wick snap' },
@@ -9132,12 +9952,50 @@
 
         init() {
           this.applyTheme();
+          try {
+            const savedLang = localStorage.getItem(this.GUIDE_LANG_STORAGE_KEY);
+            if (savedLang && this.CSV_GUIDE_I18N[savedLang]) {
+              this.guideLang = savedLang;
+            }
+          } catch (_) {}
+
           const fileInput = document.getElementById('csvFileInput');
           const triggerUpload = () => fileInput.click();
 
           document.getElementById('headerUploadBtn').addEventListener('click', triggerUpload);
           document.getElementById('emptyUploadBtn').addEventListener('click', triggerUpload);
-          document.getElementById('emptySampleBtn').addEventListener('click', () => this.loadBuiltInSampleCSV());
+
+          const emptySampleBtn = document.getElementById('emptySampleBtn');
+          if (emptySampleBtn) {
+            emptySampleBtn.addEventListener('click', () => this.loadBuiltInSampleCSV());
+          }
+
+          const emptyWhatIsCsvBtn = document.getElementById('emptyWhatIsCsvBtn');
+          if (emptyWhatIsCsvBtn) {
+            emptyWhatIsCsvBtn.addEventListener('click', () => this.openCsvGuide());
+          }
+
+          const csvGuideBackBtn = document.getElementById('csvGuideBackBtn');
+          if (csvGuideBackBtn) {
+            csvGuideBackBtn.addEventListener('click', () => this.closeCsvGuide());
+          }
+
+          const csvLangBtn = document.getElementById('csvLangBtn');
+          const csvLangMenu = document.getElementById('csvLangMenu');
+          const csvLangWrap = document.getElementById('csvLangWrap');
+          if (csvLangBtn && csvLangMenu) {
+            csvLangBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this.toggleCsvLangMenu();
+            });
+            csvLangMenu.addEventListener('click', (e) => {
+              const opt = e.target.closest('[data-guide-lang]');
+              if (!opt) return;
+              this.setCsvGuideLang(opt.dataset.guideLang);
+            });
+          }
+
+          this.renderCsvGuide();
 
           fileInput.addEventListener('change', (e) => {
             const file = e.target.files && e.target.files[0];
@@ -9216,6 +10074,19 @@
             if (this.tfCapsuleOpen && tfCapsuleMenu && !tfCapsuleMenu.contains(e.target) && headerTfBtn && !headerTfBtn.contains(e.target)) {
               this.closeTfCapsule();
             }
+            if (this.langMenuOpen && csvLangWrap && !csvLangWrap.contains(e.target)) {
+              this.closeCsvLangMenu();
+            }
+          });
+
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              if (this.langMenuOpen) {
+                this.closeCsvLangMenu();
+              } else if (this.guideOpen) {
+                this.closeCsvGuide();
+              }
+            }
           });
 
           // Account Strip & Symbol Dataset Info
@@ -9255,6 +10126,157 @@
             const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
             if (file) this.loadCSVFile(file);
           });
+        },
+
+        openCsvGuide() {
+          this.guideOpen = true;
+          this.closeCsvLangMenu();
+          this.renderCsvGuide();
+          const page = document.getElementById('csvGuidePage');
+          if (page) {
+            page.classList.add('open');
+            page.scrollTop = 0;
+          }
+        },
+
+        closeCsvGuide() {
+          this.guideOpen = false;
+          this.closeCsvLangMenu();
+          const page = document.getElementById('csvGuidePage');
+          if (page) {
+            page.classList.remove('open');
+          }
+        },
+
+        toggleCsvLangMenu() {
+          this.langMenuOpen = !this.langMenuOpen;
+          this.syncCsvLangMenuUI();
+        },
+
+        closeCsvLangMenu() {
+          if (!this.langMenuOpen) return;
+          this.langMenuOpen = false;
+          this.syncCsvLangMenuUI();
+        },
+
+        syncCsvLangMenuUI() {
+          const btn = document.getElementById('csvLangBtn');
+          const menu = document.getElementById('csvLangMenu');
+          if (btn) {
+            btn.setAttribute('aria-expanded', String(this.langMenuOpen));
+          }
+          if (menu) {
+            menu.classList.toggle('open', this.langMenuOpen);
+          }
+        },
+
+        setCsvGuideLang(lang) {
+          if (!this.CSV_GUIDE_I18N[lang]) return;
+          this.guideLang = lang;
+          try {
+            localStorage.setItem(this.GUIDE_LANG_STORAGE_KEY, lang);
+          } catch (_) {}
+          this.closeCsvLangMenu();
+          this.renderCsvGuide();
+        },
+
+        renderCsvGuide() {
+          const t = this.CSV_GUIDE_I18N[this.guideLang] || this.CSV_GUIDE_I18N.en;
+          const page = document.getElementById('csvGuidePage');
+          const content = document.getElementById('csvGuideContent');
+          const backLbl = document.getElementById('csvGuideBackLabel');
+          const curLangLbl = document.getElementById('csvLangCurrentLabel');
+
+          if (page) {
+            page.setAttribute('dir', t.dir);
+          }
+          if (backLbl) {
+            backLbl.textContent = t.backLabel;
+          }
+          if (curLangLbl) {
+            curLangLbl.textContent = t.langName;
+          }
+          const langMenu = document.getElementById('csvLangMenu');
+          if (langMenu) {
+            langMenu.querySelectorAll('[data-guide-lang]').forEach(opt => {
+              opt.classList.toggle('active', opt.dataset.guideLang === this.guideLang);
+            });
+          }
+          if (!content) return;
+
+          const colsHtml = t.cols.map(c => `
+            <div class="tv-guide-col-chip">
+              <div class="tv-guide-col-name">${c.name}</div>
+              <div class="tv-guide-col-desc">${c.desc}</div>
+            </div>
+          `).join('');
+
+          const stepsHtml = t.steps.map((s, idx) => `
+            <div class="tv-guide-step">
+              <span class="tv-guide-step-num">${idx + 1}</span>
+              <div>
+                <div class="tv-guide-step-title">${s.title}</div>
+                <div class="tv-guide-step-desc">${s.desc}</div>
+              </div>
+            </div>
+          `).join('');
+
+          const sourcesHtml = t.sources.map(src => `
+            <div class="tv-guide-src-card">
+              <div class="tv-guide-src-top">
+                <span class="tv-guide-src-name">${src.name}</span>
+                <span class="tv-guide-src-tag">${src.tag}</span>
+              </div>
+              <div class="tv-guide-src-desc">${src.desc}</div>
+            </div>
+          `).join('');
+
+          content.innerHTML = `
+            <div class="tv-guide-hero">
+              <div class="tv-guide-badge lg-crystal-light">${t.badge}</div>
+              <h1 class="tv-guide-title">${t.title}</h1>
+              <p class="tv-guide-sub">${t.subtitle}</p>
+            </div>
+
+            <article class="tv-guide-card lg-crystal-light">
+              <h2 class="tv-guide-sec-title">${t.sec1Title}</h2>
+              <p class="tv-guide-p">${t.sec1Intro}</p>
+              <div class="tv-guide-col-grid">${colsHtml}</div>
+            </article>
+
+            <article class="tv-guide-card lg-crystal-light">
+              <h2 class="tv-guide-sec-title">${t.sec2Title}</h2>
+              <p class="tv-guide-p">${t.sec2Intro}</p>
+              <div class="tv-guide-steps">${stepsHtml}</div>
+              <div class="tv-guide-code-box" dir="ltr"><span class="tv-guide-code-hdr"># ${t.codeLabel}</span>
+timestamp,open,high,low,close,volume
+2025-01-15 09:30:00,2715.40,2718.90,2714.10,2717.85,1420
+2025-01-15 09:31:00,2717.85,2720.20,2716.95,2719.60,1685</div>
+            </article>
+
+            <article class="tv-guide-card lg-crystal-light">
+              <h2 class="tv-guide-sec-title">${t.sec3Title}</h2>
+              <p class="tv-guide-p">${t.sec3Intro}</p>
+              <div class="tv-guide-sources">${sourcesHtml}</div>
+            </article>
+
+            <button type="button" class="tv-guide-cta" id="csvGuideUploadCta">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>${t.ctaUpload}</span>
+            </button>
+          `;
+
+          const cta = document.getElementById('csvGuideUploadCta');
+          if (cta) {
+            cta.addEventListener('click', () => {
+              const fileInput = document.getElementById('csvFileInput');
+              if (fileInput) fileInput.click();
+            });
+          }
         },
 
         loadBuiltInSampleCSV() {
@@ -9297,6 +10319,11 @@
 
             const bestTf = TIMEFRAMES.find(t => t.sec >= AppState.sourceIntervalSec) || TIMEFRAMES[0];
             AppState.activeTf = bestTf.id;
+
+            const appRoot = document.getElementById('appRoot');
+            if (appRoot) appRoot.classList.remove('pre-csv');
+            this.closeCsvGuide();
+            CanvasEngine.resize();
 
             this.updateTimeframeAvailability();
             this.applyTimeframe(AppState.activeTf, true);
