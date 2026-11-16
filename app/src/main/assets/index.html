@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#131722" />
+  <meta name="theme-color" content="#000000" />
   <title>fxFine — TradingView Mobile Offline Backtester</title>
   <script>
     window.tailwind = {
@@ -12,14 +12,16 @@
         theme: {
           extend: {
             colors: {
-              tvBg: '#131722',
-              tvPanel: '#1E222D',
-              tvBorder: '#2A2E39',
+              tvBg: '#000000',
+              tvPanel: '#161618',
+              tvBorder: '#1C1C1E',
               tvBull: '#089981',
-              tvBear: '#F23645',
-              tvMuted: '#787B86',
-              tvText: '#D1D4DC',
-              tvBlue: '#2962FF'
+              tvBear: '#FF3B30',
+              tvMuted: '#8E8E93',
+              tvText: '#E5E5EA',
+              tvBlue: '#2962FF',
+              tvProfit: '#2962FF',
+              tvProfitLight: '#448AFF'
             }
           }
         }
@@ -31,57 +33,69 @@
   <!-- ==================== MODULE 1: STYLES & THEME ==================== -->
   <style>
     :root {
-      --tv-bg: #131722;
-      --tv-panel: #1E222D;
-      --tv-panel-elevated: #252A38;
-      --tv-border: #2A2E39;
-      --tv-border-soft: rgba(42, 46, 57, 0.65);
+      --tv-bg: #000000;
+      --tv-panel: rgba(22, 22, 24, 0.78);
+      --tv-panel-elevated: rgba(36, 36, 40, 0.88);
+      --tv-border: rgba(255, 255, 255, 0.12);
+      --tv-border-soft: rgba(255, 255, 255, 0.08);
       --tv-bull: #089981;
-      --tv-bear: #F23645;
-      --tv-muted: #787B86;
-      --tv-text: #D1D4DC;
-      --tv-text-bright: #F0F3FA;
+      --tv-bear: #FF3B30;
+      --tv-profit: #2962FF;
+      --tv-profit-light: #448AFF;
+      --tv-loss: #FF3B30;
+      --tv-muted: #8E8E93;
+      --tv-text: #E5E5EA;
+      --tv-text-bright: #FFFFFF;
       --tv-blue: #2962FF;
-      --tv-blue-hover: #1E53E5;
-      --tv-blue-text: #6B9BFF;
-      --tv-danger-text: #FF8A93;
-      --tv-account-bg: #181C27;
-      --tv-overlay-bg: rgba(30, 34, 45, 0.96);
-      --tv-fab-bg: rgba(30, 34, 45, 0.92);
-      --tv-soft-surface: rgba(19, 23, 34, 0.72);
-      --tv-hover-tint: rgba(255, 255, 255, 0.08);
-      --tv-backdrop: rgba(10, 12, 18, 0.68);
-      --tv-empty-backdrop: radial-gradient(circle at center, rgba(30, 34, 45, 0.58) 0%, rgba(19, 23, 34, 0.95) 70%);
-      --tv-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
-      --tv-shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.55);
+      --tv-blue-hover: #1E88E5;
+      --tv-blue-text: #448AFF;
+      --tv-danger-text: #FF5147;
+      --tv-account-bg: #000000;
+      --tv-overlay-bg: rgba(22, 22, 24, 0.58);
+      --tv-fab-bg: rgba(22, 22, 24, 0.58);
+      --tv-glass-bg: rgba(22, 22, 24, 0.58);
+      --tv-glass-border: 1px solid rgba(255, 255, 255, 0.12);
+      --tv-glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      --tv-soft-surface: rgba(255, 255, 255, 0.06);
+      --tv-hover-tint: rgba(255, 255, 255, 0.10);
+      --tv-backdrop: rgba(0, 0, 0, 0.62);
+      --tv-empty-backdrop: #000000;
+      --tv-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.55);
+      --tv-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     :root.light-theme {
       --tv-bg: #FFFFFF;
-      --tv-panel: #F8F9FD;
-      --tv-panel-elevated: #ECEFF6;
-      --tv-border: #E0E3EB;
-      --tv-border-soft: rgba(224, 227, 235, 0.85);
+      --tv-panel: rgba(248, 249, 253, 0.88);
+      --tv-panel-elevated: rgba(236, 239, 246, 0.92);
+      --tv-border: rgba(15, 23, 42, 0.10);
+      --tv-border-soft: rgba(15, 23, 42, 0.06);
       --tv-bull: #089981;
-      --tv-bear: #F23645;
+      --tv-bear: #FF3B30;
+      --tv-profit: #2962FF;
+      --tv-profit-light: #1E88E5;
+      --tv-loss: #D32F2F;
       --tv-muted: #6A6D78;
       --tv-text: #131722;
-      --tv-text-bright: #131722;
+      --tv-text-bright: #000000;
       --tv-blue: #2962FF;
-      --tv-blue-hover: #1E53E5;
+      --tv-blue-hover: #1E88E5;
       --tv-blue-text: #2962FF;
       --tv-danger-text: #D32F2F;
-      --tv-account-bg: #F2F4F9;
-      --tv-overlay-bg: rgba(255, 255, 255, 0.96);
-      --tv-fab-bg: rgba(255, 255, 255, 0.94);
-      --tv-soft-surface: rgba(236, 239, 246, 0.88);
+      --tv-account-bg: #F6F7FB;
+      --tv-overlay-bg: rgba(255, 255, 255, 0.72);
+      --tv-fab-bg: rgba(255, 255, 255, 0.78);
+      --tv-glass-bg: rgba(255, 255, 255, 0.76);
+      --tv-glass-border: 1px solid rgba(15, 23, 42, 0.09);
+      --tv-glass-shadow: 0 16px 40px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --tv-soft-surface: rgba(15, 23, 42, 0.05);
       --tv-hover-tint: rgba(19, 23, 34, 0.06);
-      --tv-backdrop: rgba(15, 23, 42, 0.42);
-      --tv-empty-backdrop: radial-gradient(circle at center, rgba(248, 249, 253, 0.72) 0%, rgba(235, 239, 247, 0.96) 70%);
-      --tv-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.14);
-      --tv-shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.18);
+      --tv-backdrop: rgba(15, 23, 42, 0.36);
+      --tv-empty-backdrop: #FFFFFF;
+      --tv-shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.12);
+      --tv-shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.16);
     }
 
     * {
@@ -99,7 +113,10 @@
       overflow: hidden;
       background-color: var(--tv-bg);
       color: var(--tv-text);
-      font-family: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, Ubuntu, "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-variant-numeric: tabular-nums;
       overscroll-behavior: none;
     }
 
@@ -119,7 +136,7 @@
     .tv-header {
       position: relative;
       background: var(--tv-bg);
-      border-bottom: 1px solid var(--tv-border);
+      border-bottom: 1px solid var(--tv-border-soft);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
@@ -138,20 +155,20 @@
     .tv-brand-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       height: 26px;
-      padding: 0 8px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, rgba(41, 98, 255, 0.18), rgba(8, 153, 129, 0.15));
-      border: 1px solid rgba(41, 98, 255, 0.42);
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--tv-soft-surface);
+      border: none;
       color: var(--tv-text-bright);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
-      letter-spacing: 0.02em;
+      letter-spacing: -0.01em;
       flex-shrink: 0;
     }
     .tv-brand-pill-accent {
-      color: var(--tv-bull);
+      color: var(--tv-blue-text);
     }
 
     .tv-symbol-btn {
@@ -162,43 +179,43 @@
       min-width: 0;
       flex: 1 1 auto;
       padding: 4px 6px;
-      border-radius: 6px;
+      border-radius: 8px;
       background: transparent;
       border: none;
       color: var(--tv-text-bright);
       cursor: pointer;
       transition: background 0.15s ease;
     }
-    .tv-symbol-btn:active { background: var(--tv-panel); }
+    .tv-symbol-btn:active { background: var(--tv-hover-tint); }
 
     .tv-symbol-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
       background: var(--tv-muted);
       flex-shrink: 0;
     }
     .tv-symbol-dot.active {
-      background: var(--tv-bull);
-      box-shadow: 0 0 8px rgba(8, 153, 129, 0.6);
+      background: var(--tv-profit);
+      box-shadow: 0 0 8px rgba(41, 98, 255, 0.75);
     }
 
     .tv-symbol-name {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
-      letter-spacing: 0.02em;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .tv-tf-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: var(--tv-panel);
-      border: 1px solid var(--tv-border);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--tv-soft-surface);
+      border: none;
       color: var(--tv-text);
       flex-shrink: 0;
     }
@@ -216,28 +233,28 @@
       justify-content: center;
       gap: 5px;
       height: 32px;
-      padding: 0 10px;
-      border-radius: 6px;
-      background: var(--tv-panel);
-      border: 1px solid var(--tv-border);
-      color: var(--tv-text);
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--tv-soft-surface);
+      border: none;
+      color: var(--tv-text-bright);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
     .tv-btn-ghost:active {
-      background: var(--tv-panel-elevated);
-      border-color: var(--tv-muted);
+      background: var(--tv-hover-tint);
+      transform: scale(0.97);
     }
 
     .tv-btn-upload {
-      background: rgba(41, 98, 255, 0.14);
-      border-color: rgba(41, 98, 255, 0.45);
+      background: rgba(41, 98, 255, 0.22);
+      border: none;
       color: var(--tv-blue-text);
     }
     .tv-btn-upload:active {
-      background: rgba(41, 98, 255, 0.28);
+      background: rgba(41, 98, 255, 0.34);
     }
 
     /* Top-Bar Timeframe Trigger & Floating Capsule Switcher */
@@ -247,21 +264,20 @@
       justify-content: center;
       gap: 4px;
       height: 32px;
-      padding: 0 10px;
+      padding: 0 11px;
       border-radius: 999px;
-      background: var(--tv-panel);
-      border: 1px solid var(--tv-border);
+      background: var(--tv-soft-surface);
+      border: none;
       color: var(--tv-text-bright);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+      transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
     }
     .tv-tf-trigger:active { transform: scale(0.96); }
     .tv-tf-trigger.open {
-      background: rgba(41, 98, 255, 0.16);
-      border-color: rgba(41, 98, 255, 0.6);
+      background: rgba(41, 98, 255, 0.24);
       color: var(--tv-blue-text);
     }
     .tv-tf-trigger svg {
@@ -280,11 +296,11 @@
       max-width: calc(100% - 16px);
       padding: 6px 8px;
       border-radius: 999px;
-      background: var(--tv-overlay-bg);
-      border: 1px solid var(--tv-border);
-      box-shadow: var(--tv-shadow-lg);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: var(--tv-glass-bg);
+      border: var(--tv-glass-border);
+      box-shadow: var(--tv-glass-shadow);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
       display: flex;
       align-items: center;
       gap: 4px;
@@ -471,11 +487,13 @@
       display: none;
       align-items: center;
       gap: 8px;
-      background: var(--tv-overlay-bg);
-      border: 1px solid rgba(41, 98, 255, 0.65);
-      border-radius: 8px;
-      padding: 6px 10px;
-      box-shadow: var(--tv-shadow-sm);
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: var(--tv-glass-border);
+      border-radius: 16px;
+      padding: 7px 11px;
+      box-shadow: var(--tv-glass-shadow);
       max-width: calc(100% - 86px);
     }
     .tv-active-tool-banner.visible { display: inline-flex; }
@@ -501,8 +519,8 @@
     .tv-active-tool-cancel {
       width: 24px;
       height: 24px;
-      border-radius: 5px;
-      background: var(--tv-hover-tint);
+      border-radius: 999px;
+      background: var(--tv-soft-surface);
       border: none;
       color: var(--tv-text);
       display: inline-flex;
@@ -511,7 +529,7 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .tv-active-tool-cancel:active { background: rgba(242, 54, 69, 0.25); color: #F23645; }
+    .tv-active-tool-cancel:active { background: rgba(255, 59, 48, 0.25); color: #FF3B30; }
 
     /* Floating Selection / Edit / Delete Bar (Phase 2) */
     .tv-selection-bar {
@@ -522,11 +540,13 @@
       display: none;
       align-items: center;
       gap: 6px;
-      background: var(--tv-overlay-bg);
-      border: 1px solid var(--tv-border);
-      border-radius: 10px;
-      padding: 6px 8px;
-      box-shadow: var(--tv-shadow-lg);
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: var(--tv-glass-border);
+      border-radius: 18px;
+      padding: 6px 9px;
+      box-shadow: var(--tv-glass-shadow);
       max-width: calc(100% - 82px);
       overflow-x: auto;
       scrollbar-width: none;
@@ -565,41 +585,41 @@
 
     .tv-sel-chip-btn {
       height: 28px;
-      padding: 0 8px;
-      border-radius: 6px;
-      background: var(--tv-bg);
-      border: 1px solid var(--tv-border);
-      color: var(--tv-text);
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--tv-soft-surface);
+      border: none;
+      color: var(--tv-text-bright);
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .tv-sel-chip-btn:active { background: var(--tv-panel-elevated); }
+    .tv-sel-chip-btn:active { background: var(--tv-hover-tint); }
 
     .tv-sel-delete-btn {
       width: 30px;
       height: 30px;
-      border-radius: 6px;
-      background: rgba(242, 54, 69, 0.16);
-      border: 1px solid rgba(242, 54, 69, 0.45);
-      color: #F23645;
+      border-radius: 999px;
+      background: rgba(255, 59, 48, 0.18);
+      border: none;
+      color: #FF3B30;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .tv-sel-delete-btn:active { background: rgba(242, 54, 69, 0.32); }
+    .tv-sel-delete-btn:active { background: rgba(255, 59, 48, 0.34); }
 
     .tv-sel-done-btn {
       width: 30px;
       height: 30px;
-      border-radius: 6px;
-      background: rgba(8, 153, 129, 0.16);
-      border: 1px solid rgba(8, 153, 129, 0.45);
-      color: #089981;
+      border-radius: 999px;
+      background: rgba(41, 98, 255, 0.22);
+      border: none;
+      color: #448AFF;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -617,11 +637,13 @@
       display: none;
       align-items: center;
       gap: 4px;
-      background: var(--tv-overlay-bg);
-      border: 1px solid var(--tv-border);
-      border-radius: 12px;
-      padding: 5px 7px;
-      box-shadow: var(--tv-shadow-lg);
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: var(--tv-glass-border);
+      border-radius: 20px;
+      padding: 5px 8px;
+      box-shadow: var(--tv-glass-shadow);
       max-width: calc(100% - 20px);
       overflow-x: auto;
       scrollbar-width: none;
@@ -634,8 +656,8 @@
       height: 34px;
       min-width: 34px;
       padding: 0 8px;
-      border-radius: 8px;
-      border: 1px solid transparent;
+      border-radius: 10px;
+      border: none;
       background: transparent;
       color: var(--tv-text);
       font-size: 12px;
@@ -646,7 +668,7 @@
       gap: 4px;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+      transition: background 0.12s ease, transform 0.1s ease;
     }
     .tv-rpl-btn:active {
       transform: scale(0.95);
@@ -657,24 +679,22 @@
       color: #FFFFFF;
     }
     .tv-rpl-btn.cut-active {
-      background: rgba(242, 54, 69, 0.16);
-      border-color: rgba(242, 54, 69, 0.55);
+      background: rgba(255, 59, 48, 0.2);
       color: var(--tv-danger-text);
     }
     .tv-rpl-btn.confirm-cut {
-      background: #089981;
-      border-color: #089981;
+      background: var(--tv-blue);
       color: #FFFFFF;
-      padding: 0 10px;
+      padding: 0 11px;
       font-size: 11.5px;
       white-space: nowrap;
+      border-radius: 999px;
     }
     .tv-rpl-btn.confirm-cut:active {
-      background: #067a67;
+      background: var(--tv-blue-hover);
     }
     .tv-rpl-btn.speed {
-      background: var(--tv-bg);
-      border-color: var(--tv-border);
+      background: var(--tv-soft-surface);
       font-variant-numeric: tabular-nums;
       min-width: 44px;
     }
@@ -682,8 +702,8 @@
       color: var(--tv-muted);
     }
     .tv-rpl-btn.close:active {
-      background: rgba(242, 54, 69, 0.22);
-      color: #F23645;
+      background: rgba(255, 59, 48, 0.22);
+      color: #FF3B30;
     }
     .tv-rpl-divider {
       width: 1px;
@@ -723,23 +743,25 @@
     .tv-floating-controls.above-both { bottom: 132px; }
 
     .tv-fab-mini {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 999px;
-      background: var(--tv-fab-bg);
-      border: 1px solid var(--tv-border);
-      color: var(--tv-text);
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: var(--tv-glass-border);
+      color: var(--tv-text-bright);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: var(--tv-shadow-sm);
+      box-shadow: var(--tv-glass-shadow);
       transition: transform 0.12s ease, background 0.12s ease;
     }
     .tv-fab-mini:active { transform: scale(0.93); }
     .tv-fab-mini.active {
       background: var(--tv-blue);
-      border-color: var(--tv-blue);
+      border-color: transparent;
       color: #FFFFFF;
     }
 
@@ -759,23 +781,25 @@
     .tv-quick-fab-wrap.above-both { bottom: 132px; }
 
     .tv-quick-fab {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 999px;
-      background: var(--tv-overlay-bg);
-      border: 1px solid var(--tv-border);
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: var(--tv-glass-border);
       color: var(--tv-text-bright);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: var(--tv-shadow-lg);
-      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      box-shadow: var(--tv-glass-shadow);
+      transition: transform 0.14s ease, background 0.15s ease, color 0.15s ease;
     }
     .tv-quick-fab:active { transform: scale(0.92); }
     .tv-quick-fab.open {
       background: var(--tv-blue);
-      border-color: var(--tv-blue);
+      border-color: transparent;
       color: #FFFFFF;
     }
     .tv-quick-fab svg {
@@ -789,12 +813,14 @@
       position: absolute;
       bottom: calc(100% + 10px);
       left: 0;
-      width: 212px;
-      background: var(--tv-overlay-bg);
-      border: 1px solid var(--tv-border);
-      border-radius: 14px;
-      padding: 6px;
-      box-shadow: var(--tv-shadow-lg);
+      width: 218px;
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: var(--tv-glass-border);
+      border-radius: 22px;
+      padding: 7px;
+      box-shadow: var(--tv-glass-shadow);
       display: flex;
       flex-direction: column;
       gap: 3px;
@@ -813,11 +839,11 @@
     .tv-quick-item {
       width: 100%;
       min-height: 40px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      border: 1px solid transparent;
+      padding: 7px 11px;
+      border-radius: 14px;
+      border: none;
       background: transparent;
-      color: var(--tv-text);
+      color: var(--tv-text-bright);
       font-size: 12.5px;
       font-weight: 600;
       display: flex;
@@ -826,12 +852,11 @@
       gap: 8px;
       cursor: pointer;
       text-align: left;
-      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      transition: background 0.12s ease, color 0.12s ease;
     }
     .tv-quick-item:active { background: var(--tv-hover-tint); }
     .tv-quick-item.active {
-      background: rgba(41, 98, 255, 0.14);
-      border-color: rgba(41, 98, 255, 0.42);
+      background: rgba(41, 98, 255, 0.22);
       color: var(--tv-blue-text);
     }
     .tv-quick-item-left {
@@ -843,28 +868,27 @@
     .tv-quick-pill {
       font-size: 10px;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: var(--tv-panel-elevated);
+      background: var(--tv-soft-surface);
       color: var(--tv-muted);
-      border: 1px solid var(--tv-border);
+      border: none;
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
     .tv-quick-item.active .tv-quick-pill {
       background: var(--tv-blue);
-      border-color: var(--tv-blue);
       color: #FFFFFF;
     }
 
     /* Enhanced Rectangle / Shape Selection Bar Controls */
     .tv-sel-prop-btn {
       height: 28px;
-      padding: 0 8px;
-      border-radius: 6px;
-      background: var(--tv-bg);
-      border: 1px solid var(--tv-border);
-      color: var(--tv-text);
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--tv-soft-surface);
+      border: none;
+      color: var(--tv-text-bright);
       font-size: 11px;
       font-weight: 600;
       display: inline-flex;
@@ -874,10 +898,9 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .tv-sel-prop-btn:active { background: var(--tv-panel-elevated); }
+    .tv-sel-prop-btn:active { background: var(--tv-hover-tint); }
     .tv-sel-prop-btn.active {
-      background: rgba(41, 98, 255, 0.15);
-      border-color: rgba(41, 98, 255, 0.55);
+      background: rgba(41, 98, 255, 0.22);
       color: var(--tv-blue-text);
     }
     .tv-sel-prop-btn.muted {
@@ -887,12 +910,12 @@
       width: 14px;
       height: 14px;
       border-radius: 4px;
-      border: 1px solid rgba(120, 123, 134, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       flex-shrink: 0;
       display: inline-block;
     }
 
-    /* Empty State / CSV Welcome Overlay */
+    /* Empty State / Minimal Pure Black Liquid Glass Launch Screen */
     .tv-empty-state {
       position: absolute;
       inset: 0;
@@ -900,7 +923,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 20px;
       overflow-y: auto;
       background: var(--tv-empty-backdrop);
     }
@@ -908,15 +931,17 @@
 
     .tv-empty-card {
       width: 100%;
-      max-width: 384px;
+      max-width: 344px;
       max-height: 100%;
       overflow-y: auto;
-      background: var(--tv-panel);
-      border: 1px solid var(--tv-border);
-      border-radius: 14px;
-      padding: 24px 20px;
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: var(--tv-glass-border);
+      border-radius: 26px;
+      padding: 28px 22px 24px;
       text-align: center;
-      box-shadow: var(--tv-shadow-lg);
+      box-shadow: var(--tv-glass-shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -924,11 +949,11 @@
     }
 
     .tv-empty-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
-      background: rgba(41, 98, 255, 0.12);
-      border: 1px solid rgba(41, 98, 255, 0.3);
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(41, 98, 255, 0.16);
+      border: 1px solid rgba(41, 98, 255, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -936,34 +961,20 @@
       flex-shrink: 0;
     }
 
-    .tv-empty-brand-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(41, 98, 255, 0.14);
-      border: 1px solid rgba(41, 98, 255, 0.35);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--tv-blue-text);
-      flex-shrink: 0;
-    }
-
     .tv-empty-title {
-      font-size: 16px;
+      font-size: 19px;
       font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--tv-text-bright);
       margin: 0;
-      line-height: 1.35;
+      line-height: 1.25;
     }
 
     .tv-empty-sub {
       font-size: 12.5px;
       color: var(--tv-muted);
       margin: 0;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .tv-empty-actions {
@@ -971,43 +982,31 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      margin-top: 2px;
     }
 
     .tv-btn-primary {
       width: 100%;
-      height: 46px;
-      border-radius: 8px;
+      height: 48px;
+      border-radius: 14px;
       background: var(--tv-blue);
       border: none;
       color: #FFFFFF;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       cursor: pointer;
+      box-shadow: 0 8px 22px rgba(41, 98, 255, 0.35);
       transition: background 0.15s ease, transform 0.1s ease;
       flex-shrink: 0;
     }
     .tv-btn-primary:active {
       background: var(--tv-blue-hover);
-      transform: scale(0.99);
+      transform: scale(0.985);
     }
-
-    .tv-empty-formats {
-      width: 100%;
-      font-size: 11px;
-      color: var(--tv-muted);
-      background: var(--tv-soft-surface);
-      border: 1px solid var(--tv-border);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      word-break: break-word;
-    }
-
-    /* Floating Navigation Replaces Legacy Bottom Bar */
 
     /* Mobile Bottom Drawers */
     .tv-drawer-backdrop {
@@ -1030,12 +1029,15 @@
     .tv-drawer {
       width: 100%;
       max-width: 540px;
-      max-height: 78vh;
-      background: var(--tv-panel);
-      border-top: 1px solid var(--tv-border);
-      border-top-left-radius: 16px;
-      border-top-right-radius: 16px;
-      padding: 10px 16px calc(20px + var(--safe-bottom));
+      max-height: 82vh;
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-top: var(--tv-glass-border);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      box-shadow: var(--tv-glass-shadow);
+      padding: 10px 16px calc(22px + var(--safe-bottom));
       transform: translateY(100%);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       overflow-y: auto;
@@ -1049,7 +1051,7 @@
       width: 38px;
       height: 4px;
       border-radius: 999px;
-      background: var(--tv-border);
+      background: rgba(255, 255, 255, 0.22);
       margin: 0 auto 12px;
     }
 
@@ -1195,14 +1197,16 @@
       bottom: calc(68px + var(--safe-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(16px);
-      background: var(--tv-panel-elevated);
-      border: 1px solid var(--tv-border);
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: var(--tv-glass-border);
       color: var(--tv-text-bright);
       font-size: 12.5px;
       font-weight: 600;
-      padding: 9px 14px;
-      border-radius: 8px;
-      box-shadow: var(--tv-shadow-sm);
+      padding: 9px 15px;
+      border-radius: 999px;
+      box-shadow: var(--tv-glass-shadow);
       opacity: 0;
       pointer-events: none;
       z-index: 80;
@@ -1219,33 +1223,37 @@
 
     .bull-text { color: var(--tv-bull); }
     .bear-text { color: var(--tv-bear); }
+    .profit-text { color: var(--tv-profit-light); }
+    .loss-text { color: var(--tv-loss); }
     .muted-text { color: var(--tv-muted); }
 
-    /* Phase 4 Trading Drawer Styles */
+    /* Phase 4 Trading Drawer & Analytics Styles */
     .tv-drawer-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
-      background: var(--tv-bg);
-      border: 1px solid var(--tv-border);
-      border-radius: 9px;
+      background: var(--tv-soft-surface);
+      border: none;
+      border-radius: 12px;
       padding: 3px;
       margin-bottom: 12px;
     }
     .tv-drawer-tab {
       height: 32px;
       border: none;
-      border-radius: 7px;
+      border-radius: 9px;
       background: transparent;
       color: var(--tv-muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      padding: 0 4px;
+      white-space: nowrap;
       transition: background 0.14s ease, color 0.14s ease;
     }
     .tv-drawer-tab.active {
-      background: var(--tv-panel-elevated);
-      color: var(--tv-text-bright);
+      background: var(--tv-blue);
+      color: #FFFFFF;
     }
 
     .tv-acc-grid {
@@ -1255,10 +1263,10 @@
       margin-bottom: 12px;
     }
     .tv-acc-card {
-      background: var(--tv-bg);
-      border: 1px solid var(--tv-border);
-      border-radius: 9px;
-      padding: 9px 11px;
+      background: var(--tv-soft-surface);
+      border: 1px solid var(--tv-border-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
     }
     .tv-acc-card-lbl {
       font-size: 10.5px;
@@ -1272,6 +1280,137 @@
       color: var(--tv-text-bright);
       font-variant-numeric: tabular-nums;
     }
+
+    .tv-an-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .tv-an-summary-cell {
+      background: var(--tv-soft-surface);
+      border: 1px solid var(--tv-border-soft);
+      border-radius: 12px;
+      padding: 8px 9px;
+    }
+    .tv-an-summary-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--tv-muted);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tv-an-summary-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--tv-text-bright);
+      font-variant-numeric: tabular-nums;
+    }
+    .tv-an-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tv-an-kpi-card {
+      background: var(--tv-soft-surface);
+      border: 1px solid var(--tv-border-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .tv-an-kpi-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--tv-muted);
+      margin-bottom: 3px;
+    }
+    .tv-an-kpi-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--tv-text-bright);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .tv-an-kpi-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--tv-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tv-an-chart-card {
+      background: rgba(10, 10, 12, 0.55);
+      border: 1px solid var(--tv-border-soft);
+      border-radius: 18px;
+      padding: 11px 12px 10px;
+      margin-bottom: 10px;
+    }
+    :root.light-theme .tv-an-chart-card {
+      background: rgba(248, 249, 253, 0.85);
+    }
+    .tv-an-chart-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .tv-an-mode-pills {
+      display: inline-flex;
+      background: var(--tv-soft-surface);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .tv-an-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--tv-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tv-an-mode-btn.active {
+      background: var(--tv-blue);
+      color: #FFFFFF;
+    }
+    .tv-an-scrub-readout {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--tv-text);
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
+    }
+    #analyticsEquityCanvas {
+      width: 100%;
+      height: 176px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .tv-stage-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 11px;
+      border: none;
+      background: rgba(41, 98, 255, 0.18);
+      color: var(--tv-blue-text);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .tv-stage-btn:active { background: rgba(41, 98, 255, 0.30); }
 
     .tv-field-group {
       margin-bottom: 11px;
@@ -1427,15 +1566,15 @@
     }
     .tv-exec-btn:active { transform: scale(0.98); filter: brightness(1.08); }
     .tv-exec-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .tv-exec-btn.sell { background: var(--tv-bear); }
-    .tv-exec-btn.buy { background: var(--tv-bull); }
+    .tv-exec-btn.sell { background: var(--tv-bear); border-radius: 12px; }
+    .tv-exec-btn.buy { background: var(--tv-profit); border-radius: 12px; }
     .tv-exec-side { font-size: 13px; font-weight: 800; letter-spacing: 0.02em; }
     .tv-exec-px { font-size: 11px; opacity: 0.92; font-variant-numeric: tabular-nums; }
 
     .tv-pos-card {
-      background: var(--tv-bg);
-      border: 1px solid var(--tv-border);
-      border-radius: 10px;
+      background: var(--tv-soft-surface);
+      border: 1px solid var(--tv-border-soft);
+      border-radius: 14px;
       padding: 11px 12px;
       margin-bottom: 9px;
     }
@@ -1449,12 +1588,12 @@
     .tv-side-badge {
       font-size: 10px;
       font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
       letter-spacing: 0.03em;
     }
-    .tv-side-badge.long { background: rgba(8, 153, 129, 0.2); color: #089981; border: 1px solid rgba(8, 153, 129, 0.45); }
-    .tv-side-badge.short { background: rgba(242, 54, 69, 0.2); color: #F23645; border: 1px solid rgba(242, 54, 69, 0.45); }
+    .tv-side-badge.long { background: rgba(41, 98, 255, 0.22); color: var(--tv-profit-light); border: none; }
+    .tv-side-badge.short { background: rgba(255, 59, 48, 0.22); color: #FF5147; border: none; }
     .tv-pos-meta {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1468,21 +1607,21 @@
     .tv-close-pos-btn {
       width: 100%;
       height: 36px;
-      border-radius: 7px;
-      border: 1px solid rgba(242, 54, 69, 0.45);
-      background: rgba(242, 54, 69, 0.14);
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 59, 48, 0.18);
       color: var(--tv-danger-text);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
-    .tv-close-pos-btn:active { background: rgba(242, 54, 69, 0.28); }
+    .tv-close-pos-btn:active { background: rgba(255, 59, 48, 0.30); }
 
     /* fxFine Settings Cards, Theme Mode, Canvas & Candles Customization */
     .tv-settings-card {
-      background: var(--tv-bg);
-      border: 1px solid var(--tv-border);
-      border-radius: 10px;
+      background: var(--tv-soft-surface);
+      border: 1px solid var(--tv-border-soft);
+      border-radius: 16px;
       padding: 12px;
       margin-bottom: 12px;
     }
@@ -1508,15 +1647,15 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: var(--tv-panel);
-      border: 1px solid var(--tv-border);
-      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.25);
+      border: none;
+      border-radius: 12px;
       padding: 3px;
     }
     .tv-theme-opt {
       height: 34px;
       border: none;
-      border-radius: 7px;
+      border-radius: 9px;
       background: transparent;
       color: var(--tv-muted);
       font-size: 12px;
@@ -1556,7 +1695,7 @@
     .tv-checkbox {
       width: 20px;
       height: 20px;
-      border-radius: 5px;
+      border-radius: 6px;
       border: 1.5px solid var(--tv-muted);
       background: transparent;
       display: inline-flex;
@@ -1588,7 +1727,7 @@
       position: relative;
       width: 28px;
       height: 28px;
-      border-radius: 6px;
+      border-radius: 8px;
       border: 1.5px solid var(--tv-border);
       cursor: pointer;
       padding: 0;
@@ -1625,11 +1764,13 @@
     .tv-palette-popover {
       width: 100%;
       max-width: 344px;
-      background: var(--tv-panel);
-      border: 1px solid var(--tv-border);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: var(--tv-shadow-lg);
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: var(--tv-glass-border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--tv-glass-shadow);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -1672,7 +1813,7 @@
     .tv-pal-swatch:active { transform: scale(0.9); }
     .tv-pal-swatch.active {
       border: 2px solid var(--tv-blue);
-      box-shadow: 0 0 0 2px var(--tv-panel), 0 0 0 3.5px var(--tv-blue);
+      box-shadow: 0 0 0 2px var(--tv-bg), 0 0 0 3.5px var(--tv-blue);
       transform: scale(1.06);
       z-index: 1;
     }
@@ -1706,9 +1847,9 @@
     .tv-pal-preset-btn {
       flex: 1;
       height: 25px;
-      border-radius: 6px;
-      background: var(--tv-bg);
-      border: 1px solid var(--tv-border);
+      border-radius: 8px;
+      background: var(--tv-soft-surface);
+      border: none;
       color: var(--tv-muted);
       font-size: 10.5px;
       font-weight: 700;
@@ -1716,8 +1857,7 @@
       font-variant-numeric: tabular-nums;
     }
     .tv-pal-preset-btn.active {
-      background: rgba(41, 98, 255, 0.16);
-      border-color: var(--tv-blue);
+      background: rgba(41, 98, 255, 0.22);
       color: var(--tv-blue-text);
     }
     .tv-palette-footer {
@@ -1737,7 +1877,7 @@
     .tv-btn-accent {
       height: 38px;
       padding: 0 14px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: none;
       background: var(--tv-blue);
       color: #FFFFFF;
@@ -1752,11 +1892,13 @@
     .tv-export-modal {
       width: 100%;
       max-width: 380px;
-      background: var(--tv-panel);
-      border: 1px solid var(--tv-border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: var(--tv-shadow-lg);
+      background: var(--tv-glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: var(--tv-glass-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--tv-glass-shadow);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -2053,23 +2195,19 @@
         </button>
       </div>
 
-      <!-- TradingView-Style Welcome / CSV Import Overlay -->
+      <!-- Minimal Pure Black Liquid Glass CSV Import Screen -->
       <section class="tv-empty-state" id="emptyState">
         <div class="tv-empty-card" id="csvModal">
           <div class="tv-empty-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 5v4"></path>
-              <rect x="7" y="9" width="4" height="6" rx="1" fill="#089981" stroke="#089981"></rect>
-              <path d="M9 15v4"></path>
-              <path d="M16 3v3"></path>
-              <rect x="14" y="6" width="4" height="8" rx="1" fill="#F23645" stroke="#F23645"></rect>
-              <path d="M16 14v5"></path>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
             </svg>
           </div>
-          <div class="tv-empty-brand-pill">fxFine · Offline Backtester</div>
-          <h1 class="tv-empty-title">Import CSV data to start your fxFine session</h1>
+          <h1 class="tv-empty-title">fxFine</h1>
           <p class="tv-empty-sub" id="emptySubText">
-            Load historical OHLCV market data directly from your device. Resample 1m data into 3m, 5m, 15m, 30m, 1H, 4H, and 1D offline.
+            Import historical OHLCV CSV data to start offline backtesting.
           </p>
           <div class="tv-empty-actions">
             <button class="tv-btn-primary" id="emptyUploadBtn">
@@ -2080,12 +2218,9 @@
               </svg>
               <span>Upload CSV File</span>
             </button>
-            <button class="tv-btn-ghost" id="emptySampleBtn" style="width:100%; height:42px; font-size:12.5px;">
-              <span>Load Sample 1m CSV (Preview)</span>
+            <button class="tv-btn-ghost" id="emptySampleBtn" style="width:100%; height:40px; font-size:12px;">
+              <span>Load Sample 1m CSV</span>
             </button>
-          </div>
-          <div class="tv-empty-formats">
-            timestamp/date, open, high, low, close, volume
           </div>
           <div id="restoreStatusText" style="font-size:11px;color:var(--tv-blue-text);min-height:16px;display:none;"></div>
         </div>
@@ -2205,9 +2340,11 @@
           history: [],
           nextPosSeq: 1,
           pendingEdit: null,        // { posId, field, draftPrice, originalPrice }
-          activeDrawerTab: 'trade', // 'trade' | 'positions' | 'history'
+          orderPreview: null,       // { side: 'long'|'short', size, contractSize, slPrice, tpPrice }
+          analyticsChartMode: 'cumulative', // 'cumulative' | 'runup_drawdown'
+          activeDrawerTab: 'trade', // 'trade' | 'positions' | 'history' | 'analytics'
           ticket: {
-            size: 0.1,
+            size: 10,
             contractMode: 'auto', // 'auto' | 'units' | 'fx'
             slTpMode: 'pips',     // 'pips' | 'price'
             slInput: '',
@@ -2218,23 +2355,23 @@
         // Chart Settings
         settings: {
           themeMode: 'dark',           // 'dark' | 'light'
-          canvasBg: '#131722',
+          canvasBg: '#000000',
           vertGridEnabled: true,
-          vertGridColor: '#2A2E39',
+          vertGridColor: '#1C1C1E',
           vertGridOpacity: 0.55,
           horzGridEnabled: true,
-          horzGridColor: '#2A2E39',
+          horzGridColor: '#1C1C1E',
           horzGridOpacity: 0.55,
           colorBasedOnPrevClose: false,
           candleBodyEnabled: true,
           candleBodyUp: '#089981',
-          candleBodyDown: '#F23645',
+          candleBodyDown: '#FF3B30',
           candleBorderEnabled: true,
           candleBorderUp: '#089981',
-          candleBorderDown: '#F23645',
+          candleBorderDown: '#FF3B30',
           candleWickEnabled: true,
           candleWickUp: '#089981',
-          candleWickDown: '#F23645',
+          candleWickDown: '#FF3B30',
           showGrid: true,
           showVolume: true,
           magnetMode: true,
@@ -2461,6 +2598,17 @@
               if (ws.settings.showGrid === false && ws.settings.vertGridEnabled === undefined) {
                 AppState.settings.vertGridEnabled = false;
                 AppState.settings.horzGridEnabled = false;
+              }
+              if (AppState.settings.themeMode !== 'light') {
+                if (String(AppState.settings.canvasBg || '').toUpperCase() === '#131722') {
+                  AppState.settings.canvasBg = '#000000';
+                }
+                if (String(AppState.settings.vertGridColor || '').toUpperCase() === '#2A2E39') {
+                  AppState.settings.vertGridColor = '#1C1C1E';
+                }
+                if (String(AppState.settings.horzGridColor || '').toUpperCase() === '#2A2E39') {
+                  AppState.settings.horzGridColor = '#1C1C1E';
+                }
               }
             }
             UIController.applyTheme();
@@ -2847,20 +2995,30 @@
         canvas: null,
         ctx: null,
 
+        UI_FONT: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', Roboto, sans-serif",
+
         COLORS: {
-          bg: '#131722',
-          grid: 'rgba(42, 46, 57, 0.55)',
-          border: '#2A2E39',
+          bg: '#000000',
+          grid: 'rgba(28, 28, 30, 0.55)',
+          border: '#1C1C1E',
           bull: '#089981',
-          bear: '#F23645',
+          bear: '#FF3B30',
           bullVol: 'rgba(8, 153, 129, 0.28)',
-          bearVol: 'rgba(242, 54, 69, 0.28)',
+          bearVol: 'rgba(255, 59, 48, 0.28)',
           muted: '#787B86',
-          text: '#D1D4DC',
+          text: '#E5E5EA',
           crosshair: '#787B86',
-          pillBg: '#2A2E39',
+          pillBg: '#1C1C1E',
           pillText: '#F0F3FA',
-          blue: '#2962FF'
+          blue: '#2962FF',
+          profit: '#2962FF'
+        },
+
+        snapCssCoord(cssVal, lw = 1) {
+          const dpr = AppState.layout.dpr || 1;
+          const physStroke = Math.max(1, Math.round(lw * dpr));
+          const px = Math.round(cssVal * dpr);
+          return ((physStroke % 2 === 1) ? px + 0.5 : px) / dpr;
         },
 
         init() {
@@ -3209,39 +3367,39 @@
         },
 
         getLuminance(hex) {
-          let clean = String(hex || '#131722').replace('#', '').trim();
+          let clean = String(hex || '#000000').replace('#', '').trim();
           if (clean.length === 3) {
             clean = clean.split('').map(ch => ch + ch).join('');
           }
           const r = parseInt(clean.substring(0, 2), 16);
           const g = parseInt(clean.substring(2, 4), 16);
           const b = parseInt(clean.substring(4, 6), 16);
-          if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return 20;
+          if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return 10;
           return 0.299 * r + 0.587 * g + 0.114 * b;
         },
 
         getThemePalette() {
           const s = AppState.settings;
           const isLightTheme = s.themeMode === 'light';
-          const bg = s.canvasBg || (isLightTheme ? '#FFFFFF' : '#131722');
+          const bg = s.canvasBg || (isLightTheme ? '#FFFFFF' : '#000000');
           const isBrightCanvas = this.getLuminance(bg) > 145;
           return {
             isLightTheme,
             isBrightCanvas,
             bg,
-            defaultGrid: isLightTheme ? '#E0E3EB' : '#2A2E39',
-            border: isBrightCanvas ? '#D6DBE6' : '#2A2E39',
-            axisText: isBrightCanvas ? '#5D606B' : '#787B86',
+            defaultGrid: isLightTheme ? '#E0E3EB' : '#1C1C1E',
+            border: isBrightCanvas ? '#D6DBE6' : '#1C1C1E',
+            axisText: isBrightCanvas ? '#5D606B' : '#8E8E93',
             crosshair: '#787B86',
-            crosshairPillBg: isBrightCanvas ? '#2A2E39' : '#363A45',
-            entryLine: isBrightCanvas ? '#131722' : '#D1D4DC',
-            overlayPillBg: isBrightCanvas ? 'rgba(255, 255, 255, 0.94)' : 'rgba(30, 34, 45, 0.94)',
-            confirmBg: isBrightCanvas ? 'rgba(255, 255, 255, 0.96)' : 'rgba(24, 28, 39, 0.96)',
-            confirmBorder: isBrightCanvas ? '#D1D4DC' : '#363A45',
-            confirmCancelBg: isBrightCanvas ? '#ECEFF6' : '#2A2E39',
-            confirmCancelX: isBrightCanvas ? '#131722' : '#D1D4DC',
-            tpZoneText: isBrightCanvas ? '#046B5A' : '#6EE7D2',
-            slZoneText: isBrightCanvas ? '#C62828' : '#FF8A93'
+            crosshairPillBg: isBrightCanvas ? '#2A2E39' : '#2C2C2E',
+            entryLine: isBrightCanvas ? '#131722' : '#E5E5EA',
+            overlayPillBg: isBrightCanvas ? 'rgba(255, 255, 255, 0.90)' : 'rgba(22, 22, 24, 0.86)',
+            confirmBg: isBrightCanvas ? 'rgba(255, 255, 255, 0.94)' : 'rgba(22, 22, 24, 0.90)',
+            confirmBorder: isBrightCanvas ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.16)',
+            confirmCancelBg: isBrightCanvas ? '#ECEFF6' : 'rgba(255, 255, 255, 0.12)',
+            confirmCancelX: isBrightCanvas ? '#131722' : '#E5E5EA',
+            tpZoneText: isBrightCanvas ? '#046B5A' : '#34D399',
+            slZoneText: isBrightCanvas ? '#C62828' : '#FF6961'
           };
         },
 
@@ -3389,14 +3547,15 @@
             const isSelected = d.id === AppState.selectedDrawingId || d === AppState.draftDrawing;
 
             if (d.type === 'hline') {
-              const y = Math.round(this.priceToY(d.price)) + 0.5;
+              const lw = d.width || 1.5;
+              const effLw = isSelected ? Math.max(2, lw) : lw;
+              const y = this.snapCssCoord(this.priceToY(d.price), effLw);
               if (y < -20 || y > plotHeight + 20) continue;
 
-              const lw = d.width || 1.5;
               ctx.save();
               ctx.strokeStyle = d.color || '#2962FF';
-              ctx.lineWidth = isSelected ? Math.max(2, lw) : lw;
-              this.applyLineDash(ctx, d.lineStyle || 'solid', lw);
+              ctx.lineWidth = effLw;
+              this.applyLineDash(ctx, d.lineStyle || 'solid', effLw);
               ctx.beginPath();
               ctx.moveTo(0, y);
               ctx.lineTo(plotWidth, y);
@@ -3408,28 +3567,26 @@
               }
               ctx.restore();
             } else if (d.type === 'hray') {
-              const x1 = this.timeToX(d.t1);
-              const y = Math.round(this.priceToY(d.price)) + 0.5;
+              const lw = d.width || 1.5;
+              const effLw = isSelected ? Math.max(2, lw) : lw;
+              const x1 = this.snapCssCoord(this.timeToX(d.t1), effLw);
+              const y = this.snapCssCoord(this.priceToY(d.price), effLw);
               if (y < -20 || y > plotHeight + 20 || x1 > plotWidth + 20) continue;
 
-              const lw = d.width || 1.5;
               ctx.save();
               ctx.strokeStyle = d.color || '#2962FF';
-              ctx.lineWidth = isSelected ? Math.max(2, lw) : lw;
-              this.applyLineDash(ctx, d.lineStyle || 'solid', lw);
+              ctx.lineWidth = effLw;
+              ctx.lineCap = 'butt';
+              this.applyLineDash(ctx, d.lineStyle || 'solid', effLw);
               ctx.beginPath();
               ctx.moveTo(x1, y);
               ctx.lineTo(plotWidth, y);
               ctx.stroke();
               ctx.setLineDash([]);
 
+              // Clean horizontal ray: show anchor handle strictly when selected
               if (isSelected) {
                 this.drawAnchorHandle(ctx, x1, y, d.color || '#2962FF');
-              } else {
-                ctx.fillStyle = d.color || '#2962FF';
-                ctx.beginPath();
-                ctx.arc(x1, y, 2.8, 0, Math.PI * 2);
-                ctx.fill();
               }
               ctx.restore();
             } else if (d.type === 'trendline') {
@@ -3438,6 +3595,7 @@
               const x2 = this.timeToX(d.t2);
               const y2 = this.priceToY(d.p2);
               const lw = d.width || 2;
+              const effLw = isSelected ? Math.max(2.2, lw) : lw;
 
               let drawEndX = x2;
               let drawEndY = y2;
@@ -3465,9 +3623,10 @@
 
               ctx.save();
               ctx.strokeStyle = d.color || '#2962FF';
-              ctx.lineWidth = isSelected ? Math.max(2.2, lw) : lw;
+              ctx.lineWidth = effLw;
               ctx.lineCap = 'round';
-              this.applyLineDash(ctx, d.lineStyle || 'solid', lw);
+              ctx.lineJoin = 'round';
+              this.applyLineDash(ctx, d.lineStyle || 'solid', effLw);
               ctx.beginPath();
               ctx.moveTo(x1, y1);
               ctx.lineTo(drawEndX, drawEndY);
@@ -3502,16 +3661,25 @@
               }
 
               if (borderEnabled) {
+                const effBw = isSelected ? Math.max(1.5, borderW) : borderW;
+                const sLeft = this.snapCssCoord(left, effBw);
+                const sTop = this.snapCssCoord(top, effBw);
+                const sRight = this.snapCssCoord(left + w, effBw);
+                const sBottom = this.snapCssCoord(top + h, effBw);
                 ctx.strokeStyle = borderCol;
-                ctx.lineWidth = isSelected ? Math.max(1.5, borderW) : borderW;
-                this.applyLineDash(ctx, d.borderStyle || 'solid', borderW);
-                ctx.strokeRect(Math.round(left) + 0.5, Math.round(top) + 0.5, Math.round(w), Math.round(h));
+                ctx.lineWidth = effBw;
+                this.applyLineDash(ctx, d.borderStyle || 'solid', effBw);
+                ctx.strokeRect(sLeft, sTop, Math.max(1, sRight - sLeft), Math.max(1, sBottom - sTop));
                 ctx.setLineDash([]);
               } else if (isSelected) {
+                const sLeft = this.snapCssCoord(left, 1);
+                const sTop = this.snapCssCoord(top, 1);
+                const sRight = this.snapCssCoord(left + w, 1);
+                const sBottom = this.snapCssCoord(top + h, 1);
                 ctx.strokeStyle = fillCol;
                 ctx.lineWidth = 1;
                 ctx.setLineDash([4, 3]);
-                ctx.strokeRect(Math.round(left) + 0.5, Math.round(top) + 0.5, Math.round(w), Math.round(h));
+                ctx.strokeRect(sLeft, sTop, Math.max(1, sRight - sLeft), Math.max(1, sBottom - sTop));
                 ctx.setLineDash([]);
               }
 
@@ -3570,7 +3738,7 @@
             };
             const tagPrefix = kindMap[snap.kind] || 'SNAP';
             const tagText = `${tagPrefix} · ${this.formatPrice(snap.price)}`;
-            ctx.font = '700 10px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+            ctx.font = `700 10px ${this.UI_FONT}`;
             const tw = ctx.measureText(tagText).width + 12;
             const th = 18;
             const preferLeft = snap.x + tw + 16 > plotWidth;
@@ -3704,6 +3872,227 @@
           }
         },
 
+        renderOrderPreview(ctx) {
+          TradingEngine.previewHits = null;
+          const preview = AppState.trading.orderPreview;
+          const candles = AppState.candles;
+          if (!preview || !candles.length) return;
+          if (AppState.replay.active && AppState.replay.awaitingCut) return;
+
+          const activeBar = candles[candles.length - 1];
+          const entryPrice = activeBar.close;
+          const { plotWidth, plotHeight } = AppState.layout;
+          const isLong = preview.side !== 'short';
+          const qtyStr = Number.isInteger(preview.size)
+            ? String(preview.size)
+            : String(Number(preview.size.toFixed(2)));
+          const cSize = preview.contractSize || TradingEngine.resolveContractSize(entryPrice, AppState.symbol);
+
+          if (preview.tpPrice !== null && preview.tpPrice !== undefined && Number.isFinite(preview.tpPrice)) {
+            preview.tpPrice = TradingEngine.clampPreviewLevel(preview.side, 'tpPrice', preview.tpPrice, entryPrice);
+          }
+          if (preview.slPrice !== null && preview.slPrice !== undefined && Number.isFinite(preview.slPrice)) {
+            preview.slPrice = TradingEngine.clampPreviewLevel(preview.side, 'slPrice', preview.slPrice, entryPrice);
+          }
+
+          const yEntryRaw = this.priceToY(entryPrice);
+          const yEntry = this.snapCssCoord(yEntryRaw, 1.5);
+          const hits = {
+            executeRect: null,
+            sideToggleRect: null,
+            cancelRect: null,
+            tpDragRect: null,
+            tpClearRect: null,
+            slDragRect: null,
+            slClearRect: null
+          };
+
+          const fillRoundedRect = (x, y, w, h, r) => {
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+              ctx.roundRect(x, y, w, h, r);
+            } else {
+              ctx.rect(x, y, w, h);
+            }
+          };
+
+          ctx.save();
+
+          // Optional TP & SL Bracket Shaded Zones
+          if (preview.tpPrice !== null && preview.tpPrice !== undefined && Number.isFinite(preview.tpPrice)) {
+            const yTp = this.priceToY(preview.tpPrice);
+            ctx.fillStyle = 'rgba(8, 153, 129, 0.08)';
+            ctx.fillRect(0, Math.min(yEntry, yTp), plotWidth, Math.abs(yTp - yEntry));
+          }
+          if (preview.slPrice !== null && preview.slPrice !== undefined && Number.isFinite(preview.slPrice)) {
+            const ySl = this.priceToY(preview.slPrice);
+            ctx.fillStyle = 'rgba(255, 59, 48, 0.08)';
+            ctx.fillRect(0, Math.min(yEntry, ySl), plotWidth, Math.abs(ySl - yEntry));
+          }
+
+          // Render Bracket Handle Helper (TP or SL)
+          const drawBracketHandle = (priceVal, isTp) => {
+            if (priceVal === null || priceVal === undefined || !Number.isFinite(priceVal)) return;
+            const accent = isTp ? '#089981' : '#FF3B30';
+            const yLine = this.snapCssCoord(this.priceToY(priceVal), 1.5);
+            if (yLine < -24 || yLine > plotHeight + 24) return;
+
+            ctx.save();
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(0, yLine);
+            ctx.lineTo(plotWidth, yLine);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const projPnl = TradingEngine.calcLevelPnL(preview.side, entryPrice, priceVal, preview.size, cSize);
+            const pnlLabel = `${TradingEngine.formatCurrency(projPnl, true)} USD`;
+            ctx.font = `700 11px ${this.UI_FONT}`;
+            const wQty = ctx.measureText(qtyStr).width + 16;
+            const wPnl = ctx.measureText(pnlLabel).width + 18;
+            const wClear = 24;
+            const pillH = 26;
+            const totalW = wQty + wPnl + wClear;
+            const pillX = Math.max(8, Math.min(plotWidth - totalW - 10, plotWidth - totalW - 12));
+            const pillY = Math.max(6, Math.min(plotHeight - pillH - 6, yLine - pillH * 0.5));
+
+            ctx.fillStyle = 'rgba(22, 22, 24, 0.92)';
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 1.3;
+            fillRoundedRect(pillX, pillY, totalW, pillH, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            // Left qty accent block
+            ctx.save();
+            ctx.beginPath();
+            fillRoundedRect(pillX, pillY, totalW, pillH, 8);
+            ctx.clip();
+            ctx.fillStyle = accent;
+            ctx.fillRect(pillX, pillY, wQty, pillH);
+            ctx.restore();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(qtyStr, pillX + wQty * 0.5, pillY + pillH * 0.5 + 0.5);
+
+            // Middle projected USD block
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(pnlLabel, pillX + wQty + wPnl * 0.5, pillY + pillH * 0.5 + 0.5);
+
+            // Divider & right × clear button
+            const clearX = pillX + wQty + wPnl;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(clearX, pillY + 4);
+            ctx.lineTo(clearX, pillY + pillH - 4);
+            ctx.stroke();
+
+            ctx.fillStyle = '#E5E5EA';
+            ctx.font = `700 13px ${this.UI_FONT}`;
+            ctx.fillText('×', clearX + wClear * 0.5, pillY + pillH * 0.5 + 0.5);
+
+            // Drag grip circle on left of pill
+            const knobX = Math.max(18, pillX - 16);
+            this.drawAnchorHandle(ctx, knobX, yLine, accent, true, true);
+
+            const dragRect = {
+              x: Math.max(0, knobX - 24),
+              y: Math.min(yLine - 18, pillY - 6),
+              w: (clearX - Math.max(0, knobX - 24)),
+              h: Math.max(36, pillH + 12)
+            };
+            const clearRect = {
+              x: clearX - 4,
+              y: pillY - 6,
+              w: wClear + 12,
+              h: pillH + 12
+            };
+
+            if (isTp) {
+              hits.tpDragRect = dragRect;
+              hits.tpClearRect = clearRect;
+            } else {
+              hits.slDragRect = dragRect;
+              hits.slClearRect = clearRect;
+            }
+            ctx.restore();
+          };
+
+          drawBracketHandle(preview.tpPrice, true);
+          drawBracketHandle(preview.slPrice, false);
+
+          // Center Interactive Order Pill anchored to live Entry Price
+          const clampedCenterY = Math.max(20, Math.min(plotHeight - 20, yEntry));
+          ctx.strokeStyle = isLong ? '#2962FF' : '#FF3B30';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, yEntry);
+          ctx.lineTo(plotWidth, yEntry);
+          ctx.stroke();
+
+          const sideActionText = isLong ? 'Buy' : 'Sell';
+          const midInfoText = `${qtyStr} | MKT`;
+          ctx.font = `700 11.5px ${this.UI_FONT}`;
+          const wExec = ctx.measureText(sideActionText).width + 20;
+          const wMid = ctx.measureText(midInfoText).width + 20;
+          const wCancel = 26;
+          const pillH = 28;
+          const totalW = wExec + wMid + wCancel;
+          const pillX = Math.max(10, Math.min(plotWidth - totalW - 10, Math.round((plotWidth - totalW) * 0.34)));
+          const pillY = Math.max(6, Math.min(plotHeight - pillH - 6, clampedCenterY - pillH * 0.5));
+
+          ctx.fillStyle = 'rgba(22, 22, 24, 0.94)';
+          ctx.strokeStyle = isLong ? '#2962FF' : '#FF3B30';
+          ctx.lineWidth = 1.4;
+          fillRoundedRect(pillX, pillY, totalW, pillH, 9);
+          ctx.fill();
+          ctx.stroke();
+
+          // Left Buy/Sell execution trigger
+          ctx.save();
+          fillRoundedRect(pillX, pillY, totalW, pillH, 9);
+          ctx.clip();
+          ctx.fillStyle = isLong ? '#2962FF' : '#FF3B30';
+          ctx.fillRect(pillX, pillY, wExec, pillH);
+          ctx.restore();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `800 11.5px ${this.UI_FONT}`;
+          ctx.fillText(sideActionText, pillX + wExec * 0.5, pillY + pillH * 0.5 + 0.5);
+
+          // Middle qty | MKT side toggle trigger
+          ctx.fillStyle = '#E5E5EA';
+          ctx.font = `700 11px ${this.UI_FONT}`;
+          ctx.fillText(midInfoText, pillX + wExec + wMid * 0.5, pillY + pillH * 0.5 + 0.5);
+
+          // Right × cancel trigger
+          const cancelX = pillX + wExec + wMid;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cancelX, pillY + 4);
+          ctx.lineTo(cancelX, pillY + pillH - 4);
+          ctx.stroke();
+
+          ctx.fillStyle = '#E5E5EA';
+          ctx.font = `700 13.5px ${this.UI_FONT}`;
+          ctx.fillText('×', cancelX + wCancel * 0.5, pillY + pillH * 0.5 + 0.5);
+
+          hits.executeRect = { x: pillX - 4, y: pillY - 6, w: wExec + 4, h: pillH + 12 };
+          hits.sideToggleRect = { x: pillX + wExec, y: pillY - 6, w: wMid, h: pillH + 12 };
+          hits.cancelRect = { x: cancelX, y: pillY - 6, w: wCancel + 10, h: pillH + 12 };
+
+          TradingEngine.previewHits = hits;
+          ctx.restore();
+        },
+
         renderTradeLines(ctx) {
           TradingEngine.closeBtnHits = [];
           TradingEngine.confirmHitRects = null;
@@ -3741,10 +4130,11 @@
 
             // 1. Entry Marker Arrow on entry bar (if visible)
             const entryX = this.timeToX(pos.entryTime);
-            const yEntry = Math.round(this.priceToY(effEntry)) + 0.5;
+            const entryLw = isPendingEntry ? 2.4 : (isEntryUnlocked ? 2.1 : 1.6);
+            const yEntry = this.snapCssCoord(this.priceToY(effEntry), entryLw);
             if (entryX >= -12 && entryX <= plotWidth + 12 && yEntry >= 0 && yEntry <= plotHeight) {
               ctx.save();
-              ctx.fillStyle = pos.side === 'long' ? '#089981' : '#F23645';
+              ctx.fillStyle = pos.side === 'long' ? '#2962FF' : '#FF3B30';
               ctx.beginPath();
               if (pos.side === 'long') {
                 ctx.moveTo(entryX, yEntry + 2);
@@ -3760,17 +4150,18 @@
               ctx.restore();
             }
 
-            // 2. Stop Loss Line (Red)
+            // 2. Stop Loss Line (Crimson Red)
             if (effSl !== null && Number.isFinite(effSl)) {
-              const ySl = Math.round(this.priceToY(effSl)) + 0.5;
+              const slLw = isPendingSl ? 2.2 : (isSlTpUnlocked ? 1.8 : 1.4);
+              const ySl = this.snapCssCoord(this.priceToY(effSl), slLw);
               if (ySl >= -20 && ySl <= plotHeight + 20) {
                 const slProjPnl = TradingEngine.calcPnL(pos, effSl);
                 const slPrefix = isSlTpUnlocked ? '≡  ' : '';
                 const slText = `${slPrefix}SL ${this.formatPrice(effSl)} (${TradingEngine.formatCurrency(slProjPnl, true)})`;
 
                 ctx.save();
-                ctx.strokeStyle = '#F23645';
-                ctx.lineWidth = isPendingSl ? 2.2 : (isSlTpUnlocked ? 1.8 : 1.4);
+                ctx.strokeStyle = '#FF3B30';
+                ctx.lineWidth = slLw;
                 ctx.setLineDash(isSlTpUnlocked ? [] : [5, 4]);
                 ctx.beginPath();
                 ctx.moveTo(0, ySl);
@@ -3779,13 +4170,13 @@
                 ctx.setLineDash([]);
 
                 const pal = this.getThemePalette();
-                ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+                ctx.font = `600 10.5px ${this.UI_FONT}`;
                 const pillW = ctx.measureText(slText).width + 16;
                 const pillH = 20;
                 const pillX = Math.max(8, plotWidth - pillW - 10);
                 const pillY = ySl - pillH / 2;
-                ctx.fillStyle = isPendingSl ? '#F23645' : pal.overlayPillBg;
-                ctx.strokeStyle = '#F23645';
+                ctx.fillStyle = isPendingSl ? '#FF3B30' : pal.overlayPillBg;
+                ctx.strokeStyle = '#FF3B30';
                 ctx.lineWidth = 1.2;
                 ctx.fillRect(pillX, pillY, pillW, pillH);
                 ctx.strokeRect(pillX, pillY, pillW, pillH);
@@ -3797,18 +4188,19 @@
                 ctx.restore();
 
                 if (isSlTpUnlocked) {
-                  this.drawAnchorHandle(ctx, Math.max(24, pillX - 18), ySl, '#F23645', true, isPendingSl);
+                  this.drawAnchorHandle(ctx, Math.max(24, pillX - 18), ySl, '#FF3B30', true, isPendingSl);
                   if (badgeField === 'slPrice') {
-                    const rects = this.drawConfirmBadge(ctx, Math.max(40, pillX - 42), ySl, '#F23645', true);
+                    const rects = this.drawConfirmBadge(ctx, Math.max(40, pillX - 42), ySl, '#FF3B30', true);
                     TradingEngine.confirmHitRects = { ...rects, posId: pos.id, field: 'slPrice' };
                   }
                 }
               }
             }
 
-            // 3. Take Profit Line (Green)
+            // 3. Take Profit Line (Emerald Green)
             if (effTp !== null && Number.isFinite(effTp)) {
-              const yTp = Math.round(this.priceToY(effTp)) + 0.5;
+              const tpLw = isPendingTp ? 2.2 : (isSlTpUnlocked ? 1.8 : 1.4);
+              const yTp = this.snapCssCoord(this.priceToY(effTp), tpLw);
               if (yTp >= -20 && yTp <= plotHeight + 20) {
                 const tpProjPnl = TradingEngine.calcPnL(pos, effTp);
                 const tpPrefix = isSlTpUnlocked ? '≡  ' : '';
@@ -3816,7 +4208,7 @@
 
                 ctx.save();
                 ctx.strokeStyle = '#089981';
-                ctx.lineWidth = isPendingTp ? 2.2 : (isSlTpUnlocked ? 1.8 : 1.4);
+                ctx.lineWidth = tpLw;
                 ctx.setLineDash(isSlTpUnlocked ? [] : [5, 4]);
                 ctx.beginPath();
                 ctx.moveTo(0, yTp);
@@ -3825,7 +4217,7 @@
                 ctx.setLineDash([]);
 
                 const pal = this.getThemePalette();
-                ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+                ctx.font = `600 10.5px ${this.UI_FONT}`;
                 const pillW = ctx.measureText(tpText).width + 16;
                 const pillH = 20;
                 const pillX = Math.max(8, plotWidth - pillW - 10);
@@ -3852,11 +4244,11 @@
               }
             }
 
-            // 4. Entry Price Line (Blue) + Live PnL Tag + Quick Close [×] + Optional Unlocked Drag Handle & Tick (✓)
+            // 4. Entry Price Line (MT5 Blue) + Live PnL Tag (MT5 Blue profit / Crimson loss) + Quick Close [×]
             if (yEntry >= -20 && yEntry <= plotHeight + 20) {
               ctx.save();
               ctx.strokeStyle = '#2962FF';
-              ctx.lineWidth = isPendingEntry ? 2.4 : (isEntryUnlocked ? 2.1 : 1.6);
+              ctx.lineWidth = entryLw;
               if (isEntryUnlocked) {
                 ctx.setLineDash([]);
               }
@@ -3868,7 +4260,7 @@
               const entryPrefix = isEntryUnlocked ? '≡  ' : '';
               const sideText = `${entryPrefix}${pos.side === 'long' ? 'LONG' : 'SHORT'} ${pos.size}`;
               const pnlText = TradingEngine.formatCurrency(stats.floatingPnL, true);
-              ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+              ctx.font = `700 10.5px ${this.UI_FONT}`;
               const wSide = ctx.measureText(sideText).width + 14;
               const wPnl = ctx.measureText(pnlText).width + 14;
               const wClose = 22;
@@ -3884,17 +4276,17 @@
               ctx.textBaseline = 'middle';
               ctx.fillText(sideText, startX + wSide / 2, yEntry + 0.5);
 
-              // Middle live PnL block
-              ctx.fillStyle = stats.floatingPnL >= 0 ? '#089981' : '#F23645';
+              // Middle live PnL block (MT5 Institutional Blue for profit, Crimson Red for loss)
+              ctx.fillStyle = stats.floatingPnL >= 0 ? '#2962FF' : '#FF3B30';
               ctx.fillRect(startX + wSide, topY, wPnl, pillH);
               ctx.fillStyle = '#FFFFFF';
               ctx.fillText(pnlText, startX + wSide + wPnl / 2, yEntry + 0.5);
 
               // Right close [×] button block
               const closeX = startX + wSide + wPnl;
-              ctx.fillStyle = '#2A2E39';
+              ctx.fillStyle = '#1C1C1E';
               ctx.fillRect(closeX, topY, wClose, pillH);
-              ctx.strokeStyle = isEntryUnlocked ? '#2962FF' : '#363A45';
+              ctx.strokeStyle = isEntryUnlocked ? '#2962FF' : 'rgba(255,255,255,0.16)';
               ctx.lineWidth = isEntryUnlocked ? 1.5 : 1;
               ctx.strokeRect(startX + 0.5, topY + 0.5, wSide + wPnl + wClose - 1, pillH - 1);
               ctx.fillStyle = '#F0F3FA';
@@ -3929,18 +4321,40 @@
         renderAxisTradeTags(ctx) {
           const { plotWidth, plotHeight, priceAxisWidth } = AppState.layout;
           const openList = TradingEngine.getSymbolOpenPositions();
-          if (!openList.length) return;
+          const preview = AppState.trading.orderPreview;
+          const hasPreview = !!(preview && AppState.candles.length && !(AppState.replay.active && AppState.replay.awaitingCut));
+          if (!openList.length && !hasPreview) return;
 
-          ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
+          ctx.font = `600 10.5px ${this.UI_FONT}`;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
+
+          if (hasPreview) {
+            const activeBar = AppState.candles[AppState.candles.length - 1];
+            const pTags = [{ p: activeBar.close, bg: preview.side === 'short' ? '#FF3B30' : '#2962FF' }];
+            if (preview.slPrice !== null && preview.slPrice !== undefined && Number.isFinite(preview.slPrice)) {
+              pTags.push({ p: preview.slPrice, bg: '#FF3B30' });
+            }
+            if (preview.tpPrice !== null && preview.tpPrice !== undefined && Number.isFinite(preview.tpPrice)) {
+              pTags.push({ p: preview.tpPrice, bg: '#089981' });
+            }
+            for (const tag of pTags) {
+              const ly = Math.round(this.priceToY(tag.p));
+              if (ly >= 8 && ly <= plotHeight - 8) {
+                ctx.fillStyle = tag.bg;
+                ctx.fillRect(plotWidth + 1, ly - 9, priceAxisWidth - 1, 18);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText(this.formatPrice(tag.p), plotWidth + 6, ly + 0.5);
+              }
+            }
+          }
 
           for (const pos of openList) {
             const effEntry = TradingEngine.getEffectiveLevel(pos, 'entryPrice');
             const effSl = TradingEngine.getEffectiveLevel(pos, 'slPrice');
             const effTp = TradingEngine.getEffectiveLevel(pos, 'tpPrice');
             const tags = [{ p: effEntry, bg: '#2962FF' }];
-            if (effSl !== null && Number.isFinite(effSl)) tags.push({ p: effSl, bg: '#F23645' });
+            if (effSl !== null && Number.isFinite(effSl)) tags.push({ p: effSl, bg: '#FF3B30' });
             if (effTp !== null && Number.isFinite(effTp)) tags.push({ p: effTp, bg: '#089981' });
 
             for (const tag of tags) {
@@ -4251,9 +4665,10 @@
           ctx.rect(0, 0, plotWidthCss, plotHeightCss);
           ctx.clip();
 
-          // 6. Phase 2 Drawings Layer (Anchored to Time & Price, filtered by Replay cut-off)
+          // 6. Phase 2 Drawings, Pre-Order Preview & Active Trade Lines Layer
           if (candles.length > 0) {
             this.renderDrawings(ctx);
+            this.renderOrderPreview(ctx);
             this.renderTradeLines(ctx);
           }
 
@@ -5114,6 +5529,8 @@
         tradeEditSession: null,
         badgeTapAction: null,
         tradeCloseTargetId: null,
+        orderPreviewDrag: null,
+        orderPreviewTap: null,
 
         init() {
           const canvas = document.getElementById('chartCanvas');
@@ -5196,6 +5613,8 @@
           this.tradeEditSession = null;
           this.badgeTapAction = null;
           this.tradeCloseTargetId = null;
+          this.orderPreviewDrag = null;
+          this.orderPreviewTap = null;
 
           this.touch1Id = p1.id;
           this.touch2Id = p2.id;
@@ -5302,6 +5721,8 @@
 
           if (this.mode === 'replayCutDrag') {
             ReplayEngine.setHoverCutAtX(pt.x);
+          } else if (this.mode === 'orderPreviewDrag') {
+            this.moveOrderPreviewDrag(pt);
           } else if (this.mode === 'drawCreate') {
             this.moveDrawingCreate(pt);
           } else if (this.mode === 'drawEdit') {
@@ -5813,6 +6234,22 @@
               }
             }
 
+            // 0c. Interactive Pre-Order Bracket Preview (Buy/Sell pill, Side toggle, Cancel, SL/TP drag or clear)
+            if (pt.y <= plotHeight && !AppState.crosshairMode && AppState.trading.orderPreview && !(AppState.replay.active && AppState.replay.awaitingCut)) {
+              const previewHit = TradingEngine.hitTestOrderPreview(pt.x, pt.y);
+              if (previewHit) {
+                if (previewHit.action === 'dragTp' || previewHit.action === 'dragSl') {
+                  this.mode = 'orderPreviewDrag';
+                  this.orderPreviewDrag = previewHit.action === 'dragTp' ? 'tpPrice' : 'slPrice';
+                  AppState.isUserPanning = false;
+                  return;
+                }
+                this.mode = 'orderPreviewTap';
+                this.orderPreviewTap = previewHit.action;
+                return;
+              }
+            }
+
             // 1. If a drawing tool is armed -> disable panning & handle drawing creation
             if (AppState.activeTool) {
               if (AppState.activeTool === 'hline' && pt.y <= plotHeight) {
@@ -6039,6 +6476,26 @@
               ReplayEngine.setHoverCutAtX(endPt.x);
               CanvasEngine.requestRender();
               PersistenceEngine.scheduleWorkspaceSave();
+            } else if (this.mode === 'orderPreviewDrag') {
+              this.orderPreviewDrag = null;
+              CanvasEngine.requestRender();
+            } else if (this.mode === 'orderPreviewTap') {
+              if (movedDist < 14 && this.orderPreviewTap && AppState.trading.orderPreview) {
+                const act = this.orderPreviewTap;
+                if (act === 'execute') TradingEngine.executeStagedOrder();
+                else if (act === 'toggleSide') TradingEngine.toggleOrderPreviewSide();
+                else if (act === 'cancel') TradingEngine.clearOrderPreview(false);
+                else if (act === 'clearTp') {
+                  AppState.trading.orderPreview.tpPrice = null;
+                  CanvasEngine.requestRender();
+                  UIController.showToast('Preview TP cleared');
+                } else if (act === 'clearSl') {
+                  AppState.trading.orderPreview.slPrice = null;
+                  CanvasEngine.requestRender();
+                  UIController.showToast('Preview SL cleared');
+                }
+              }
+              this.orderPreviewTap = null;
             } else if (this.mode === 'tradeCloseTap') {
               if (movedDist < 12 && this.tradeCloseTargetId) {
                 TradingEngine.closePosition(this.tradeCloseTargetId, 'Manual');
@@ -6261,6 +6718,21 @@
             }
           }
 
+          if (pt.y <= plotHeight && !AppState.crosshairMode && AppState.trading.orderPreview && !(AppState.replay.active && AppState.replay.awaitingCut)) {
+            const previewHit = TradingEngine.hitTestOrderPreview(pt.x, pt.y);
+            if (previewHit) {
+              if (previewHit.action === 'dragTp' || previewHit.action === 'dragSl') {
+                this.mode = 'orderPreviewDrag';
+                this.orderPreviewDrag = previewHit.action === 'dragTp' ? 'tpPrice' : 'slPrice';
+                AppState.isUserPanning = false;
+                return;
+              }
+              this.mode = 'orderPreviewTap';
+              this.orderPreviewTap = previewHit.action;
+              return;
+            }
+          }
+
           if (AppState.activeTool && pt.y <= plotHeight && (pt.x <= plotWidth || AppState.activeTool === 'hline')) {
             this.beginDrawingCreate(pt);
             return;
@@ -6310,6 +6782,8 @@
 
           if (this.mode === 'replayCutDrag') {
             ReplayEngine.setHoverCutAtX(pt.x);
+          } else if (this.mode === 'orderPreviewDrag') {
+            this.moveOrderPreviewDrag(pt);
           } else if (this.mode === 'drawCreate') {
             this.moveDrawingCreate(pt);
           } else if (this.mode === 'drawEdit') {
@@ -6358,6 +6832,20 @@
 
           this.lastX = pt.x;
           this.lastY = pt.y;
+        },
+
+        moveOrderPreviewDrag(pt) {
+          const preview = AppState.trading.orderPreview;
+          const field = this.orderPreviewDrag;
+          if (!preview || !field || !AppState.candles.length) return;
+          const clampedY = Math.max(0, Math.min(AppState.layout.plotHeight, pt.y));
+          const rawPrice = CanvasEngine.yToPrice(clampedY);
+          const activeBar = AppState.candles[AppState.candles.length - 1];
+          const clampedPrice = TradingEngine.clampPreviewLevel(preview.side, field, rawPrice, activeBar.close);
+          if (clampedPrice !== null) {
+            preview[field] = clampedPrice;
+          }
+          CanvasEngine.requestRender();
         },
 
         beginTradeEdit(hit) {
@@ -6448,6 +6936,27 @@
             UIController.syncDrawingUI();
             CanvasEngine.requestRender();
             PersistenceEngine.saveWorkspace();
+          } else if (this.mode === 'orderPreviewDrag') {
+            this.orderPreviewDrag = null;
+            CanvasEngine.requestRender();
+          } else if (this.mode === 'orderPreviewTap') {
+            const movedDist = Math.hypot(this.lastX - this.startX, this.lastY - this.startY);
+            if (movedDist < 12 && this.orderPreviewTap && AppState.trading.orderPreview) {
+              const act = this.orderPreviewTap;
+              if (act === 'execute') TradingEngine.executeStagedOrder();
+              else if (act === 'toggleSide') TradingEngine.toggleOrderPreviewSide();
+              else if (act === 'cancel') TradingEngine.clearOrderPreview(false);
+              else if (act === 'clearTp') {
+                AppState.trading.orderPreview.tpPrice = null;
+                CanvasEngine.requestRender();
+                UIController.showToast('Preview TP cleared');
+              } else if (act === 'clearSl') {
+                AppState.trading.orderPreview.slPrice = null;
+                CanvasEngine.requestRender();
+                UIController.showToast('Preview SL cleared');
+              }
+            }
+            this.orderPreviewTap = null;
           } else if (this.mode === 'tradeCloseTap') {
             const movedDist = Math.hypot(this.lastX - this.startX, this.lastY - this.startY);
             if (movedDist < 8 && this.tradeCloseTargetId) {
@@ -7029,6 +7538,7 @@
         LEGACY_KEY: 'chartreplay_paper_trading_v1',
         closeBtnHits: [],
         confirmHitRects: null,
+        previewHits: null,
         unlockSnapshots: {},
 
         init() {
@@ -7067,7 +7577,9 @@
             Object.assign(AppState.trading.ticket, parsed.ticket);
           }
           AppState.trading.pendingEdit = null;
+          AppState.trading.orderPreview = null;
           this.confirmHitRects = null;
+          this.previewHits = null;
           this.unlockSnapshots = {};
         },
 
@@ -7288,7 +7800,135 @@
           return { slPrice, tpPrice, pipSize, autoSlPips, autoTpPips };
         },
 
-        executeOrder(side) {
+        calcLevelPnL(side, entryPrice, targetPrice, size, contractSize) {
+          if (!Number.isFinite(entryPrice) || !Number.isFinite(targetPrice) || !Number.isFinite(size)) return 0;
+          const dir = side === 'short' ? -1 : 1;
+          return (targetPrice - entryPrice) * dir * size * (contractSize || 1);
+        },
+
+        clampPreviewLevel(side, field, rawPrice, marketPrice) {
+          if (rawPrice === null || rawPrice === undefined || !Number.isFinite(rawPrice)) return null;
+          const prec = Math.max(0, Math.min(8, Number.isFinite(AppState.pricePrecision) ? AppState.pricePrecision : 2));
+          const minTick = Math.pow(10, -prec);
+          let p = rawPrice;
+          if (side === 'long') {
+            if (field === 'slPrice') p = Math.min(marketPrice - minTick, p);
+            else if (field === 'tpPrice') p = Math.max(marketPrice + minTick, p);
+          } else {
+            if (field === 'slPrice') p = Math.max(marketPrice + minTick, p);
+            else if (field === 'tpPrice') p = Math.min(marketPrice - minTick, p);
+          }
+          return Number(p.toFixed(prec));
+        },
+
+        stageOrderPreview(preferredSide = null, silent = false) {
+          const candles = AppState.candles;
+          if (!candles.length) {
+            if (!silent) UIController.showToast('Import CSV data first');
+            return false;
+          }
+          const size = Number(AppState.trading.ticket.size);
+          if (!Number.isFinite(size) || size <= 0) {
+            if (!silent) UIController.showToast('Enter a valid position size > 0');
+            return false;
+          }
+          const bar = candles[candles.length - 1];
+          const entryPrice = bar.close;
+          const existing = AppState.trading.orderPreview;
+          const side = preferredSide || (existing ? existing.side : 'long');
+          const contractSize = this.resolveContractSize(entryPrice, AppState.symbol);
+          const resolved = this.resolveOrderLevels(side, entryPrice);
+          const tkt = AppState.trading.ticket;
+          const hasSlInput = Number.isFinite(parseFloat(tkt.slInput)) && parseFloat(tkt.slInput) > 0;
+          const hasTpInput = Number.isFinite(parseFloat(tkt.tpInput)) && parseFloat(tkt.tpInput) > 0;
+
+          let slPrice = (existing && !hasSlInput) ? existing.slPrice : resolved.slPrice;
+          let tpPrice = (existing && !hasTpInput) ? existing.tpPrice : resolved.tpPrice;
+          if (slPrice !== null && slPrice !== undefined) {
+            slPrice = this.clampPreviewLevel(side, 'slPrice', slPrice, entryPrice);
+          }
+          if (tpPrice !== null && tpPrice !== undefined) {
+            tpPrice = this.clampPreviewLevel(side, 'tpPrice', tpPrice, entryPrice);
+          }
+
+          AppState.trading.orderPreview = {
+            side,
+            size,
+            contractSize,
+            slPrice,
+            tpPrice
+          };
+          if (AppState.crosshairMode) {
+            AppState.crosshairMode = false;
+            const chBtn = document.getElementById('fabCrosshairBtn');
+            if (chBtn) chBtn.classList.remove('active');
+            GestureEngine.dismissCrosshair();
+          }
+          CanvasEngine.requestRender();
+          if (!silent) {
+            UIController.closeDrawer();
+            UIController.showToast('Drag SL/TP handles on chart · Tap Buy/Sell pill to execute');
+          }
+          return true;
+        },
+
+        toggleOrderPreviewSide() {
+          const preview = AppState.trading.orderPreview;
+          const candles = AppState.candles;
+          if (!preview || !candles.length) return false;
+          const entryPrice = candles[candles.length - 1].close;
+          const nextSide = preview.side === 'short' ? 'long' : 'short';
+          const oldSl = preview.slPrice;
+          const oldTp = preview.tpPrice;
+
+          preview.side = nextSide;
+          if (oldSl !== null && oldSl !== undefined && Number.isFinite(oldSl)) {
+            const slDist = Math.abs(entryPrice - oldSl);
+            const rawSl = nextSide === 'long' ? entryPrice - slDist : entryPrice + slDist;
+            preview.slPrice = this.clampPreviewLevel(nextSide, 'slPrice', rawSl, entryPrice);
+          }
+          if (oldTp !== null && oldTp !== undefined && Number.isFinite(oldTp)) {
+            const tpDist = Math.abs(oldTp - entryPrice);
+            const rawTp = nextSide === 'long' ? entryPrice + tpDist : entryPrice - tpDist;
+            preview.tpPrice = this.clampPreviewLevel(nextSide, 'tpPrice', rawTp, entryPrice);
+          }
+          CanvasEngine.requestRender();
+          UIController.showToast(`Switched preview to ${nextSide === 'long' ? 'BUY / LONG' : 'SELL / SHORT'}`);
+          return true;
+        },
+
+        clearOrderPreview(silent = false) {
+          if (!AppState.trading.orderPreview) return;
+          AppState.trading.orderPreview = null;
+          this.previewHits = null;
+          CanvasEngine.requestRender();
+          if (!silent) {
+            UIController.showToast('Order preview cancelled');
+          }
+        },
+
+        hitTestOrderPreview(x, y) {
+          const h = this.previewHits;
+          if (!h || !AppState.trading.orderPreview) return null;
+          const inRect = (r) => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+          if (inRect(h.cancelRect)) return { action: 'cancel' };
+          if (inRect(h.executeRect)) return { action: 'execute' };
+          if (inRect(h.sideToggleRect)) return { action: 'toggleSide' };
+          if (inRect(h.tpClearRect)) return { action: 'clearTp' };
+          if (inRect(h.slClearRect)) return { action: 'clearSl' };
+          if (inRect(h.tpDragRect)) return { action: 'dragTp' };
+          if (inRect(h.slDragRect)) return { action: 'dragSl' };
+          return null;
+        },
+
+        executeStagedOrder() {
+          const preview = AppState.trading.orderPreview;
+          if (!preview) return false;
+          AppState.trading.ticket.size = preview.size;
+          return this.executeOrder(preview.side, preview.slPrice, preview.tpPrice);
+        },
+
+        executeOrder(side, customSl = undefined, customTp = undefined) {
           const candles = AppState.candles;
           if (!candles.length) {
             UIController.showToast('Import CSV data first');
@@ -7313,8 +7953,11 @@
             return false;
           }
 
-          const { slPrice, tpPrice } = this.resolveOrderLevels(side, entryPrice);
-          if (slPrice !== null) {
+          const resolved = this.resolveOrderLevels(side, entryPrice);
+          const slPrice = customSl !== undefined ? customSl : resolved.slPrice;
+          const tpPrice = customTp !== undefined ? customTp : resolved.tpPrice;
+
+          if (slPrice !== null && slPrice !== undefined) {
             if (side === 'long' && slPrice >= entryPrice) {
               UIController.showToast('Long Stop Loss must be below Entry price');
               return false;
@@ -7324,7 +7967,7 @@
               return false;
             }
           }
-          if (tpPrice !== null) {
+          if (tpPrice !== null && tpPrice !== undefined) {
             if (side === 'long' && tpPrice <= entryPrice) {
               UIController.showToast('Long Take Profit must be above Entry price');
               return false;
@@ -7344,8 +7987,8 @@
             contractSize,
             entryPrice,
             entryTime: bar.time,
-            slPrice,
-            tpPrice,
+            slPrice: slPrice !== undefined ? slPrice : null,
+            tpPrice: tpPrice !== undefined ? tpPrice : null,
             isLocked: true,      // Strictly auto-locked SL/TP upon trade execution
             isEntryLocked: true, // Strictly auto-locked Entry Price upon trade execution
             balanceBefore: Number(AppState.trading.balance.toFixed(2)),
@@ -7353,6 +7996,8 @@
             lastMarkPnL: 0
           };
 
+          AppState.trading.orderPreview = null;
+          this.previewHits = null;
           AppState.trading.openPositions.push(pos);
           this.saveState();
           this.syncUI();
@@ -7383,8 +8028,22 @@
           const exitPrice = overrideExitPrice !== null ? overrideExitPrice : (activeBar ? activeBar.close : pos.entryPrice);
           const exitTime = overrideExitTime !== null ? overrideExitTime : (activeBar ? activeBar.time : pos.entryTime);
           const pnl = this.calcPnL(pos, exitPrice);
-          const balanceBefore = Number(AppState.trading.balance.toFixed(2));
+          const roundedPnl = Number(pnl.toFixed(2));
 
+          // Zero-PnL Accidental Trade Filter: discard $0.00 trades cleanly without polluting history or metrics
+          if (Math.abs(roundedPnl) < 0.01) {
+            AppState.trading.openPositions.splice(idx, 1);
+            this.saveState();
+            this.syncUI();
+            if (UIController.currentDrawer === 'trading') {
+              UIController.renderTradingDrawer();
+            }
+            CanvasEngine.requestRender();
+            UIController.showToast('Zero-PnL trade discarded ($0.00)');
+            return null;
+          }
+
+          const balanceBefore = Number(AppState.trading.balance.toFixed(2));
           AppState.trading.openPositions.splice(idx, 1);
           AppState.trading.balance = Number((AppState.trading.balance + pnl).toFixed(2));
 
@@ -7403,7 +8062,7 @@
             tpPrice: pos.tpPrice,
             balanceBefore,
             balanceAfter: AppState.trading.balance,
-            pnl: Number(pnl.toFixed(2)),
+            pnl: roundedPnl,
             reason
           };
 
@@ -7821,6 +8480,8 @@
             AppState.trading.pendingEdit = null;
             this.confirmHitRects = null;
           }
+          AppState.trading.orderPreview = null;
+          this.previewHits = null;
           this.unlockSnapshots = {};
           AppState.trading.balance = AppState.trading.initialBalance;
           AppState.trading.openPositions = [];
@@ -7866,6 +8527,114 @@
           const winRate = total > 0 ? (wins / total) * 100 : 0;
           const profitFactor = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? Infinity : 0);
           return { netPnl, wins, losses, total, winRate, profitFactor };
+        },
+
+        getAnalyticsData() {
+          const metrics = this.getAccountMetrics();
+          const initialBalance = Number(AppState.trading.initialBalance) || 10000;
+          const chrono = [...AppState.trading.history].reverse();
+          const realizedPnl = chrono.reduce((sum, tr) => sum + (Number(tr.pnl) || 0), 0);
+          const marginBufferPct = metrics.equity > 0
+            ? Math.max(0, Math.min(100, (metrics.freeMargin / metrics.equity) * 100))
+            : 0;
+
+          let wins = 0;
+          let losses = 0;
+          let grossWin = 0;
+          let grossLoss = 0;
+          let cumPnl = 0;
+          let peakEquity = chrono.length
+            ? Math.max(initialBalance, Number((metrics.balance - realizedPnl).toFixed(2)))
+            : Math.max(initialBalance, metrics.balance);
+          let curEquity = chrono.length
+            ? Number((metrics.balance - realizedPnl).toFixed(2))
+            : metrics.balance;
+          let troughEquity = curEquity;
+          let maxDrawdownPct = 0;
+
+          const points = [{
+            index: 0,
+            pnl: 0,
+            cumPnl: 0,
+            runUpUsd: 0,
+            drawdownUsd: 0,
+            equity: curEquity,
+            time: chrono.length ? (chrono[0].entryTime || chrono[0].exitTime || null) : null,
+            symbol: ''
+          }];
+
+          for (let i = 0; i < chrono.length; i++) {
+            const tr = chrono[i] || {};
+            const pnl = Number(tr.pnl) || 0;
+            cumPnl = Number((cumPnl + pnl).toFixed(2));
+            curEquity = Number((curEquity + pnl).toFixed(2));
+            if (curEquity > peakEquity) peakEquity = curEquity;
+            if (curEquity < troughEquity) troughEquity = curEquity;
+
+            const drawdownUsd = Number((curEquity - peakEquity).toFixed(2)); // <= 0
+            const runUpUsd = Number(Math.max(0, curEquity - troughEquity).toFixed(2)); // >= 0
+            const ddPct = peakEquity > 0 ? (Math.abs(drawdownUsd) / peakEquity) * 100 : 0;
+            if (ddPct > maxDrawdownPct) maxDrawdownPct = ddPct;
+
+            if (pnl > 0) {
+              wins++;
+              grossWin += pnl;
+            } else if (pnl < 0) {
+              losses++;
+              grossLoss += Math.abs(pnl);
+            }
+
+            points.push({
+              index: i + 1,
+              pnl,
+              cumPnl,
+              runUpUsd,
+              drawdownUsd,
+              equity: curEquity,
+              time: tr.exitTime || tr.entryTime || null,
+              symbol: tr.symbol || AppState.symbol
+            });
+          }
+
+          const totalTrades = chrono.length;
+          const winRate = totalTrades > 0 ? (wins / totalTrades) * 100 : 0;
+          const profitFactor = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? Infinity : 0);
+          const avgWin = wins > 0 ? (grossWin / wins) : 0;
+          const avgLoss = losses > 0 ? (grossLoss / losses) : 0;
+
+          let sumR = 0;
+          let countR = 0;
+          for (const tr of chrono) {
+            const pnl = Number(tr.pnl) || 0;
+            const entryP = Number(tr.entryPrice);
+            const slP = tr.slPrice !== null && tr.slPrice !== undefined ? Number(tr.slPrice) : NaN;
+            const cSize = Number(tr.contractSize) || this.resolveContractSize(entryP, tr.symbol);
+            const slRiskUsd = (Number.isFinite(entryP) && Number.isFinite(slP))
+              ? Math.abs(entryP - slP) * (Number(tr.size) || 0) * cSize
+              : 0;
+            const denom = slRiskUsd > 0 ? slRiskUsd : avgLoss;
+            if (denom > 0) {
+              sumR += pnl / denom;
+              countR++;
+            }
+          }
+          const expectancyR = countR > 0 ? (sumR / countR) : 0;
+
+          return {
+            metrics,
+            realizedPnl,
+            marginBufferPct,
+            totalTrades,
+            wins,
+            losses,
+            winRate,
+            profitFactor,
+            avgWin,
+            avgLoss,
+            expectancyR,
+            maxDrawdownPct,
+            points
+          };
         },
 
         getUtcSessionTag(timeSec) {
@@ -8095,7 +8864,7 @@
           if (eqEl) eqEl.textContent = this.formatCurrency(metrics.equity);
           if (pnlEl) {
             pnlEl.textContent = this.formatCurrency(metrics.floatingPnL, true);
-            pnlEl.className = `tv-acc-val ${metrics.floatingPnL >= 0 ? 'bull-text' : 'bear-text'}`;
+            pnlEl.className = `tv-acc-val ${metrics.floatingPnL >= 0 ? 'profit-text' : 'loss-text'}`;
           }
           if (freeEl) freeEl.textContent = this.formatCurrency(metrics.freeMargin);
 
@@ -8126,10 +8895,10 @@
           short:     { name: 'Short Position', hint: 'Tap candle to anchor R:R box' }
         },
 
-        PALETTE_GRAYSCALE: ['#FFFFFF', '#E0E3EB', '#B2B5BE', '#868993', '#5D606B', '#434651', '#2A2E39', '#1E222D', '#131722', '#000000'],
-        PALETTE_VIBRANT: ['#F23645', '#FF9800', '#FFEB3B', '#4CAF50', '#089981', '#00BCD4', '#2962FF', '#673AB7', '#AB47BC', '#E91E63'],
+        PALETTE_GRAYSCALE: ['#FFFFFF', '#E0E3EB', '#B2B5BE', '#868993', '#5D606B', '#434651', '#1C1C1E', '#121214', '#0A0A0C', '#000000'],
+        PALETTE_VIBRANT: ['#FF3B30', '#FF9800', '#FFEB3B', '#4CAF50', '#089981', '#00BCD4', '#2962FF', '#673AB7', '#AB47BC', '#E91E63'],
         THEME_DEFAULTS: {
-          dark: { canvasBg: '#131722', gridColor: '#2A2E39' },
+          dark: { canvasBg: '#000000', gridColor: '#1C1C1E' },
           light: { canvasBg: '#FFFFFF', gridColor: '#E0E3EB' }
         },
 
@@ -8140,7 +8909,7 @@
           root.classList.toggle('dark', !isLight);
           const metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) {
-            metaTheme.setAttribute('content', isLight ? '#FFFFFF' : '#131722');
+            metaTheme.setAttribute('content', isLight ? '#FFFFFF' : '#000000');
           }
           CanvasEngine.requestRender();
         },
@@ -8175,13 +8944,13 @@
             colorBasedOnPrevClose: false,
             candleBodyEnabled: true,
             candleBodyUp: '#089981',
-            candleBodyDown: '#F23645',
+            candleBodyDown: '#FF3B30',
             candleBorderEnabled: true,
             candleBorderUp: '#089981',
-            candleBorderDown: '#F23645',
+            candleBorderDown: '#FF3B30',
             candleWickEnabled: true,
             candleWickUp: '#089981',
-            candleWickDown: '#F23645'
+            candleWickDown: '#FF3B30'
           });
           CanvasEngine.renderNow();
           PersistenceEngine.saveWorkspace();
@@ -9164,7 +9933,7 @@
                   </div>
                   <div class="tv-color-pair">
                     <button type="button" class="tv-color-box ${s.candleBodyEnabled === false ? 'disabled' : ''}" data-color-key="candleBodyUp" data-pal-title="Body · Bullish" data-default-color="#089981" style="background:${s.candleBodyUp};" aria-label="Bullish Body Color"></button>
-                    <button type="button" class="tv-color-box ${s.candleBodyEnabled === false ? 'disabled' : ''}" data-color-key="candleBodyDown" data-pal-title="Body · Bearish" data-default-color="#F23645" style="background:${s.candleBodyDown};" aria-label="Bearish Body Color"></button>
+                    <button type="button" class="tv-color-box ${s.candleBodyEnabled === false ? 'disabled' : ''}" data-color-key="candleBodyDown" data-pal-title="Body · Bearish" data-default-color="#FF3B30" style="background:${s.candleBodyDown};" aria-label="Bearish Body Color"></button>
                   </div>
                 </div>
 
@@ -9175,7 +9944,7 @@
                   </div>
                   <div class="tv-color-pair">
                     <button type="button" class="tv-color-box ${s.candleBorderEnabled === false ? 'disabled' : ''}" data-color-key="candleBorderUp" data-pal-title="Borders · Bullish" data-default-color="#089981" style="background:${s.candleBorderUp};" aria-label="Bullish Border Color"></button>
-                    <button type="button" class="tv-color-box ${s.candleBorderEnabled === false ? 'disabled' : ''}" data-color-key="candleBorderDown" data-pal-title="Borders · Bearish" data-default-color="#F23645" style="background:${s.candleBorderDown};" aria-label="Bearish Border Color"></button>
+                    <button type="button" class="tv-color-box ${s.candleBorderEnabled === false ? 'disabled' : ''}" data-color-key="candleBorderDown" data-pal-title="Borders · Bearish" data-default-color="#FF3B30" style="background:${s.candleBorderDown};" aria-label="Bearish Border Color"></button>
                   </div>
                 </div>
 
@@ -9186,7 +9955,7 @@
                   </div>
                   <div class="tv-color-pair">
                     <button type="button" class="tv-color-box ${s.candleWickEnabled === false ? 'disabled' : ''}" data-color-key="candleWickUp" data-pal-title="Wick · Bullish" data-default-color="#089981" style="background:${s.candleWickUp};" aria-label="Bullish Wick Color"></button>
-                    <button type="button" class="tv-color-box ${s.candleWickEnabled === false ? 'disabled' : ''}" data-color-key="candleWickDown" data-pal-title="Wick · Bearish" data-default-color="#F23645" style="background:${s.candleWickDown};" aria-label="Bearish Wick Color"></button>
+                    <button type="button" class="tv-color-box ${s.candleWickEnabled === false ? 'disabled' : ''}" data-color-key="candleWickDown" data-pal-title="Wick · Bearish" data-default-color="#FF3B30" style="background:${s.candleWickDown};" aria-label="Bearish Wick Color"></button>
                   </div>
                 </div>
               </div>
@@ -9195,7 +9964,7 @@
               <div class="tv-settings-card">
                 <div class="tv-settings-card-title">
                   <span>Demo Account Starting Balance</span>
-                  <span class="bull-text" id="setCurBalBadge" style="font-variant-numeric:tabular-nums;">Bal: ${TradingEngine.formatCurrency(curBal)}</span>
+                  <span class="profit-text" id="setCurBalBadge" style="font-variant-numeric:tabular-nums;">Bal: ${TradingEngine.formatCurrency(curBal)}</span>
                 </div>
                 <div class="tv-chip-row" style="margin-bottom:8px;">
                   ${balPresets.map(v => `<button class="tv-lot-chip ${Math.abs(curInit - v) < 0.01 ? 'active' : ''}" data-bal-preset="${v}">${TradingEngine.formatCompactCurrency(v)}</button>`).join('')}
@@ -9209,7 +9978,7 @@
                 </div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
                   <span class="tv-setting-desc" style="margin:0;">Updates equity &amp; balance immediately</span>
-                  <button class="tv-btn-ghost" id="setResetAccBtn" style="height:28px;font-size:11px;color:var(--tv-danger-text);border-color:rgba(242,54,69,0.4);">Reset to ${TradingEngine.formatCompactCurrency(curInit)}</button>
+                  <button class="tv-btn-ghost" id="setResetAccBtn" style="height:28px;font-size:11px;color:var(--tv-danger-text);border-color:rgba(255,59,48,0.4);">Reset to ${TradingEngine.formatCompactCurrency(curInit)}</button>
                 </div>
               </div>
 
@@ -9250,7 +10019,7 @@
                   <span class="tv-phase-badge">Auto-Save On</span>
                 </div>
                 <div class="tv-setting-desc" style="margin-bottom:8px;">${sessionSummary}</div>
-                <button class="tv-btn-ghost" id="setClearSessionBtn" style="width:100%;height:34px;font-size:11.5px;color:var(--tv-danger-text);border-color:rgba(242,54,69,0.4);">Clear Saved Offline Data</button>
+                <button class="tv-btn-ghost" id="setClearSessionBtn" style="width:100%;height:34px;font-size:11.5px;color:var(--tv-danger-text);border-color:rgba(255,59,48,0.4);">Clear Saved Offline Data</button>
               </div>
 
               <div style="margin-top:6px;">
@@ -9372,7 +10141,7 @@
             body.innerHTML = `
               <div class="tv-drawer-header">
                 <span class="tv-drawer-title">Drawing Tools</span>
-                ${count > 0 ? `<button class="tv-btn-ghost" id="drawerClearAllDrawingsBtn" style="color:#F23645;border-color:rgba(242,54,69,0.4);">Clear All (${count})</button>` : `<span class="tv-phase-badge">Time &amp; Price Locked</span>`}
+                ${count > 0 ? `<button class="tv-btn-ghost" id="drawerClearAllDrawingsBtn" style="color:#FF3B30;border-color:rgba(255,59,48,0.4);">Clear All (${count})</button>` : `<span class="tv-phase-badge">Time &amp; Price Locked</span>`}
               </div>
               <div class="tv-tool-grid">
                 <button class="tv-tool-card ${AppState.activeTool === 'trendline' ? 'active' : ''}" data-tool="trendline">
@@ -9393,7 +10162,7 @@
                   <div class="tv-tool-icon">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
                       <line x1="3" y1="12" x2="21" y2="12"></line>
-                      <circle cx="12" cy="12" r="2.4" fill="#131722"></circle>
+                      <circle cx="12" cy="12" r="2.4" fill="#000000"></circle>
                     </svg>
                   </div>
                   <div>
@@ -9406,7 +10175,7 @@
                   <div class="tv-tool-icon">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
                       <line x1="6" y1="12" x2="21" y2="12"></line>
-                      <circle cx="6" cy="12" r="2.6" fill="#131722"></circle>
+                      <circle cx="6" cy="12" r="2.6" fill="#000000"></circle>
                     </svg>
                   </div>
                   <div>
@@ -9419,8 +10188,8 @@
                   <div class="tv-tool-icon">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
                       <rect x="4" y="6" width="16" height="12" rx="1.5" fill="rgba(41,98,255,0.22)"></rect>
-                      <circle cx="4" cy="6" r="1.8" fill="#131722"></circle>
-                      <circle cx="20" cy="18" r="1.8" fill="#131722"></circle>
+                      <circle cx="4" cy="6" r="1.8" fill="#000000"></circle>
+                      <circle cx="20" cy="18" r="1.8" fill="#000000"></circle>
                     </svg>
                   </div>
                   <div>
@@ -9433,7 +10202,7 @@
                   <div class="tv-tool-icon bull">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                       <rect x="4" y="4" width="16" height="9" fill="rgba(8,153,129,0.35)" stroke="#089981" stroke-width="1.6"></rect>
-                      <rect x="4" y="13" width="16" height="7" fill="rgba(242,54,69,0.35)" stroke="#F23645" stroke-width="1.6"></rect>
+                      <rect x="4" y="13" width="16" height="7" fill="rgba(255,59,48,0.35)" stroke="#FF3B30" stroke-width="1.6"></rect>
                       <line x1="3" y1="13" x2="21" y2="13" stroke="#D1D4DC" stroke-width="1.8"></line>
                     </svg>
                   </div>
@@ -9446,7 +10215,7 @@
                 <button class="tv-tool-card ${AppState.activeTool === 'short' ? 'active' : ''}" data-tool="short">
                   <div class="tv-tool-icon bear">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                      <rect x="4" y="4" width="16" height="7" fill="rgba(242,54,69,0.35)" stroke="#F23645" stroke-width="1.6"></rect>
+                      <rect x="4" y="4" width="16" height="7" fill="rgba(255,59,48,0.35)" stroke="#FF3B30" stroke-width="1.6"></rect>
                       <rect x="4" y="11" width="16" height="9" fill="rgba(8,153,129,0.35)" stroke="#089981" stroke-width="1.6"></rect>
                       <line x1="3" y1="11" x2="21" y2="11" stroke="#D1D4DC" stroke-width="1.8"></line>
                     </svg>
@@ -9565,7 +10334,7 @@
               </div>
               <div class="tv-acc-card">
                 <div class="tv-acc-card-lbl">Floating PnL</div>
-                <div class="tv-acc-card-val ${metrics.floatingPnL >= 0 ? 'bull-text' : 'bear-text'}">${TradingEngine.formatCurrency(metrics.floatingPnL, true)}</div>
+                <div class="tv-acc-card-val ${metrics.floatingPnL >= 0 ? 'profit-text' : 'loss-text'}">${TradingEngine.formatCurrency(metrics.floatingPnL, true)}</div>
               </div>
               <div class="tv-acc-card">
                 <div class="tv-acc-card-lbl">Free Margin (${AppState.trading.leverage}x)</div>
@@ -9576,19 +10345,22 @@
               <button class="tv-drawer-tab ${tab === 'trade' ? 'active' : ''}" data-trd-tab="trade">Order</button>
               <button class="tv-drawer-tab ${tab === 'positions' ? 'active' : ''}" data-trd-tab="positions">Positions (${openCount})</button>
               <button class="tv-drawer-tab ${tab === 'history' ? 'active' : ''}" data-trd-tab="history">History (${histCount})</button>
+              <button class="tv-drawer-tab ${tab === 'analytics' ? 'active' : ''}" data-trd-tab="analytics">Analytics</button>
             </div>
           `;
 
           let contentHtml = '';
+          let analyticsSnapshot = null;
           if (tab === 'trade') {
-            const presets = [0.01, 0.05, 0.1, 0.25, 0.5, 1.0];
+            const presets = [0.01, 0.05, 0.1, 0.25, 0.5, 1, 10];
             const reqMargin = hasData ? ((tkt.size * contractSize * curPrice) / AppState.trading.leverage) : 0;
             const unitLabel = contractSize === 100000 ? '100k Lot' : '1x Units';
+            const hasStaged = !!AppState.trading.orderPreview;
 
             contentHtml = `
               <div class="tv-field-group">
                 <div class="tv-field-header">
-                  <span class="tv-field-label">Position Size (${hasData ? AppState.symbol : 'No CSV'})</span>
+                  <span class="tv-field-label">Units / Position Size (${hasData ? AppState.symbol : 'No CSV'})</span>
                   <div class="tv-seg-mini">
                     <button class="tv-seg-btn ${contractSize === 1 ? 'active' : ''}" data-contract="units">Units</button>
                     <button class="tv-seg-btn ${contractSize === 100000 ? 'active' : ''}" data-contract="fx">FX Lot</button>
@@ -9613,12 +10385,12 @@
                   </div>
                 </div>
                 <div class="tv-input-row">
-                  <div class="tv-num-wrap" style="border-color:rgba(242,54,69,0.45);">
-                    <span class="tv-num-prefix bear-text">SL</span>
+                  <div class="tv-num-wrap" style="border-color:rgba(255,59,48,0.45);">
+                    <span class="tv-num-prefix loss-text">SL</span>
                     <input class="tv-num-input" id="trdSlInput" type="number" step="any" placeholder="${tkt.slTpMode === 'pips' ? `Auto (${autoSlPips})` : 'Auto SL'}" value="${tkt.slInput}" />
                   </div>
-                  <div class="tv-num-wrap" style="border-color:rgba(8,153,129,0.45);">
-                    <span class="tv-num-prefix bull-text">TP</span>
+                  <div class="tv-num-wrap" style="border-color:rgba(41,98,255,0.45);">
+                    <span class="tv-num-prefix profit-text">TP</span>
                     <input class="tv-num-input" id="trdTpInput" type="number" step="any" placeholder="${tkt.slTpMode === 'pips' ? `Auto (${autoTpPips})` : 'Auto TP'}" value="${tkt.tpInput}" />
                   </div>
                 </div>
@@ -9631,6 +10403,15 @@
               </div>
 
               ${hasData ? `
+                <button type="button" class="tv-stage-btn" id="trdStagePreviewBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="8" x2="20" y2="8"></line>
+                    <line x1="4" y1="16" x2="20" y2="16"></line>
+                    <circle cx="9" cy="8" r="2.2"></circle>
+                    <circle cx="15" cy="16" r="2.2"></circle>
+                  </svg>
+                  <span>${hasStaged ? 'Adjust Staged Bracket on Chart' : 'Stage & Adjust on Chart'}</span>
+                </button>
                 <div class="tv-exec-grid">
                   <button class="tv-exec-btn sell" id="trdSellBtn">
                     <span class="tv-exec-side">SELL / SHORT</span>
@@ -9654,7 +10435,7 @@
                 const effEntry = TradingEngine.getEffectiveLevel(pos, 'entryPrice');
                 const effSl = TradingEngine.getEffectiveLevel(pos, 'slPrice');
                 const effTp = TradingEngine.getEffectiveLevel(pos, 'tpPrice');
-                const pnlCls = stats.floatingPnL >= 0 ? 'bull-text' : 'bear-text';
+                const pnlCls = stats.floatingPnL >= 0 ? 'profit-text' : 'loss-text';
                 const wickText = (pos.symbol === AppState.symbol && activeBar)
                   ? `Wick Low/High: ${TradingEngine.formatCurrency(stats.wickLowPnL, true)} / ${TradingEngine.formatCurrency(stats.wickHighPnL, true)}`
                   : `Margin: ${TradingEngine.formatCurrency(pos.marginUsed)}`;
@@ -9669,8 +10450,8 @@
                     </div>
                     <div class="tv-pos-meta">
                       <div>Entry<b>${CanvasEngine.formatPrice(effEntry)}</b></div>
-                      <div>SL<b class="bear-text">${effSl !== null ? CanvasEngine.formatPrice(effSl) : '--'}</b></div>
-                      <div>TP<b class="bull-text">${effTp !== null ? CanvasEngine.formatPrice(effTp) : '--'}</b></div>
+                      <div>SL<b class="loss-text">${effSl !== null ? CanvasEngine.formatPrice(effSl) : '--'}</b></div>
+                      <div>TP<b class="profit-text">${effTp !== null ? CanvasEngine.formatPrice(effTp) : '--'}</b></div>
                     </div>
                     <div class="tv-setting-desc" style="margin-bottom:8px;font-variant-numeric:tabular-nums;">${wickText}</div>
                     <div style="display:flex;gap:8px;">
@@ -9680,23 +10461,23 @@
                   </div>
                 `;
               }).join('');
-              contentHtml = cards + (openCount > 1 ? `<button class="tv-btn-ghost" id="trdCloseAllBtn" style="width:100%;height:38px;color:#F23645;border-color:rgba(242,54,69,0.4);">Close All Positions</button>` : '');
+              contentHtml = cards + (openCount > 1 ? `<button class="tv-btn-ghost" id="trdCloseAllBtn" style="width:100%;height:38px;color:#FF3B30;border-color:rgba(255,59,48,0.4);">Close All Positions</button>` : '');
             }
-          } else {
+          } else if (tab === 'history') {
             const perf = TradingEngine.getPerformanceStats();
             const pfText = perf.profitFactor === Infinity ? '∞' : perf.profitFactor.toFixed(2);
             const tfSec = TF_MAP[AppState.activeTf]?.sec || 60;
             const rows = AppState.trading.history.map(tr => {
               const isWin = tr.pnl > 0;
               const statusBadge = tr.pnl > 0 ? 'WIN' : (tr.pnl < 0 ? 'LOSS' : 'BE');
-              const cls = tr.pnl >= 0 ? 'bull-text' : 'bear-text';
+              const cls = tr.pnl >= 0 ? 'profit-text' : 'loss-text';
               return `
                 <div class="tv-pos-card" style="padding:9px 11px;">
                   <div class="tv-pos-top" style="margin-bottom:4px;">
                     <div style="display:flex;align-items:center;gap:6px;">
                       <span class="tv-side-badge ${tr.side}">${tr.side.toUpperCase()}</span>
                       <span class="tv-setting-label" style="font-size:12.5px;">${tr.symbol} · ${tr.size}</span>
-                      <span class="tv-tf-badge" style="font-size:10px;${isWin ? 'color:#089981;border-color:rgba(8,153,129,0.4);' : 'color:#F23645;border-color:rgba(242,54,69,0.4);'}">${statusBadge} · ${tr.reason}</span>
+                      <span class="tv-tf-badge" style="font-size:10px;${isWin ? 'color:var(--tv-profit-light);border-color:rgba(41,98,255,0.45);' : 'color:#FF3B30;border-color:rgba(255,59,48,0.45);'}">${statusBadge} · ${tr.reason}</span>
                     </div>
                     <span class="tv-acc-card-val ${cls}" style="font-size:13px;">${TradingEngine.formatCurrency(tr.pnl, true)}</span>
                   </div>
@@ -9712,7 +10493,7 @@
               <div class="tv-acc-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">
                 <div class="tv-acc-card" style="padding:7px 9px;">
                   <div class="tv-acc-card-lbl">Net PnL</div>
-                  <div class="tv-acc-card-val ${perf.netPnl >= 0 ? 'bull-text' : 'bear-text'}" style="font-size:12.5px;">${TradingEngine.formatCurrency(perf.netPnl, true)}</div>
+                  <div class="tv-acc-card-val ${perf.netPnl >= 0 ? 'profit-text' : 'loss-text'}" style="font-size:12.5px;">${TradingEngine.formatCurrency(perf.netPnl, true)}</div>
                 </div>
                 <div class="tv-acc-card" style="padding:7px 9px;">
                   <div class="tv-acc-card-lbl">Win Rate</div>
@@ -9734,6 +10515,88 @@
               ${histCount ? rows + `<button class="tv-btn-ghost" id="trdClearHistBtn" style="width:100%;height:36px;margin-top:4px;">Clear History</button>`
                 : `<p class="tv-setting-desc" style="text-align:center;padding:20px 8px;">No closed trades yet. Close a position or hit SL/TP during Bar Replay.</p>`}
             `;
+          } else {
+            analyticsSnapshot = TradingEngine.getAnalyticsData();
+            const an = analyticsSnapshot;
+            const chartMode = AppState.trading.analyticsChartMode === 'runup_drawdown' ? 'runup_drawdown' : 'cumulative';
+            const pfText = an.profitFactor === Infinity ? '∞' : an.profitFactor.toFixed(3);
+            const lastPt = an.points[an.points.length - 1] || { cumPnl: 0 };
+            const defaultReadout = chartMode === 'cumulative'
+              ? `Net: ${TradingEngine.formatCurrency(lastPt.cumPnl, true)}`
+              : `Peak DD: -${an.maxDrawdownPct.toFixed(2)}%`;
+
+            contentHtml = `
+              <div class="tv-an-summary-grid">
+                <div class="tv-an-summary-cell">
+                  <div class="tv-an-summary-lbl">Unrealized PnL</div>
+                  <div class="tv-an-summary-val ${an.metrics.floatingPnL >= 0 ? 'profit-text' : 'loss-text'}">${TradingEngine.formatCurrency(an.metrics.floatingPnL, true)}</div>
+                </div>
+                <div class="tv-an-summary-cell">
+                  <div class="tv-an-summary-lbl">Equity</div>
+                  <div class="tv-an-summary-val">${TradingEngine.formatCurrency(an.metrics.equity)}</div>
+                </div>
+                <div class="tv-an-summary-cell">
+                  <div class="tv-an-summary-lbl">Available funds</div>
+                  <div class="tv-an-summary-val">${TradingEngine.formatCurrency(an.metrics.freeMargin)}</div>
+                </div>
+                <div class="tv-an-summary-cell">
+                  <div class="tv-an-summary-lbl">Realized PnL</div>
+                  <div class="tv-an-summary-val ${an.realizedPnl >= 0 ? 'profit-text' : 'loss-text'}">${TradingEngine.formatCurrency(an.realizedPnl, true)}</div>
+                </div>
+                <div class="tv-an-summary-cell">
+                  <div class="tv-an-summary-lbl">Account margin</div>
+                  <div class="tv-an-summary-val">${TradingEngine.formatCurrency(an.metrics.usedMargin)}</div>
+                </div>
+                <div class="tv-an-summary-cell">
+                  <div class="tv-an-summary-lbl">Margin buffer</div>
+                  <div class="tv-an-summary-val profit-text">${an.marginBufferPct.toFixed(1)}%</div>
+                </div>
+              </div>
+
+              <div class="tv-an-kpi-grid">
+                <div class="tv-an-kpi-card">
+                  <div class="tv-an-kpi-lbl">Profitable trades</div>
+                  <div class="tv-an-kpi-val profit-text">${an.winRate.toFixed(2)}%</div>
+                  <div class="tv-an-kpi-sub">${an.wins}/${an.totalTrades} wins</div>
+                </div>
+                <div class="tv-an-kpi-card">
+                  <div class="tv-an-kpi-lbl">Profit factor</div>
+                  <div class="tv-an-kpi-val">${pfText}</div>
+                  <div class="tv-an-kpi-sub">${an.losses} loss${an.losses === 1 ? '' : 'es'}</div>
+                </div>
+                <div class="tv-an-kpi-card">
+                  <div class="tv-an-kpi-lbl">Average Win</div>
+                  <div class="tv-an-kpi-val profit-text">+${TradingEngine.formatCurrency(an.avgWin)}</div>
+                  <div class="tv-an-kpi-sub">Per winning trade</div>
+                </div>
+                <div class="tv-an-kpi-card">
+                  <div class="tv-an-kpi-lbl">Average Loss</div>
+                  <div class="tv-an-kpi-val loss-text">-${TradingEngine.formatCurrency(an.avgLoss)}</div>
+                  <div class="tv-an-kpi-sub">Per losing trade</div>
+                </div>
+                <div class="tv-an-kpi-card">
+                  <div class="tv-an-kpi-lbl">Expectancy (R)</div>
+                  <div class="tv-an-kpi-val ${an.expectancyR >= 0 ? 'profit-text' : 'loss-text'}">${an.expectancyR >= 0 ? '+' : ''}${an.expectancyR.toFixed(2)}R</div>
+                  <div class="tv-an-kpi-sub">Mean realized R-multiple</div>
+                </div>
+                <div class="tv-an-kpi-card">
+                  <div class="tv-an-kpi-lbl">Max Drawdown</div>
+                  <div class="tv-an-kpi-val loss-text">${an.maxDrawdownPct.toFixed(2)}%</div>
+                  <div class="tv-an-kpi-sub">Peak-to-trough equity</div>
+                </div>
+              </div>
+
+              <div class="tv-an-chart-card">
+                <div class="tv-an-chart-hdr">
+                  <div class="tv-an-mode-pills">
+                    <button type="button" class="tv-an-mode-btn ${chartMode === 'cumulative' ? 'active' : ''}" data-an-mode="cumulative">Cumulative PnL</button>
+                    <button type="button" class="tv-an-mode-btn ${chartMode === 'runup_drawdown' ? 'active' : ''}" data-an-mode="runup_drawdown">Run-ups and drawdowns</button>
+                  </div>
+                  <span class="tv-an-scrub-readout" id="anScrubReadout">${defaultReadout}</span>
+                </div>
+                <canvas id="analyticsEquityCanvas"></canvas>
+              </div>
+            `;
           }
 
           body.innerHTML = dashboardHtml + contentHtml;
@@ -9748,15 +10611,23 @@
           });
 
           if (tab === 'trade') {
+            const syncOrderPreviewIfReady = () => {
+              if (hasData && Number.isFinite(Number(tkt.size)) && Number(tkt.size) > 0) {
+                TradingEngine.stageOrderPreview(null, true);
+              }
+            };
+
             body.querySelectorAll('[data-contract]').forEach(btn => {
               btn.addEventListener('click', () => {
                 tkt.contractMode = btn.dataset.contract;
+                syncOrderPreviewIfReady();
                 this.renderTradingDrawer();
               });
             });
             body.querySelectorAll('[data-lot]').forEach(btn => {
               btn.addEventListener('click', () => {
                 tkt.size = parseFloat(btn.dataset.lot);
+                syncOrderPreviewIfReady();
                 this.renderTradingDrawer();
               });
             });
@@ -9765,6 +10636,7 @@
                 tkt.slTpMode = btn.dataset.sltpMode;
                 tkt.slInput = '';
                 tkt.tpInput = '';
+                syncOrderPreviewIfReady();
                 this.renderTradingDrawer();
               });
             });
@@ -9782,33 +10654,68 @@
               if (Number.isFinite(v) && v > 0) {
                 tkt.size = v;
                 updatePreview();
+                syncOrderPreviewIfReady();
               }
             });
             document.getElementById('trdLotDecBtn').addEventListener('click', () => {
               tkt.size = Math.max(0.01, Number((tkt.size - (tkt.size >= 1 ? 0.5 : 0.05)).toFixed(2)));
+              syncOrderPreviewIfReady();
               this.renderTradingDrawer();
             });
             document.getElementById('trdLotIncBtn').addEventListener('click', () => {
               tkt.size = Number((tkt.size + (tkt.size >= 1 ? 0.5 : 0.05)).toFixed(2));
+              syncOrderPreviewIfReady();
               this.renderTradingDrawer();
             });
 
             const slInput = document.getElementById('trdSlInput');
             const tpInput = document.getElementById('trdTpInput');
-            slInput.addEventListener('input', () => { tkt.slInput = slInput.value; });
-            tpInput.addEventListener('input', () => { tkt.tpInput = tpInput.value; });
+            slInput.addEventListener('input', () => {
+              tkt.slInput = slInput.value;
+              syncOrderPreviewIfReady();
+            });
+            tpInput.addEventListener('input', () => {
+              tkt.tpInput = tpInput.value;
+              syncOrderPreviewIfReady();
+            });
 
             document.getElementById('trdAutoSltpBtn').addEventListener('click', () => {
               tkt.slTpMode = 'pips';
               tkt.slInput = String(autoSlPips);
               tkt.tpInput = String(autoTpPips);
+              syncOrderPreviewIfReady();
               this.renderTradingDrawer();
             });
 
+            const stageBtn = document.getElementById('trdStagePreviewBtn');
+            if (stageBtn) {
+              stageBtn.addEventListener('click', () => {
+                TradingEngine.stageOrderPreview(null, false);
+              });
+            }
+
             const sellBtn = document.getElementById('trdSellBtn');
             const buyBtn = document.getElementById('trdBuyBtn');
-            if (sellBtn) sellBtn.addEventListener('click', () => TradingEngine.executeOrder('short'));
-            if (buyBtn) buyBtn.addEventListener('click', () => TradingEngine.executeOrder('long'));
+            if (sellBtn) {
+              sellBtn.addEventListener('click', () => {
+                const pv = AppState.trading.orderPreview;
+                if (pv && pv.side === 'short') {
+                  TradingEngine.executeOrder('short', pv.slPrice, pv.tpPrice);
+                } else {
+                  TradingEngine.executeOrder('short');
+                }
+              });
+            }
+            if (buyBtn) {
+              buyBtn.addEventListener('click', () => {
+                const pv = AppState.trading.orderPreview;
+                if (pv && pv.side === 'long') {
+                  TradingEngine.executeOrder('long', pv.slPrice, pv.tpPrice);
+                } else {
+                  TradingEngine.executeOrder('long');
+                }
+              });
+            }
 
             const sampleBtn = document.getElementById('trdLoadSampleBtn');
             if (sampleBtn) {
@@ -9826,12 +10733,283 @@
             });
             const closeAll = document.getElementById('trdCloseAllBtn');
             if (closeAll) closeAll.addEventListener('click', () => TradingEngine.closeAllPositions());
-          } else {
+          } else if (tab === 'history') {
             const exportAllBtn = document.getElementById('trdExportAllBtn');
             if (exportAllBtn) exportAllBtn.addEventListener('click', () => this.openExportQuantModal());
             const clearHist = document.getElementById('trdClearHistBtn');
             if (clearHist) clearHist.addEventListener('click', () => TradingEngine.clearHistory());
+          } else if (tab === 'analytics') {
+            body.querySelectorAll('[data-an-mode]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                AppState.trading.analyticsChartMode = btn.dataset.anMode === 'runup_drawdown' ? 'runup_drawdown' : 'cumulative';
+                this.renderTradingDrawer();
+              });
+            });
+
+            const eqCanvas = document.getElementById('analyticsEquityCanvas');
+            if (eqCanvas && analyticsSnapshot) {
+              this.renderAnalyticsChart(analyticsSnapshot, null);
+              const handleScrub = (clientX) => {
+                const pts = analyticsSnapshot.points;
+                if (!pts || pts.length <= 1) return;
+                const rect = eqCanvas.getBoundingClientRect();
+                const plotW = Math.max(40, (rect.width || 320) - 62);
+                const relX = Math.max(0, Math.min(plotW, clientX - rect.left - 8));
+                const idx = Math.max(0, Math.min(pts.length - 1, Math.round((relX / plotW) * (pts.length - 1))));
+                this.renderAnalyticsChart(analyticsSnapshot, idx);
+              };
+              eqCanvas.addEventListener('pointerdown', (e) => {
+                handleScrub(e.clientX);
+              });
+              eqCanvas.addEventListener('pointermove', (e) => {
+                if (e.buttons > 0 || e.pointerType === 'mouse') {
+                  handleScrub(e.clientX);
+                }
+              });
+              eqCanvas.addEventListener('pointerup', () => this.renderAnalyticsChart(analyticsSnapshot, null));
+              eqCanvas.addEventListener('pointerleave', () => this.renderAnalyticsChart(analyticsSnapshot, null));
+              eqCanvas.addEventListener('pointercancel', () => this.renderAnalyticsChart(analyticsSnapshot, null));
+            }
           }
+        },
+
+        renderAnalyticsChart(an, scrubIdx = null) {
+          const canvas = document.getElementById('analyticsEquityCanvas');
+          if (!canvas || !an) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: 320, height: 176 };
+          const cssW = Math.max(260, Math.floor(rect.width || 320));
+          const cssH = Math.max(150, Math.floor(rect.height || 176));
+          const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+
+          if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+            canvas.width = Math.round(cssW * dpr);
+            canvas.height = Math.round(cssH * dpr);
+          }
+
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, cssW, cssH);
+
+          const isLight = AppState.settings.themeMode === 'light';
+          const gridColor = isLight ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.08)';
+          const zeroColor = isLight ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.22)';
+          const labelColor = isLight ? '#5D606B' : '#8E8E93';
+          const profitBlue = '#2962FF';
+          const lossRed = '#FF3B30';
+
+          const padL = 8;
+          const padR = 58;
+          const padT = 12;
+          const padB = 22;
+          const plotW = Math.max(40, cssW - padL - padR);
+          const plotH = Math.max(40, cssH - padT - padB);
+          const plotRight = padL + plotW;
+          const plotBottom = padT + plotH;
+
+          const pts = Array.isArray(an.points) && an.points.length ? an.points : [{ index: 0, cumPnl: 0, runUpUsd: 0, drawdownUsd: 0, time: null }];
+          const mode = AppState.trading.analyticsChartMode === 'runup_drawdown' ? 'runup_drawdown' : 'cumulative';
+
+          let minVal = 0;
+          let maxVal = 0;
+          if (mode === 'cumulative') {
+            for (const p of pts) {
+              minVal = Math.min(minVal, p.cumPnl);
+              maxVal = Math.max(maxVal, p.cumPnl);
+            }
+          } else {
+            for (const p of pts) {
+              minVal = Math.min(minVal, p.drawdownUsd);
+              maxVal = Math.max(maxVal, p.runUpUsd);
+            }
+          }
+          if (Math.abs(maxVal - minVal) < 1) {
+            maxVal += 50;
+            minVal -= 50;
+          } else {
+            const pad = (maxVal - minVal) * 0.14;
+            maxVal += pad;
+            minVal -= pad;
+          }
+
+          const valToY = (val) => {
+            const ratio = (maxVal - val) / (maxVal - minVal);
+            return padT + ratio * plotH;
+          };
+          const idxToX = (i) => {
+            if (pts.length <= 1) return padL + plotW * 0.5;
+            return padL + (i / (pts.length - 1)) * plotW;
+          };
+
+          // Horizontal gridlines & Y-axis labels
+          ctx.font = `600 10px ${CanvasEngine.UI_FONT}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          const gridSteps = 4;
+          for (let g = 0; g <= gridSteps; g++) {
+            const v = maxVal - ((maxVal - minVal) * g) / gridSteps;
+            const gy = Math.round(valToY(v)) + 0.5;
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padL, gy);
+            ctx.lineTo(plotRight, gy);
+            ctx.stroke();
+
+            ctx.fillStyle = labelColor;
+            const sign = v > 0 ? '+' : (v < 0 ? '-' : '');
+            const absV = Math.abs(v);
+            const txt = absV >= 1000 ? `${sign}$${(absV / 1000).toFixed(1)}k` : `${sign}$${absV.toFixed(0)}`;
+            ctx.fillText(txt, plotRight + 6, gy);
+          }
+
+          // Zero baseline
+          const zeroY = Math.round(Math.max(padT, Math.min(plotBottom, valToY(0)))) + 0.5;
+          ctx.save();
+          ctx.strokeStyle = zeroColor;
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, zeroY);
+          ctx.lineTo(plotRight, zeroY);
+          ctx.stroke();
+          ctx.restore();
+
+          if (pts.length <= 1) {
+            ctx.fillStyle = labelColor;
+            ctx.font = `600 11px ${CanvasEngine.UI_FONT}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Close 1+ trades to plot equity curve', padL + plotW * 0.5, padT + plotH * 0.45);
+            ctx.restore();
+            return;
+          }
+
+          const drawSmoothSeries = (coords, strokeColor, fillTopRgba, fillBotRgba, fillZeroY) => {
+            if (coords.length < 2) return;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, coords[0].y);
+            for (let i = 1; i < coords.length; i++) {
+              const prev = coords[i - 1];
+              const cur = coords[i];
+              const cx = (prev.x + cur.x) * 0.5;
+              ctx.bezierCurveTo(cx, prev.y, cx, cur.y, cur.x, cur.y);
+            }
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 2.2;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            ctx.lineTo(coords[coords.length - 1].x, fillZeroY);
+            ctx.lineTo(coords[0].x, fillZeroY);
+            ctx.closePath();
+            const grad = ctx.createLinearGradient(0, padT, 0, plotBottom);
+            grad.addColorStop(0, fillTopRgba);
+            grad.addColorStop(1, fillBotRgba);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Trade nodes
+            ctx.fillStyle = strokeColor;
+            for (let i = 1; i < coords.length; i++) {
+              ctx.beginPath();
+              ctx.arc(coords[i].x, coords[i].y, 2.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          };
+
+          if (mode === 'cumulative') {
+            const coords = pts.map((p, i) => ({ x: idxToX(i), y: valToY(p.cumPnl) }));
+            drawSmoothSeries(coords, profitBlue, 'rgba(41, 98, 255, 0.34)', 'rgba(41, 98, 255, 0.01)', zeroY);
+
+            const lastCoord = coords[coords.length - 1];
+            const lastVal = pts[pts.length - 1].cumPnl;
+            const pillY = Math.max(padT + 9, Math.min(plotBottom - 9, lastCoord.y));
+            ctx.fillStyle = lastVal >= 0 ? profitBlue : lossRed;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(plotRight + 3, pillY - 9, padR - 5, 18, 5);
+            else ctx.rect(plotRight + 3, pillY - 9, padR - 5, 18);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `700 9.5px ${CanvasEngine.UI_FONT}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const pillTxt = TradingEngine.formatCompactCurrency(lastVal);
+            ctx.fillText(pillTxt, plotRight + 3 + (padR - 5) * 0.5, pillY);
+          } else {
+            const runCoords = pts.map((p, i) => ({ x: idxToX(i), y: valToY(p.runUpUsd) }));
+            const ddCoords = pts.map((p, i) => ({ x: idxToX(i), y: valToY(p.drawdownUsd) }));
+            drawSmoothSeries(runCoords, profitBlue, 'rgba(41, 98, 255, 0.28)', 'rgba(41, 98, 255, 0.02)', zeroY);
+            drawSmoothSeries(ddCoords, lossRed, 'rgba(255, 59, 48, 0.02)', 'rgba(255, 59, 48, 0.28)', zeroY);
+          }
+
+          // X-axis date ticks
+          ctx.fillStyle = labelColor;
+          ctx.font = `600 9.5px ${CanvasEngine.UI_FONT}`;
+          ctx.textBaseline = 'bottom';
+          const firstTime = pts[0].time || pts[1]?.time;
+          const lastTime = pts[pts.length - 1].time;
+          const fmtShortDate = (t) => {
+            if (!t || !Number.isFinite(Number(t))) return '';
+            const d = new Date(Number(t) * 1000);
+            const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(d.getUTCDate()).padStart(2, '0');
+            return `${m}/${day}`;
+          };
+          if (firstTime) {
+            ctx.textAlign = 'left';
+            ctx.fillText(fmtShortDate(firstTime), padL, cssH - 4);
+          }
+          ctx.textAlign = 'center';
+          ctx.fillText(`#${pts.length - 1} trades`, padL + plotW * 0.5, cssH - 4);
+          if (lastTime) {
+            ctx.textAlign = 'right';
+            ctx.fillText(fmtShortDate(lastTime), plotRight, cssH - 4);
+          }
+
+          // Interactive scrub crosshair
+          const readoutEl = document.getElementById('anScrubReadout');
+          if (scrubIdx !== null && scrubIdx >= 0 && scrubIdx < pts.length) {
+            const p = pts[scrubIdx];
+            const sx = Math.round(idxToX(scrubIdx)) + 0.5;
+            const sy = valToY(mode === 'cumulative' ? p.cumPnl : p.runUpUsd);
+
+            ctx.save();
+            ctx.strokeStyle = isLight ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.45)';
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(sx, padT);
+            ctx.lineTo(sx, plotBottom);
+            ctx.stroke();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = profitBlue;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            if (readoutEl) {
+              readoutEl.textContent = mode === 'cumulative'
+                ? `#${p.index} · ${TradingEngine.formatCurrency(p.cumPnl, true)}`
+                : `#${p.index} · +$${p.runUpUsd.toFixed(0)} / -$${Math.abs(p.drawdownUsd).toFixed(0)}`;
+            }
+          } else if (readoutEl) {
+            const lastPt = pts[pts.length - 1];
+            readoutEl.textContent = mode === 'cumulative'
+              ? `Net: ${TradingEngine.formatCurrency(lastPt.cumPnl, true)}`
+              : `Peak DD: -${an.maxDrawdownPct.toFixed(2)}%`;
+          }
+
+          ctx.restore();
         },
 
         closeExportQuantModal() {
@@ -9977,7 +11155,7 @@
                 </div>
                 <div>
                   <div class="tv-export-meta-lbl">Half-Kelly Safe Risk</div>
-                  <div class="tv-export-meta-val bull-text">${dataset.halfKellyPct.toFixed(2)}%</div>
+                  <div class="tv-export-meta-val profit-text">${dataset.halfKellyPct.toFixed(2)}%</div>
                 </div>
               </div>
               <div class="tv-export-actions">
