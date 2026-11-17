@@ -113,12 +113,7 @@
       --tv-shadow-lg: 0 20px 44px -10px rgba(15, 23, 42, 0.18);
     }
 
-    @keyframes liquidWave {
-      0% { transform: translateX(-165%) skewX(-20deg); opacity: 0; }
-      24% { opacity: 0.78; }
-      60% { opacity: 0.78; }
-      100% { transform: translateX(265%) skewX(-20deg); opacity: 0; }
-    }
+    /* Smooth GPU-composited Liquid Glass without continuous paint-thrashing keyframes */
 
     * {
       box-sizing: border-box;
@@ -209,8 +204,8 @@
       position: relative;
       overflow: hidden;
       background: var(--tv-glass-water);
-      backdrop-filter: blur(7px) saturate(200%) contrast(106%);
-      -webkit-backdrop-filter: blur(7px) saturate(200%) contrast(106%);
+      backdrop-filter: blur(6px) saturate(155%);
+      -webkit-backdrop-filter: blur(6px) saturate(155%);
       border: 0.5px solid rgba(255, 255, 255, 0.30);
       box-shadow: var(--tv-glass-shadow);
     }
@@ -225,14 +220,15 @@
       padding: 0 13px;
       border-radius: 9999px;
       background: var(--tv-glass-water);
-      backdrop-filter: blur(7px) saturate(200%) contrast(106%);
-      -webkit-backdrop-filter: blur(7px) saturate(200%) contrast(106%);
+      backdrop-filter: blur(6px) saturate(155%);
+      -webkit-backdrop-filter: blur(6px) saturate(155%);
       border: var(--tv-glass-border);
       box-shadow: var(--tv-glass-shadow);
       font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
       -webkit-font-smoothing: antialiased;
       text-rendering: geometricPrecision;
       flex-shrink: 0;
+      transform: translateZ(0);
     }
     .tv-brand-pill::before,
     .tv-symbol-btn::before,
@@ -248,8 +244,7 @@
       height: 42%;
       border-radius: 9999px;
       pointer-events: none;
-      filter: url(#liquid-glass-refraction);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0) 100%);
       opacity: 0.92;
       z-index: 0;
     }
@@ -257,14 +252,10 @@
     .tv-symbol-btn::after {
       content: "";
       position: absolute;
-      top: -22%;
-      left: 0;
-      width: 44%;
-      height: 144%;
+      inset: 0;
       border-radius: 9999px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), rgba(140, 210, 255, 0.22), transparent);
+      background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.14) 48%, rgba(140, 210, 255, 0.10) 56%, transparent 78%);
       pointer-events: none;
-      animation: liquidWave 5.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       z-index: 0;
     }
     .tv-brand-pill > *,
@@ -313,17 +304,14 @@
       padding: 0 13px;
       border-radius: 9999px;
       background: var(--tv-glass-water);
-      backdrop-filter: blur(7px) saturate(200%) contrast(106%);
-      -webkit-backdrop-filter: blur(7px) saturate(200%) contrast(106%);
+      backdrop-filter: blur(6px) saturate(155%);
+      -webkit-backdrop-filter: blur(6px) saturate(155%);
       border: var(--tv-glass-border);
       box-shadow: var(--tv-glass-shadow);
       color: var(--tv-text-bright);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       cursor: pointer;
-      transition: transform 0.28s var(--tv-spring), box-shadow 0.24s ease;
-    }
-    .tv-symbol-btn::after {
-      animation-delay: 1.6s;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
     .tv-symbol-btn:active {
       transform: scale(0.95);
@@ -374,8 +362,8 @@
       padding: 0 12px;
       border-radius: 9999px;
       background: var(--tv-glass-water);
-      backdrop-filter: blur(7px) saturate(200%) contrast(106%);
-      -webkit-backdrop-filter: blur(7px) saturate(200%) contrast(106%);
+      backdrop-filter: blur(6px) saturate(155%);
+      -webkit-backdrop-filter: blur(6px) saturate(155%);
       border: var(--tv-glass-border);
       box-shadow: var(--tv-glass-shadow);
       color: var(--tv-text-bright);
@@ -384,7 +372,7 @@
       font-weight: 600;
       letter-spacing: -0.01em;
       cursor: pointer;
-      transition: transform 0.28s var(--tv-spring), background 0.18s ease;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
     }
     .tv-btn-ghost:active {
       background: var(--tv-hover-tint);
@@ -426,8 +414,8 @@
       padding: 0 12px;
       border-radius: 9999px;
       background: var(--tv-glass-water);
-      backdrop-filter: blur(7px) saturate(200%) contrast(106%);
-      -webkit-backdrop-filter: blur(7px) saturate(200%) contrast(106%);
+      backdrop-filter: blur(6px) saturate(155%);
+      -webkit-backdrop-filter: blur(6px) saturate(155%);
       border: var(--tv-glass-border);
       box-shadow: var(--tv-glass-shadow);
       color: var(--tv-text-bright);
@@ -436,7 +424,7 @@
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.28s var(--tv-spring), background 0.2s ease, color 0.18s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, color 0.14s ease;
     }
     :root.light-theme .tv-tf-trigger {
       text-shadow: none;
@@ -449,7 +437,7 @@
       transform: scale(1.03);
     }
     .tv-tf-trigger svg {
-      transition: transform 0.26s var(--tv-spring);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tv-tf-trigger.open svg {
       transform: rotate(180deg);
@@ -460,7 +448,7 @@
       position: absolute;
       top: calc(100% + 8px);
       left: 50%;
-      transform: translate(-50%, -8px) scale(0.92);
+      transform: translate3d(-50%, -8px, 0) scale(0.94);
       width: max-content;
       max-width: calc(100% - 16px);
       padding: 6px 8px;
@@ -468,8 +456,8 @@
       background: var(--tv-glass-bg);
       border: var(--tv-glass-border);
       box-shadow: var(--tv-glass-popover-shadow);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+      backdrop-filter: blur(8px) saturate(160%);
+      -webkit-backdrop-filter: blur(8px) saturate(160%);
       display: flex;
       align-items: center;
       gap: 4px;
@@ -479,13 +467,15 @@
       opacity: 0;
       pointer-events: none;
       z-index: 32;
-      transition: opacity 0.22s ease, transform 0.34s var(--tv-spring);
+      will-change: transform, opacity;
+      contain: layout style;
+      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tv-tf-capsule::-webkit-scrollbar { display: none; }
     .tv-tf-capsule.open {
       opacity: 1;
       pointer-events: auto;
-      transform: translate(-50%, 0) scale(1);
+      transform: translate3d(-50%, 0, 0) scale(1);
     }
 
     /* Variant B: Dynamic Island Active-Selection Morphing Pill */
@@ -666,8 +656,8 @@
       align-items: center;
       gap: 8px;
       background: var(--tv-glass-bg);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+      backdrop-filter: blur(8px) saturate(160%);
+      -webkit-backdrop-filter: blur(8px) saturate(160%);
       border: var(--tv-glass-border);
       border-radius: 9999px;
       padding: 7px 12px;
@@ -719,8 +709,8 @@
       align-items: center;
       gap: 6px;
       background: var(--tv-glass-bg);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+      backdrop-filter: blur(8px) saturate(160%);
+      -webkit-backdrop-filter: blur(8px) saturate(160%);
       border: var(--tv-glass-border);
       border-radius: 9999px;
       padding: 6px 10px;
@@ -817,8 +807,8 @@
       align-items: center;
       gap: 4px;
       background: var(--tv-glass-bg);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+      backdrop-filter: blur(8px) saturate(160%);
+      -webkit-backdrop-filter: blur(8px) saturate(160%);
       border: var(--tv-glass-border);
       border-radius: 28px;
       padding: 5px 8px;
@@ -952,8 +942,8 @@
       height: 38px;
       border-radius: 9999px;
       background: var(--tv-glass-water);
-      backdrop-filter: blur(7px) saturate(200%) contrast(106%);
-      -webkit-backdrop-filter: blur(7px) saturate(200%) contrast(106%);
+      backdrop-filter: blur(6px) saturate(155%);
+      -webkit-backdrop-filter: blur(6px) saturate(155%);
       border: var(--tv-glass-border);
       color: var(--tv-text-bright);
       display: inline-flex;
@@ -961,7 +951,8 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: var(--tv-glass-shadow);
-      transition: transform 0.34s var(--tv-spring), background 0.22s ease;
+      transform: translateZ(0);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
     }
     .tv-fab-mini:active { transform: scale(0.91); }
     .tv-fab-mini.active {
@@ -998,8 +989,8 @@
       height: 44px;
       border-radius: 9999px;
       background: var(--tv-glass-water);
-      backdrop-filter: blur(7px) saturate(200%) contrast(106%);
-      -webkit-backdrop-filter: blur(7px) saturate(200%) contrast(106%);
+      backdrop-filter: blur(6px) saturate(155%);
+      -webkit-backdrop-filter: blur(6px) saturate(155%);
       border: var(--tv-glass-border);
       color: var(--tv-text-bright);
       display: inline-flex;
@@ -1007,7 +998,8 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: var(--tv-glass-shadow);
-      transition: transform 0.34s var(--tv-spring), background 0.24s ease, color 0.18s ease;
+      transform: translateZ(0);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, color 0.15s ease;
     }
     .tv-quick-fab:active { transform: scale(0.91); }
     .tv-quick-fab.open {
@@ -1022,7 +1014,7 @@
         inset 0 2px 2px rgba(255, 255, 255, 0.62);
     }
     .tv-quick-fab svg {
-      transition: transform 0.32s var(--tv-spring);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tv-quick-fab.open svg {
       transform: rotate(90deg);
@@ -1034,8 +1026,8 @@
       left: 0;
       width: 232px;
       background: var(--tv-glass-bg);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+      backdrop-filter: blur(8px) saturate(160%);
+      -webkit-backdrop-filter: blur(8px) saturate(160%);
       border: var(--tv-glass-border);
       border-radius: 28px;
       padding: 8px;
@@ -1044,14 +1036,16 @@
       flex-direction: column;
       gap: 4px;
       opacity: 0;
-      transform: translateY(14px) scale(0.9);
+      transform: translate3d(0, 12px, 0) scale(0.94);
       transform-origin: bottom left;
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.36s var(--tv-spring);
+      will-change: transform, opacity;
+      contain: layout style;
+      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tv-quick-drawer.open {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
       pointer-events: auto;
     }
 
@@ -1184,8 +1178,8 @@
       padding: 0 24px;
       border-radius: 9999px;
       background: var(--tv-glass-water);
-      backdrop-filter: blur(7px) saturate(200%) contrast(106%);
-      -webkit-backdrop-filter: blur(7px) saturate(200%) contrast(106%);
+      backdrop-filter: blur(6px) saturate(155%);
+      -webkit-backdrop-filter: blur(6px) saturate(155%);
       border: 0.5px solid rgba(255, 255, 255, 0.30);
       box-shadow: var(--tv-glass-shadow);
       color: #FFFFFF;
@@ -1197,7 +1191,8 @@
       justify-content: center;
       gap: 10px;
       cursor: pointer;
-      transition: transform 0.34s var(--tv-spring), box-shadow 0.24s ease;
+      transform: translateZ(0);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
     .tv-launch-upload-btn::before {
       content: "";
@@ -1208,20 +1203,15 @@
       height: 42%;
       border-radius: 9999px;
       pointer-events: none;
-      filter: url(#liquid-glass-refraction);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0) 100%);
     }
     .tv-launch-upload-btn::after {
       content: "";
       position: absolute;
-      top: -20%;
-      left: 0;
-      width: 38%;
-      height: 140%;
+      inset: 0;
       border-radius: 9999px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), rgba(140, 210, 255, 0.22), transparent);
+      background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.14) 48%, rgba(140, 210, 255, 0.10) 56%, transparent 78%);
       pointer-events: none;
-      animation: liquidWave 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
     .tv-launch-upload-btn > * {
       position: relative;
@@ -1290,7 +1280,8 @@
       justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.18s ease;
+      will-change: opacity;
+      transition: opacity 0.16s ease;
     }
     .tv-drawer-backdrop.open {
       opacity: 1;
@@ -1301,21 +1292,27 @@
       width: 100%;
       max-width: 540px;
       max-height: 82vh;
-      background: var(--tv-glass-bg);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+      background: rgba(18, 20, 26, 0.90);
+      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
       border-top: var(--tv-glass-border);
       border-top-left-radius: 28px;
       border-top-right-radius: 28px;
       box-shadow: var(--tv-glass-popover-shadow);
       padding: 10px 16px calc(22px + var(--safe-bottom));
-      transform: translateY(100%);
-      transition: transform 0.32s var(--tv-spring);
+      transform: translate3d(0, 100%, 0);
+      will-change: transform;
+      contain: layout style;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
     }
+    :root.light-theme .tv-drawer {
+      background: rgba(248, 250, 255, 0.92);
+    }
     .tv-drawer-backdrop.open .tv-drawer {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
     }
 
     .tv-drawer-handle {
@@ -1468,9 +1465,9 @@
       bottom: calc(68px + var(--safe-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(16px);
-      background: var(--tv-glass-bg);
-      backdrop-filter: blur(10px) saturate(205%) contrast(106%);
-      -webkit-backdrop-filter: blur(10px) saturate(205%) contrast(106%);
+      background: rgba(20, 22, 28, 0.88);
+      backdrop-filter: blur(6px) saturate(150%);
+      -webkit-backdrop-filter: blur(6px) saturate(150%);
       border: var(--tv-glass-border);
       color: var(--tv-text-bright);
       font-size: 12.5px;
@@ -2047,9 +2044,9 @@
     .tv-palette-popover {
       width: 100%;
       max-width: 344px;
-      background: var(--tv-glass-bg);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+      background: rgba(20, 22, 28, 0.92);
+      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
       border: var(--tv-glass-border);
       border-radius: 28px;
       padding: 16px;
@@ -2175,9 +2172,9 @@
     .tv-export-modal {
       width: 100%;
       max-width: 380px;
-      background: var(--tv-glass-bg);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+      background: rgba(20, 22, 28, 0.92);
+      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
       border: var(--tv-glass-border);
       border-radius: 28px;
       padding: 18px;
@@ -2296,7 +2293,8 @@
       position: fixed;
       inset: 0;
       z-index: 65;
-      display: none;
+      display: flex;
+      visibility: hidden;
       flex-direction: column;
       background: #FFFFFF;
       background-image:
@@ -2309,20 +2307,21 @@
       padding-top: var(--safe-top);
       padding-bottom: calc(28px + var(--safe-bottom));
       opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.24s ease, transform 0.34s var(--tv-spring);
+      pointer-events: none;
+      transform: translate3d(0, 14px, 0);
+      will-change: transform, opacity;
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
     }
     .tv-guide-page.open {
-      display: flex;
+      visibility: visible;
       opacity: 1;
-      transform: translateY(0);
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
     }
 
     /* Variant D: Crystal-Transparent Overlay Glass on White Base */
     .lg-crystal-light {
-      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.32) 48%, rgba(246, 249, 255, 0.44) 100%);
-      backdrop-filter: blur(8px) saturate(180%);
-      -webkit-backdrop-filter: blur(8px) saturate(180%);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.56) 48%, rgba(246, 249, 255, 0.68) 100%);
       border: 0.5px solid rgba(15, 23, 42, 0.10);
       box-shadow:
         0 20px 44px -12px rgba(15, 23, 42, 0.14),
@@ -2342,9 +2341,9 @@
       justify-content: space-between;
       gap: 10px;
       padding: 12px 16px;
-      background: rgba(255, 255, 255, 0.52);
-      backdrop-filter: blur(10px) saturate(180%);
-      -webkit-backdrop-filter: blur(10px) saturate(180%);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px) saturate(140%);
+      -webkit-backdrop-filter: blur(8px) saturate(140%);
       border-bottom: 0.5px solid rgba(15, 23, 42, 0.07);
     }
 
@@ -2354,9 +2353,7 @@
       min-height: 40px;
       padding: 0 14px;
       border-radius: 9999px;
-      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.34) 55%, rgba(242, 246, 255, 0.52) 100%);
-      backdrop-filter: blur(8px) saturate(180%);
-      -webkit-backdrop-filter: blur(8px) saturate(180%);
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.64) 55%, rgba(242, 246, 255, 0.78) 100%);
       border: 0.5px solid rgba(15, 23, 42, 0.11);
       box-shadow:
         0 12px 26px -8px rgba(15, 23, 42, 0.15),
@@ -2373,7 +2370,7 @@
       justify-content: center;
       gap: 7px;
       cursor: pointer;
-      transition: transform 0.34s var(--tv-spring), box-shadow 0.22s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
     .tv-guide-pill-btn:active { transform: scale(0.94); }
     .tv-guide-page[dir="rtl"] .tv-guide-back-icon {
@@ -2390,9 +2387,9 @@
       min-width: 168px;
       padding: 6px;
       border-radius: 22px;
-      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.58) 55%, rgba(244, 247, 255, 0.72) 100%);
-      backdrop-filter: blur(18px) saturate(190%);
-      -webkit-backdrop-filter: blur(18px) saturate(190%);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
       border: 0.5px solid rgba(15, 23, 42, 0.11);
       box-shadow:
         0 24px 48px -12px rgba(15, 23, 42, 0.22),
@@ -2402,10 +2399,11 @@
       flex-direction: column;
       gap: 3px;
       opacity: 0;
-      transform: translateY(-8px) scale(0.9);
+      transform: translate3d(0, -8px, 0) scale(0.94);
       transform-origin: top right;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.34s var(--tv-spring);
+      will-change: transform, opacity;
+      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 20;
     }
     .tv-guide-page[dir="rtl"] .tv-lang-dropdown {
@@ -2415,7 +2413,7 @@
     }
     .tv-lang-dropdown.open {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
       pointer-events: auto;
     }
 
@@ -2850,35 +2848,6 @@
       transform: translateZ(-8px) rotateX(68deg);
     }
 
-    .fxf-intro-skip-btn {
-      position: fixed;
-      right: calc(16px + env(safe-area-inset-right, 0px));
-      bottom: calc(22px + var(--safe-bottom));
-      z-index: 125;
-      height: 36px;
-      min-height: 36px;
-      padding: 0 16px;
-      border-radius: 9999px;
-      color: #E5E9F2;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.35s ease, transform 0.28s var(--tv-spring);
-    }
-    .fxf-intro-skip-btn.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .fxf-intro-skip-btn:active {
-      transform: scale(0.94);
-    }
-
     /* ==================== MODULES 2, 3 & 4: AUTH, PROFILE & WELCOME BACK ==================== */
     .fxf-screen-shell {
       position: fixed;
@@ -2905,14 +2874,15 @@
       border-radius: 28px;
       padding: 24px 20px 22px;
       background:
-        radial-gradient(130% 100% at 50% 0%, rgba(255, 255, 255, 0.13) 0%, rgba(18, 22, 32, 0.54) 55%, rgba(8, 10, 16, 0.72) 100%);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+        radial-gradient(130% 100% at 50% 0%, rgba(255, 255, 255, 0.13) 0%, rgba(18, 22, 32, 0.68) 55%, rgba(8, 10, 16, 0.86) 100%);
+      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
       border: 0.5px solid rgba(255, 255, 255, 0.30);
       box-shadow: var(--tv-glass-popover-shadow);
       position: relative;
       overflow: hidden;
-      animation: fxfSpringCardIn 0.48s var(--tv-spring) both;
+      will-change: transform, opacity;
+      animation: fxfSpringCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .fxf-glass-card::before {
       content: "";
@@ -2923,8 +2893,7 @@
       height: 82px;
       border-radius: 9999px;
       pointer-events: none;
-      filter: url(#liquid-glass-refraction);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0) 100%);
       z-index: 0;
     }
     .fxf-glass-card > * {
@@ -3112,9 +3081,9 @@
       position: fixed;
       inset: 0;
       z-index: 128;
-      background: rgba(0, 0, 0, 0.64);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -3130,12 +3099,13 @@
       overflow-y: auto;
       border-radius: 28px;
       padding: 18px 16px 20px;
-      background: radial-gradient(125% 100% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(16, 20, 30, 0.78) 54%, rgba(8, 10, 15, 0.90) 100%);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+      background: radial-gradient(125% 100% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(16, 20, 30, 0.88) 54%, rgba(8, 10, 15, 0.94) 100%);
+      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
       border: 0.5px solid rgba(255, 255, 255, 0.32);
       box-shadow: var(--tv-glass-popover-shadow);
-      animation: fxfSpringCardIn 0.38s var(--tv-spring) both;
+      will-change: transform, opacity;
+      animation: fxfSpringCardIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .fxf-chooser-list {
       display: flex;
@@ -3208,13 +3178,13 @@
       border-radius: 30px;
       padding: 30px 22px;
       text-align: center;
-      background: radial-gradient(130% 100% at 50% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(16, 22, 36, 0.64) 55%, rgba(8, 10, 16, 0.80) 100%);
-      backdrop-filter: blur(12px) saturate(210%) contrast(106%);
-      -webkit-backdrop-filter: blur(12px) saturate(210%) contrast(106%);
+      background: radial-gradient(130% 100% at 50% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(16, 22, 36, 0.78) 55%, rgba(8, 10, 16, 0.88) 100%);
+      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
       border: 0.5px solid rgba(170, 215, 255, 0.38);
       box-shadow: var(--tv-glass-popover-shadow);
       transform-style: preserve-3d;
-      animation: fxfWelcome3dIn 0.72s var(--tv-spring) both;
+      animation: fxfWelcome3dIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
       position: relative;
       overflow: hidden;
     }
@@ -3254,21 +3224,6 @@
   </style>
 </head>
 <body>
-  <!-- Global WWDC25 Optical Liquid Glass SVG Displacement & Specular Refraction Filter -->
-  <svg aria-hidden="true" focusable="false" style="position:fixed;width:0;height:0;pointer-events:none;overflow:hidden;">
-    <defs>
-      <filter id="liquid-glass-refraction" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.032" numOctaves="2" seed="7" result="noise" />
-        <feGaussianBlur in="noise" stdDeviation="2.2" result="softNoise" />
-        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="refracted" />
-        <feSpecularLighting in="softNoise" surfaceScale="2.6" specularConstant="0.65" specularExponent="22" lighting-color="#ffffff" result="spec">
-          <fePointLight x="-80" y="-120" z="180" />
-        </feSpecularLighting>
-        <feComposite in="spec" in2="refracted" operator="in" result="clippedSpec" />
-        <feBlend in="refracted" in2="clippedSpec" mode="screen" />
-      </filter>
-    </defs>
-  </svg>
 
   <!-- ==================== MODULE 2: HTML LAYOUT & UI SHELL ==================== -->
   <div class="tv-app pre-csv auth-locked" id="appRoot">
@@ -3573,7 +3528,6 @@
         <div class="fxf-monitor-base"></div>
       </div>
     </div>
-    <button type="button" class="fxf-intro-skip-btn liquid-glass-curved" id="introSkipBtn">Skip →</button>
   </section>
 
   <!-- Module 2: Dual-Mode Pitch-Black & Curved Liquid Glass Authentication Screen -->
@@ -5053,26 +5007,27 @@
         synthesizeParentBar(parent, baseTfSec, targetTfSec, precision = 2) {
           const slots = this.buildSubCandleSlots(parent.time, baseTfSec, targetTfSec);
           const count = slots.length;
+          const pOpen = parent.open;
+          const pClose = parent.close;
+          const pHigh = Math.max(parent.high, pOpen, pClose);
+          const pLow = Math.min(parent.low, pOpen, pClose);
+          const pVol = parent.volume;
+
           if (count === 1) {
             return [{
               time: slots[0],
-              open: parent.open,
-              high: parent.high,
-              low: parent.low,
-              close: parent.close,
-              volume: parent.volume > 0 ? parent.volume : 100
+              open: pOpen,
+              high: pHigh,
+              low: pLow,
+              close: pClose,
+              volume: pVol > 0 ? pVol : 100
             }];
           }
 
-          // Deterministic PRNG seeded strictly by parent.timestamp
+          // Deterministic PRNG seeded strictly by parent timestamp so price paths never shift
           const rng = this.mulberry32((Math.floor(parent.time) >>> 0) || 1);
-          const pOpen = parent.open;
-          const pHigh = parent.high;
-          const pLow = parent.low;
-          const pClose = parent.close;
-          const pVol = parent.volume;
           const range = Math.max(0, pHigh - pLow);
-          const dec = Math.min(8, Math.max(2, Number(precision) || 2));
+          const dec = Math.min(8, Math.max(0, Number.isFinite(Number(precision)) ? Math.round(Number(precision)) : 2));
           const factor = Math.pow(10, dec);
           const invFactor = 1 / factor;
 
@@ -5093,110 +5048,215 @@
                 volume: 0
               };
             }
-          } else {
+          } else if (count === 2) {
             const isBull = pClose >= pOpen;
-            const earlyMax = Math.max(0, Math.floor(count * 0.45));
-            const lateMin = Math.min(count - 1, Math.max(1, Math.floor(count * 0.50)));
-            const flipOrder = rng() < 0.20;
+            const midRaw = isBull
+              ? (pLow + (pHigh - pLow) * (0.35 + rng() * 0.25))
+              : (pHigh - (pHigh - pLow) * (0.35 + rng() * 0.25));
+            const mid = Math.min(pHigh, Math.max(pLow, Math.round(midRaw * factor) * invFactor));
+            bars[0] = {
+              time: slots[0],
+              open: pOpen,
+              high: isBull ? Math.max(pOpen, mid) : pHigh,
+              low: isBull ? pLow : Math.min(pOpen, mid),
+              close: mid,
+              volume: 0
+            };
+            bars[1] = {
+              time: slots[1],
+              open: mid,
+              high: isBull ? pHigh : Math.max(mid, pClose),
+              low: isBull ? Math.min(mid, pClose) : pLow,
+              close: pClose,
+              volume: 0
+            };
+          } else {
+            // Helper to select a weighted turning-point index within [minIdx, maxIdx] biased toward London / NY liquidity
+            const pickSessionKnot = (minIdx, maxIdx) => {
+              const lo = Math.max(1, minIdx);
+              const hi = Math.max(lo, Math.min(count - 1, maxIdx));
+              let wSum = 0;
+              for (let i = lo; i <= hi; i++) {
+                wSum += weights[i];
+              }
+              let pick = rng() * wSum;
+              for (let i = lo; i <= hi; i++) {
+                pick -= weights[i];
+                if (pick <= 0) return i;
+              }
+              return Math.floor((lo + hi) * 0.5);
+            };
 
-            let idxLow;
-            let idxHigh;
-            if ((isBull && !flipOrder) || (!isBull && flipOrder)) {
-              idxLow = Math.floor(rng() * (earlyMax + 1));
-              idxHigh = lateMin + Math.floor(rng() * (count - lateMin));
-            } else {
-              idxHigh = Math.floor(rng() * (earlyMax + 1));
-              idxLow = lateMin + Math.floor(rng() * (count - lateMin));
-            }
-            if (idxHigh === idxLow) {
-              idxHigh = idxLow < count - 1 ? idxLow + 1 : idxLow - 1;
-            }
+            const isBull = pClose >= pOpen;
+            // Choose early (London/pre-NY) and late (London-NY overlap / NY) swing knots along boundary path[0..count]
+            const earlyLo = Math.max(1, Math.floor(count * 0.16));
+            const earlyHi = Math.max(earlyLo, Math.floor(count * 0.44));
+            const lateLo = Math.max(earlyHi + 1, Math.floor(count * 0.54));
+            const lateHi = Math.max(lateLo, Math.min(count - 1, Math.floor(count * 0.88)));
 
-            const firstIdx = Math.min(idxLow, idxHigh);
-            const secondIdx = Math.max(idxLow, idxHigh);
-            const firstIsLow = firstIdx === idxLow;
-            const firstBridgeTarget = firstIsLow
-              ? Math.min(pHigh, pLow + rng() * range * 0.06)
-              : Math.max(pLow, pHigh - rng() * range * 0.06);
-            const secondIsLow = secondIdx === idxLow;
-            const secondBridgeTarget = secondIdx === count - 1
-              ? pClose
-              : (secondIsLow
-                  ? Math.min(pHigh, pLow + rng() * range * 0.06)
-                  : Math.max(pLow, pHigh - rng() * range * 0.06));
+            const kFirst = pickSessionKnot(earlyLo, earlyHi);
+            const kSecond = pickSessionKnot(lateLo, lateHi);
+            const flipOrder = rng() < 0.22;
+            const firstIsLow = isBull ? !flipOrder : flipOrder;
 
-            const waypoints = [
-              { idx: -1, price: pOpen },
-              { idx: firstIdx, price: firstBridgeTarget },
-              { idx: secondIdx, price: secondBridgeTarget }
+            // Keep knot price within 0.4%–2.0% of the true extreme so no isolated giant wick spike is ever needed
+            const wickMarginFirst = range * (0.004 + rng() * 0.016);
+            const wickMarginSecond = range * (0.004 + rng() * 0.016);
+
+            const firstTarget = firstIsLow
+              ? Math.min(pHigh, pLow + wickMarginFirst)
+              : Math.max(pLow, pHigh - wickMarginFirst);
+            const secondTarget = firstIsLow
+              ? Math.max(pLow, pHigh - wickMarginSecond)
+              : Math.min(pHigh, pLow + wickMarginSecond);
+
+            const knots = [
+              { idx: 0, price: pOpen },
+              { idx: kFirst, price: firstTarget },
+              { idx: kSecond, price: secondTarget }
             ];
-            if (secondIdx < count - 1) {
-              waypoints.push({ idx: count - 1, price: pClose });
+            if (kSecond < count) {
+              knots.push({ idx: count, price: pClose });
+            } else {
+              knots[knots.length - 1].price = pClose;
             }
 
-            const closes = new Float64Array(count);
-            for (let wIdx = 0; wIdx < waypoints.length - 1; wIdx++) {
-              const wpA = waypoints[wIdx];
-              const wpB = waypoints[wIdx + 1];
-              const segLen = wpB.idx - wpA.idx;
+            // Build smooth C1 cosine-eased + 2-harmonic sine + 3-tap smoothed Brownian bridge trajectory path[0..count]
+            const path = new Float64Array(count + 1);
+            path[0] = pOpen;
+
+            for (let k = 0; k < knots.length - 1; k++) {
+              const a = knots[k];
+              const b = knots[k + 1];
+              const segLen = b.idx - a.idx;
               if (segLen <= 0) continue;
 
-              const walk = new Float64Array(segLen + 1);
+              const rawWalk = new Float64Array(segLen + 1);
               for (let s = 1; s <= segLen; s++) {
-                const barPos = wpA.idx + s;
-                const wBar = weights[barPos < 0 ? 0 : (barPos >= count ? count - 1 : barPos)];
-                const stepNoise = (rng() + rng() + rng() - 1.5) * Math.sqrt(wBar);
-                walk[s] = walk[s - 1] + stepNoise;
+                const slotIdx = Math.min(count - 1, Math.max(0, a.idx + s - 1));
+                const stepScale = Math.sqrt(weights[slotIdx]);
+                const g = (rng() + rng() + rng() - 1.5) * 0.85 * stepScale;
+                rawWalk[s] = rawWalk[s - 1] + g;
               }
-              const totalDrift = walk[segLen];
-              const bridgeAmp = (range * 0.26) / Math.max(1, Math.sqrt(segLen));
+              const totalDrift = rawWalk[segLen];
+              const bridge = new Float64Array(segLen + 1);
+              for (let s = 1; s < segLen; s++) {
+                bridge[s] = rawWalk[s] - (s / segLen) * totalDrift;
+              }
+
+              // Double pass 3-tap binomial smoothing eliminates bar-to-bar zigzag flip-flops
+              const smooth1 = new Float64Array(segLen + 1);
+              const smooth2 = new Float64Array(segLen + 1);
+              for (let s = 1; s < segLen; s++) {
+                smooth1[s] = 0.25 * bridge[s - 1] + 0.50 * bridge[s] + 0.25 * bridge[s + 1];
+              }
+              for (let s = 1; s < segLen; s++) {
+                smooth2[s] = 0.25 * smooth1[s - 1] + 0.50 * smooth1[s] + 0.25 * smooth1[s + 1];
+              }
+
+              const phase1 = rng() * Math.PI * 2;
+              const phase2 = rng() * Math.PI * 2;
+              const segDelta = Math.abs(b.price - a.price);
+              const harmAmp = Math.min(range * 0.075, segDelta * 0.16 + range * 0.025);
+              const bridgeAmp = Math.min(range * 0.085, (range * 0.16) / Math.max(1.5, Math.sqrt(segLen)));
 
               for (let s = 1; s <= segLen; s++) {
-                const barPos = wpA.idx + s;
-                const frac = s / segLen;
-                const bridgeDev = (walk[s] - frac * totalDrift) * bridgeAmp;
-                const interp = wpA.price + (wpB.price - wpA.price) * frac + bridgeDev;
-                const snapped = Math.round(interp * factor) * invFactor;
-                closes[barPos] = snapped < pLow ? pLow : (snapped > pHigh ? pHigh : snapped);
+                const pos = a.idx + s;
+                if (pos === count) {
+                  path[pos] = pClose;
+                  continue;
+                }
+                const u = s / segLen;
+                // Cosine ease-in-out base produces natural impulse acceleration and deceleration
+                const ease = 0.5 - 0.5 * Math.cos(Math.PI * u);
+                const base = a.price + (b.price - a.price) * ease;
+                const envelope = Math.sin(Math.PI * u);
+                const wave = envelope * harmAmp * (
+                  0.65 * Math.sin(2 * Math.PI * u + phase1) +
+                  0.35 * Math.sin(3 * Math.PI * u + phase2)
+                );
+                const micro = smooth2[s] * bridgeAmp;
+                const rawVal = base + wave + micro;
+                const clamped = rawVal < pLow ? pLow : (rawVal > pHigh ? pHigh : rawVal);
+                const snapped = Math.round(clamped * factor) * invFactor;
+                path[pos] = snapped < pLow ? pLow : (snapped > pHigh ? pHigh : snapped);
               }
             }
-            closes[count - 1] = pClose;
+            path[0] = pOpen;
+            path[count] = pClose;
 
-            let prevClose = pOpen;
-            const baseWickFloor = range / Math.max(4, count * 0.6);
+            // Construct continuous OHLC bars with calm, proportional wicks
+            const avgBody = range / Math.max(4, count * 0.7);
+            let bestHighIdx = 0;
+            let bestHighVal = -Infinity;
+            let bestLowIdx = 0;
+            let bestLowVal = Infinity;
+
             for (let i = 0; i < count; i++) {
-              const o = prevClose;
-              const c = i === count - 1 ? pClose : closes[i];
+              const o = path[i];
+              const c = path[i + 1];
               const bHi = o > c ? o : c;
               const bLo = o < c ? o : c;
-              const absBody = o > c ? (o - c) : (c - o);
-              const wickSpan = (baseWickFloor > absBody * 0.9 ? baseWickFloor : absBody * 0.9) * weights[i];
-              const rawH = Math.round(Math.min(pHigh, bHi + rng() * wickSpan * 0.85) * factor) * invFactor;
-              const rawL = Math.round(Math.max(pLow, bLo - rng() * wickSpan * 0.85) * factor) * invFactor;
-              const hClamped = rawH < bHi ? bHi : (rawH > pHigh ? pHigh : rawH);
-              const lClamped = rawL > bLo ? bLo : (rawL < pLow ? pLow : rawL);
+              const body = bHi - bLo;
+              const wickBudget = (body * 0.42 + avgBody * 0.45) * (0.55 + 0.45 * weights[i]);
+              const isBarBull = c >= o;
+
+              const upMult = isBarBull ? (0.15 + rng() * 0.35) : (0.25 + rng() * 0.50);
+              const dnMult = isBarBull ? (0.25 + rng() * 0.50) : (0.15 + rng() * 0.35);
+
+              const rawH = Math.round((bHi + wickBudget * upMult) * factor) * invFactor;
+              const rawL = Math.round((bLo - wickBudget * dnMult) * factor) * invFactor;
+
+              const h = rawH < bHi ? bHi : (rawH > pHigh ? pHigh : rawH);
+              const l = rawL > bLo ? bLo : (rawL < pLow ? pLow : rawL);
+
+              if (h > bestHighVal) {
+                bestHighVal = h;
+                bestHighIdx = i;
+              }
+              if (l < bestLowVal) {
+                bestLowVal = l;
+                bestLowIdx = i;
+              }
+
               bars[i] = {
                 time: slots[i],
                 open: o,
-                high: hClamped,
-                low: lClamped,
+                high: h,
+                low: l,
                 close: c,
                 volume: 0
               };
-              prevClose = c;
             }
 
-            // Lock all 4 OHLC invariants bit-for-bit to parent candle
+            // Prefer distinct bars for High and Low when count >= 2
+            if (bestHighIdx === bestLowIdx && count >= 2) {
+              let secondLowIdx = -1;
+              let secondLowVal = Infinity;
+              for (let i = 0; i < count; i++) {
+                if (i !== bestHighIdx && bars[i].low < secondLowVal) {
+                  secondLowVal = bars[i].low;
+                  secondLowIdx = i;
+                }
+              }
+              if (secondLowIdx !== -1) bestLowIdx = secondLowIdx;
+            }
+
+            // Strict 4-invariant lock: Open, Close, Max High, Min Low match parent bit-for-bit
             bars[0].open = pOpen;
-            bars[0].high = Math.min(pHigh, Math.max(bars[0].high, bars[0].open, bars[0].close));
-            bars[0].low = Math.max(pLow, Math.min(bars[0].low, bars[0].open, bars[0].close));
-
             bars[count - 1].close = pClose;
-            bars[count - 1].high = Math.min(pHigh, Math.max(bars[count - 1].high, bars[count - 1].open, bars[count - 1].close));
-            bars[count - 1].low = Math.max(pLow, Math.min(bars[count - 1].low, bars[count - 1].open, bars[count - 1].close));
+            bars[bestHighIdx].high = pHigh;
+            bars[bestLowIdx].low = pLow;
 
-            bars[idxHigh].high = pHigh;
-            bars[idxLow].low = pLow;
+            for (let i = 0; i < count; i++) {
+              const b = bars[i];
+              const maxOC = b.open > b.close ? b.open : b.close;
+              const minOC = b.open < b.close ? b.open : b.close;
+              if (b.high < maxOC) b.high = maxOC;
+              if (b.low > minOC) b.low = minOC;
+              if (b.high > pHigh) b.high = pHigh;
+              if (b.low < pLow) b.low = pLow;
+            }
           }
 
           // Exact Volume Conservation (or session-weighted synthetic tick volume if parent.volume === 0)
@@ -5205,7 +5265,7 @@
           const safeRange = range > 1e-9 ? range : 1e-9;
           for (let i = 0; i < count; i++) {
             const barSpanBoost = 1 + ((bars[i].high - bars[i].low) / safeRange);
-            const vw = weights[i] * (0.65 + 0.7 * rng()) * barSpanBoost;
+            const vw = weights[i] * (0.72 + 0.56 * rng()) * barSpanBoost;
             volWeights[i] = vw;
             volWeightSum += vw;
           }
@@ -13042,10 +13102,6 @@ timestamp,open,high,low,close,volume
                     <div style="font-size:11.5px;color:var(--tv-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aEmail}</div>
                   </div>
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                  <button type="button" class="tv-btn-ghost" id="setSyncNowBtn" style="height:34px;font-size:11.5px;">Save Vault Now</button>
-                  <button type="button" class="tv-btn-ghost" id="setReplayIntroBtn" style="height:34px;font-size:11.5px;">Replay 5s 3D Intro</button>
-                </div>
                 <button type="button" class="tv-btn-ghost" id="setSignOutBtn" style="width:100%;height:34px;font-size:11.5px;color:var(--tv-danger-text);border-color:rgba(255,59,48,0.4);">Switch Account / Sign Out</button>
               </div>
 
@@ -13322,14 +13378,6 @@ timestamp,open,high,low,close,volume
               });
             });
 
-            document.getElementById('setSyncNowBtn').addEventListener('click', () => {
-              PersistenceEngine.saveWorkspace(true);
-              this.showToast('Workspace & drawings synced');
-            });
-            document.getElementById('setReplayIntroBtn').addEventListener('click', () => {
-              this.closeDrawer();
-              OnboardingAuthEngine.playIntroMontage(true);
-            });
             document.getElementById('setSignOutBtn').addEventListener('click', () => {
               this.closeDrawer();
               OnboardingAuthEngine.signOut();
@@ -14517,7 +14565,6 @@ timestamp,open,high,low,close,volume
       /* ==================== MODULE 10: 5s 3D INTRO, AUTH, PROFILE & WELCOME ENGINE ==================== */
       const OnboardingAuthEngine = {
         INTRO_DURATION_MS: 5000,
-        SKIP_REVEAL_MS: 1500,
         WELCOME_DURATION_MS: 2200,
         introRaf: null,
         introActive: false,
@@ -14525,10 +14572,6 @@ timestamp,open,high,low,close,volume
         pendingAuthUser: null, // { email, provider, suggestedName }
 
         init() {
-          const skipBtn = document.getElementById('introSkipBtn');
-          if (skipBtn) {
-            skipBtn.addEventListener('click', () => this.finishIntroMontage());
-          }
 
           const togglePwd = document.getElementById('authTogglePwdBtn');
           const pwdInput = document.getElementById('authPasswordInput');
@@ -14632,7 +14675,6 @@ timestamp,open,high,low,close,volume
           const shards = document.getElementById('introGlassShards');
           const wordmark = document.getElementById('introWordmark');
           const monitorRig = document.getElementById('introMonitorRig');
-          const skipBtn = document.getElementById('introSkipBtn');
           if (!overlay || !canvas) {
             if (!isReplayFromSettings) this.showAuthScreen();
             return;
@@ -14654,7 +14696,6 @@ timestamp,open,high,low,close,volume
 
           overlay.style.opacity = '1';
           overlay.classList.add('active');
-          if (skipBtn) skipBtn.classList.remove('visible');
           if (shards) { shards.style.opacity = '0'; shards.style.transform = 'scale(0.84) translateZ(-120px)'; }
           if (wordmark) { wordmark.style.opacity = '0'; wordmark.style.transform = 'scale(0.88) translateZ(-90px)'; }
           if (monitorRig) { monitorRig.style.opacity = '0'; monitorRig.style.transform = 'translateZ(-520px) rotateX(18deg) rotateY(-20deg) scale(0.7)'; }
@@ -14698,17 +14739,11 @@ timestamp,open,high,low,close,volume
           const easeInOutExpo = (t) => t <= 0 ? 0 : t >= 1 ? 1 : (t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2);
 
           const startTs = performance.now();
-          let skipRevealed = false;
 
           const frame = (now) => {
             if (!this.introActive) return;
             const elapsed = now - startTs;
             const pTotal = Math.min(1, elapsed / this.INTRO_DURATION_MS);
-
-            if (!skipRevealed && elapsed >= this.SKIP_REVEAL_MS) {
-              skipRevealed = true;
-              if (skipBtn) skipBtn.classList.add('visible');
-            }
 
             // Render 3D scene onto intro3dCanvas
             if (ctx) {
