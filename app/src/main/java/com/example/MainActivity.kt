@@ -41,6 +41,8 @@ import androidx.lifecycle.lifecycleScope
 import com.example.firebase.FxFineAuthManager
 import com.example.firebase.FxFineCloudRepository
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import java.nio.charset.StandardCharsets
 import kotlinx.coroutines.launch
@@ -54,7 +56,12 @@ class MainActivity : ComponentActivity() {
   private var activeWebView: WebView? = null
 
   private lateinit var credentialManager: CredentialManager
-  private lateinit var cloudRepository: FxFineCloudRepository
+  private var cloudRepository: FxFineCloudRepository? = null
+
+  private fun safeCurrentUser(): FirebaseUser? {
+    if (FirebaseApp.getApps(applicationContext).isEmpty()) return null
+    return runCatching { Firebase.auth.currentUser }.getOrNull()
+  }
 
   private val openCsvLauncher =
     registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -172,7 +179,7 @@ class MainActivity : ComponentActivity() {
 
     @JavascriptInterface
     fun getAuthStatusJson(): String {
-      val user = Firebase.auth.currentUser
+      val user = safeCurrentUser()
       val obj =
         JSONObject().apply {
           put("signedIn", user != null)
@@ -256,7 +263,8 @@ class MainActivity : ComponentActivity() {
 
     @JavascriptInterface
     fun fetchCloudProfile(email: String, requestId: String) {
-      if (Firebase.auth.currentUser == null) {
+      val repo = cloudRepository
+      if (repo == null || safeCurrentUser() == null) {
         resolveCloudCallback(
           requestId,
           JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
@@ -264,7 +272,7 @@ class MainActivity : ComponentActivity() {
         return
       }
       lifecycleScope.launch {
-        val res = cloudRepository.fetchTraderProfile(email)
+        val res = repo.fetchTraderProfile(email)
         val out =
           JSONObject().apply {
             if (res.isSuccess) {
@@ -294,7 +302,8 @@ class MainActivity : ComponentActivity() {
 
     @JavascriptInterface
     fun listCloudProfiles(requestId: String) {
-      if (Firebase.auth.currentUser == null) {
+      val repo = cloudRepository
+      if (repo == null || safeCurrentUser() == null) {
         resolveCloudCallback(
           requestId,
           JSONObject().apply { put("ok", false); put("profiles", JSONArray()) }.toString(),
@@ -302,7 +311,7 @@ class MainActivity : ComponentActivity() {
         return
       }
       lifecycleScope.launch {
-        val res = cloudRepository.listAllLinkedProfiles()
+        val res = repo.listAllLinkedProfiles()
         val arr = JSONArray()
         res.getOrNull()?.forEach { p ->
           arr.put(
@@ -325,7 +334,8 @@ class MainActivity : ComponentActivity() {
 
     @JavascriptInterface
     fun saveCloudProfile(email: String, name: String, age: Int, requestId: String) {
-      if (Firebase.auth.currentUser == null) {
+      val repo = cloudRepository
+      if (repo == null || safeCurrentUser() == null) {
         resolveCloudCallback(
           requestId,
           JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
@@ -333,7 +343,7 @@ class MainActivity : ComponentActivity() {
         return
       }
       lifecycleScope.launch {
-        val res = cloudRepository.saveTraderProfile(email, name, age)
+        val res = repo.saveTraderProfile(email, name, age)
         val out =
           JSONObject().apply {
             put("ok", res.isSuccess)
@@ -347,7 +357,8 @@ class MainActivity : ComponentActivity() {
 
     @JavascriptInterface
     fun fetchCloudWorkspace(email: String, requestId: String) {
-      if (Firebase.auth.currentUser == null) {
+      val repo = cloudRepository
+      if (repo == null || safeCurrentUser() == null) {
         resolveCloudCallback(
           requestId,
           JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
@@ -355,7 +366,7 @@ class MainActivity : ComponentActivity() {
         return
       }
       lifecycleScope.launch {
-        val res = cloudRepository.fetchWorkspaceSnapshot(email)
+        val res = repo.fetchWorkspaceSnapshot(email)
         val out =
           JSONObject().apply {
             if (res.isSuccess) {
@@ -373,7 +384,8 @@ class MainActivity : ComponentActivity() {
 
     @JavascriptInterface
     fun saveCloudWorkspace(email: String, payloadJson: String, requestId: String) {
-      if (Firebase.auth.currentUser == null) {
+      val repo = cloudRepository
+      if (repo == null || safeCurrentUser() == null) {
         resolveCloudCallback(
           requestId,
           JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
@@ -381,7 +393,7 @@ class MainActivity : ComponentActivity() {
         return
       }
       lifecycleScope.launch {
-        val res = cloudRepository.saveWorkspaceSnapshot(email, payloadJson)
+        val res = repo.saveWorkspaceSnapshot(email, payloadJson)
         val out =
           JSONObject().apply {
             put("ok", res.isSuccess)
@@ -395,7 +407,8 @@ class MainActivity : ComponentActivity() {
 
     @JavascriptInterface
     fun fetchCloudDataset(email: String, requestId: String) {
-      if (Firebase.auth.currentUser == null) {
+      val repo = cloudRepository
+      if (repo == null || safeCurrentUser() == null) {
         resolveCloudCallback(
           requestId,
           JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
@@ -403,7 +416,7 @@ class MainActivity : ComponentActivity() {
         return
       }
       lifecycleScope.launch {
-        val res = cloudRepository.fetchDatasetSnapshot(email)
+        val res = repo.fetchDatasetSnapshot(email)
         val out =
           JSONObject().apply {
             if (res.isSuccess) {
@@ -421,7 +434,8 @@ class MainActivity : ComponentActivity() {
 
     @JavascriptInterface
     fun saveCloudDataset(email: String, datasetJson: String, requestId: String) {
-      if (Firebase.auth.currentUser == null) {
+      val repo = cloudRepository
+      if (repo == null || safeCurrentUser() == null) {
         resolveCloudCallback(
           requestId,
           JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
@@ -429,7 +443,7 @@ class MainActivity : ComponentActivity() {
         return
       }
       lifecycleScope.launch {
-        val res = cloudRepository.saveDatasetSnapshot(email, datasetJson)
+        val res = repo.saveDatasetSnapshot(email, datasetJson)
         val out =
           JSONObject().apply {
             put("ok", res.isSuccess)
@@ -447,7 +461,12 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
 
     credentialManager = CredentialManager.create(this)
-    cloudRepository = FxFineCloudRepository(applicationContext)
+    cloudRepository =
+      if (FirebaseApp.getApps(applicationContext).isNotEmpty()) {
+        runCatching { FxFineCloudRepository(applicationContext) }.getOrNull()
+      } else {
+        null
+      }
 
     val pureBlack = Color.parseColor("#000000")
 

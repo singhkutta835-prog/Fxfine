@@ -1,3 +1,4 @@
+import com.google.gms.googleservices.GoogleServicesPlugin.GoogleServicesPluginConfig
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
 
 plugins {
@@ -5,7 +6,7 @@ plugins {
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.secrets)
-  alias(libs.plugins.google.services)
+  alias(libs.plugins.google.services) apply false
 }
 
 android {
@@ -18,6 +19,7 @@ android {
     targetSdk = 36
     versionCode = 1
     versionName = "1.0"
+    multiDexEnabled = true
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -78,7 +80,17 @@ secrets {
   ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
 }
 
-googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+val googleServicesJson = layout.projectDirectory.file("google-services.json").asFile
+if (googleServicesJson.exists()) {
+  apply(plugin = "com.google.gms.google-services")
+  extensions.configure<GoogleServicesPluginConfig> {
+    missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN
+  }
+} else {
+  logger.warn(
+    "app/google-services.json not found — skipping com.google.gms.google-services plugin for this build."
+  )
+}
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
@@ -98,6 +110,7 @@ dependencies {
   implementation(libs.androidx.compose.ui.graphics)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.multidex)
   // implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
