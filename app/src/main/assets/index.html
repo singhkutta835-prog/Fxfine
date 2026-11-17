@@ -4,31 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
-  <title>fxFine — TradingView Mobile Offline Backtester</title>
-  <script>
-    window.tailwind = {
-      config: {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            colors: {
-              tvBg: '#000000',
-              tvPanel: '#161618',
-              tvBorder: '#1C1C1E',
-              tvBull: '#089981',
-              tvBear: '#FF3B30',
-              tvMuted: '#8E8E93',
-              tvText: '#E5E5EA',
-              tvBlue: '#2962FF',
-              tvProfit: '#2962FF',
-              tvProfitLight: '#448AFF'
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <script async defer src="https://cdn.tailwindcss.com"></script>
+  <title>fxFine — Offline TradingView Backtester</title>
 
   <!-- ==================== MODULE 1: STYLES & THEME ==================== -->
   <style>
@@ -3605,10 +3581,10 @@
     <div class="fxf-glass-card">
       <div class="fxf-auth-brand-row">
         <span class="tv-brand-pill liquid-glass-curved" aria-label="fx Fine"><span class="tv-brand-fx">fx</span><span class="tv-brand-pill-accent">Fine</span></span>
-        <span class="tv-phase-badge">Workspace Sync</span>
+        <span class="tv-phase-badge">Local Vault</span>
       </div>
       <h1 class="fxf-auth-title">Sign in to fxFine</h1>
-      <p class="fxf-auth-sub">Sync your trader profile, drawings, and backtesting journal across updates and reinstalls.</p>
+      <p class="fxf-auth-sub">Persist your trader profile, drawings, and backtesting journal locally across sessions and updates.</p>
 
       <div class="fxf-field-group">
         <label class="fxf-field-label" for="authEmailInput">Email Address</label>
@@ -3882,137 +3858,52 @@
         needsRender: true
       };
 
-      /* ==================== MODULE 3A: NATIVE CLOUD & GOOGLE AUTH BRIDGE ==================== */
-      const CloudBridge = {
-        pending: new Map(),
-        reqSeq: 1,
-        authListeners: new Set(),
-
+      /* ==================== MODULE 3A: NATIVE LOCAL VAULT BRIDGE (ANDROID SHAREDPREFS) ==================== */
+      const LocalVaultBridge = {
         isNative() {
-          return !!(window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.getAuthStatusJson === 'function');
+          return !!(
+            window.FxFineAndroidBridge &&
+            typeof window.FxFineAndroidBridge.saveLocalVaultEntry === 'function' &&
+            typeof window.FxFineAndroidBridge.loadLocalVaultEntry === 'function'
+          );
         },
 
-        onNativeAuthEvent(fn) {
-          this.authListeners.add(fn);
-          return () => this.authListeners.delete(fn);
-        },
-
-        handleNativeAuthEvent(rawJson) {
-          let parsed = null;
-          try {
-            parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
-          } catch (_) {
-            parsed = { status: 'error', message: 'Invalid native auth payload' };
-          }
-          for (const fn of this.authListeners) {
-            try { fn(parsed); } catch (_) {}
-          }
-        },
-
-        handleCallback(requestId, resultJson) {
-          const entry = this.pending.get(requestId);
-          if (!entry) return;
-          this.pending.delete(requestId);
-          clearTimeout(entry.timer);
-          try {
-            const parsed = typeof resultJson === 'string' ? JSON.parse(resultJson) : resultJson;
-            entry.resolve(parsed || { ok: false });
-          } catch (_) {
-            entry.resolve({ ok: false });
-          }
-        },
-
-        callAsync(fnName, args) {
-          if (!this.isNative() || typeof window.FxFineAndroidBridge[fnName] !== 'function') {
-            return Promise.resolve({ ok: false, offline: true });
-          }
-          const reqId = 'fxf_req_' + (this.reqSeq++);
-          return new Promise((resolve) => {
-            const timer = setTimeout(() => {
-              this.pending.delete(reqId);
-              resolve({ ok: false, timeout: true });
-            }, 8500);
-            this.pending.set(reqId, { resolve, timer });
+        saveEntry(key, valueObjOrStr) {
+          if (!key) return false;
+          const raw = typeof valueObjOrStr === 'string' ? valueObjOrStr : JSON.stringify(valueObjOrStr);
+          if (this.isNative()) {
             try {
-              window.FxFineAndroidBridge[fnName](...args, reqId);
+              return !!window.FxFineAndroidBridge.saveLocalVaultEntry(key, raw);
             } catch (_) {
-              clearTimeout(timer);
-              this.pending.delete(reqId);
-              resolve({ ok: false });
+              return false;
             }
-          });
+          }
+          return false;
         },
 
-        getAuthStatus() {
-          if (!this.isNative()) return { signedIn: false, uid: '', email: '', displayName: '' };
+        loadEntry(key) {
+          if (!key || !this.isNative()) return null;
           try {
-            return JSON.parse(window.FxFineAndroidBridge.getAuthStatusJson());
+            const raw = window.FxFineAndroidBridge.loadLocalVaultEntry(key);
+            if (!raw) return null;
+            return JSON.parse(raw);
           } catch (_) {
-            return { signedIn: false, uid: '', email: '', displayName: '' };
+            return null;
           }
         },
 
-        attemptSilentGoogleSignIn() {
-          if (this.isNative() && typeof window.FxFineAndroidBridge.attemptSilentGoogleSignIn === 'function') {
-            window.FxFineAndroidBridge.attemptSilentGoogleSignIn();
-            return true;
-          }
+        removeEntry(key) {
+          if (!key || !this.isNative()) return false;
+          try {
+            if (typeof window.FxFineAndroidBridge.removeLocalVaultEntry === 'function') {
+              return !!window.FxFineAndroidBridge.removeLocalVaultEntry(key);
+            }
+          } catch (_) {}
           return false;
-        },
-
-        signInWithGoogle() {
-          if (this.isNative() && typeof window.FxFineAndroidBridge.signInWithGoogle === 'function') {
-            window.FxFineAndroidBridge.signInWithGoogle();
-            return true;
-          }
-          return false;
-        },
-
-        signOutGoogle() {
-          if (this.isNative() && typeof window.FxFineAndroidBridge.signOutGoogle === 'function') {
-            window.FxFineAndroidBridge.signOutGoogle();
-            return true;
-          }
-          return false;
-        },
-
-        async fetchProfile(email) {
-          const res = await this.callAsync('fetchCloudProfile', [email]);
-          return res && res.ok ? (res.profile || null) : null;
-        },
-
-        async listProfiles() {
-          const res = await this.callAsync('listCloudProfiles', []);
-          return (res && res.ok && Array.isArray(res.profiles)) ? res.profiles : [];
-        },
-
-        async saveProfile(email, name, age) {
-          return this.callAsync('saveCloudProfile', [email, name, Math.round(Number(age))]);
-        },
-
-        async fetchWorkspace(email) {
-          const res = await this.callAsync('fetchCloudWorkspace', [email]);
-          return res && res.ok ? (res.workspace || null) : null;
-        },
-
-        async saveWorkspace(email, payload) {
-          return this.callAsync('saveCloudWorkspace', [email, JSON.stringify(payload)]);
-        },
-
-        async fetchDataset(email) {
-          const res = await this.callAsync('fetchCloudDataset', [email]);
-          return res && res.ok ? (res.dataset || null) : null;
-        },
-
-        async saveDataset(email, datasetObj) {
-          return this.callAsync('saveCloudDataset', [email, JSON.stringify(datasetObj)]);
         }
       };
 
-      window.__fxFineCloudCallback = (requestId, resultJson) => CloudBridge.handleCallback(requestId, resultJson);
-      window.__fxFineNativeAuthEvent = (rawJson) => CloudBridge.handleNativeAuthEvent(rawJson);
-
-      /* ==================== MODULE 3B: PERSISTENCE ENGINE (PER-EMAIL IDB + LOCALSTORAGE + FIRESTORE) ==================== */
+      /* ==================== MODULE 3B: 100% LOCAL-FIRST PERSISTENCE ENGINE (IDB + LOCALSTORAGE + VAULT) ==================== */
       const PersistenceEngine = {
         DB_NAME: 'fxfine_backtest_db_v1',
         DB_VERSION: 2,
@@ -4030,7 +3921,6 @@
         activeEmail: '',
         dbPromise: null,
         saveTimer: null,
-        cloudSaveTimer: null,
         lastPlaySaveAt: 0,
         hasSavedDataset: false,
 
@@ -4230,16 +4120,17 @@
         getAccountsMapLS() {
           try {
             const raw = localStorage.getItem(this.ACCOUNTS_LS_KEY);
-            return raw ? (JSON.parse(raw) || {}) : {};
-          } catch (_) {
-            return {};
-          }
+            if (raw) return JSON.parse(raw) || {};
+          } catch (_) {}
+          const vaultMap = LocalVaultBridge.loadEntry(this.ACCOUNTS_LS_KEY);
+          return (vaultMap && typeof vaultMap === 'object') ? vaultMap : {};
         },
 
         saveAccountsMapLS(map) {
           try {
             localStorage.setItem(this.ACCOUNTS_LS_KEY, JSON.stringify(map));
           } catch (_) {}
+          LocalVaultBridge.saveEntry(this.ACCOUNTS_LS_KEY, map);
         },
 
         async getCredential(email) {
@@ -4270,6 +4161,13 @@
 
         async getLinkedAccounts() {
           const map = new Map();
+          const vaultAccounts = LocalVaultBridge.loadEntry(this.ACCOUNTS_LS_KEY);
+          if (vaultAccounts && typeof vaultAccounts === 'object') {
+            for (const k of Object.keys(vaultAccounts)) {
+              const r = vaultAccounts[k];
+              if (r && r.email) map.set(this.normalizeEmail(r.email), r);
+            }
+          }
           const lsMap = this.getAccountsMapLS();
           for (const k of Object.keys(lsMap)) {
             const r = lsMap[k];
@@ -4300,16 +4198,17 @@
         getProfilesMapLS() {
           try {
             const raw = localStorage.getItem(this.PROFILES_LS_KEY);
-            return raw ? (JSON.parse(raw) || {}) : {};
-          } catch (_) {
-            return {};
-          }
+            if (raw) return JSON.parse(raw) || {};
+          } catch (_) {}
+          const vaultMap = LocalVaultBridge.loadEntry(this.PROFILES_LS_KEY);
+          return (vaultMap && typeof vaultMap === 'object') ? vaultMap : {};
         },
 
         saveProfilesMapLS(map) {
           try {
             localStorage.setItem(this.PROFILES_LS_KEY, JSON.stringify(map));
           } catch (_) {}
+          LocalVaultBridge.saveEntry(this.PROFILES_LS_KEY, map);
         },
 
         async getProfile(email) {
@@ -4320,20 +4219,11 @@
             const lsMap = this.getProfilesMapLS();
             localProf = lsMap[norm] || null;
           }
-          // Check Cloud Firestore when authenticated via Google
-          const cloudStatus = CloudBridge.getAuthStatus();
-          if (cloudStatus.signedIn) {
-            const cloudProf = await CloudBridge.fetchProfile(norm);
-            if (cloudProf && cloudProf.name) {
-              const merged = {
-                email: norm,
-                name: String(cloudProf.name).trim(),
-                age: Number(cloudProf.age),
-                createdAt: Number(cloudProf.createdAtMs || (localProf && localProf.createdAt) || Date.now()),
-                provider: (localProf && localProf.provider) || 'google'
-              };
-              await this.cacheProfileLocal(merged);
-              return merged;
+          if (!localProf) {
+            const vaultProfMap = LocalVaultBridge.loadEntry(this.PROFILES_LS_KEY);
+            if (vaultProfMap && vaultProfMap[norm]) {
+              localProf = vaultProfMap[norm];
+              await this.cacheProfileLocal(localProf);
             }
           }
           return localProf;
@@ -4371,10 +4261,6 @@
             provider
           };
           await this.cacheProfileLocal(cleanProfile);
-          const cloudStatus = CloudBridge.getAuthStatus();
-          if (cloudStatus.signedIn) {
-            await CloudBridge.saveProfile(norm, cleanProfile.name, cleanProfile.age);
-          }
           return cleanProfile;
         },
 
@@ -4382,28 +4268,31 @@
           try {
             if (!sessionObj || !sessionObj.email) {
               localStorage.removeItem(this.SESSION_KEY);
+              LocalVaultBridge.removeEntry(this.SESSION_KEY);
               return;
             }
-            localStorage.setItem(this.SESSION_KEY, JSON.stringify({
+            const payload = {
               email: this.normalizeEmail(sessionObj.email),
               provider: sessionObj.provider || 'email',
               uid: sessionObj.uid || '',
               signedInAt: Date.now()
-            }));
+            };
+            localStorage.setItem(this.SESSION_KEY, JSON.stringify(payload));
+            LocalVaultBridge.saveEntry(this.SESSION_KEY, payload);
           } catch (_) {}
         },
 
         getActiveSession() {
           try {
             const raw = localStorage.getItem(this.SESSION_KEY);
-            return raw ? JSON.parse(raw) : null;
-          } catch (_) {
-            return null;
-          }
+            if (raw) return JSON.parse(raw);
+          } catch (_) {}
+          return LocalVaultBridge.loadEntry(this.SESSION_KEY);
         },
 
         clearActiveSession() {
           try { localStorage.removeItem(this.SESSION_KEY); } catch (_) {}
+          LocalVaultBridge.removeEntry(this.SESSION_KEY);
         },
 
         serializeDrawing(d) {
@@ -4467,21 +4356,6 @@
               }
             } catch (_) {}
           }
-
-          // Cloud sync compact dataset snapshot (up to 2,500 most recent bars for Firestore 1MB doc limit)
-          const cloudStatus = CloudBridge.getAuthStatus();
-          if (cloudStatus.signedIn && this.activeEmail && this.hasSavedDataset) {
-            const bars = datasetObj.rawCandles;
-            const capped = bars.length > 2500 ? bars.slice(-2500) : bars;
-            CloudBridge.saveDataset(this.activeEmail, {
-              fileName: datasetObj.fileName,
-              symbol: datasetObj.symbol,
-              pricePrecision: datasetObj.pricePrecision,
-              sourceIntervalSec: datasetObj.sourceIntervalSec,
-              totalSourceBars: bars.length,
-              rawCandles: capped
-            });
-          }
         },
 
         async loadDataset(email) {
@@ -4511,17 +4385,6 @@
             const legacy = await this.idbGet(this.STORE_NAME, this.DATASET_KEY);
             if (legacy && Array.isArray(legacy.rawCandles) && legacy.rawCandles.length > 0) {
               return legacy;
-            }
-          }
-
-          // Cloud Firestore fallback on reinstall / new device
-          const cloudStatus = CloudBridge.getAuthStatus();
-          if (cloudStatus.signedIn && norm) {
-            const cloudData = await CloudBridge.fetchDataset(norm);
-            if (cloudData && Array.isArray(cloudData.rawCandles) && cloudData.rawCandles.length > 0) {
-              this.hasSavedDataset = true;
-              await this.idbPut(this.STORE_NAME, key, cloudData);
-              return cloudData;
             }
           }
           return null;
@@ -4573,7 +4436,7 @@
           };
         },
 
-        saveWorkspace(immediateCloud = false) {
+        saveWorkspace(immediateVault = false) {
           if (this.saveTimer !== null) {
             clearTimeout(this.saveTimer);
             this.saveTimer = null;
@@ -4581,31 +4444,18 @@
           try {
             const payload = this.buildWorkspacePayload();
             const wsKey = this.getWorkspaceStorageKey();
-            localStorage.setItem(wsKey, JSON.stringify(payload));
+            const rawJson = JSON.stringify(payload);
+            try { localStorage.setItem(wsKey, rawJson); } catch (_) {}
             if (this.activeEmail) {
               this.idbPut(this.WORKSPACES_STORE, this.activeEmail, payload);
             }
-            AppState.auth.lastSyncedAt = payload.savedAt;
-
-            const cloudStatus = CloudBridge.getAuthStatus();
-            if (cloudStatus.signedIn && this.activeEmail) {
-              if (this.cloudSaveTimer !== null) clearTimeout(this.cloudSaveTimer);
-              const dispatchCloud = async () => {
-                this.cloudSaveTimer = null;
-                AppState.auth.syncStatus = 'syncing';
-                const res = await CloudBridge.saveWorkspace(this.activeEmail, payload);
-                AppState.auth.syncStatus = (res && res.ok) ? 'synced' : 'local';
-              };
-              if (immediateCloud) {
-                dispatchCloud();
-              } else {
-                this.cloudSaveTimer = setTimeout(dispatchCloud, 500);
-              }
-            } else {
-              AppState.auth.syncStatus = 'local';
+            if (immediateVault || this.activeEmail) {
+              LocalVaultBridge.saveEntry(wsKey, rawJson);
             }
+            AppState.auth.lastSyncedAt = payload.savedAt;
+            AppState.auth.syncStatus = 'local';
           } catch (_) {
-            // Ignore quota errors cleanly
+            // Ignore storage quota errors cleanly
           }
         },
 
@@ -4627,9 +4477,10 @@
 
         async loadWorkspaceForEmail(email) {
           const norm = this.normalizeEmail(email || this.activeEmail);
+          const wsKey = this.getWorkspaceStorageKey(norm);
           let localWs = null;
           try {
-            const raw = localStorage.getItem(this.getWorkspaceStorageKey(norm));
+            const raw = localStorage.getItem(wsKey);
             if (raw) localWs = JSON.parse(raw);
           } catch (_) {}
 
@@ -4640,18 +4491,15 @@
             }
           }
 
-          let cloudWs = null;
-          const cloudStatus = CloudBridge.getAuthStatus();
-          if (cloudStatus.signedIn && norm) {
-            cloudWs = await CloudBridge.fetchWorkspace(norm);
+          const vaultWs = LocalVaultBridge.loadEntry(wsKey);
+          if (vaultWs && (!localWs || (vaultWs.savedAt || 0) > (localWs.savedAt || 0))) {
+            localWs = vaultWs;
+            try { localStorage.setItem(wsKey, JSON.stringify(vaultWs)); } catch (_) {}
+            if (norm) await this.idbPut(this.WORKSPACES_STORE, norm, vaultWs);
           }
 
-          if (cloudWs && (!localWs || (cloudWs.savedAt || 0) >= (localWs.savedAt || 0))) {
-            AppState.auth.syncStatus = 'synced';
-            return cloudWs;
-          }
           if (localWs) {
-            AppState.auth.syncStatus = cloudStatus.signedIn ? 'synced' : 'local';
+            AppState.auth.syncStatus = 'local';
           }
           return localWs;
         },
@@ -4689,11 +4537,14 @@
 
         async clearAllSavedData() {
           const norm = this.normalizeEmail(this.activeEmail);
-          try { localStorage.removeItem(this.getWorkspaceStorageKey(norm)); } catch (_) {}
+          const wsKey = this.getWorkspaceStorageKey(norm);
+          try { localStorage.removeItem(wsKey); } catch (_) {}
           try { localStorage.removeItem(this.WORKSPACE_LEGACY_KEY); } catch (_) {}
           try { localStorage.removeItem(this.getDatasetFallbackKey(norm)); } catch (_) {}
           try { localStorage.removeItem(this.FALLBACK_DATA_KEY); } catch (_) {}
           try { localStorage.removeItem(TradingEngine.STORAGE_KEY); } catch (_) {}
+          LocalVaultBridge.removeEntry(wsKey);
+          LocalVaultBridge.removeEntry(this.WORKSPACE_LEGACY_KEY);
           this.hasSavedDataset = false;
           await this.idbDelete(this.STORE_NAME, this.getDatasetKey(norm));
           await this.idbDelete(this.STORE_NAME, this.DATASET_KEY);
@@ -13170,7 +13021,7 @@ timestamp,open,high,low,close,volume
             const aName = AppState.auth.name || 'Trader';
             const aAge = AppState.auth.age ? `Age ${AppState.auth.age}` : '';
             const aEmail = AppState.auth.email || PersistenceEngine.activeEmail || 'Offline Guest';
-            const syncBadge = CloudBridge.getAuthStatus().signedIn ? 'Cloud Synced' : 'Local Sync On';
+            const syncBadge = 'Local Vault Active';
 
             body.innerHTML = `
               <div class="tv-drawer-header">
@@ -13178,10 +13029,10 @@ timestamp,open,high,low,close,volume
                 <button class="tv-btn-ghost" id="drawerUploadCsvBtn">Load CSV</button>
               </div>
 
-              <!-- 0. Account & Cloud Sync Profile Card -->
+              <!-- 0. Account & Local Vault Profile Card -->
               <div class="tv-settings-card" style="margin-bottom:12px;">
                 <div class="tv-settings-card-title" style="margin-bottom:6px;">
-                  <span>Account &amp; Cloud Sync</span>
+                  <span>Account &amp; Local Vault</span>
                   <span class="tv-phase-badge">${syncBadge}</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
@@ -13192,7 +13043,7 @@ timestamp,open,high,low,close,volume
                   </div>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                  <button type="button" class="tv-btn-ghost" id="setSyncNowBtn" style="height:34px;font-size:11.5px;">Sync Now</button>
+                  <button type="button" class="tv-btn-ghost" id="setSyncNowBtn" style="height:34px;font-size:11.5px;">Save Vault Now</button>
                   <button type="button" class="tv-btn-ghost" id="setReplayIntroBtn" style="height:34px;font-size:11.5px;">Replay 5s 3D Intro</button>
                 </div>
                 <button type="button" class="tv-btn-ghost" id="setSignOutBtn" style="width:100%;height:34px;font-size:11.5px;color:var(--tv-danger-text);border-color:rgba(255,59,48,0.4);">Switch Account / Sign Out</button>
@@ -14734,36 +14585,10 @@ timestamp,open,high,low,close,volume
           if (profileSubmitBtn) {
             profileSubmitBtn.addEventListener('click', () => this.handleProfileSubmit());
           }
-
-          CloudBridge.onNativeAuthEvent((ev) => {
-            if (!ev || !ev.status) return;
-            if (ev.status === 'success' && ev.email) {
-              this.closeAccountChooser();
-              const norm = PersistenceEngine.normalizeEmail(ev.email);
-              PersistenceEngine.upsertLinkedAccount({
-                email: norm,
-                name: ev.displayName || '',
-                provider: 'google'
-              });
-              AppState.auth.uid = ev.uid || '';
-              if (!ev.silent || !this.introActive) {
-                this.resolveAuthenticatedUser(norm, ev.displayName || '', 'google');
-              }
-            } else if (ev.status === 'error' && !ev.silent) {
-              const errEl = document.getElementById('authErrorMsg');
-              if (errEl) {
-                errEl.textContent = ev.message || 'Google Sign-In failed. Use email or try again.';
-                errEl.classList.add('visible');
-              }
-            } else if (ev.status === 'signed_out') {
-              AppState.auth.uid = '';
-            }
-          });
         },
 
         async boot() {
           const session = PersistenceEngine.getActiveSession();
-          const cloudStatus = CloudBridge.getAuthStatus();
           if (session && session.email) {
             const profile = await PersistenceEngine.getProfile(session.email);
             if (profile && profile.name && Number.isInteger(Number(profile.age))) {
@@ -14771,7 +14596,7 @@ timestamp,open,high,low,close,volume
               AppState.auth.name = profile.name;
               AppState.auth.age = Number(profile.age);
               AppState.auth.provider = session.provider || profile.provider || 'email';
-              AppState.auth.uid = cloudStatus.uid || session.uid || '';
+              AppState.auth.uid = session.uid || '';
               await PersistenceEngine.restoreSessionForEmail(AppState.auth.email);
               this.unlockWorkspaceShell();
               return;
@@ -15096,66 +14921,39 @@ timestamp,open,high,low,close,volume
           if (!backdrop || !listEl) return;
           if (quickInput) quickInput.value = '';
 
-          const localAccounts = await PersistenceEngine.getLinkedAccounts();
-          const cloudStatus = CloudBridge.getAuthStatus();
-          let allAccounts = [...localAccounts];
-          if (cloudStatus.signedIn) {
-            const cloudProfiles = await CloudBridge.listProfiles();
-            for (const cp of cloudProfiles) {
-              const norm = PersistenceEngine.normalizeEmail(cp.email);
-              if (!allAccounts.some(a => PersistenceEngine.normalizeEmail(a.email) === norm)) {
-                allAccounts.push({ email: norm, name: cp.name, age: cp.age, provider: 'google' });
-              }
-            }
-          }
+          const allAccounts = await PersistenceEngine.getLinkedAccounts();
 
-          const googleRowHtml = `
-            <button type="button" class="fxf-acc-row" id="chooserGoogleBtn">
-              <div class="fxf-acc-avatar" style="background:linear-gradient(135deg, #4285F4, #089981);">G</div>
-              <div class="fxf-acc-meta">
-                <div class="fxf-acc-name">Continue with Google Account</div>
-                <div class="fxf-acc-email">${cloudStatus.signedIn && cloudStatus.email ? cloudStatus.email : '1-Tap Android Credential Manager'}</div>
+          if (allAccounts.length === 0) {
+            listEl.innerHTML = `
+              <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.12);font-size:12px;color:var(--tv-text-muted);text-align:center;">
+                No saved local accounts yet. Enter your email below to sign in instantly.
               </div>
-              <span class="fxf-acc-badge">Google</span>
-            </button>
-          `;
-
-          const savedRowsHtml = allAccounts.map((acc, idx) => {
-            const initial = (acc.name || acc.email || 'T')[0].toUpperCase();
-            const displayName = acc.name || acc.email.split('@')[0];
-            return `
-              <button type="button" class="fxf-acc-row" data-acc-idx="${idx}">
-                <div class="fxf-acc-avatar">${initial}</div>
-                <div class="fxf-acc-meta">
-                  <div class="fxf-acc-name">${displayName}</div>
-                  <div class="fxf-acc-email">${acc.email}</div>
-                </div>
-                <span class="fxf-acc-badge">${acc.provider === 'google' ? 'Google' : 'Saved'}</span>
-              </button>
             `;
-          }).join('');
+          } else {
+            listEl.innerHTML = allAccounts.map((acc, idx) => {
+              const initial = (acc.name || acc.email || 'T')[0].toUpperCase();
+              const displayName = acc.name || acc.email.split('@')[0];
+              return `
+                <button type="button" class="fxf-acc-row" data-acc-idx="${idx}">
+                  <div class="fxf-acc-avatar">${initial}</div>
+                  <div class="fxf-acc-meta">
+                    <div class="fxf-acc-name">${displayName}</div>
+                    <div class="fxf-acc-email">${acc.email}</div>
+                  </div>
+                  <span class="fxf-acc-badge">Saved</span>
+                </button>
+              `;
+            }).join('');
 
-          listEl.innerHTML = googleRowHtml + savedRowsHtml;
-
-          const gBtn = document.getElementById('chooserGoogleBtn');
-          if (gBtn) {
-            gBtn.addEventListener('click', () => {
-              if (CloudBridge.isNative()) {
-                CloudBridge.signInWithGoogle();
-              } else {
-                UIController.showToast('Google Sign-In uses Android Credential Manager on device');
-              }
+            listEl.querySelectorAll('[data-acc-idx]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const acc = allAccounts[Number(btn.dataset.accIdx)];
+                if (!acc) return;
+                this.closeAccountChooser();
+                this.resolveAuthenticatedUser(acc.email, acc.name || '', acc.provider || 'email');
+              });
             });
           }
-
-          listEl.querySelectorAll('[data-acc-idx]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const acc = allAccounts[Number(btn.dataset.accIdx)];
-              if (!acc) return;
-              this.closeAccountChooser();
-              this.resolveAuthenticatedUser(acc.email, acc.name || '', acc.provider || 'email');
-            });
-          });
 
           backdrop.classList.add('open');
         },
@@ -15292,9 +15090,6 @@ timestamp,open,high,low,close,volume
           PersistenceEngine.saveWorkspace(true);
           PersistenceEngine.clearActiveSession();
           PersistenceEngine.resetWorkspaceMemoryState();
-          if (CloudBridge.getAuthStatus().signedIn) {
-            CloudBridge.signOutGoogle();
-          }
           AppState.auth.email = '';
           AppState.auth.name = '';
           AppState.auth.age = null;

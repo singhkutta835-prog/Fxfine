@@ -36,17 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.credentials.CredentialManager
-import androidx.lifecycle.lifecycleScope
-import com.example.firebase.FxFineAuthManager
-import com.example.firebase.FxFineCloudRepository
-import com.google.firebase.Firebase
-import com.google.firebase.FirebaseApp
-import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.auth
 import java.nio.charset.StandardCharsets
-import kotlinx.coroutines.launch
-import org.json.JSONArray
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
@@ -55,12 +45,8 @@ class MainActivity : ComponentActivity() {
   private var pendingExportContent: String? = null
   private var activeWebView: WebView? = null
 
-  private lateinit var credentialManager: CredentialManager
-  private var cloudRepository: FxFineCloudRepository? = null
-
-  private fun safeCurrentUser(): FirebaseUser? {
-    if (FirebaseApp.getApps(applicationContext).isEmpty()) return null
-    return runCatching { Firebase.auth.currentUser }.getOrNull()
+  private val vaultPrefs by lazy {
+    applicationContext.getSharedPreferences(VAULT_PREFS_NAME, Context.MODE_PRIVATE)
   }
 
   private val openCsvLauncher =
@@ -95,27 +81,6 @@ class MainActivity : ComponentActivity() {
     activeWebView?.post {
       activeWebView?.evaluateJavascript(
         "if(window.__fxFineExportToast){window.__fxFineExportToast($safeMsg);}",
-        null,
-      )
-    }
-  }
-
-  private fun dispatchNativeAuthEvent(jsonPayload: String) {
-    val quoted = JSONObject.quote(jsonPayload)
-    activeWebView?.post {
-      activeWebView?.evaluateJavascript(
-        "if(window.__fxFineNativeAuthEvent){window.__fxFineNativeAuthEvent($quoted);}",
-        null,
-      )
-    }
-  }
-
-  private fun resolveCloudCallback(requestId: String, resultJson: String) {
-    val safeId = JSONObject.quote(requestId)
-    val safeRes = JSONObject.quote(resultJson)
-    activeWebView?.post {
-      activeWebView?.evaluateJavascript(
-        "if(window.__fxFineCloudCallback){window.__fxFineCloudCallback($safeId,$safeRes);}",
         null,
       )
     }
@@ -178,280 +143,33 @@ class MainActivity : ComponentActivity() {
     }
 
     @JavascriptInterface
-    fun getAuthStatusJson(): String {
-      val user = safeCurrentUser()
-      val obj =
-        JSONObject().apply {
-          put("signedIn", user != null)
-          put("uid", user?.uid ?: "")
-          put("email", user?.email ?: "")
-          put("displayName", user?.displayName ?: "")
-        }
-      return obj.toString()
-    }
-
-    @JavascriptInterface
-    fun attemptSilentGoogleSignIn() {
-      runOnUiThread {
-        FxFineAuthManager.attemptAutoSignIn(
-          context = this@MainActivity,
-          credentialManager = credentialManager,
-          onAuthSuccess = { user ->
-            val payload =
-              JSONObject().apply {
-                put("status", "success")
-                put("silent", true)
-                put("uid", user.uid)
-                put("email", user.email ?: "")
-                put("displayName", user.displayName ?: "")
-              }
-            dispatchNativeAuthEvent(payload.toString())
-          },
-          onUnauthenticated = {
-            val payload = JSONObject().apply { put("status", "unauthenticated"); put("silent", true) }
-            dispatchNativeAuthEvent(payload.toString())
-          },
-          scope = lifecycleScope,
-        )
+    fun saveLocalVaultEntry(key: String, value: String): Boolean {
+      return try {
+        if (key.isBlank()) return false
+        vaultPrefs.edit().putString(key, value).apply()
+        true
+      } catch (_: Exception) {
+        false
       }
     }
 
     @JavascriptInterface
-    fun signInWithGoogle() {
-      runOnUiThread {
-        FxFineAuthManager.onGoogleSignInClicked(
-          context = this@MainActivity,
-          credentialManager = credentialManager,
-          onAuthSuccess = { user ->
-            val payload =
-              JSONObject().apply {
-                put("status", "success")
-                put("silent", false)
-                put("uid", user.uid)
-                put("email", user.email ?: "")
-                put("displayName", user.displayName ?: "")
-              }
-            dispatchNativeAuthEvent(payload.toString())
-          },
-          onAuthError = { msg ->
-            val payload =
-              JSONObject().apply {
-                put("status", "error")
-                put("silent", false)
-                put("message", msg)
-              }
-            dispatchNativeAuthEvent(payload.toString())
-          },
-          scope = lifecycleScope,
-          onAuthCancelled = {
-            val payload = JSONObject().apply { put("status", "cancelled"); put("silent", false) }
-            dispatchNativeAuthEvent(payload.toString())
-          },
-        )
+    fun loadLocalVaultEntry(key: String): String {
+      return try {
+        if (key.isBlank()) "" else (vaultPrefs.getString(key, "") ?: "")
+      } catch (_: Exception) {
+        ""
       }
     }
 
     @JavascriptInterface
-    fun signOutGoogle() {
-      runOnUiThread {
-        FxFineAuthManager.signOut(credentialManager, lifecycleScope) {
-          val payload = JSONObject().apply { put("status", "signed_out") }
-          dispatchNativeAuthEvent(payload.toString())
-        }
-      }
-    }
-
-    @JavascriptInterface
-    fun fetchCloudProfile(email: String, requestId: String) {
-      val repo = cloudRepository
-      if (repo == null || safeCurrentUser() == null) {
-        resolveCloudCallback(
-          requestId,
-          JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
-        )
-        return
-      }
-      lifecycleScope.launch {
-        val res = repo.fetchTraderProfile(email)
-        val out =
-          JSONObject().apply {
-            if (res.isSuccess) {
-              val p = res.getOrNull()
-              put("ok", true)
-              if (p != null) {
-                put(
-                  "profile",
-                  JSONObject().apply {
-                    put("email", p.email)
-                    put("name", p.name)
-                    put("age", p.age)
-                    put("createdAtMs", p.createdAt?.toDate()?.time ?: System.currentTimeMillis())
-                  },
-                )
-              } else {
-                put("profile", JSONObject.NULL)
-              }
-            } else {
-              put("ok", false)
-              put("error", res.exceptionOrNull()?.localizedMessage ?: "Fetch failed")
-            }
-          }
-        resolveCloudCallback(requestId, out.toString())
-      }
-    }
-
-    @JavascriptInterface
-    fun listCloudProfiles(requestId: String) {
-      val repo = cloudRepository
-      if (repo == null || safeCurrentUser() == null) {
-        resolveCloudCallback(
-          requestId,
-          JSONObject().apply { put("ok", false); put("profiles", JSONArray()) }.toString(),
-        )
-        return
-      }
-      lifecycleScope.launch {
-        val res = repo.listAllLinkedProfiles()
-        val arr = JSONArray()
-        res.getOrNull()?.forEach { p ->
-          arr.put(
-            JSONObject().apply {
-              put("email", p.email)
-              put("name", p.name)
-              put("age", p.age)
-              put("createdAtMs", p.createdAt?.toDate()?.time ?: System.currentTimeMillis())
-            }
-          )
-        }
-        val out =
-          JSONObject().apply {
-            put("ok", res.isSuccess)
-            put("profiles", arr)
-          }
-        resolveCloudCallback(requestId, out.toString())
-      }
-    }
-
-    @JavascriptInterface
-    fun saveCloudProfile(email: String, name: String, age: Int, requestId: String) {
-      val repo = cloudRepository
-      if (repo == null || safeCurrentUser() == null) {
-        resolveCloudCallback(
-          requestId,
-          JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
-        )
-        return
-      }
-      lifecycleScope.launch {
-        val res = repo.saveTraderProfile(email, name, age)
-        val out =
-          JSONObject().apply {
-            put("ok", res.isSuccess)
-            if (res.isFailure) {
-              put("error", res.exceptionOrNull()?.localizedMessage ?: "Save failed")
-            }
-          }
-        resolveCloudCallback(requestId, out.toString())
-      }
-    }
-
-    @JavascriptInterface
-    fun fetchCloudWorkspace(email: String, requestId: String) {
-      val repo = cloudRepository
-      if (repo == null || safeCurrentUser() == null) {
-        resolveCloudCallback(
-          requestId,
-          JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
-        )
-        return
-      }
-      lifecycleScope.launch {
-        val res = repo.fetchWorkspaceSnapshot(email)
-        val out =
-          JSONObject().apply {
-            if (res.isSuccess) {
-              put("ok", true)
-              val raw = res.getOrNull()
-              if (raw != null) put("workspace", JSONObject(raw)) else put("workspace", JSONObject.NULL)
-            } else {
-              put("ok", false)
-              put("error", res.exceptionOrNull()?.localizedMessage ?: "Fetch failed")
-            }
-          }
-        resolveCloudCallback(requestId, out.toString())
-      }
-    }
-
-    @JavascriptInterface
-    fun saveCloudWorkspace(email: String, payloadJson: String, requestId: String) {
-      val repo = cloudRepository
-      if (repo == null || safeCurrentUser() == null) {
-        resolveCloudCallback(
-          requestId,
-          JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
-        )
-        return
-      }
-      lifecycleScope.launch {
-        val res = repo.saveWorkspaceSnapshot(email, payloadJson)
-        val out =
-          JSONObject().apply {
-            put("ok", res.isSuccess)
-            if (res.isFailure) {
-              put("error", res.exceptionOrNull()?.localizedMessage ?: "Save failed")
-            }
-          }
-        resolveCloudCallback(requestId, out.toString())
-      }
-    }
-
-    @JavascriptInterface
-    fun fetchCloudDataset(email: String, requestId: String) {
-      val repo = cloudRepository
-      if (repo == null || safeCurrentUser() == null) {
-        resolveCloudCallback(
-          requestId,
-          JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
-        )
-        return
-      }
-      lifecycleScope.launch {
-        val res = repo.fetchDatasetSnapshot(email)
-        val out =
-          JSONObject().apply {
-            if (res.isSuccess) {
-              put("ok", true)
-              val raw = res.getOrNull()
-              if (raw != null) put("dataset", JSONObject(raw)) else put("dataset", JSONObject.NULL)
-            } else {
-              put("ok", false)
-              put("error", res.exceptionOrNull()?.localizedMessage ?: "Dataset fetch failed")
-            }
-          }
-        resolveCloudCallback(requestId, out.toString())
-      }
-    }
-
-    @JavascriptInterface
-    fun saveCloudDataset(email: String, datasetJson: String, requestId: String) {
-      val repo = cloudRepository
-      if (repo == null || safeCurrentUser() == null) {
-        resolveCloudCallback(
-          requestId,
-          JSONObject().apply { put("ok", false); put("unauthenticated", true) }.toString(),
-        )
-        return
-      }
-      lifecycleScope.launch {
-        val res = repo.saveDatasetSnapshot(email, datasetJson)
-        val out =
-          JSONObject().apply {
-            put("ok", res.isSuccess)
-            if (res.isFailure) {
-              put("error", res.exceptionOrNull()?.localizedMessage ?: "Dataset save failed")
-            }
-          }
-        resolveCloudCallback(requestId, out.toString())
+    fun removeLocalVaultEntry(key: String): Boolean {
+      return try {
+        if (key.isBlank()) return false
+        vaultPrefs.edit().remove(key).apply()
+        true
+      } catch (_: Exception) {
+        false
       }
     }
   }
@@ -459,14 +177,6 @@ class MainActivity : ComponentActivity() {
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-
-    credentialManager = CredentialManager.create(this)
-    cloudRepository =
-      if (FirebaseApp.getApps(applicationContext).isNotEmpty()) {
-        runCatching { FxFineCloudRepository(applicationContext) }.getOrNull()
-      } else {
-        null
-      }
 
     val pureBlack = Color.parseColor("#000000")
 
@@ -573,5 +283,9 @@ class MainActivity : ComponentActivity() {
     pendingExportContent = null
     activeWebView = null
     super.onDestroy()
+  }
+
+  companion object {
+    private const val VAULT_PREFS_NAME = "fxFine_local_vault"
   }
 }
