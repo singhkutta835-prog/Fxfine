@@ -5194,7 +5194,10 @@
         },
 
         resetWorkspaceMemoryState() {
-          ReplayEngine.stopTimer();
+          if (typeof ReplayEngine !== 'undefined' && ReplayEngine) {
+            if (typeof ReplayEngine.stopPlay === 'function') ReplayEngine.stopPlay();
+            else if (typeof ReplayEngine.stopTimer === 'function') ReplayEngine.stopTimer();
+          }
           AppState.rawCandles = [];
           AppState.resampledCache.clear();
           AppState.fullCandles = [];
@@ -5250,10 +5253,10 @@
           document.getElementById('ohlcvHud').style.display = 'none';
           document.getElementById('floatingControls').style.display = 'none';
           document.getElementById('quickMenuWrap').classList.remove('visible');
-          UIController.syncDrawingUI();
-          ReplayEngine.syncUI();
-          TradingEngine.syncUI();
-          CanvasEngine.renderNow();
+          if (typeof UIController !== 'undefined' && typeof UIController.syncDrawingUI === 'function') UIController.syncDrawingUI();
+          if (typeof ReplayEngine !== 'undefined' && typeof ReplayEngine.syncUI === 'function') ReplayEngine.syncUI();
+          if (typeof TradingEngine !== 'undefined' && typeof TradingEngine.syncUI === 'function') TradingEngine.syncUI();
+          if (typeof CanvasEngine !== 'undefined' && typeof CanvasEngine.renderNow === 'function') CanvasEngine.renderNow();
         },
 
         async restoreSessionForEmail(email) {
@@ -10128,11 +10131,11 @@
         cutHitState: null,
 
         toggle() {
-          if (!AppState.fullCandles.length) {
-            UIController.showToast('Import CSV data first');
+          if (!AppState?.fullCandles?.length) {
+            UIController?.showToast?.('Import CSV data first');
             return;
           }
-          if (AppState.replay.active) {
+          if (AppState?.replay?.active) {
             this.exit();
           } else {
             this.enter();
@@ -10140,16 +10143,17 @@
         },
 
         enter() {
+          if (!AppState?.replay || !Array.isArray(AppState.fullCandles) || !AppState.fullCandles.length) return;
           this.stopTimer();
-          TradingEngine.commitPendingEdit(true);
+          TradingEngine?.commitPendingEdit?.(true);
           AppState.activeTool = null;
           AppState.draftDrawing = null;
           AppState.selectedDrawingId = null;
           AppState.activeDrawingConfirm = null;
 
           const full = AppState.fullCandles;
-          const visibleBars = Math.max(8, AppState.layout.plotWidth / AppState.barSpacing);
-          const defaultIdx = Math.max(0, Math.min(full.length - 1, Math.round(AppState.rightBarIndex - visibleBars * 0.35)));
+          const visibleBars = Math.max(8, (AppState.layout?.plotWidth || 300) / Math.max(1, AppState.barSpacing || 8));
+          const defaultIdx = Math.max(0, Math.min(full.length - 1, Math.round((AppState.rightBarIndex || 0) - visibleBars * 0.35)));
 
           AppState.replay.active = true;
           AppState.replay.awaitingCut = true;
@@ -10157,24 +10161,25 @@
           AppState.replay.hoverCutIdx = defaultIdx;
           AppState.candles = full;
 
-          UIController.syncDrawingUI();
+          UIController?.syncDrawingUI?.();
           this.syncUI();
-          CanvasEngine.requestRender();
-          UIController.showToast('Drag red cut line or tap candle · tap ✓ Cut Here');
+          CanvasEngine?.requestRender?.();
+          UIController?.showToast?.('Drag red cut line or tap candle · tap ✓ Cut Here');
         },
 
         enterCutMode() {
-          if (!AppState.replay.active) return;
+          if (!AppState?.replay?.active || !AppState.fullCandles?.length) return;
           this.pause();
           const prevIdx = Math.max(0, Math.min(AppState.fullCandles.length - 1, AppState.replay.cutoffIdx || 0));
           AppState.replay.awaitingCut = true;
           AppState.replay.hoverCutIdx = prevIdx;
           AppState.candles = AppState.fullCandles;
-          document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
-          UIController.updateHUD(null);
+          const barMeta = document.getElementById('barCountMeta');
+          if (barMeta) barMeta.textContent = `${AppState.candles.length.toLocaleString()} bars`;
+          UIController?.updateHUD?.(null);
           this.syncUI();
-          CanvasEngine.requestRender();
-          UIController.showToast('Drag red cut line · tap ✓ Cut Here to slice');
+          CanvasEngine?.requestRender?.();
+          UIController?.showToast?.('Drag red cut line · tap ✓ Cut Here to slice');
         },
 
         hitTestConfirmCut(x, y) {
@@ -10290,13 +10295,14 @@
             GestureEngine.dismissCrosshair();
           }
 
-          document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
-          UIController.updateJumpLatestVisibility();
-          UIController.updateHUD(null);
-          UIController.syncDrawingUI();
-          TradingEngine.syncUI();
+          const barMeta = document.getElementById('barCountMeta');
+          if (barMeta) barMeta.textContent = `${AppState.candles.length.toLocaleString()} bars`;
+          UIController?.updateJumpLatestVisibility?.();
+          UIController?.updateHUD?.(null);
+          UIController?.syncDrawingUI?.();
+          TradingEngine?.syncUI?.();
           this.syncUI();
-          CanvasEngine.requestRender();
+          CanvasEngine?.requestRender?.();
         },
 
         stepBackward() {
@@ -10453,18 +10459,44 @@
 
         pause() {
           this.stopTimer();
-          if (AppState.replay.playing) {
+          if (AppState?.replay?.playing) {
             AppState.replay.playing = false;
             this.syncUI();
-            PersistenceEngine.scheduleWorkspaceSave(500);
+            if (typeof PersistenceEngine !== 'undefined' && typeof PersistenceEngine.scheduleWorkspaceSave === 'function') {
+              PersistenceEngine.scheduleWorkspaceSave(500);
+            }
           }
+        },
+
+        stopPlay() {
+          try {
+            this.stopTimer();
+            if (typeof AppState !== 'undefined' && AppState?.replay) {
+              const wasPlaying = !!AppState.replay.playing;
+              AppState.replay.playing = false;
+              if (wasPlaying) {
+                this.syncUI();
+              }
+            }
+          } catch (e) {
+            console.warn('ReplayEngine.stopPlay fallback:', e);
+          }
+        },
+
+        stop() {
+          this.stopPlay();
+        },
+
+        stopplay() {
+          this.stopPlay();
         },
 
         startTimer() {
           this.stopTimer();
-          const intervalMs = Math.max(100, Math.round(1000 / AppState.replay.speed));
+          if (!AppState?.replay) return;
+          const intervalMs = Math.max(100, Math.round(1000 / Math.max(0.25, AppState.replay.speed || 1)));
           AppState.replay.timerId = setInterval(() => {
-            if (!AppState.replay.active || !AppState.replay.playing) {
+            if (!AppState?.replay?.active || !AppState?.replay?.playing) {
               this.stopTimer();
               return;
             }
@@ -10473,62 +10505,70 @@
         },
 
         stopTimer() {
-          if (AppState.replay.timerId !== null) {
-            clearInterval(AppState.replay.timerId);
-            AppState.replay.timerId = null;
+          try {
+            if (typeof AppState !== 'undefined' && AppState?.replay && AppState.replay.timerId !== null && AppState.replay.timerId !== undefined) {
+              clearInterval(AppState.replay.timerId);
+              AppState.replay.timerId = null;
+            }
+          } catch (e) {
+            console.warn('ReplayEngine.stopTimer fallback:', e);
           }
         },
 
         cycleSpeed() {
+          if (!AppState?.replay) return;
           const idx = this.SPEEDS.indexOf(AppState.replay.speed);
           AppState.replay.speed = this.SPEEDS[(idx + 1) % this.SPEEDS.length];
           if (AppState.replay.playing) {
             this.startTimer();
           }
           this.syncUI();
-          PersistenceEngine.scheduleWorkspaceSave(500);
+          PersistenceEngine?.scheduleWorkspaceSave?.(500);
         },
 
         exit() {
           this.stopTimer();
           this.cutHitState = null;
+          if (!AppState?.replay) return;
           AppState.replay.active = false;
           AppState.replay.awaitingCut = false;
           AppState.replay.playing = false;
           AppState.replay.cutoffTime = null;
-          AppState.candles = AppState.fullCandles;
+          AppState.candles = Array.isArray(AppState.fullCandles) ? AppState.fullCandles : [];
 
-          document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
-          UIController.updateJumpLatestVisibility();
-          UIController.updateHUD(null);
-          UIController.syncDrawingUI();
-          TradingEngine.syncUI();
+          const barMeta = document.getElementById('barCountMeta');
+          if (barMeta) barMeta.textContent = `${AppState.candles.length.toLocaleString()} bars`;
+          UIController?.updateJumpLatestVisibility?.();
+          UIController?.updateHUD?.(null);
+          UIController?.syncDrawingUI?.();
+          TradingEngine?.syncUI?.();
           this.syncUI();
-          CanvasEngine.requestRender();
-          PersistenceEngine.scheduleWorkspaceSave(500);
-          UIController.showToast('Exited Replay Mode — full chart restored');
+          CanvasEngine?.requestRender?.();
+          PersistenceEngine?.scheduleWorkspaceSave?.(500);
+          UIController?.showToast?.('Exited Replay Mode — full chart restored');
         },
 
         syncUI() {
-          const rpl = AppState.replay;
+          const rpl = AppState?.replay;
           const dock = document.getElementById('replayDock');
+          if (!dock || !rpl) return;
 
           if (!rpl.active) {
             dock.classList.remove('visible', 'shifted');
             dock.innerHTML = '';
-            UIController.syncFloatingControlsOffset();
-            UIController.syncQuickMenuUI();
+            UIController?.syncFloatingControlsOffset?.();
+            UIController?.syncQuickMenuUI?.();
             return;
           }
 
           const hasSelectionBar = !!AppState.selectedDrawingId;
           dock.classList.toggle('shifted', hasSelectionBar);
           dock.classList.add('visible');
-          UIController.syncFloatingControlsOffset();
-          UIController.syncQuickMenuUI();
+          UIController?.syncFloatingControlsOffset?.();
+          UIController?.syncQuickMenuUI?.();
 
-          const total = AppState.fullCandles.length;
-          const cur = rpl.awaitingCut ? (rpl.hoverCutIdx + 1) : (rpl.cutoffIdx + 1);
+          const total = Array.isArray(AppState.fullCandles) ? AppState.fullCandles.length : 0;
+          const cur = rpl.awaitingCut ? ((rpl.hoverCutIdx || 0) + 1) : ((rpl.cutoffIdx || 0) + 1);
 
           dock.innerHTML = `
             <button class="tv-rpl-btn ${rpl.awaitingCut ? 'cut-active' : ''}" id="rplCutBtn" title="Set / Move Cut-Off Bar">
@@ -10571,19 +10611,16 @@
             </button>
           `;
 
-          document.getElementById('rplCutBtn').addEventListener('click', () => this.enterCutMode());
-          const confirmCutBtn = document.getElementById('rplConfirmCutBtn');
-          if (confirmCutBtn) {
-            confirmCutBtn.addEventListener('click', () => this.confirmCut());
-          }
-          document.getElementById('rplPlayBtn').addEventListener('click', () => this.togglePlay());
-          document.getElementById('rplStepBackBtn').addEventListener('click', () => this.stepBackward());
-          document.getElementById('rplStepBtn').addEventListener('click', () => {
+          document.getElementById('rplCutBtn')?.addEventListener('click', () => this.enterCutMode());
+          document.getElementById('rplConfirmCutBtn')?.addEventListener('click', () => this.confirmCut());
+          document.getElementById('rplPlayBtn')?.addEventListener('click', () => this.togglePlay());
+          document.getElementById('rplStepBackBtn')?.addEventListener('click', () => this.stepBackward());
+          document.getElementById('rplStepBtn')?.addEventListener('click', () => {
             this.pause();
             this.stepForward();
           });
-          document.getElementById('rplSpeedBtn').addEventListener('click', () => this.cycleSpeed());
-          document.getElementById('rplExitBtn').addEventListener('click', () => this.exit());
+          document.getElementById('rplSpeedBtn')?.addEventListener('click', () => this.cycleSpeed());
+          document.getElementById('rplExitBtn')?.addEventListener('click', () => this.exit());
         }
       };
 
@@ -12918,11 +12955,18 @@ timestamp,open,high,low,close,volume
             const pricePrecision = CSVEngine.inferPricePrecision(parsed);
             const sourceIntervalSec = CSVEngine.detectSourceInterval(parsed);
 
-            ReplayEngine.stopPlay();
-            AppState.replay.active = false;
-            AppState.replay.awaitingCut = false;
-            AppState.replay.cutoffTime = null;
-            AppState.replay.cutoffIdx = 0;
+            if (typeof ReplayEngine !== 'undefined' && ReplayEngine) {
+              if (typeof ReplayEngine.stopPlay === 'function') ReplayEngine.stopPlay();
+              else if (typeof ReplayEngine.pause === 'function') ReplayEngine.pause();
+              else if (typeof ReplayEngine.stopTimer === 'function') ReplayEngine.stopTimer();
+            }
+            if (AppState?.replay) {
+              AppState.replay.active = false;
+              AppState.replay.awaitingCut = false;
+              AppState.replay.playing = false;
+              AppState.replay.cutoffTime = null;
+              AppState.replay.cutoffIdx = 0;
+            }
 
             AppState.symbol = sym;
             AppState.fileName = fileName;
@@ -12946,14 +12990,16 @@ timestamp,open,high,low,close,volume
             this.updateTimeframeAvailability();
             this.applyTimeframe(AppState.activeTf, true);
 
-            document.getElementById('emptyState').classList.add('hidden');
-            document.getElementById('ohlcvHud').style.display = 'flex';
-            document.getElementById('floatingControls').style.display = 'flex';
-            document.getElementById('quickMenuWrap').classList.add('visible');
+            document.getElementById('emptyState')?.classList.add('hidden');
+            const hudEl = document.getElementById('ohlcvHud');
+            if (hudEl) hudEl.style.display = 'flex';
+            const fltEl = document.getElementById('floatingControls');
+            if (fltEl) fltEl.style.display = 'flex';
+            document.getElementById('quickMenuWrap')?.classList.add('visible');
 
             this.syncDrawingUI();
-            ReplayEngine.syncUI();
-            TradingEngine.syncUI();
+            if (typeof ReplayEngine !== 'undefined' && typeof ReplayEngine.syncUI === 'function') ReplayEngine.syncUI();
+            if (typeof TradingEngine !== 'undefined' && typeof TradingEngine.syncUI === 'function') TradingEngine.syncUI();
 
             await PersistenceEngine.saveDataset({
               symbol: sym,
