@@ -307,7 +307,6 @@
       overflow: hidden;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       height: 32px;
       min-height: 32px;
       min-width: 0;
@@ -321,10 +320,6 @@
       color: var(--tv-text-bright);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-    }
-    .tv-symbol-btn:active {
-      transform: scale(0.95);
     }
 
     :root.light-theme .tv-brand-pill,
@@ -2114,6 +2109,7 @@
       color: var(--tv-muted);
       margin: 2px 0 6px;
     }
+
     .tv-theme-seg {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -3237,6 +3233,701 @@
       box-shadow: 0 0 16px rgba(124, 196, 255, 0.75);
       transition: width 2.05s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    /* ==================== SPECIAL TOOLS (INSTITUTIONAL PREMIUM SUITE SHOWCASE) ==================== */
+    .st-settings-entry {
+      position: relative;
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 13px 14px;
+      border-radius: 20px;
+      border: 0.5px solid rgba(232, 195, 112, 0.52);
+      background:
+        radial-gradient(120% 110% at 12% 0%, rgba(232, 195, 112, 0.16) 0%, rgba(16, 18, 24, 0.96) 56%, rgba(8, 10, 14, 0.98) 100%);
+      box-shadow:
+        0 14px 30px -10px rgba(0, 0, 0, 0.65),
+        0 0 0 0.5px rgba(255, 224, 150, 0.18),
+        inset 0 1.5px 1.5px rgba(255, 238, 190, 0.30);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 11px;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.24s var(--tv-spring), box-shadow 0.2s ease;
+    }
+    .st-settings-entry::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: linear-gradient(115deg, transparent 15%, rgba(255, 224, 148, 0.12) 48%, rgba(180, 225, 255, 0.08) 58%, transparent 85%);
+      pointer-events: none;
+    }
+    .st-settings-entry:active {
+      transform: scale(0.975);
+    }
+    .st-settings-entry-left {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+    .st-settings-diamond {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(246, 211, 127, 0.24) 0%, rgba(186, 140, 54, 0.14) 100%);
+      border: 0.5px solid rgba(246, 211, 127, 0.55);
+      box-shadow: inset 0 1px 1px rgba(255, 245, 210, 0.45), 0 6px 16px -4px rgba(212, 168, 79, 0.35);
+      color: #F7D788;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .st-settings-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .st-settings-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 2px;
+      flex-wrap: wrap;
+    }
+    .st-settings-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #FFF4D2 0%, #E7BF6A 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #F4CF7B;
+    }
+    .st-pro-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 7px;
+      border-radius: 9999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FFF6DC;
+      background: linear-gradient(180deg, rgba(242, 198, 102, 0.34) 0%, rgba(176, 126, 36, 0.26) 100%);
+      border: 0.5px solid rgba(246, 211, 127, 0.62);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .st-settings-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: #A6B0C3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .st-settings-arrow {
+      position: relative;
+      z-index: 1;
+      color: #E7BF6A;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Full-Screen Special Tools Obsidian & Liquid Glass Showcase */
+    .st-page {
+      position: fixed;
+      inset: 0;
+      z-index: 68;
+      display: flex;
+      visibility: hidden;
+      flex-direction: column;
+      background:
+        radial-gradient(95% 42% at 15% 0%, rgba(212, 168, 79, 0.14) 0%, rgba(6, 7, 10, 0) 68%),
+        radial-gradient(85% 40% at 88% 8%, rgba(56, 189, 248, 0.10) 0%, rgba(6, 7, 10, 0) 64%),
+        radial-gradient(90% 45% at 50% 100%, rgba(212, 168, 79, 0.08) 0%, rgba(6, 7, 10, 0) 70%),
+        #050609;
+      color: #ECEFF5;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(32px + var(--safe-bottom));
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 18px, 0) scale(0.985);
+      will-change: transform, opacity;
+      transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+    }
+    .st-page.open {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .st-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(7, 8, 12, 0.92);
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.10);
+    }
+    .st-pill-btn {
+      position: relative;
+      height: 42px;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(20, 23, 31, 0.88) 55%, rgba(10, 12, 17, 0.95) 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 10px 24px -8px rgba(0, 0, 0, 0.72),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.32),
+        inset 1px 0 1px rgba(246, 211, 127, 0.26);
+      color: #F7F8FB;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.22s var(--tv-spring), border-color 0.18s ease;
+    }
+    .st-pill-btn:active {
+      transform: scale(0.95);
+    }
+    .st-pill-btn.gold-edge {
+      border-color: rgba(232, 195, 112, 0.42);
+    }
+    .st-page[dir="rtl"] .st-back-arrow {
+      transform: scaleX(-1);
+    }
+
+    .st-lang-wrap {
+      position: relative;
+    }
+    .st-lang-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 192px;
+      padding: 6px;
+      border-radius: 22px;
+      background: radial-gradient(130% 100% at 50% 0%, rgba(34, 38, 50, 0.98) 0%, rgba(12, 14, 20, 0.99) 100%);
+      border: 0.5px solid rgba(232, 195, 112, 0.34);
+      box-shadow:
+        0 26px 52px -12px rgba(0, 0, 0, 0.88),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.26);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      opacity: 0;
+      transform: translate3d(0, -8px, 0) scale(0.94);
+      transform-origin: top right;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity 0.16s ease, transform 0.24s var(--tv-spring);
+      z-index: 30;
+    }
+    .st-page[dir="rtl"] .st-lang-menu {
+      right: auto;
+      left: 0;
+      transform-origin: top left;
+    }
+    .st-lang-menu.open {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+    .st-lang-opt {
+      width: 100%;
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 14px;
+      border: 0.5px solid transparent;
+      background: transparent;
+      color: #E8ECF4;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.24s var(--tv-spring), background 0.18s ease, color 0.18s ease;
+    }
+    .st-lang-opt:active {
+      transform: scale(0.96);
+    }
+    .st-lang-opt.active {
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(246, 211, 127, 0.28) 0%, rgba(186, 140, 54, 0.24) 100%);
+      border-color: rgba(246, 211, 127, 0.58);
+      color: #FFF4D2;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .st-lang-code {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      opacity: 0.78;
+    }
+
+    .st-body {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Institutional Hero Banner */
+    .st-hero {
+      position: relative;
+      border-radius: 28px;
+      padding: 20px 18px 20px;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 100% at 50% 0%, rgba(232, 195, 112, 0.13) 0%, rgba(16, 19, 27, 0.96) 52%, rgba(9, 11, 16, 0.98) 100%);
+      border: 0.5px solid rgba(232, 195, 112, 0.38);
+      box-shadow:
+        0 24px 50px -14px rgba(0, 0, 0, 0.85),
+        inset 0 1.5px 1.5px rgba(255, 240, 200, 0.28),
+        inset 2px 0 6px -2px rgba(246, 211, 127, 0.24),
+        inset -2px 0 6px -2px rgba(124, 196, 255, 0.22);
+    }
+    .st-hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+    .st-hero-content {
+      position: relative;
+      z-index: 2;
+    }
+    .st-hero-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .st-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #FCE7B2;
+      background: rgba(232, 195, 112, 0.14);
+      border: 0.5px solid rgba(246, 211, 127, 0.48);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+    .st-depth-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .st-depth-pill {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #B9D8FF;
+      background: rgba(41, 98, 255, 0.16);
+      border: 0.5px solid rgba(124, 196, 255, 0.32);
+    }
+    .st-hero-title {
+      margin: 0 0 10px;
+      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F5E1B0 48%, #C8D9F0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #FFFFFF;
+    }
+    .st-hero-sub {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      line-height: 1.56;
+      color: #CBD3E1;
+    }
+    .st-hero-edge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .st-hero-edge-cell {
+      border-radius: 14px;
+      padding: 9px 10px;
+      background: rgba(10, 12, 18, 0.72);
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12);
+    }
+    .st-hero-edge-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #8E98AC;
+      margin-bottom: 3px;
+    }
+    .st-hero-edge-val {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #F6DA92;
+      line-height: 1.25;
+    }
+
+    /* Feature Showcase Cards */
+    .st-card {
+      position: relative;
+      border-radius: 26px;
+      padding: 16px;
+      background:
+        radial-gradient(125% 100% at 50% 0%, rgba(255, 255, 255, 0.10) 0%, rgba(16, 19, 27, 0.94) 52%, rgba(9, 11, 16, 0.98) 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+      box-shadow:
+        0 20px 44px -12px rgba(0, 0, 0, 0.80),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.24),
+        inset 1px 0 2px rgba(232, 195, 112, 0.18),
+        inset -1px 0 2px rgba(124, 196, 255, 0.16);
+      overflow: hidden;
+    }
+    .st-card-visual-wrap {
+      position: relative;
+      width: 100%;
+      height: 158px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #07090E;
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.72);
+      margin-bottom: 14px;
+    }
+    .st-card-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .st-card-hud {
+      position: absolute;
+      inset: 10px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .st-card-hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .st-hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: rgba(8, 10, 15, 0.84);
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+      color: #F3F6FC;
+    }
+    .st-hud-chip.gold {
+      border-color: rgba(246, 211, 127, 0.45);
+      color: #FCE3A1;
+    }
+    .st-hud-chip.emerald {
+      border-color: rgba(8, 153, 129, 0.55);
+      color: #3BE4BE;
+    }
+    .st-hud-chip.cyan {
+      border-color: rgba(124, 196, 255, 0.48);
+      color: #9ED3FF;
+    }
+    .st-prop-meters {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .st-meter-box {
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(8, 10, 15, 0.84);
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+    }
+    .st-meter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #B8C2D4;
+      margin-bottom: 4px;
+    }
+    .st-meter-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+    }
+    .st-meter-fill {
+      height: 100%;
+      border-radius: 9999px;
+    }
+
+    .st-card-header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .st-card-index {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #E7BF6A;
+    }
+    .st-card-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      color: #B8C3D6;
+    }
+    .st-card-title {
+      margin: 0 0 6px;
+      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F2D68B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #FFFFFF;
+    }
+    .st-card-tagline {
+      margin: 0 0 11px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: #AEB8CA;
+    }
+
+    /* Interactive "What is this / How it works" Pill & Accordion */
+    .st-how-btn {
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 0.5px solid rgba(232, 195, 112, 0.40);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      color: #F6DA92;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.22s var(--tv-spring), background 0.18s ease, border-color 0.18s ease;
+    }
+    .st-how-btn:active {
+      transform: scale(0.96);
+    }
+    .st-how-btn[aria-expanded="true"] {
+      background: rgba(232, 195, 112, 0.16);
+      border-color: rgba(246, 211, 127, 0.70);
+      color: #FFF4D2;
+    }
+    .st-how-chevron {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .st-how-btn[aria-expanded="true"] .st-how-chevron {
+      transform: rotate(180deg);
+    }
+
+    .st-accordion {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, margin-top 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      margin-top: 0;
+    }
+    .st-accordion.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 12px;
+    }
+    .st-accordion-inner {
+      overflow: hidden;
+    }
+    .st-accordion-box {
+      border-radius: 18px;
+      padding: 13px 14px;
+      background: rgba(7, 9, 14, 0.86);
+      border: 0.5px solid rgba(232, 195, 112, 0.26);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12);
+    }
+    .st-accordion-p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.62;
+      color: #DCE2EE;
+    }
+    .st-accordion-points {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .st-accordion-points li {
+      position: relative;
+      padding-left: 15px;
+      font-size: 12.2px;
+      line-height: 1.48;
+      color: #B9C4D8;
+    }
+    .st-accordion-points li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #E7BF6A;
+      box-shadow: 0 0 8px rgba(231, 191, 106, 0.65);
+    }
+    .st-page[dir="rtl"] .st-accordion-points li {
+      padding-left: 0;
+      padding-right: 15px;
+    }
+    .st-page[dir="rtl"] .st-accordion-points li::before {
+      left: auto;
+      right: 0;
+    }
+
+    /* Bottom Institutional Access Status Banner */
+    .st-access-banner {
+      border-radius: 24px;
+      padding: 18px 16px;
+      background:
+        radial-gradient(120% 100% at 50% 0%, rgba(232, 195, 112, 0.16) 0%, rgba(16, 19, 27, 0.96) 56%, rgba(9, 11, 16, 0.98) 100%);
+      border: 0.5px solid rgba(232, 195, 112, 0.44);
+      box-shadow:
+        0 20px 44px -12px rgba(0, 0, 0, 0.82),
+        inset 0 1.5px 1.5px rgba(255, 240, 200, 0.30);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .st-access-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .st-access-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFF4D2;
+    }
+    .st-access-desc {
+      margin: 0;
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: #BFC9DC;
+    }
+    .st-access-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+    .st-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background: rgba(8, 153, 129, 0.16);
+      border: 0.5px solid rgba(59, 228, 190, 0.48);
+      color: #5CF0CE;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .st-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #3BE4BE;
+      box-shadow: 0 0 8px #3BE4BE;
+    }
+    @media (max-width: 390px) {
+      .st-hero-title { font-size: 22px; }
+      .st-hero-edge-grid { grid-template-columns: 1fr; }
+      .st-prop-meters { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -3251,7 +3942,7 @@
       <div class="tv-header-row">
         <div class="tv-header-left">
           <span class="tv-brand-pill liquid-glass-curved" aria-label="fx Fine"><span class="tv-brand-fx">fx</span><span class="tv-brand-pill-accent">Fine</span></span>
-          <button class="tv-symbol-btn liquid-glass-curved" id="symbolInfoBtn" title="Dataset Info">
+          <button class="tv-symbol-btn liquid-glass-curved" id="symbolInfoBtn" title="Dataset &amp; Symbol Details">
             <span class="tv-symbol-name" id="headerSymbol">XAUUSD</span>
           </button>
         </div>
@@ -3661,6 +4352,42 @@
     </div>
   </div>
 
+  <!-- Full-Screen "Special Tools" (Institutional Premium Suite) Showcase Page -->
+  <section class="st-page" id="specialToolsPage" dir="ltr" role="dialog" aria-modal="true" aria-label="fxFine Special Tools Institutional Suite">
+    <div class="st-topbar">
+      <button type="button" class="st-pill-btn" id="stBackToChartBtn">
+        <svg class="st-back-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span id="stBackLabel">Back to Chart</span>
+      </button>
+
+      <div class="st-lang-wrap" id="stLangWrap">
+        <button type="button" class="st-pill-btn gold-edge" id="stLangBtn" aria-expanded="false" aria-controls="stLangMenu">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F7D788" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span id="stLangCurrentLabel">Hinglish</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div class="st-lang-menu" id="stLangMenu" role="menu" aria-label="Select Showcase Language">
+          <button type="button" class="st-lang-opt active" data-st-lang="hinglish"><span>Hinglish</span><span class="st-lang-code">HI-EN</span></button>
+          <button type="button" class="st-lang-opt" data-st-lang="en"><span>English (ENG)</span><span class="st-lang-code">ENG</span></button>
+          <button type="button" class="st-lang-opt" data-st-lang="hi"><span>Hindi (हिंदी)</span><span class="st-lang-code">HI</span></button>
+          <button type="button" class="st-lang-opt" data-st-lang="ur"><span>Urdu (اردو)</span><span class="st-lang-code">UR</span></button>
+          <button type="button" class="st-lang-opt" data-st-lang="ja"><span>Japanese (日本語)</span><span class="st-lang-code">JP</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="st-body" id="specialToolsBody"></div>
+  </section>
+
   <script>
     (function () {
       'use strict';
@@ -3683,7 +4410,7 @@
       const DRAWING_COLORS = ['#2962FF', '#089981', '#F23645', '#FF9800', '#AB47BC', '#D1D4DC'];
 
       const AppState = {
-        symbol: 'NO CSV LOADED',
+        symbol: 'XAUUSD',
         fileName: '',
         sourceIntervalSec: 60,
         rawCandles: [],
@@ -3867,7 +4594,7 @@
       /* ==================== MODULE 3B: 100% LOCAL-FIRST PERSISTENCE ENGINE (IDB + LOCALSTORAGE + VAULT) ==================== */
       const PersistenceEngine = {
         DB_NAME: 'fxfine_backtest_db_v1',
-        DB_VERSION: 2,
+        DB_VERSION: 3,
         STORE_NAME: 'datasets',
         WORKSPACES_STORE: 'workspaces',
         PROFILES_STORE: 'profiles',
@@ -4472,7 +5199,7 @@
           AppState.resampledCache.clear();
           AppState.fullCandles = [];
           AppState.candles = [];
-          AppState.symbol = 'NO CSV LOADED';
+          AppState.symbol = 'XAUUSD';
           AppState.fileName = '';
           AppState.mt5QuickTradeActive = false;
           AppState.drawings = [];
@@ -4501,6 +5228,7 @@
         async clearAllSavedData() {
           const norm = this.normalizeEmail(this.activeEmail);
           const wsKey = this.getWorkspaceStorageKey(norm);
+
           try { localStorage.removeItem(wsKey); } catch (_) {}
           try { localStorage.removeItem(this.WORKSPACE_LEGACY_KEY); } catch (_) {}
           try { localStorage.removeItem(this.getDatasetFallbackKey(norm)); } catch (_) {}
@@ -4512,6 +5240,20 @@
           await this.idbDelete(this.STORE_NAME, this.getDatasetKey(norm));
           await this.idbDelete(this.STORE_NAME, this.DATASET_KEY);
           if (norm) await this.idbDelete(this.WORKSPACES_STORE, norm);
+
+          this.resetWorkspaceMemoryState();
+          const hdrSym = document.getElementById('headerSymbol');
+          if (hdrSym) hdrSym.textContent = AppState.symbol;
+          const appRoot = document.getElementById('appRoot');
+          if (appRoot) appRoot.classList.add('pre-csv');
+          document.getElementById('emptyState').classList.remove('hidden');
+          document.getElementById('ohlcvHud').style.display = 'none';
+          document.getElementById('floatingControls').style.display = 'none';
+          document.getElementById('quickMenuWrap').classList.remove('visible');
+          UIController.syncDrawingUI();
+          ReplayEngine.syncUI();
+          TradingEngine.syncUI();
+          CanvasEngine.renderNow();
         },
 
         async restoreSessionForEmail(email) {
@@ -4520,6 +5262,11 @@
           this.resetWorkspaceMemoryState();
 
           const statusEl = document.getElementById('restoreStatusText');
+          if (statusEl) {
+            statusEl.textContent = 'Restoring offline workspace...';
+            statusEl.style.display = 'block';
+          }
+
           const ws = await this.loadWorkspaceForEmail(norm);
           if (ws) {
             if (ws.settings && typeof ws.settings === 'object') {
@@ -4561,149 +5308,134 @@
             if (typeof ws.nextDrawingSeq === 'number' && ws.nextDrawingSeq >= 1) {
               AppState.nextDrawingSeq = ws.nextDrawingSeq;
             }
-            TradingEngine.syncUI();
-            UIController.syncDrawingUI();
           } else {
             UIController.applyTheme();
             UIController.syncMt5QuickTradeUI();
-            TradingEngine.syncUI();
-            UIController.syncDrawingUI();
           }
 
-          if (statusEl) {
-            statusEl.textContent = 'Checking offline session...';
-            statusEl.style.display = 'block';
-          }
           const dataset = await this.loadDataset(norm);
-          const datasetBaseIntervalMs = dataset && Array.isArray(dataset.rawCandles) && dataset.rawCandles.length > 0
-            ? CSVEngine.getBaseIntervalMs(dataset.rawCandles)
-            : 0;
-          if (!dataset || !Array.isArray(dataset.rawCandles) || !dataset.rawCandles.length || datasetBaseIntervalMs > 300000) {
-            if (datasetBaseIntervalMs > 300000) {
-              UIController.showToast('Saved CSV exceeds 5m max resolution — upload a 1m to 5m CSV.', 4200);
+          let restored = false;
+
+          if (dataset && Array.isArray(dataset.rawCandles) && dataset.rawCandles.length > 0) {
+            const baseIntervalMs = CSVEngine.getBaseIntervalMs(dataset.rawCandles);
+            if (baseIntervalMs <= 300000) {
+              const candles = dataset.rawCandles;
+              AppState.rawCandles = candles;
+              AppState.fileName = dataset.fileName || '';
+              AppState.symbol = (dataset.symbol && dataset.symbol !== 'NO CSV LOADED')
+                ? dataset.symbol
+                : ((ws && ws.symbol && ws.symbol !== 'NO CSV LOADED') ? ws.symbol : 'XAUUSD');
+              AppState.pricePrecision = dataset.pricePrecision || CSVEngine.inferPricePrecision(candles);
+              AppState.sourceIntervalSec = dataset.sourceIntervalSec || CSVEngine.detectSourceInterval(candles);
+
+              const preferredTf = ws && ws.activeTf && TF_MAP[ws.activeTf] ? ws.activeTf : null;
+              let targetTf = preferredTf;
+              if (!targetTf || TF_MAP[targetTf].sec < AppState.sourceIntervalSec) {
+                targetTf = (TIMEFRAMES.find(t => t.sec >= AppState.sourceIntervalSec) || TIMEFRAMES[0]).id;
+              }
+              AppState.activeTf = targetTf;
+
+              if (ws && ws.replay) {
+                AppState.replay.active = !!ws.replay.active;
+                AppState.replay.awaitingCut = !!ws.replay.awaitingCut;
+                AppState.replay.cutoffTime = ws.replay.cutoffTime ?? null;
+                AppState.replay.speed = ReplayEngine.SPEEDS.includes(ws.replay.speed) ? ws.replay.speed : 1;
+                AppState.replay.playing = false;
+              }
+
+              const series = CSVEngine.buildSeriesForTimeframe(candles, AppState.sourceIntervalSec, TF_MAP[targetTf].sec);
+              AppState.resampledCache.set(targetTf, series);
+              AppState.fullCandles = series;
+
+              if (ws && ws.replay) {
+                AppState.replay.hoverCutIdx = Number.isFinite(ws.replay.hoverCutIdx)
+                  ? Math.max(0, Math.min(series.length - 1, ws.replay.hoverCutIdx))
+                  : Math.max(0, series.length - 1);
+                AppState.replay.cutoffIdx = Number.isFinite(ws.replay.cutoffIdx) ? ws.replay.cutoffIdx : 0;
+              }
+
+              if (AppState.replay.active && !AppState.replay.awaitingCut && AppState.replay.cutoffTime !== null) {
+                const idx = ReplayEngine.findCutoffIndex(series, AppState.replay.cutoffTime);
+                AppState.replay.cutoffIdx = idx;
+                AppState.candles = series.slice(0, idx + 1);
+              } else {
+                AppState.candles = series;
+              }
+
+              const appRoot = document.getElementById('appRoot');
+              if (appRoot) appRoot.classList.remove('pre-csv');
+              UIController.closeCsvGuide();
+              CanvasEngine.resize();
+
+              if (ws) {
+                AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(Number.isFinite(ws.barSpacing) ? ws.barSpacing : 9);
+                if (Number.isFinite(ws.viewRightTime) || Number.isFinite(ws.rightBarIndex)) {
+                  AppState.rightBarIndex = Number.isFinite(ws.viewRightTime)
+                    ? CanvasEngine.timeToBarIndex(ws.viewRightTime)
+                    : ws.rightBarIndex;
+                  GestureEngine.clampPan();
+                  const defaultManual = AppState.rightBarIndex < AppState.candles.length - 1;
+                  AppState.manualScrollActive = (typeof ws.manualScrollActive === 'boolean') ? ws.manualScrollActive : defaultManual;
+                  AppState.lockToLatest = (typeof ws.lockToLatest === 'boolean') ? ws.lockToLatest : !AppState.manualScrollActive;
+                } else {
+                  UIController.resetViewToLatest();
+                }
+                if (typeof ws.autoScale === 'boolean') {
+                  AppState.autoScale = ws.autoScale;
+                }
+                const preserveSavedRange = Number.isFinite(ws.priceMin) && Number.isFinite(ws.priceMax) && ws.priceMax > ws.priceMin && (!AppState.autoScale || (AppState.replay.active && !AppState.replay.awaitingCut));
+                if (preserveSavedRange) {
+                  AppState.priceMin = ws.priceMin;
+                  AppState.priceMax = ws.priceMax;
+                } else if (AppState.autoScale) {
+                  CanvasEngine.fitVisiblePriceRange();
+                }
+              } else {
+                AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(9);
+                UIController.resetViewToLatest();
+              }
+
+              UIController.updateTimeframeAvailability();
+              const hdrSymEl = document.getElementById('headerSymbol');
+              if (hdrSymEl) hdrSymEl.textContent = AppState.symbol;
+              document.getElementById('headerTfLabel').textContent = AppState.activeTf;
+              document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
+              document.getElementById('emptyState').classList.add('hidden');
+              document.getElementById('ohlcvHud').style.display = 'flex';
+              document.getElementById('floatingControls').style.display = 'flex';
+              document.getElementById('quickMenuWrap').classList.add('visible');
+
+              UIController.updateJumpLatestVisibility();
+              UIController.updateHUD(null);
+              UIController.syncDrawingUI();
+              ReplayEngine.syncUI();
+              TradingEngine.syncUI();
+              CanvasEngine.renderNow();
+              restored = true;
+            } else {
+              await this.idbDelete(this.STORE_NAME, this.getDatasetKey(norm));
+              this.hasSavedDataset = false;
             }
+          }
+
+          if (!restored) {
+            const hdrSymEl = document.getElementById('headerSymbol');
+            if (hdrSymEl) hdrSymEl.textContent = AppState.symbol;
             const appRoot = document.getElementById('appRoot');
             if (appRoot) appRoot.classList.add('pre-csv');
-            const emptyEl = document.getElementById('emptyState');
-            if (emptyEl) emptyEl.classList.remove('hidden');
+            document.getElementById('emptyState').classList.remove('hidden');
             document.getElementById('ohlcvHud').style.display = 'none';
             document.getElementById('floatingControls').style.display = 'none';
             document.getElementById('quickMenuWrap').classList.remove('visible');
-            document.getElementById('headerSymbol').textContent = 'NO CSV LOADED';
-            document.getElementById('barCountMeta').textContent = '0 bars';
-            if (statusEl) {
-              statusEl.textContent = '';
-              statusEl.style.display = 'none';
-            }
-            CanvasEngine.renderNow();
-            return false;
-          }
-
-          try {
-            AppState.rawCandles = dataset.rawCandles;
-            AppState.resampledCache.clear();
-            AppState.fileName = dataset.fileName || (ws && ws.fileName) || 'restored.csv';
-            AppState.symbol = dataset.symbol || (ws && ws.symbol) || CSVEngine.deriveSymbolFromFilename(AppState.fileName);
-            AppState.pricePrecision = dataset.pricePrecision || (ws && ws.pricePrecision) || CSVEngine.inferPricePrecision(dataset.rawCandles);
-            AppState.sourceIntervalSec = dataset.sourceIntervalSec || (ws && ws.sourceIntervalSec) || CSVEngine.detectSourceInterval(dataset.rawCandles);
-
-            let targetTf = (ws && ws.activeTf && TF_MAP[ws.activeTf]) ? ws.activeTf : null;
-            if (!targetTf || TF_MAP[targetTf].sec < AppState.sourceIntervalSec) {
-              targetTf = (TIMEFRAMES.find(t => t.sec >= AppState.sourceIntervalSec) || TIMEFRAMES[0]).id;
-            }
-            AppState.activeTf = targetTf;
-
-            if (ws && ws.replay) {
-              AppState.replay.active = !!ws.replay.active;
-              AppState.replay.awaitingCut = !!ws.replay.awaitingCut;
-              AppState.replay.cutoffTime = ws.replay.cutoffTime ?? null;
-              AppState.replay.speed = ReplayEngine.SPEEDS.includes(ws.replay.speed) ? ws.replay.speed : 1;
-              AppState.replay.playing = false;
-            }
-
-            const tfSec = TF_MAP[targetTf].sec;
-            const series = CSVEngine.buildSeriesForTimeframe(
-              AppState.rawCandles,
-              AppState.sourceIntervalSec,
-              tfSec
-            );
-            AppState.resampledCache.set(targetTf, series);
-            AppState.fullCandles = series;
-
-            if (ws && ws.replay) {
-              AppState.replay.hoverCutIdx = Number.isFinite(ws.replay.hoverCutIdx)
-                ? Math.max(0, Math.min(series.length - 1, ws.replay.hoverCutIdx))
-                : Math.max(0, series.length - 1);
-              AppState.replay.cutoffIdx = Number.isFinite(ws.replay.cutoffIdx) ? ws.replay.cutoffIdx : 0;
-            }
-
-            if (AppState.replay.active && !AppState.replay.awaitingCut && AppState.replay.cutoffTime !== null) {
-              const idx = ReplayEngine.findCutoffIndex(series, AppState.replay.cutoffTime);
-              AppState.replay.cutoffIdx = idx;
-              AppState.candles = series.slice(0, idx + 1);
-            } else {
-              AppState.candles = series;
-            }
-
-            const appRoot = document.getElementById('appRoot');
-            if (appRoot) appRoot.classList.remove('pre-csv');
-            UIController.closeCsvGuide();
-            CanvasEngine.resize();
-
-            if (ws && Number.isFinite(ws.barSpacing)) {
-              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(ws.barSpacing);
-            } else {
-              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(AppState.barSpacing);
-            }
-            if (ws && (Number.isFinite(ws.viewRightTime) || Number.isFinite(ws.rightBarIndex))) {
-              AppState.rightBarIndex = Number.isFinite(ws.viewRightTime)
-                ? CanvasEngine.timeToBarIndex(ws.viewRightTime)
-                : ws.rightBarIndex;
-              GestureEngine.clampPan();
-              const defaultManual = AppState.rightBarIndex < AppState.candles.length - 1;
-              AppState.manualScrollActive = (typeof ws.manualScrollActive === 'boolean') ? ws.manualScrollActive : defaultManual;
-              AppState.lockToLatest = (typeof ws.lockToLatest === 'boolean') ? ws.lockToLatest : !AppState.manualScrollActive;
-            } else {
-              UIController.resetViewToLatest();
-            }
-
-            if (ws && typeof ws.autoScale === 'boolean') {
-              AppState.autoScale = ws.autoScale;
-            }
-            const preserveSavedRange = Number.isFinite(ws?.priceMin) && Number.isFinite(ws?.priceMax) && ws.priceMax > ws.priceMin && (!AppState.autoScale || (AppState.replay.active && !AppState.replay.awaitingCut));
-            if (preserveSavedRange) {
-              AppState.priceMin = ws.priceMin;
-              AppState.priceMax = ws.priceMax;
-            }
-
-            UIController.updateTimeframeAvailability();
-            document.getElementById('headerSymbol').textContent = AppState.symbol;
-            document.getElementById('headerTfLabel').textContent = AppState.activeTf;
-            document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
-            document.getElementById('emptyState').classList.add('hidden');
-            document.getElementById('ohlcvHud').style.display = 'flex';
-            document.getElementById('floatingControls').style.display = 'flex';
-            document.getElementById('quickMenuWrap').classList.add('visible');
-
-            UIController.updateJumpLatestVisibility();
-            UIController.updateHUD(null);
-            UIController.syncDrawingUI();
-            ReplayEngine.syncUI();
             TradingEngine.syncUI();
             CanvasEngine.renderNow();
-
-            if (statusEl) {
-              statusEl.textContent = '';
-              statusEl.style.display = 'none';
-            }
-            return true;
-          } catch (_) {
-            if (statusEl) {
-              statusEl.textContent = '';
-              statusEl.style.display = 'none';
-            }
-            return false;
           }
+
+          if (statusEl) {
+            statusEl.textContent = '';
+            statusEl.style.display = 'none';
+          }
+          return restored;
         },
 
         async restoreSession() {
@@ -5054,7 +5786,7 @@
           AppState.layout.width = w;
           AppState.layout.height = h;
           AppState.layout.dpr = dpr;
-          AppState.layout.priceAxisWidth = w < 380 ? 58 : 66;
+          AppState.layout.priceAxisWidth = w < 380 ? 60 : 66;
           AppState.layout.timeAxisHeight = 26;
           AppState.layout.plotWidth = Math.max(40, w - AppState.layout.priceAxisWidth);
           AppState.layout.plotHeight = Math.max(40, h - AppState.layout.timeAxisHeight);
@@ -6259,7 +6991,7 @@
           const { plotWidth, plotHeight } = AppState.layout;
           const pending = AppState.trading.pendingEdit;
 
-          const openList = TradingEngine.getSymbolOpenPositions();
+          const openList = AppState.trading.openPositions;
           for (const pos of openList) {
             const stats = TradingEngine.getPositionStats(pos, activeBar);
             const effEntry = TradingEngine.getEffectiveLevel(pos, 'entryPrice');
@@ -6477,7 +7209,7 @@
 
         renderAxisTradeTags(ctx) {
           const { plotWidth, plotHeight, priceAxisWidth } = AppState.layout;
-          const openList = TradingEngine.getSymbolOpenPositions();
+          const openList = AppState.trading.openPositions;
           const preview = AppState.trading.orderPreview;
           const hasPreview = !!(preview && AppState.candles.length && !(AppState.replay.active && AppState.replay.awaitingCut));
           if (!openList.length && !hasPreview) return;
@@ -7754,7 +8486,7 @@
           UIController.syncDrawingUI();
           CanvasEngine.renderNow();
           PersistenceEngine.scheduleWorkspaceSave(500);
-          UIController.showToast('All drawings cleared');
+          UIController.showToast('Cleared all drawings');
         }
       };
 
@@ -9937,6 +10669,10 @@
         },
 
         getDefaultPipSize(price) {
+          const sym = String(AppState.symbol || '').trim().toUpperCase();
+          if (/JPY$/i.test(sym)) return 0.01;
+          if (/^(BTC|ETH)/i.test(sym)) return 1.0;
+          if (/^XAU/i.test(sym)) return 0.1;
           if (!Number.isFinite(price) || price <= 0) return 0.0001;
           if (price < 20) return 0.0001;
           if (price < 500) return 0.01;
@@ -9944,18 +10680,16 @@
           return 1.0;
         },
 
-        resolveContractSize(price, symbol) {
+        resolveContractSize(price) {
+          const sym = String(AppState.symbol || '').trim().toUpperCase();
           const mode = AppState.trading.ticket.contractMode;
           if (mode === 'fx') return 100000;
           if (mode === 'units') return 1;
-          if (/^(EUR|GBP|AUD|NZD|USD|CAD|CHF|JPY){2}/i.test(symbol || '') || (price > 0 && price < 20)) {
-            return 100000;
-          }
+          if (/^(EUR|GBP|AUD|NZD|USD|CAD|CHF|JPY){2}/i.test(sym)) return 100000;
+          if (/^XAU/i.test(sym)) return 100;
+          if (/^XAG/i.test(sym)) return 5000;
+          if (price > 0 && price < 20) return 100000;
           return 1;
-        },
-
-        getSymbolOpenPositions() {
-          return AppState.trading.openPositions.filter(p => p.symbol === AppState.symbol);
         },
 
         calcPnL(pos, targetPrice) {
@@ -10013,10 +10747,9 @@
         },
 
         getPositionStats(pos, bar) {
-          const effEntry = this.getEffectiveLevel(pos, 'entryPrice');
-          if (!bar || pos.symbol !== AppState.symbol) {
+          if (!bar) {
             const pnl = pos.lastMarkPnL || 0;
-            return { floatingPnL: pnl, wickLowPnL: pnl, wickHighPnL: pnl, currentPrice: effEntry };
+            return { floatingPnL: pnl, wickLowPnL: pnl, wickHighPnL: pnl, currentPrice: this.getEffectiveLevel(pos, 'entryPrice') };
           }
           const floatingPnL = this.calcPnL(pos, bar.close);
           const pnlAtLow = this.calcPnL(pos, bar.low);
@@ -10266,9 +10999,8 @@
             return false;
           }
 
-          const contractSize = this.resolveContractSize(entryPrice, AppState.symbol);
-          const notional = size * contractSize * entryPrice;
-          const marginRequired = notional / AppState.trading.leverage;
+          const contractSize = this.resolveContractSize(entryPrice);
+          const marginRequired = (size * contractSize * entryPrice) / AppState.trading.leverage;
           const metrics = this.getAccountMetrics();
 
           if (marginRequired > metrics.freeMargin) {
@@ -10417,7 +11149,6 @@
 
           const toClose = [];
           for (const pos of AppState.trading.openPositions) {
-            if (pos.symbol !== AppState.symbol) continue;
             if (bar.time <= pos.entryTime) continue;
 
             if (pos.side === 'long') {
@@ -10666,7 +11397,7 @@
         hitTestTradeLine(x, y, options = {}) {
           const includeLocked = options.includeLocked === true;
           const tol = Number.isFinite(options.tolerance) ? options.tolerance : 15;
-          const openList = this.getSymbolOpenPositions();
+          const openList = AppState.trading.openPositions;
           const onCloseBtn = !!this.hitTestCloseBtn(x, y);
           let bestHit = null;
           let bestDist = tol + 0.0001;
@@ -10707,7 +11438,7 @@
 
         hitTestLockedTradeLine(x, y, tolerance = 15) {
           const tol = Number.isFinite(tolerance) ? tolerance : 15;
-          const openList = this.getSymbolOpenPositions();
+          const openList = AppState.trading.openPositions;
           const onCloseBtn = !!this.hitTestCloseBtn(x, y);
           let bestHit = null;
           let bestDist = tol + 0.0001;
@@ -10751,7 +11482,7 @@
           if (!pos) return;
           const candles = AppState.candles;
           const bar = candles.length ? candles[candles.length - 1] : null;
-          const refPrice = (bar && pos.symbol === AppState.symbol) ? bar.close : pos.entryPrice;
+          const refPrice = bar ? bar.close : pos.entryPrice;
           const pipSize = this.getDefaultPipSize(refPrice);
           const slDist = pipSize * 50;
           const tpDist = pipSize * 100;
@@ -10931,7 +11662,7 @@
             const pnl = Number(tr.pnl) || 0;
             const entryP = Number(tr.entryPrice);
             const slP = tr.slPrice !== null && tr.slPrice !== undefined ? Number(tr.slPrice) : NaN;
-            const cSize = Number(tr.contractSize) || this.resolveContractSize(entryP, tr.symbol);
+            const cSize = Number(tr.contractSize) || this.resolveContractSize(entryP);
             const slRiskUsd = (Number.isFinite(entryP) && Number.isFinite(slP))
               ? Math.abs(entryP - slP) * (Number(tr.size) || 0) * cSize
               : 0;
@@ -11068,7 +11799,7 @@
             const sizeLots = Number.isFinite(Number(tr.size)) ? Number(tr.size) : 0;
             const contractSize = Number.isFinite(Number(tr.contractSize)) && Number(tr.contractSize) > 0
               ? Number(tr.contractSize)
-              : this.resolveContractSize(entryPrice, symbol);
+              : this.resolveContractSize(entryPrice);
 
             const slDist = slPrice !== null ? Math.abs(entryPrice - slPrice) : 0;
             const tpDist = tpPrice !== null ? Math.abs(tpPrice - entryPrice) : 0;
@@ -11894,7 +12625,7 @@
             }
           });
 
-          // Account Strip & Symbol Dataset Info
+          // Account Strip & Dataset Info
           document.getElementById('accountBar').addEventListener('click', () => { this.closeQuickMenu(); this.closeTfCapsule(); this.openDrawer('trading'); });
           document.getElementById('symbolInfoBtn').addEventListener('click', () => { this.closeQuickMenu(); this.closeTfCapsule(); this.openDrawer('dataset'); });
 
@@ -12174,7 +12905,7 @@ timestamp,open,high,low,close,volume
           this.loadCSVText(rows.join('\n'), 'BTCUSDT_1m.csv');
         },
 
-        loadCSVText(text, fileName) {
+        async loadCSVText(text, fileName) {
           try {
             const parsed = CSVEngine.parseCSV(text);
             const baseIntervalMs = CSVEngine.getBaseIntervalMs(parsed);
@@ -12183,46 +12914,56 @@ timestamp,open,high,low,close,volume
               return;
             }
 
-            ReplayEngine.stopTimer();
+            const sym = CSVEngine.deriveSymbolFromFilename(fileName) || 'XAUUSD';
+            const pricePrecision = CSVEngine.inferPricePrecision(parsed);
+            const sourceIntervalSec = CSVEngine.detectSourceInterval(parsed);
+
+            ReplayEngine.stopPlay();
             AppState.replay.active = false;
             AppState.replay.awaitingCut = false;
-            AppState.replay.playing = false;
             AppState.replay.cutoffTime = null;
-            AppState.rawCandles = parsed;
-            AppState.resampledCache.clear();
-            AppState.fileName = fileName;
-            AppState.symbol = CSVEngine.deriveSymbolFromFilename(fileName);
-            AppState.pricePrecision = CSVEngine.inferPricePrecision(parsed);
-            AppState.sourceIntervalSec = CSVEngine.detectSourceInterval(parsed);
+            AppState.replay.cutoffIdx = 0;
 
-            const bestTf = TIMEFRAMES.find(t => t.sec >= AppState.sourceIntervalSec) || TIMEFRAMES[TIMEFRAMES.length - 1];
-            AppState.activeTf = bestTf.id;
+            AppState.symbol = sym;
+            AppState.fileName = fileName;
+            AppState.rawCandles = parsed;
+            AppState.pricePrecision = pricePrecision;
+            AppState.sourceIntervalSec = sourceIntervalSec;
+            AppState.resampledCache.clear();
+            AppState.crosshair.active = false;
+            AppState.trading.orderPreview = null;
+            AppState.selectedDrawingId = null;
+            AppState.activeDrawingConfirm = null;
+
+            if (!TF_MAP[AppState.activeTf] || TF_MAP[AppState.activeTf].sec < sourceIntervalSec) {
+              AppState.activeTf = (TIMEFRAMES.find(t => t.sec >= sourceIntervalSec) || TIMEFRAMES[0]).id;
+            }
 
             const appRoot = document.getElementById('appRoot');
             if (appRoot) appRoot.classList.remove('pre-csv');
             this.closeCsvGuide();
             CanvasEngine.resize();
-
             this.updateTimeframeAvailability();
             this.applyTimeframe(AppState.activeTf, true);
-            ReplayEngine.syncUI();
-            TradingEngine.syncUI();
 
             document.getElementById('emptyState').classList.add('hidden');
             document.getElementById('ohlcvHud').style.display = 'flex';
             document.getElementById('floatingControls').style.display = 'flex';
             document.getElementById('quickMenuWrap').classList.add('visible');
 
-            PersistenceEngine.saveDataset({
-              rawCandles: parsed,
-              fileName: AppState.fileName,
-              symbol: AppState.symbol,
-              pricePrecision: AppState.pricePrecision,
-              sourceIntervalSec: AppState.sourceIntervalSec
-            });
-            PersistenceEngine.scheduleWorkspaceSave(200);
+            this.syncDrawingUI();
+            ReplayEngine.syncUI();
+            TradingEngine.syncUI();
 
-            this.showToast(`Loaded ${parsed.length.toLocaleString()} bars (${AppState.symbol})`);
+            await PersistenceEngine.saveDataset({
+              symbol: sym,
+              fileName,
+              pricePrecision,
+              sourceIntervalSec,
+              rawCandles: parsed
+            });
+            PersistenceEngine.saveWorkspace(true);
+            this.showToast(`Loaded ${parsed.length.toLocaleString()} bars (${sym})`);
           } catch (err) {
             this.showToast(err.message || 'Failed to parse CSV file');
           }
@@ -12826,7 +13567,32 @@ timestamp,open,high,low,close,volume
                 <button class="tv-btn-ghost" id="drawerUploadCsvBtn">Load CSV</button>
               </div>
 
-              <!-- 0. Account & Local Vault Profile Card -->
+              <!-- 0A. Special Tools (Institutional Premium Suite Entry) -->
+              <button type="button" class="st-settings-entry" id="specialToolsEntryBtn">
+                <div class="st-settings-entry-left">
+                  <div class="st-settings-diamond" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="12 2 19 9 12 22 5 9 12 2"></polygon>
+                      <line x1="5" y1="9" x2="19" y2="9"></line>
+                      <polyline points="9 9 12 22 15 9"></polyline>
+                    </svg>
+                  </div>
+                  <div class="st-settings-meta">
+                    <div class="st-settings-title-row">
+                      <span class="st-settings-title">Special Tools</span>
+                      <span class="st-pro-pill">INSTITUTIONAL · PRO</span>
+                    </div>
+                    <div class="st-settings-sub">Prop-Firm Sim · Blind Chart · Live Candle 60FPS</div>
+                  </div>
+                </div>
+                <span class="st-settings-arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </span>
+              </button>
+
+              <!-- 0B. Account & Local Vault Profile Card -->
               <div class="tv-settings-card" style="margin-bottom:12px;">
                 <div class="tv-settings-card-title" style="margin-bottom:6px;">
                   <span>Account &amp; Local Vault</span>
@@ -13149,6 +13915,14 @@ timestamp,open,high,low,close,volume
               });
             });
 
+            const specialToolsBtn = document.getElementById('specialToolsEntryBtn');
+            if (specialToolsBtn) {
+              specialToolsBtn.addEventListener('click', () => {
+                this.closeDrawer();
+                SpecialToolsEngine.launchWithBlackholeWarp();
+              });
+            }
+
             document.getElementById('setSignOutBtn').addEventListener('click', () => {
               this.closeDrawer();
               OnboardingAuthEngine.signOut();
@@ -13378,7 +14152,7 @@ timestamp,open,high,low,close,volume
           const activeBar = hasData ? candles[candles.length - 1] : null;
           const curPrice = activeBar ? activeBar.close : 0;
           const tkt = AppState.trading.ticket;
-          const contractSize = TradingEngine.resolveContractSize(curPrice, AppState.symbol);
+          const contractSize = TradingEngine.resolveContractSize(curPrice);
           const { slPips: autoSlPips, tpPips: autoTpPips, pipSize } = TradingEngine.getSensibleDefaultSlTpPips(curPrice);
           const resetBtnLbl = `Reset ${TradingEngine.formatCompactCurrency(AppState.trading.initialBalance)}`;
 
@@ -13417,8 +14191,8 @@ timestamp,open,high,low,close,volume
           let analyticsSnapshot = null;
           if (tab === 'trade') {
             const presets = [0.01, 0.05, 0.1, 0.25, 0.5, 1, 10];
-            const reqMargin = hasData ? ((tkt.size * contractSize * curPrice) / AppState.trading.leverage) : 0;
-            const unitLabel = contractSize === 100000 ? '100k Lot' : '1x Units';
+            const reqMargin = hasData ? (tkt.size * contractSize * curPrice) / AppState.trading.leverage : 0;
+            const unitLabel = contractSize === 100000 ? '100k Lot' : (contractSize === 100 ? '100 oz Lot' : (contractSize === 1 ? '1x Units' : `${contractSize}x Lot`));
             const hasStaged = !!AppState.trading.orderPreview;
 
             contentHtml = `
@@ -13426,8 +14200,9 @@ timestamp,open,high,low,close,volume
                 <div class="tv-field-header">
                   <span class="tv-field-label">Units / Position Size (${hasData ? AppState.symbol : 'No CSV'})</span>
                   <div class="tv-seg-mini">
-                    <button class="tv-seg-btn ${contractSize === 1 ? 'active' : ''}" data-contract="units">Units</button>
-                    <button class="tv-seg-btn ${contractSize === 100000 ? 'active' : ''}" data-contract="fx">FX Lot</button>
+                    <button class="tv-seg-btn ${tkt.contractMode !== 'units' && tkt.contractMode !== 'fx' ? 'active' : ''}" data-contract="auto">Auto</button>
+                    <button class="tv-seg-btn ${tkt.contractMode === 'units' ? 'active' : ''}" data-contract="units">1x</button>
+                    <button class="tv-seg-btn ${tkt.contractMode === 'fx' ? 'active' : ''}" data-contract="fx">100k</button>
                   </div>
                 </div>
                 <div class="tv-chip-row">
@@ -13500,7 +14275,7 @@ timestamp,open,high,low,close,volume
                 const effSl = TradingEngine.getEffectiveLevel(pos, 'slPrice');
                 const effTp = TradingEngine.getEffectiveLevel(pos, 'tpPrice');
                 const pnlCls = stats.floatingPnL >= 0 ? 'profit-text' : 'loss-text';
-                const wickText = (pos.symbol === AppState.symbol && activeBar)
+                const wickText = activeBar
                   ? `Wick Low/High: ${TradingEngine.formatCurrency(stats.wickLowPnL, true)} / ${TradingEngine.formatCurrency(stats.wickHighPnL, true)}`
                   : `Margin: ${TradingEngine.formatCurrency(pos.marginUsed)}`;
                 return `
@@ -14449,11 +15224,18 @@ timestamp,open,high,low,close,volume
           CanvasEngine.renderNow();
         },
 
-        playIntroMontage(isReplayFromSettings = false) {
+        playIntroMontage(isReplayFromSettings = false, customOptions = null) {
           const overlay = document.getElementById('fxFineIntroOverlay');
           const canvas = document.getElementById('intro3dCanvas');
+          const durationMs = (customOptions && Number.isFinite(customOptions.durationMs))
+            ? customOptions.durationMs
+            : this.INTRO_DURATION_MS;
+          const customOnComplete = (customOptions && typeof customOptions.onComplete === 'function')
+            ? customOptions.onComplete
+            : null;
           if (!overlay || !canvas) {
-            if (!isReplayFromSettings) this.showAuthScreen();
+            if (customOnComplete) customOnComplete();
+            else if (!isReplayFromSettings) this.showAuthScreen();
             return;
           }
 
@@ -14463,8 +15245,11 @@ timestamp,open,high,low,close,volume
           }
 
           this.introActive = true;
+          this.activeWarpDurationMs = durationMs;
           this.introOnComplete = () => {
-            if (isReplayFromSettings) {
+            if (customOnComplete) {
+              customOnComplete();
+            } else if (isReplayFromSettings) {
               this.unlockWorkspaceShell();
             } else {
               this.showAuthScreen();
@@ -14527,14 +15312,17 @@ timestamp,open,high,low,close,volume
             if (!this.introActive) return;
             const elapsed = now - startTs;
             const tSec = elapsed * 0.001;
-            const pTotal = Math.min(1, elapsed / this.INTRO_DURATION_MS);
+            const activeDuration = this.activeWarpDurationMs || this.INTRO_DURATION_MS;
+            const timeScale = this.INTRO_DURATION_MS / activeDuration;
+            const scaledElapsed = elapsed * timeScale;
+            const pTotal = Math.min(1, elapsed / activeDuration);
 
-            // Phase 1 (0.0s - 2.2s): Relativistic Orbit & Gravitational Funnel
-            // Phase 2 (2.2s - 3.2s): Exponential Hyperspace Dive Into the Singularity
-            const diveRaw = elapsed > 2200 ? Math.min(1, (elapsed - 2200) / 1000) : 0;
+            // Phase 1: Relativistic Orbit & Gravitational Funnel
+            // Phase 2: Exponential Hyperspace Dive Into the Singularity
+            const diveRaw = scaledElapsed > 2200 ? Math.min(1, (scaledElapsed - 2200) / 1000) : 0;
             const diveT = easeInExpo(diveRaw);
-            const introFade = Math.min(1, elapsed / 260);
-            const outFade = elapsed > 2820 ? Math.max(0, 1 - (elapsed - 2820) / 380) : 1;
+            const introFade = Math.min(1, elapsed / 220);
+            const outFade = scaledElapsed > 2820 ? Math.max(0, 1 - (scaledElapsed - 2820) / 380) : 1;
 
             if (ctx) {
               ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -14702,11 +15490,11 @@ timestamp,open,high,low,close,volume
               }
             }
 
-            if (elapsed > 2820) {
+            if (scaledElapsed > 2820) {
               overlay.style.opacity = String(outFade);
             }
 
-            if (elapsed >= this.INTRO_DURATION_MS || pTotal >= 1) {
+            if (elapsed >= activeDuration || pTotal >= 1) {
               this.finishIntroMontage();
               return;
             }
@@ -14976,12 +15764,956 @@ timestamp,open,high,low,close,volume
         }
       };
 
+      /* ==================== MODULE 12: SPECIAL TOOLS (INSTITUTIONAL PREMIUM SUITE SHOWCASE) ==================== */
+      const SpecialToolsEngine = {
+        LANG_STORAGE_KEY: 'fxfine_special_tools_lang_v1',
+        activeLang: 'hinglish',
+        isOpen: false,
+        langMenuOpen: false,
+        expandedMap: { card1: false, card2: false, card3: false },
+        rafId: null,
+        cachedSizes: {},
+        cardVisualMeta: [
+          { id: 'card1', num: '01' },
+          { id: 'card2', num: '02' },
+          { id: 'card3', num: '03' }
+        ],
+
+        I18N: {
+          hinglish: {
+            dir: 'ltr',
+            langName: 'Hinglish',
+            backLabel: 'Back to Chart',
+            heroBadge: 'Institutional Execution Suite',
+            depthPills: ['TIER-1 DESK', 'ZERO BIAS', '60FPS ENGINE'],
+            heroTitle: 'Retail Guessing Chhodo. Tier-1 Banks aur Prop Desks Jaisa Backtest Karo.',
+            heroSub: 'fxFine Special Tools aapke normal replay ko ek institutional-grade training lab mein badal dete hain—jahan har challenge rule, blind price discovery aur live candle tick aapko real funded trader banata hai.',
+            edgeStats: [
+              { lbl: 'Desks Modelled', val: 'Hedge Funds & Prop' },
+              { lbl: 'Hindsight Bias', val: '0% (Blind Cut)' },
+              { lbl: 'Tick Fluidity', val: '60FPS Live Anatomy' }
+            ],
+            cards: [
+              {
+                id: 'card1',
+                num: '01',
+                tag: 'Funded Account Engine',
+                hudLeft: 'PHASE 1 · $100K DESK',
+                hudRight: '+8.45% TARGET HIT',
+                meter1Lbl: 'Daily Drawdown',
+                meter1Val: '1.2% / 5.0%',
+                meter2Lbl: 'Profit Target',
+                meter2Val: '$8,450 / $8,000',
+                title: 'Prop-Firm Challenge Simulator',
+                tagline: 'Real funded challenge rules ke under backtest karo — bina ek bhi evaluation blow kiye.',
+                howBtn: 'What is this / How it works',
+                howBody: 'Zyada tar traders strategy ki wajah se nahi, balki Prop-Firm ke strict Daily Drawdown aur Max Loss rules todne ki wajah se challenge fail karte hain. Yeh simulator aapke replay session par bilkul asli funded firm (FTMO / Alpha / 5%ers style) ke rules enforce karega.',
+                howPoints: [
+                  'Har trade ke saath live Daily Equity Drawdown aur Overall Max Drawdown track hota hai.',
+                  'Profit Target progress bar real time mein dikhata hai ki aap funded phase pass karne ke kitne kareeb ho.',
+                  'Discipline aur position sizing itni sharp ho jaati hai ki live evaluation clear karna aasaan lagne lagta hai.'
+                ]
+              },
+              {
+                id: 'card2',
+                num: '02',
+                tag: 'Zero Hindsight Engine',
+                hudLeft: 'REAL SYMBOL · XAUUSD',
+                hudRight: 'RANDOM CUTTER',
+                title: 'Blind Chart — Random Cutter',
+                tagline: 'Asli asset naam intact rehta hai, par random slice ke saath date aur price scale lock ho jaate hain.',
+                howBtn: 'What is this / How it works',
+                howBody: 'Normal backtesting mein dimaag dates aur price numbers dekh kar pehle se jaan leta hai ki market aage kahan jaane wala hai — isse fake confidence aata hai. Blind Chart mein aapka asset naam bilkul real rehta hai (koi fake rename nahi), bas ek tap par Random Cutter kaam karta hai.',
+                howPoints: [
+                  'Random Cutter aapke CSV history ko kisi bhi random point par automatically slice kar deta hai.',
+                  'Time axis ki dates aur price scale numbers blur/mask ho jaate hain taaki 100% hindsight bias khatam ho.',
+                  'Aap sirf pure market structure, liquidity aur candle behavior dekh kar unbiased trade lete ho.'
+                ]
+              },
+              {
+                id: 'card3',
+                num: '03',
+                tag: 'TradingView-Grade Tick Feed',
+                hudLeft: 'LIVE TICK ANATOMY',
+                hudRight: '60FPS SMOOTH',
+                title: 'Live Candle-Anatomy Replay',
+                tagline: 'Static dead candles nahi — har candle 60FPS par live market ki tarah upar-neeche form hoti hai.',
+                howBtn: 'What is this / How it works',
+                howBody: 'Aam replay apps mein candle seedha poori ban kar screen par chipak jaati hai, jisse real live market ka pressure aur wick rejection feel hi nahi hota. fxFine ka 60FPS engine har candle ko TradingView live tick feed ki tarah step-by-step breathe karwata hai.',
+                howPoints: [
+                  'Har candle open se close tak smoothly upar-neeche move karti hai aur asli wicks banati hai.',
+                  'Liquidity sweeps, rejection wicks aur momentum shift ko live bante hue dekhne ki aadat padti hai.',
+                  'Real market khulte hi aapki entry timing aur nerves bilkul calm aur surgical rehte hain.'
+                ]
+              }
+            ],
+            accessBadge: 'INSTITUTIONAL SUITE · PREVIEW',
+            accessTitle: 'Institutional Tier Access — Coming Online',
+            accessDesc: 'Yeh flagship showcase fxFine ke upcoming Institutional Pro engines ka architecture preview hai. Aapka main chart workspace bina kisi distraction ke hamesha lightning-fast aur ready rehta hai.',
+            accessStatus: 'Showcase Ready · Active Preview'
+          },
+          en: {
+            dir: 'ltr',
+            langName: 'English (ENG)',
+            backLabel: 'Back to Chart',
+            heroBadge: 'Institutional Execution Suite',
+            depthPills: ['TIER-1 DESK', 'ZERO BIAS', '60FPS ENGINE'],
+            heroTitle: 'Eliminate Retail Guesswork. Train Like Tier-1 Banks & Hedge Funds.',
+            heroSub: 'The fxFine Special Tools suite transforms ordinary chart replay into a precision institutional execution lab—combining funded-desk risk constraints, zero-hindsight price discovery, and live 60FPS tick anatomy.',
+            edgeStats: [
+              { lbl: 'Risk Standard', val: 'Tier-1 Prop Rules' },
+              { lbl: 'Bias Elimination', val: '100% Blind Slice' },
+              { lbl: 'Tick Fidelity', val: '60FPS Candle Feed' }
+            ],
+            cards: [
+              {
+                id: 'card1',
+                num: '01',
+                tag: 'Funded Account Engine',
+                hudLeft: 'PHASE 1 · $100K DESK',
+                hudRight: '+8.45% TARGET HIT',
+                meter1Lbl: 'Daily Drawdown',
+                meter1Val: '1.2% / 5.0%',
+                meter2Lbl: 'Profit Target',
+                meter2Val: '$8,450 / $8,000',
+                title: 'Prop-Firm Challenge Simulator',
+                tagline: 'Rehearse under authentic funded-account risk limits before risking real evaluation capital.',
+                howBtn: 'What is this / How it works',
+                howBody: 'Most capable traders fail proprietary evaluations not from poor setups, but from violating strict Daily Drawdown or Max Overall Loss thresholds. This engine overlays real institutional prop-desk rules onto your historical replay session.',
+                howPoints: [
+                  'Tracks live Daily Drawdown limits and Overall Equity Trailing Drawdown across every simulated trade.',
+                  'Displays a dynamic Profit Target tracker calibrated to Phase 1 and Phase 2 institutional benchmarks.',
+                  'Hardens your lot sizing and loss-cutting discipline so passing real funded challenges becomes routine.'
+                ]
+              },
+              {
+                id: 'card2',
+                num: '02',
+                tag: 'Zero Hindsight Engine',
+                hudLeft: 'REAL SYMBOL · XAUUSD',
+                hudRight: 'RANDOM CUTTER',
+                title: 'Blind Chart — Random Cutter',
+                tagline: 'Preserves your true asset symbol while randomly slicing history and masking dates & price levels.',
+                howBtn: 'What is this / How it works',
+                howBody: 'When traders recognize a famous historical date or exact price zone, subconscious memory ruins test objectivity. Blind Chart keeps the real asset ticker intact—with zero artificial symbol renaming—while triggering a true Random Cutter on your CSV.',
+                howPoints: [
+                  'One tap on Random Cutter slices your historical dataset at an unpredictable chronological point.',
+                  'Historical timestamps and price scale digits blur cleanly out of view to block memory cheating.',
+                  'Forces 100% pure price-action, order-flow, and liquidity reading with zero hindsight bias.'
+                ]
+              },
+              {
+                id: 'card3',
+                num: '03',
+                tag: 'TradingView-Grade Tick Feed',
+                hudLeft: 'LIVE TICK ANATOMY',
+                hudRight: '60FPS SMOOTH',
+                title: 'Live Candle-Anatomy Replay',
+                tagline: 'Ditch dead, static bars—watch every candle breathe, sweep liquidity, and form wicks at 60FPS.',
+                howBtn: 'What is this / How it works',
+                howBody: 'Static replay candles snap onto the chart fully formed, stripping away the real-time hesitation, liquidity sweeps, and rejection momentum that define live markets. This engine animates intra-bar price action smoothly at 60FPS just like a TradingView live feed.',
+                howPoints: [
+                  'Every bar expands and retracts smoothly between high, low, and close rather than appearing frozen.',
+                  'Trains your eyes to read real wick rejection and impulsive displacement while the candle is still alive.',
+                  'Builds calm execution reflexes under simulated live-market pressure before opening real positions.'
+                ]
+              }
+            ],
+            accessBadge: 'INSTITUTIONAL SUITE · PREVIEW',
+            accessTitle: 'Institutional Tier Access — Ready for Integration',
+            accessDesc: 'This showcase previews the upcoming fxFine Institutional Suite modules. Returning to your workspace preserves your active Light chart theme, drawings, and local offline state.',
+            accessStatus: 'Showcase Ready · Active Preview'
+          },
+          hi: {
+            dir: 'ltr',
+            langName: 'Hindi (हिंदी)',
+            backLabel: 'चार्ट पर लौटें',
+            heroBadge: 'संस्थागत ट्रेडिंग सूट',
+            depthPills: ['टियर-1 डेस्क', 'शून्य पक्षपात', '60FPS इंजन'],
+            heroTitle: 'अंदाज़ा लगाना छोड़ें। टियर-1 बैंकों और प्रॉप डेस्क की तरह बैकटेस्ट करें।',
+            heroSub: 'fxFine Special Tools आपके सामान्य रीप्ले को एक विश्व-स्तरीय संस्थागत ट्रेनिंग लैब में बदल देता है—जहाँ फंडेड अकाउंट के नियम, ब्लाइंड प्राइस डिस्कवरी और लाइव 60FPS कैंडल टिक आपको असली प्रोफेशनल ट्रेडर बनाते हैं।',
+            edgeStats: [
+              { lbl: 'जोखिम मानक', val: 'प्रॉप-फर्म नियम' },
+              { lbl: 'पूर्वज्ञान पक्षपात', val: '0% (ब्लाइंड कट)' },
+              { lbl: 'टिक स्मूथनेस', val: '60FPS लाइव प्रवाह' }
+            ],
+            cards: [
+              {
+                id: 'card1',
+                num: '01',
+                tag: 'फंडेड अकाउंट इंजन',
+                hudLeft: 'फेज़ 1 · $100K डेस्क',
+                hudRight: '+8.45% लक्ष्य पूर्ण',
+                meter1Lbl: 'दैनिक ड्रॉडाउन',
+                meter1Val: '1.2% / 5.0%',
+                meter2Lbl: 'प्रॉफिट लक्ष्य',
+                meter2Val: '$8,450 / $8,000',
+                title: 'प्रॉप-फर्म चैलेंज सिम्युलेटर',
+                tagline: 'असली इवैल्यूएशन अकाउंट खोने से पहले सख्त फंडेड अकाउंट नियमों के तहत अभ्यास करें।',
+                howBtn: 'यह क्या है / कैसे काम करता है',
+                howBody: 'अधिकांश ट्रेडर खराब रणनीति से नहीं, बल्कि दैनिक ड्रॉडाउन और अधिकतम नुकसान के नियमों को तोड़ने के कारण प्रॉप-फर्म चैलेंज फेल करते हैं। यह सिम्युलेटर आपके रीप्ले सत्र पर बिल्कुल असली फंडेड फर्म के नियम लागू करता है।',
+                howPoints: [
+                  'हर ट्रेड के साथ लाइव डेली ड्रॉडाउन और ओवरऑल इक्विटी ड्रॉडाउन की सटीक निगरानी होती है।',
+                  'प्रॉफिट टारगेट बार दिखाता है कि आप फेज़-1 और फेज़-2 पास करने के कितने करीब हैं।',
+                  'जोखिम प्रबंधन और लॉट साइजिंग इतनी अनुशासित हो जाती है कि असली चैलेंज पास करना आसान होता है।'
+                ]
+              },
+              {
+                id: 'card2',
+                num: '02',
+                tag: 'जीरो हिंडसाइट इंजन',
+                hudLeft: 'असली सिंबल · XAUUSD',
+                hudRight: 'रैंडम कटर',
+                title: 'ब्लाइंड चार्ट — रैंडम कटर',
+                tagline: 'असली एसेट नाम सुरक्षित रहता है, पर रैंडम कट के साथ तारीख और प्राइस नंबर छिप जाते हैं।',
+                howBtn: 'यह क्या है / कैसे काम करता है',
+                howBody: 'जब चार्ट पर पुरानी तारीख और कीमत साफ दिखती है, तो दिमाग पहले से नतीजा याद कर लेता है और गलत आत्मविश्वास पैदा होता है। ब्लाइंड चार्ट में आपका असली एसेट नाम वही रहता है (कोई नकली नाम नहीं), बस एक टैप पर रैंडम कटर काम करता है।',
+                howPoints: [
+                  'रैंडम कटर आपके CSV इतिहास को एक पूरी तरह अप्रत्याशित बिंदु पर ऑटो-कट कर देता है।',
+                  'तारीखें और प्राइस स्केल के अंक धुंधले/मास्क हो जाते हैं ताकि याददाश्त से कोई मदद न मिले।',
+                  'आप बिना किसी पूर्वज्ञान पक्षपात के केवल शुद्ध मार्केट स्ट्रक्चर और लिक्विडिटी पढ़कर ट्रेड करते हैं।'
+                ]
+              },
+              {
+                id: 'card3',
+                num: '03',
+                tag: 'TradingView स्तर की लाइव फीड',
+                hudLeft: 'लाइव टिक एनाटॉमी',
+                hudRight: '60FPS स्मूथ',
+                title: 'लाइव कैंडल-एनाटॉमी रीप्ले',
+                tagline: 'स्थिर मृत कैंडल नहीं — हर कैंडल 60FPS पर असली लाइव मार्केट की तरह ऊपर-नीचे बनती है।',
+                howBtn: 'यह क्या है / कैसे काम करता है',
+                howBody: 'साधारण रीप्ले में पूरी कैंडल एक साथ स्क्रीन पर चिपक जाती है, जिससे लाइव मार्केट का तनाव और विक रिजेक्शन महसूस नहीं होता। यह इंजन हर कैंडल को TradingView लाइव फीड की तरह 60FPS पर जीवंत गति से बनाता है।',
+                howPoints: [
+                  'हर कैंडल ओपन से क्लोज़ तक स्वाभाविक रूप से ऊपर-नीचे चलती है और असली विक्स बनाती है।',
+                  'लिक्विडिटी स्वीप, विक रिजेक्शन और मोमेंटम बदलाव को बनते हुए पढ़ने का अभ्यास होता है।',
+                  'लाइव बाजार में एंट्री टाइमिंग और मानसिक संतुलन बिल्कुल सटीक हो जाता है।'
+                ]
+              }
+            ],
+            accessBadge: 'संस्थागत सूट · पूर्वावलोकन',
+            accessTitle: 'संस्थागत प्रो एक्सेस — एकीकरण के लिए तैयार',
+            accessDesc: 'यह शोकेस fxFine के आगामी प्रोफेशनल टूल्स का फ्रंटएंड पूर्वावलोकन है। चार्ट पर वापस जाने पर आपका वर्तमान लाइट थीम वर्कस्पेस और सारा डेटा पूरी तरह सुरक्षित रहेगा।',
+            accessStatus: 'शोकेस तैयार · सक्रिय पूर्वावलोकन'
+          },
+          ur: {
+            dir: 'rtl',
+            langName: 'Urdu (اردو)',
+            backLabel: 'چارٹ پر واپس جائیں',
+            heroBadge: 'انسٹی ٹیوشنل ایگزیکیوشن سوٹ',
+            depthPills: ['ٹائر-1 ڈیسک', 'بغیر تعصب', '60FPS انجن'],
+            heroTitle: 'اندازے لگانا چھوڑیں۔ ٹائر-1 بینکوں اور پروپ ڈیسک کی طرح بیک ٹیسٹ کریں۔',
+            heroSub: 'fxFine Special Tools آپ کے عام چارٹ ری پلے کو ایک عالمی معیار کی انسٹی ٹیوشنل ٹریننگ لیب میں بدل دیتا ہے—جہاں فنڈڈ اکاؤنٹ کے قوانین، بلائنڈ پرائس ڈسکوری اور لائیو 60FPS کینڈل ٹک آپ کو حقیقی پروفیشنل ٹریڈر بناتے ہیں۔',
+            edgeStats: [
+              { lbl: 'رسک اسٹینڈرڈ', val: 'پروپ فرم قوانین' },
+              { lbl: 'ماضی کا تعصب', val: '0% (بلائنڈ کٹ)' },
+              { lbl: 'ٹک کی روانی', val: '60FPS لائیو فیڈ' }
+            ],
+            cards: [
+              {
+                id: 'card1',
+                num: '01',
+                tag: 'فنڈڈ اکاؤنٹ انجن',
+                hudLeft: 'فیز 1 · $100K ڈیسک',
+                hudRight: '+8.45% ہدف مکمل',
+                meter1Lbl: 'روزانہ ڈرا ڈاؤن',
+                meter1Val: '1.2% / 5.0%',
+                meter2Lbl: 'منافع کا ہدف',
+                meter2Val: '$8,450 / $8,000',
+                title: 'پروپ فرم چیلنج سمیلیٹر',
+                tagline: 'حقیقی فنڈڈ اکاؤنٹ ضائع کرنے سے پہلے سخت انسٹی ٹیوشنل قوانین کے تحت مشق کریں۔',
+                howBtn: 'یہ کیا ہے / یہ کیسے کام کرتا ہے',
+                howBody: 'زیادہ تر ٹریڈرز حکمتِ عملی کی کمی سے نہیں بلکہ یومیہ ڈرا ڈاؤن اور زیادہ سے زیادہ نقصان کی حد توڑنے کی وجہ سے پروپ فرم چیلنج فیل کرتے ہیں۔ یہ سمیلیٹر آپ کے ری پلے سیشن پر بالکل حقیقی فنڈڈ اکاؤنٹ کے قوانین نافذ کرتا ہے۔',
+                howPoints: [
+                  'ہر ٹریڈ کے ساتھ لائیو ڈیلی ڈرا ڈاؤن اور مجموعی ایکوئٹی ڈرا ڈاؤن کی درست نگرانی ہوتی ہے۔',
+                  'منافع کے ہدف کا میٹر حقیقی وقت میں دکھاتا ہے کہ آپ فیز-1 اور فیز-2 پاس کرنے کے کتنے قریب ہیں۔',
+                  'آپ کی پوزیشن سائزنگ اور رسک کنٹرول اتنا مضبوط ہو جاتا ہے کہ اصل چیلنج پاس کرنا آسان ہو جاتا ہے۔'
+                ]
+              },
+              {
+                id: 'card2',
+                num: '02',
+                tag: 'زیرو ہنڈسائٹ انجن',
+                hudLeft: 'اصلی سمبل · XAUUSD',
+                hudRight: 'رینڈم کٹر',
+                title: 'بلائنڈ چارٹ — رینڈم کٹر',
+                tagline: 'اصل اثاثے کا نام برقرار رہتا ہے، مگر رینڈم کٹ کے ساتھ تاریخ اور قیمت کے اعداد چھپ جاتے ہیں۔',
+                howBtn: 'یہ کیا ہے / یہ کیسے کام کرتا ہے',
+                howBody: 'جب چارٹ پر تاریخ اور قیمتیں صاف نظر آتی ہیں تو ذہن ماضی کی حرکت یاد کر لیتا ہے اور غلط خود اعتمادی پیدا ہوتی ہے۔ بلائنڈ چارٹ میں آپ کے اثاثے کا نام بالکل اصلی رہتا ہے (کوئی فرضی تبدیلی نہیں)، بس ایک کلک پر رینڈم کٹر کام کرتا ہے۔',
+                howPoints: [
+                  'رینڈم کٹر آپ کے CSV ڈیٹا کو تاریخ کے کسی بھی غیر متوقع مقام پر خودکار طریقے سے کاٹ دیتا ہے۔',
+                  'تاریخی اوقات اور پرائس اسکیل کے نمبر دھندلے کر دیے جاتے ہیں تاکہ یادداشت سے کوئی نقل نہ ہو۔',
+                  'آپ بغیر کسی تعصب کے خالص مارکیٹ اسٹرکچر اور لیکویڈیٹی دیکھ کر غیر جانبدار ٹریڈ لیتے ہیں۔'
+                ]
+              },
+              {
+                id: 'card3',
+                num: '03',
+                tag: 'TradingView معیار کی لائیو فیڈ',
+                hudLeft: 'لائیو ٹک ایناٹومی',
+                hudRight: '60FPS ہموار',
+                title: 'لائیو کینڈل ایناٹومی ری پلے',
+                tagline: 'ساکت مردہ کینڈلز نہیں — ہر کینڈل 60FPS پر حقیقی لائیو مارکیٹ کی طرح اوپر نیچے بنتی ہے۔',
+                howBtn: 'یہ کیا ہے / یہ کیسے کام کرتا ہے',
+                howBody: 'عام ری پلے ایپس میں پوری کینڈل ایک جھٹکے میں اسکرین پر آ جاتی ہے، جس سے لائیو مارکیٹ کا دباؤ اور وک ریجیکشن محسوس نہیں ہوتا۔ یہ انجن ہر کینڈل کو TradingView کی لائیو مارکیٹ فیڈ کی طرح 60FPS پر حرکت دیتا ہے۔',
+                howPoints: [
+                  'ہر کینڈل اوپن سے کلوز تک قدرتی طور پر اوپر نیچے سانس لیتی ہے اور حقیقی وکس بناتی ہے۔',
+                  'لیکویڈیٹی سویپ، وک ریجیکشن اور مومینٹم کی تبدیلی کو بنتے ہوئے پڑھنے کی مہارت بڑھتی ہے۔',
+                  'لائیو مارکیٹ کے دباؤ میں آپ کی انٹری ٹائمنگ اور اعصاب بالکل پرسکون اور درست رہتے ہیں۔'
+                ]
+              }
+            ],
+            accessBadge: 'انسٹی ٹیوشنل سوٹ · پیش نظارہ',
+            accessTitle: 'انسٹی ٹیوشنل پرو رسائی — انضمام کے لیے تیار',
+            accessDesc: 'یہ شوکیس fxFine کے آنے والے پروفیشنل ٹولز کا فرنٹ اینڈ پیش نظارہ ہے۔ چارٹ پر واپس جانے سے آپ کا موجودہ لائٹ تھیم ورک اسپیس اور تمام ڈیٹا مکمل طور پر محفوظ رہے گا۔',
+            accessStatus: 'شوکیس تیار · فعال پیش نظارہ'
+          },
+          ja: {
+            dir: 'ltr',
+            langName: 'Japanese (日本語)',
+            backLabel: 'チャートに戻る',
+            heroBadge: '機関投資家向け実行スイート',
+            depthPills: ['TIER-1 デスク', 'バイアス排除', '60FPS エンジン'],
+            heroTitle: '感覚トレードを卒業。Tier-1銀行やプロップデスク水準の検証環境へ。',
+            heroSub: 'fxFine Special Toolsは、通常のバックテストを機関投資家グレードの訓練ラボへと進化させます。厳格なプロップ資金管理ルール、先読みバイアスを完全に断つブラインド検証、そして60FPSのリアルタイム足形成が本物の市場感覚を鍛え上げます。',
+            edgeStats: [
+              { lbl: 'リスク基準', val: 'プロップ規約準拠' },
+              { lbl: '後知恵バイアス', val: '0% (ブラインド)' },
+              { lbl: 'ティック精度', val: '60FPS ライブ生成' }
+            ],
+            cards: [
+              {
+                id: 'card1',
+                num: '01',
+                tag: 'プロップ口座シミュレーター',
+                hudLeft: 'フェーズ1 · $100K 口座',
+                hudRight: '+8.45% 目標達成',
+                meter1Lbl: '日次ドローダウン',
+                meter1Val: '1.2% / 5.0%',
+                meter2Lbl: '利益ターゲット',
+                meter2Val: '$8,450 / $8,000',
+                title: 'Prop-Firm Challenge Simulator',
+                tagline: '本番の評価試験に挑む前に、プロップファームの厳格な損失制限ルール下で実戦演習。',
+                howBtn: 'これは何ですか / 仕組みを見る',
+                howBody: '多くの実力あるトレーダーがプロップチャレンジに落ちる最大の理由は、手法ではなく「日次ドローダウン」や「最大総損失」のルール違反です。このシミュレーターは、あなたの検証セッションに実際のプロップファームと同一の厳格な資金管理ルールを適用します。',
+                howPoints: [
+                  'すべてのトレードで日次ドローダウン上限と最大エクイティドローダウンをリアルタイム監視。',
+                  'Phase 1およびPhase 2の利益目標に対する達成率をプログレスバーで即座に可視化。',
+                  '本番の評価口座を破綻させずに合格するためのロット調整と損切り規律が自然と身につきます。'
+                ]
+              },
+              {
+                id: 'card2',
+                num: '02',
+                tag: '完全バイアス排除エンジン',
+                hudLeft: '実銘柄保持 · XAUUSD',
+                hudRight: 'RANDOM CUTTER',
+                title: 'Blind Chart — Random Cutter',
+                tagline: '銘柄名は本物のまま維持し、ランダム位置で履歴を切断して日時と価格目盛りを隠蔽。',
+                howBtn: 'これは何ですか / 仕組みを見る',
+                howBody: '過去チャートの日時や具体的な価格帯が見えてしまうと、無意識の記憶によって「この後どう動くか」を先読みしてしまい、検証の客観性が失われます。Blind Chartは銘柄名を偽装せず本物のまま保ちながら、ワンタップで完全なランダム検証を開始できます。',
+                howPoints: [
+                  'Random CutterがCSV履歴の予測不可能な過去ポイントへワンタップで自動スライス。',
+                  '日付・時刻と価格軸の数値表示をクリーンにマスクし、記憶によるカンニングを100%遮断。',
+                  '純粋なプライスアクション、流動性スイープ、市場構造だけに基づいた判断力を鍛えます。'
+                ]
+              },
+              {
+                id: 'card3',
+                num: '03',
+                tag: 'TradingView水準のティック再現',
+                hudLeft: 'LIVE TICK ANATOMY',
+                hudRight: '60FPS 滑らか再生',
+                title: 'Live Candle-Anatomy Replay',
+                tagline: '静止したローソク足ではなく、60FPSで実際の市場のように上下に脈動しながら形成。',
+                howBtn: 'これは何ですか / 仕組みを見る',
+                howBody: '従来のリプレイ機能では完成済みのローソク足が一瞬で表示されるため、実際の相場で感じる迷いやヒゲの反発、流動性の攻防が体感できません。このエンジンはTradingViewのライブフィードのように、1本の足が始値から終値まで60FPSで滑らかに伸縮します。',
+                howPoints: [
+                  'ローソク足がリアルタイムで上下に揺れ動き、リアルな上ヒゲ・下ヒゲの形成過程を再現。',
+                  '流動性スイープや反発の瞬間、勢いの変化を「足が生きている状態」で読み取る訓練が可能。',
+                  'リアル相場のプレッシャー下でも冷静にエントリータイミングを見極める反射神経を養います。'
+                ]
+              }
+            ],
+            accessBadge: '機関投資家スイート · プレビュー',
+            accessTitle: 'Institutional Tier アクセス — 統合準備完了',
+            accessDesc: 'このショーケースはfxFineに順次搭載予定の機関投資家向けプロ機能のアーキテクチャプレビューです。チャートへ戻ると、ライトテーマの作業環境や描画データはそのまま維持されます。',
+            accessStatus: 'ショーケース準備完了 · アクティブプレビュー'
+          }
+        },
+
+        init() {
+          try {
+            const saved = localStorage.getItem(this.LANG_STORAGE_KEY);
+            if (saved && this.I18N[saved]) {
+              this.activeLang = saved;
+            }
+          } catch (_) {}
+
+          const backBtn = document.getElementById('stBackToChartBtn');
+          if (backBtn) {
+            backBtn.addEventListener('click', () => this.closePage());
+          }
+
+          const langBtn = document.getElementById('stLangBtn');
+          const langMenu = document.getElementById('stLangMenu');
+          const langWrap = document.getElementById('stLangWrap');
+          if (langBtn && langMenu) {
+            langBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this.toggleLangMenu();
+            });
+            langMenu.querySelectorAll('[data-st-lang]').forEach(opt => {
+              opt.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.setLang(opt.dataset.stLang);
+              });
+            });
+          }
+
+          document.addEventListener('pointerdown', (e) => {
+            if (this.langMenuOpen && langWrap && !langWrap.contains(e.target)) {
+              this.closeLangMenu();
+            }
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.isOpen) {
+              if (this.langMenuOpen) this.closeLangMenu();
+              else this.closePage();
+            }
+          });
+        },
+
+        launchWithBlackholeWarp() {
+          if (this.isOpen) return;
+          OnboardingAuthEngine.playIntroMontage(false, {
+            durationMs: 1850,
+            onComplete: () => {
+              this.openPage();
+            }
+          });
+        },
+
+        openPage() {
+          this.isOpen = true;
+          this.closeLangMenu();
+          this.render();
+          const page = document.getElementById('specialToolsPage');
+          if (page) {
+            page.classList.add('open');
+            page.scrollTop = 0;
+          }
+          requestAnimationFrame(() => {
+            this.measureCanvases();
+            this.startAnimations();
+          });
+        },
+
+        closePage() {
+          if (!this.isOpen) return;
+          this.isOpen = false;
+          this.closeLangMenu();
+          this.stopAnimations();
+          const page = document.getElementById('specialToolsPage');
+          if (page) {
+            page.classList.remove('open');
+          }
+          UIController.applyTheme();
+          CanvasEngine.resize();
+          CanvasEngine.renderNow();
+        },
+
+        toggleLangMenu() {
+          this.langMenuOpen = !this.langMenuOpen;
+          this.syncLangMenuUI();
+        },
+
+        closeLangMenu() {
+          if (!this.langMenuOpen) return;
+          this.langMenuOpen = false;
+          this.syncLangMenuUI();
+        },
+
+        syncLangMenuUI() {
+          const btn = document.getElementById('stLangBtn');
+          const menu = document.getElementById('stLangMenu');
+          if (btn) btn.setAttribute('aria-expanded', String(this.langMenuOpen));
+          if (menu) menu.classList.toggle('open', this.langMenuOpen);
+        },
+
+        setLang(lang) {
+          if (!this.I18N[lang]) return;
+          this.activeLang = lang;
+          try {
+            localStorage.setItem(this.LANG_STORAGE_KEY, lang);
+          } catch (_) {}
+          this.closeLangMenu();
+          this.render();
+          requestAnimationFrame(() => this.measureCanvases());
+        },
+
+        render() {
+          const t = this.I18N[this.activeLang] || this.I18N.hinglish;
+          const page = document.getElementById('specialToolsPage');
+          const body = document.getElementById('specialToolsBody');
+          const backLbl = document.getElementById('stBackLabel');
+          const langLbl = document.getElementById('stLangCurrentLabel');
+          const langMenu = document.getElementById('stLangMenu');
+
+          if (page) page.setAttribute('dir', t.dir);
+          if (backLbl) backLbl.textContent = t.backLabel;
+          if (langLbl) langLbl.textContent = t.langName;
+          if (langMenu) {
+            langMenu.querySelectorAll('[data-st-lang]').forEach(opt => {
+              opt.classList.toggle('active', opt.dataset.stLang === this.activeLang);
+            });
+          }
+          if (!body) return;
+
+          const edgeHtml = t.edgeStats.map(st => `
+            <div class="st-hero-edge-cell">
+              <div class="st-hero-edge-lbl">${st.lbl}</div>
+              <div class="st-hero-edge-val">${st.val}</div>
+            </div>
+          `).join('');
+
+          const cardsHtml = t.cards.map(c => {
+            const isExpanded = !!this.expandedMap[c.id];
+            const accId = `stAcc_${c.id}`;
+            const canvasId = `stCanvas_${c.id}`;
+
+            let extraHud = '';
+            if (c.id === 'card1') {
+              extraHud = `
+                <div class="st-prop-meters">
+                  <div class="st-meter-box">
+                    <div class="st-meter-row"><span>${c.meter1Lbl}</span><span style="color:#3BE4BE;">${c.meter1Val}</span></div>
+                    <div class="st-meter-track"><div class="st-meter-fill" style="width:24%;background:linear-gradient(90deg,#089981,#3BE4BE);"></div></div>
+                  </div>
+                  <div class="st-meter-box">
+                    <div class="st-meter-row"><span>${c.meter2Lbl}</span><span style="color:#FCE3A1;">${c.meter2Val}</span></div>
+                    <div class="st-meter-track"><div class="st-meter-fill" style="width:100%;background:linear-gradient(90deg,#D4A84F,#FFF1B8);"></div></div>
+                  </div>
+                </div>
+              `;
+            } else if (c.id === 'card2') {
+              extraHud = `
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+                  <span class="st-hud-chip" style="letter-spacing:0.12em;color:#8E98AC;">DATE: ••••-••-••</span>
+                  <span class="st-hud-chip" style="letter-spacing:0.14em;color:#8E98AC;">PRICE: •••••</span>
+                </div>
+              `;
+            } else {
+              extraHud = `
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+                  <span class="st-hud-chip emerald">LIVE TICK FEED</span>
+                  <span class="st-hud-chip cyan">LIQUIDITY REJECTION</span>
+                </div>
+              `;
+            }
+
+            return `
+              <article class="st-card">
+                <div class="st-card-visual-wrap">
+                  <canvas class="st-card-canvas" id="${canvasId}"></canvas>
+                  <div class="st-card-hud">
+                    <div class="st-card-hud-top">
+                      <span class="st-hud-chip ${c.id === 'card2' ? 'gold' : ''}">${c.hudLeft}</span>
+                      <span class="st-hud-chip ${c.id === 'card1' ? 'emerald' : (c.id === 'card3' ? 'cyan' : 'gold')}">${c.hudRight}</span>
+                    </div>
+                    ${extraHud}
+                  </div>
+                </div>
+
+                <div class="st-card-header-meta">
+                  <span class="st-card-index">MODULE ${c.num}</span>
+                  <span class="st-card-tag">${c.tag}</span>
+                </div>
+                <h2 class="st-card-title">${c.title}</h2>
+                <p class="st-card-tagline">${c.tagline}</p>
+
+                <button type="button" class="st-how-btn" data-st-toggle="${c.id}" aria-expanded="${String(isExpanded)}" aria-controls="${accId}">
+                  <span>${c.howBtn}</span>
+                  <svg class="st-how-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+
+                <div class="st-accordion ${isExpanded ? 'open' : ''}" id="${accId}">
+                  <div class="st-accordion-inner">
+                    <div class="st-accordion-box">
+                      <p class="st-accordion-p">${c.howBody}</p>
+                      <ul class="st-accordion-points">
+                        ${c.howPoints.map(pt => `<li>${pt}</li>`).join('')}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+          body.innerHTML = `
+            <section class="st-hero">
+              <canvas class="st-hero-canvas" id="stHeroCanvas"></canvas>
+              <div class="st-hero-content">
+                <div class="st-hero-badge-row">
+                  <span class="st-hero-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="12 2 19 9 12 22 5 9 12 2"></polygon>
+                    </svg>
+                    <span>${t.heroBadge}</span>
+                  </span>
+                  <div class="st-depth-pills">
+                    ${t.depthPills.map(p => `<span class="st-depth-pill">${p}</span>`).join('')}
+                  </div>
+                </div>
+                <h1 class="st-hero-title">${t.heroTitle}</h1>
+                <p class="st-hero-sub">${t.heroSub}</p>
+                <div class="st-hero-edge-grid">${edgeHtml}</div>
+              </div>
+            </section>
+
+            ${cardsHtml}
+
+            <section class="st-access-banner">
+              <div class="st-access-top">
+                <span class="st-hero-badge">${t.accessBadge}</span>
+                <span class="st-status-pill"><span class="st-status-dot"></span><span>${t.accessStatus}</span></span>
+              </div>
+              <h3 class="st-access-title">${t.accessTitle}</h3>
+              <p class="st-access-desc">${t.accessDesc}</p>
+            </section>
+          `;
+
+          body.querySelectorAll('[data-st-toggle]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.stToggle;
+              const next = !this.expandedMap[id];
+              this.expandedMap[id] = next;
+              btn.setAttribute('aria-expanded', String(next));
+              const acc = document.getElementById(`stAcc_${id}`);
+              if (acc) acc.classList.toggle('open', next);
+            });
+          });
+        },
+
+        measureCanvases() {
+          const ids = ['stHeroCanvas', 'stCanvas_card1', 'stCanvas_card2', 'stCanvas_card3'];
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          for (const id of ids) {
+            const el = document.getElementById(id);
+            if (!el) continue;
+            const rect = el.getBoundingClientRect();
+            const w = Math.max(120, Math.round(rect.width));
+            const h = Math.max(80, Math.round(rect.height));
+            el.width = Math.round(w * dpr);
+            el.height = Math.round(h * dpr);
+            this.cachedSizes[id] = { el, ctx: el.getContext('2d'), w, h, dpr };
+          }
+        },
+
+        startAnimations() {
+          this.stopAnimations();
+          const startTs = performance.now();
+          const loop = (now) => {
+            if (!this.isOpen) return;
+            const t = (now - startTs) * 0.001;
+            this.drawHeroCanvas(t);
+            this.drawCard1Canvas(t);
+            this.drawCard2Canvas(t);
+            this.drawCard3Canvas(t);
+            this.rafId = requestAnimationFrame(loop);
+          };
+          this.rafId = requestAnimationFrame(loop);
+        },
+
+        stopAnimations() {
+          if (this.rafId) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+          }
+        },
+
+        drawHeroCanvas(t) {
+          const info = this.cachedSizes.stHeroCanvas;
+          if (!info || !info.ctx) return;
+          const { ctx, w, h, dpr } = info;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          // Telemetry grid lines
+          ctx.strokeStyle = 'rgba(232, 195, 112, 0.07)';
+          ctx.lineWidth = 0.7;
+          for (let x = 28; x < w; x += 42) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+          for (let y = 26; y < h; y += 36) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+
+          // Institutional order-flow liquidity waves
+          const waves = [
+            { amp: 14, freq: 0.016, speed: 1.15, base: h * 0.34, col: 'rgba(246, 211, 127, 0.22)' },
+            { amp: 18, freq: 0.012, speed: 0.85, base: h * 0.54, col: 'rgba(124, 196, 255, 0.20)' },
+            { amp: 10, freq: 0.022, speed: 1.45, base: h * 0.72, col: 'rgba(255, 255, 255, 0.10)' }
+          ];
+          for (const wv of waves) {
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 6) {
+              const y = wv.base + Math.sin(x * wv.freq + t * wv.speed) * wv.amp + Math.cos(x * 0.008 - t * 0.7) * 6;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = wv.col;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+        },
+
+        drawCard1Canvas(t) {
+          const info = this.cachedSizes.stCanvas_card1;
+          if (!info || !info.ctx) return;
+          const { ctx, w, h, dpr } = info;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          // Subtle horizontal desk levels
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+          ctx.lineWidth = 0.8;
+          for (let i = 1; i <= 3; i++) {
+            const y = h * (0.22 * i);
+            ctx.beginPath();
+            ctx.moveTo(10, y);
+            ctx.lineTo(w - 10, y);
+            ctx.stroke();
+          }
+
+          // Target threshold line
+          const targetY = h * 0.28;
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(246, 211, 127, 0.55)';
+          ctx.beginPath();
+          ctx.moveTo(12, targetY);
+          ctx.lineTo(w - 12, targetY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Live institutional equity curve
+          const pts = [];
+          const count = 34;
+          for (let i = 0; i <= count; i++) {
+            const u = i / count;
+            const x = 14 + u * (w - 28);
+            const trend = 1 - Math.pow(u, 0.92) * 0.62;
+            const dip = Math.sin(u * 13 + t * 0.9) * 0.055 + Math.cos(u * 7 - t * 0.5) * 0.03;
+            const y = h * (0.14 + trend * 0.56 + dip);
+            pts.push({ x, y });
+          }
+
+          const grad = ctx.createLinearGradient(0, targetY, 0, h);
+          grad.addColorStop(0, 'rgba(246, 211, 127, 0.30)');
+          grad.addColorStop(0.55, 'rgba(8, 153, 129, 0.14)');
+          grad.addColorStop(1, 'rgba(8, 153, 129, 0)');
+
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, h);
+          for (const p of pts) ctx.lineTo(p.x, p.y);
+          ctx.lineTo(pts[pts.length - 1].x, h);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.beginPath();
+          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.strokeStyle = '#F6D37F';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          const last = pts[pts.length - 1];
+          const pulse = 4.5 + Math.sin(t * 4) * 1.6;
+          ctx.fillStyle = 'rgba(59, 228, 190, 0.28)';
+          ctx.beginPath();
+          ctx.arc(last.x, last.y, pulse + 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#3BE4BE';
+          ctx.beginPath();
+          ctx.arc(last.x, last.y, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+        },
+
+        drawCard2Canvas(t) {
+          const info = this.cachedSizes.stCanvas_card2;
+          if (!info || !info.ctx) return;
+          const { ctx, w, h, dpr } = info;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          // Animated Random Cutter laser line
+          const cutProgress = 0.58 + Math.sin(t * 0.95) * 0.10;
+          const cutX = w * cutProgress;
+
+          // Candlesticks before cut vs dimmed hidden future candles after cut
+          const barCount = 24;
+          const step = (w - 32) / barCount;
+          for (let i = 0; i < barCount; i++) {
+            const bx = 16 + i * step + step * 0.5;
+            const isAfterCut = bx > cutX;
+            const wave = Math.sin(i * 0.55) * 20 + Math.cos(i * 1.15) * 10;
+            const midY = h * 0.52 - wave * 0.65;
+            const bodyH = 10 + (i % 4) * 5;
+            const bull = (i % 3 !== 1);
+            const openY = bull ? midY + bodyH * 0.5 : midY - bodyH * 0.5;
+            const closeY = bull ? midY - bodyH * 0.5 : midY + bodyH * 0.5;
+            const highY = Math.min(openY, closeY) - (6 + (i % 3) * 4);
+            const lowY = Math.max(openY, closeY) + (6 + ((i + 1) % 3) * 4);
+
+            ctx.globalAlpha = isAfterCut ? 0.12 : 0.92;
+            const col = bull ? '#089981' : '#FF3B30';
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(bx, highY);
+            ctx.lineTo(bx, lowY);
+            ctx.stroke();
+
+            ctx.fillStyle = col;
+            ctx.fillRect(bx - step * 0.28, Math.min(openY, closeY), step * 0.56, Math.max(3, Math.abs(closeY - openY)));
+          }
+          ctx.globalAlpha = 1;
+
+          // Shaded masked future region
+          const maskGrad = ctx.createLinearGradient(cutX, 0, w, 0);
+          maskGrad.addColorStop(0, 'rgba(232, 195, 112, 0.14)');
+          maskGrad.addColorStop(0.2, 'rgba(7, 9, 14, 0.65)');
+          maskGrad.addColorStop(1, 'rgba(7, 9, 14, 0.92)');
+          ctx.fillStyle = maskGrad;
+          ctx.fillRect(cutX, 0, w - cutX, h);
+
+          // Vertical Golden Cutter Laser
+          ctx.strokeStyle = '#F6D37F';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cutX, 12);
+          ctx.lineTo(cutX, h - 12);
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFF4D2';
+          ctx.beginPath();
+          ctx.arc(cutX, h * 0.5, 4, 0, Math.PI * 2);
+          ctx.fill();
+        },
+
+        drawCard3Canvas(t) {
+          const info = this.cachedSizes.stCanvas_card3;
+          if (!info || !info.ctx) return;
+          const { ctx, w, h, dpr } = info;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          // Liquidity sweep zone line
+          const sweepY = h * 0.34;
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = 'rgba(124, 196, 255, 0.42)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(14, sweepY);
+          ctx.lineTo(w - 14, sweepY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Context settled candles on the left
+          const ctxBars = [
+            { o: 0.68, c: 0.62, h: 0.58, l: 0.72 },
+            { o: 0.62, c: 0.56, h: 0.52, l: 0.65 },
+            { o: 0.56, c: 0.60, h: 0.51, l: 0.64 },
+            { o: 0.60, c: 0.52, h: 0.48, l: 0.62 },
+            { o: 0.52, c: 0.47, h: 0.42, l: 0.55 },
+            { o: 0.47, c: 0.51, h: 0.43, l: 0.54 },
+            { o: 0.51, c: 0.45, h: 0.40, l: 0.53 }
+          ];
+          const barW = 14;
+          const gap = 10;
+          const totalBarsW = (ctxBars.length + 1) * (barW + gap);
+          const startX = Math.max(18, (w - totalBarsW) * 0.45);
+
+          ctxBars.forEach((b, i) => {
+            const x = startX + i * (barW + gap);
+            const bull = b.c <= b.o;
+            const col = bull ? '#089981' : '#FF3B30';
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x + barW * 0.5, h * b.h);
+            ctx.lineTo(x + barW * 0.5, h * b.l);
+            ctx.stroke();
+            ctx.fillStyle = col;
+            const topY = Math.min(h * b.o, h * b.c);
+            const bh = Math.max(3, Math.abs(h * b.c - h * b.o));
+            ctx.fillRect(x, topY, barW, bh);
+          });
+
+          // Live 60FPS Breathing Hero Candle
+          const liveX = startX + ctxBars.length * (barW + gap) + 4;
+          const phase = (t * 0.72) % 1;
+          const openRatio = 0.48;
+          // Smooth intra-bar tick simulation: push up to sweep liquidity, reject downward, then recover
+          const closeRatio = openRatio
+            - Math.sin(phase * Math.PI * 2) * 0.14
+            - Math.sin(phase * Math.PI * 4) * 0.05;
+          const highRatio = Math.min(openRatio, closeRatio, 0.31 + Math.abs(Math.cos(phase * Math.PI)) * 0.08);
+          const lowRatio = Math.max(openRatio, closeRatio, 0.56 + Math.abs(Math.sin(phase * Math.PI)) * 0.09);
+
+          const isBull = closeRatio <= openRatio;
+          const liveCol = isBull ? '#089981' : '#FF3B30';
+
+          // Soft halo around live tick candle
+          ctx.fillStyle = isBull ? 'rgba(8, 153, 129, 0.14)' : 'rgba(255, 59, 48, 0.14)';
+          ctx.fillRect(liveX - 6, h * highRatio - 4, barW + 12, (lowRatio - highRatio) * h + 8);
+
+          ctx.strokeStyle = liveCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(liveX + barW * 0.5, h * highRatio);
+          ctx.lineTo(liveX + barW * 0.5, h * lowRatio);
+          ctx.stroke();
+
+          const liveTop = Math.min(h * openRatio, h * closeRatio);
+          const liveH = Math.max(3, Math.abs(h * closeRatio - h * openRatio));
+          ctx.fillStyle = liveCol;
+          ctx.fillRect(liveX, liveTop, barW, liveH);
+
+          // Live close horizontal marker & price pulse
+          const closeY = h * closeRatio;
+          ctx.setLineDash([2, 3]);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(liveX + barW, closeY);
+          ctx.lineTo(w - 14, closeY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(liveX + barW * 0.5, closeY, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      };
+
       /* ==================== BOOTSTRAP & AUTO-SAVE HOOKS ==================== */
       document.addEventListener('DOMContentLoaded', () => {
         CanvasEngine.init();
         GestureEngine.init();
         TradingEngine.init();
         UIController.init();
+        SpecialToolsEngine.init();
         OnboardingAuthEngine.init();
         OnboardingAuthEngine.boot();
 
