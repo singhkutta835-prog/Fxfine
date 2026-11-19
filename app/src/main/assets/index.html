@@ -4588,7 +4588,7 @@
       <!-- Live Candle 2.5s Cinematic Emotion Banner -->
       <div class="live-emotion-banner" id="liveEmotionBanner" aria-hidden="true">
         <div class="live-emotion-plaque">
-          <div class="live-emotion-kicker">60FPS ANATOMY ENGINE ACTIVE</div>
+          <div class="live-emotion-kicker">MT5 DISCRETE TICK ENGINE ACTIVE</div>
           <h2 class="live-emotion-title">NOW TRIGGER YOUR EMOTIONS</h2>
         </div>
       </div>
@@ -5300,13 +5300,12 @@
           },
           liveCandle: {
             enabled: false,
-            phase: 0,
+            ticks: [],
+            tickIdx: 0,
             barKey: '',
             simClose: null,
             simHigh: null,
             simLow: null,
-            lastTickAt: 0,
-            lastUiSyncAt: 0,
             bannerTimerId: null
           }
         }
@@ -6536,9 +6535,6 @@
             requestAnimationFrame(loop);
             if (typeof GestureEngine !== 'undefined' && GestureEngine.tickFrame) {
               GestureEngine.tickFrame(now);
-            }
-            if (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.tick) {
-              LiveCandleEngine.tick(now);
             }
             if (AppState.needsRender) {
               AppState.needsRender = false;
@@ -10937,7 +10933,7 @@
 
       /* ==================== MODULE 8: BAR REPLAY ENGINE (PHASE 3) ==================== */
       const ReplayEngine = {
-        SPEEDS: [0.5, 1, 2, 5],
+        SPEEDS: [0.5, 1, 2, 3, 5],
         cutHitState: null,
 
         toggle() {
@@ -11267,6 +11263,9 @@
             rpl.playing = true;
             this.startTimer();
             this.syncUI();
+            if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.syncPlaybackState === 'function') {
+              LiveCandleEngine.syncPlaybackState();
+            }
           }
         },
 
@@ -11279,6 +11278,9 @@
               PersistenceEngine.scheduleWorkspaceSave(500);
             }
           }
+          if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.haltTickLoop === 'function') {
+            LiveCandleEngine.haltTickLoop();
+          }
         },
 
         stopPlay() {
@@ -11290,6 +11292,9 @@
               if (wasPlaying) {
                 this.syncUI();
               }
+            }
+            if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.haltTickLoop === 'function') {
+              LiveCandleEngine.haltTickLoop();
             }
           } catch (e) {
             console.warn('ReplayEngine.stopPlay fallback:', e);
@@ -11304,6 +11309,13 @@
           this.stopPlay();
         },
 
+        reset() {
+          this.stopPlay();
+          if (AppState?.replay?.active) {
+            this.enterCutMode();
+          }
+        },
+
         startTimer() {
           this.stopTimer();
           if (!AppState?.replay) return;
@@ -11315,6 +11327,9 @@
             }
             this.stepForward();
           }, intervalMs);
+          if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.syncPlaybackState === 'function') {
+            LiveCandleEngine.syncPlaybackState();
+          }
         },
 
         stopTimer() {
@@ -11326,6 +11341,9 @@
           } catch (e) {
             console.warn('ReplayEngine.stopTimer fallback:', e);
           }
+          if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.haltTickLoop === 'function') {
+            LiveCandleEngine.haltTickLoop();
+          }
         },
 
         cycleSpeed() {
@@ -11334,6 +11352,9 @@
           AppState.replay.speed = this.SPEEDS[(idx + 1) % this.SPEEDS.length];
           if (AppState.replay.playing) {
             this.startTimer();
+          }
+          if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.onSpeedChange === 'function') {
+            LiveCandleEngine.onSpeedChange();
           }
           this.syncUI();
           PersistenceEngine?.scheduleWorkspaceSave?.(500);
@@ -11349,6 +11370,9 @@
           AppState.replay.cutoffTime = null;
           AppState.candles = Array.isArray(AppState.fullCandles) ? AppState.fullCandles : [];
 
+          if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.haltTickLoop === 'function') {
+            LiveCandleEngine.haltTickLoop();
+          }
           if (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive()) {
             BlindChartEngine.disable(true);
           }
@@ -14484,7 +14508,7 @@ timestamp,open,high,low,close,volume
                       <span class="st-settings-title">Special Tools</span>
                       <span class="st-pro-pill">${stPillLabel}</span>
                     </div>
-                    <div class="st-settings-sub">Prop-Firm Sim · Blind Chart · Live Candle 60FPS</div>
+                    <div class="st-settings-sub">Prop-Firm Sim · Blind Chart · Live Candle Ticks</div>
                   </div>
                 </div>
                 <span class="st-settings-arrow" aria-hidden="true">
@@ -19271,14 +19295,35 @@ timestamp,open,high,low,close,volume
         }
       };
 
-      /* ==================== MODULE 16: LIVE CANDLE (60FPS ANATOMY) & LIVE CONTROL DRAWER ==================== */
+      /* ==================== MODULE 16: LIVE CANDLE (MT5 DISCRETE TICK ENGINE) & LIVE CONTROL DRAWER ==================== */
       const LiveCandleEngine = {
+        TICKS_PER_BAR: 8,
+        BASE_STEP_DELAY_MS: 125, // 8 ticks * 125ms = 1000ms at 1x speed
+        tickTimerId: null,
         _liveBar: { open: 0, high: 0, low: 0, close: 0, volume: 0, time: 0 },
 
         init() {},
 
         isEnabled() {
           return !!(AppState.specialTools && AppState.specialTools.liveCandle && AppState.specialTools.liveCandle.enabled);
+        },
+
+        isReplayPlaying() {
+          return !!(
+            typeof AppState !== 'undefined' &&
+            AppState.replay &&
+            AppState.replay.active &&
+            AppState.replay.playing &&
+            !AppState.replay.awaitingCut
+          );
+        },
+
+        getSpeedMultiplier() {
+          return Math.max(0.25, Number(AppState?.replay?.speed || 1));
+        },
+
+        getStepDelayMs() {
+          return Math.max(16, Math.round(this.BASE_STEP_DELAY_MS / this.getSpeedMultiplier()));
         },
 
         enable() {
@@ -19288,26 +19333,28 @@ timestamp,open,high,low,close,volume
           }
           const lc = AppState.specialTools.liveCandle;
           lc.enabled = true;
-          lc.phase = 0;
-          lc.barKey = '';
-          lc.simClose = null;
-          lc.lastTickAt = performance.now();
-          lc.lastUiSyncAt = 0;
-          this.onBarStep(AppState.candles[AppState.candles.length - 1]);
           this.showEmotionBanner();
-          CanvasEngine.needsRender = true;
+          this.syncPlaybackState();
+          CanvasEngine.requestRender();
           UIController.syncQuickMenuUI();
           PersistenceEngine.scheduleWorkspaceSave(400);
+          if (!this.isReplayPlaying()) {
+            UIController.showToast('Live Candle Enabled · Frozen until Replay ▶ Play');
+          }
         },
 
         disable(silent = false) {
+          this.haltTickLoop();
           const lc = AppState.specialTools.liveCandle;
           const wasEnabled = lc.enabled;
           lc.enabled = false;
+          lc.ticks = [];
+          lc.tickIdx = 0;
           lc.simClose = null;
           lc.simHigh = null;
           lc.simLow = null;
           lc.barKey = '';
+          this._liveBar.time = -1;
           if (lc.bannerTimerId) {
             clearTimeout(lc.bannerTimerId);
             lc.bannerTimerId = null;
@@ -19321,7 +19368,7 @@ timestamp,open,high,low,close,volume
             UIController.syncQuickMenuUI();
             if (!silent) {
               PersistenceEngine.scheduleWorkspaceSave(400);
-              UIController.showToast('Live Candle 60FPS Disabled');
+              UIController.showToast('Live Candle Disabled');
             }
           }
         },
@@ -19338,76 +19385,154 @@ timestamp,open,high,low,close,volume
           }, 2500);
         },
 
+        buildTicksForBar(bar, barIndex = 0) {
+          const o = Number(bar.open);
+          const h = Number(bar.high);
+          const l = Number(bar.low);
+          const c = Number(bar.close);
+          if (!Number.isFinite(o) || !Number.isFinite(h) || !Number.isFinite(l) || !Number.isFinite(c)) {
+            return [o || 0];
+          }
+          if (Math.abs(h - l) < 1e-9) {
+            return [o, o, o, c];
+          }
+          const lerp = (a, b, t) => Math.max(l, Math.min(h, a + (b - a) * t));
+          const variant = (Math.abs(Math.round(bar.time || 0)) + barIndex * 31) % 3;
+          const bull = c >= o;
+
+          if (bull) {
+            if (variant === 0) {
+              return [o, lerp(o, l, 0.55), l, lerp(o, h, 0.35), lerp(o, h, 0.72), lerp(c, h, 0.3), h, c];
+            }
+            if (variant === 1) {
+              return [o, lerp(o, h, 0.32), l, lerp(o, c, 0.48), h, lerp(c, h, 0.45), lerp(o, c, 0.86), c];
+            }
+            return [o, lerp(o, l, 0.42), lerp(o, h, 0.44), l, lerp(o, h, 0.76), h, lerp(c, h, 0.25), c];
+          } else {
+            if (variant === 0) {
+              return [o, lerp(o, h, 0.55), h, lerp(o, l, 0.35), lerp(o, l, 0.72), lerp(c, l, 0.3), l, c];
+            }
+            if (variant === 1) {
+              return [o, lerp(o, l, 0.32), h, lerp(o, c, 0.48), l, lerp(c, l, 0.45), lerp(o, c, 0.86), c];
+            }
+            return [o, lerp(o, h, 0.42), lerp(o, l, 0.44), h, lerp(o, l, 0.76), l, lerp(c, l, 0.25), c];
+          }
+        },
+
         onBarStep(bar) {
           const lc = AppState.specialTools.liveCandle;
           if (!bar) return;
-          lc.barKey = `${bar.time}_${AppState.candles.length}`;
-          lc.phase = 0;
-          lc.simClose = bar.open;
-          lc.simHigh = bar.open;
-          lc.simLow = bar.open;
-          lc.lastTickAt = performance.now();
-          this._liveBar.open = bar.open;
-          this._liveBar.high = bar.open;
-          this._liveBar.low = bar.open;
-          this._liveBar.close = bar.open;
-          this._liveBar.volume = bar.volume;
-          this._liveBar.time = bar.time;
-        },
 
-        tick(now) {
-          const lc = AppState.specialTools.liveCandle;
-          const candles = AppState.candles;
-          if (!lc || !lc.enabled || !candles.length) return;
-
-          const last = candles[candles.length - 1];
-          const key = `${last.time}_${candles.length}`;
-          if (lc.barKey !== key) {
-            this.onBarStep(last);
+          // If Replay is NOT actively playing (e.g. manual stepForward while paused), keep candle completed/frozen cleanly
+          if (!this.isEnabled() || !this.isReplayPlaying()) {
+            this.haltTickLoop();
+            lc.barKey = '';
+            lc.ticks = [];
+            lc.tickIdx = 0;
+            lc.simClose = null;
+            lc.simHigh = null;
+            lc.simLow = null;
+            this._liveBar.time = -1;
+            return;
           }
 
-          const dt = Math.min(0.05, Math.max(0.004, ((now || performance.now()) - (lc.lastTickAt || now)) * 0.001));
-          lc.lastTickAt = now || performance.now();
-          lc.phase = (lc.phase + dt * 0.95) % (Math.PI * 2);
+          const barIndex = Math.max(0, AppState.candles.length - 1);
+          const ticks = this.buildTicksForBar(bar, barIndex);
+          lc.barKey = `${bar.time}_${AppState.candles.length}`;
+          lc.ticks = ticks;
+          lc.tickIdx = 0;
+          lc.simClose = ticks[0];
+          lc.simHigh = Math.max(bar.open, ticks[0]);
+          lc.simLow = Math.min(bar.open, ticks[0]);
 
-          // Multi-harmonic intra-bar micro-tick breathing bounded realistically by the bar's wick-to-wick envelope
-          const span = Math.max(0.08, last.high - last.low);
-          const wave =
-            Math.sin(lc.phase) * 0.55 +
-            Math.sin(lc.phase * 2.3 + 0.7) * 0.28 +
-            Math.cos(lc.phase * 4.7) * 0.17;
-          const normWave = Math.max(-1, Math.min(1, wave));
+          this._liveBar.open = bar.open;
+          this._liveBar.high = lc.simHigh;
+          this._liveBar.low = lc.simLow;
+          this._liveBar.close = lc.simClose;
+          this._liveBar.volume = bar.volume;
+          this._liveBar.time = bar.time;
 
-          const mid = (last.high + last.low) * 0.5;
-          const targetCenter = mid + (last.close - mid) * 0.45;
-          const microClose = Math.max(
-            last.low + span * 0.04,
-            Math.min(last.high - span * 0.04, targetCenter + normWave * span * 0.42)
-          );
+          this.startTickLoop();
+        },
 
-          lc.simClose = microClose;
-          lc.simHigh = Math.max(last.open, microClose, Math.min(last.high, Math.max(lc.simHigh || last.open, microClose)));
-          lc.simLow = Math.min(last.open, microClose, Math.max(last.low, Math.min(lc.simLow || last.open, microClose)));
+        startTickLoop() {
+          this.haltTickLoop();
+          if (!this.isEnabled() || !this.isReplayPlaying()) return;
+          const delay = this.getStepDelayMs();
+          this.tickTimerId = setInterval(() => {
+            this.advanceDiscreteTick();
+          }, delay);
+        },
 
-          // Populate zero-allocation live bar view
+        haltTickLoop() {
+          if (this.tickTimerId !== null && this.tickTimerId !== undefined) {
+            clearInterval(this.tickTimerId);
+            this.tickTimerId = null;
+          }
+        },
+
+        syncPlaybackState() {
+          if (!this.isEnabled() || !this.isReplayPlaying() || !AppState.candles.length) {
+            this.haltTickLoop();
+            return;
+          }
+          const lc = AppState.specialTools.liveCandle;
+          const last = AppState.candles[AppState.candles.length - 1];
+          const key = `${last.time}_${AppState.candles.length}`;
+          if (lc.barKey !== key || !Array.isArray(lc.ticks) || !lc.ticks.length) {
+            this.onBarStep(last);
+          } else if (lc.tickIdx < lc.ticks.length - 1) {
+            this.startTickLoop();
+          }
+        },
+
+        onSpeedChange() {
+          if (this.isEnabled() && this.isReplayPlaying()) {
+            this.startTickLoop();
+          } else {
+            this.haltTickLoop();
+          }
+        },
+
+        advanceDiscreteTick() {
+          // Strict freeze guard: NEVER tick when Live Candle is off or Replay is stopped/paused
+          if (!this.isEnabled() || !this.isReplayPlaying() || !AppState.candles.length) {
+            this.haltTickLoop();
+            return false;
+          }
+
+          const lc = AppState.specialTools.liveCandle;
+          const last = AppState.candles[AppState.candles.length - 1];
+          const key = `${last.time}_${AppState.candles.length}`;
+          if (lc.barKey !== key || !Array.isArray(lc.ticks) || !lc.ticks.length) {
+            this.onBarStep(last);
+            return true;
+          }
+
+          if (lc.tickIdx >= lc.ticks.length - 1) {
+            return false;
+          }
+
+          lc.tickIdx += 1;
+          const nextPrice = lc.ticks[lc.tickIdx];
+          lc.simClose = nextPrice;
+          lc.simHigh = Math.max(lc.simHigh !== null ? lc.simHigh : last.open, nextPrice);
+          lc.simLow = Math.min(lc.simLow !== null ? lc.simLow : last.open, nextPrice);
+
           this._liveBar.open = last.open;
           this._liveBar.high = lc.simHigh;
           this._liveBar.low = lc.simLow;
-          this._liveBar.close = microClose;
+          this._liveBar.close = lc.simClose;
           this._liveBar.volume = last.volume;
           this._liveBar.time = last.time;
 
-          AppState.needsRender = true;
-
-          // Throttle HUD, MT5 prices, and Prop-Firm evaluation to ~10Hz for zero main-thread stutter
-          if ((lc.lastTickAt - lc.lastUiSyncAt) >= 100) {
-            lc.lastUiSyncAt = lc.lastTickAt;
-            UIController.updateHUD(this._liveBar);
-            TradingEngine.syncUI();
-            if (AppState.specialTools.propFirm.enabled) {
-              PropFirmEngine.evaluate(this._liveBar);
-            }
+          CanvasEngine.requestRender();
+          UIController.updateHUD(this._liveBar);
+          TradingEngine.syncUI();
+          if (AppState.specialTools.propFirm.enabled) {
+            PropFirmEngine.evaluate(this._liveBar);
           }
+          return true;
         },
 
         getAnimatedBar(bar, idx, candles) {
@@ -19476,7 +19601,7 @@ timestamp,open,high,low,close,volume
             <div class="st-live-row">
               <div class="st-live-info">
                 <div class="st-live-title">
-                  <span>1. Blind Chart (Random Cutter)</span>
+                  <span>1. Blind Chart</span>
                   <span class="st-state-badge ${blindOn ? 'on' : ''}">${blindOn ? 'Enabled' : 'Disabled'}</span>
                 </div>
                 <div class="st-live-sub">Keeps XAUUSD intact, scrambles history with 2s smoke curtain, masks dates &amp; prices.</div>
@@ -19487,21 +19612,21 @@ timestamp,open,high,low,close,volume
             <div class="st-live-row">
               <div class="st-live-info">
                 <div class="st-live-title">
-                  <span>2. Prop-Firm Challenge Simulator</span>
+                  <span>2. Prop-Firm Challenge</span>
                   <span class="st-state-badge ${pfOn ? 'on' : ''}">${pfOn ? pf.phase.toUpperCase() : 'Disabled'}</span>
                 </div>
                 <div class="st-live-sub">Target, Daily DD, Static/Trailing DD + 5 toggleable hidden institutional rules.</div>
               </div>
-              <button type="button" class="st-live-toggle-btn ${pfOn ? 'on' : ''}" id="stTogglePropBtn">${pfOn ? 'Setup' : 'Launch'}</button>
+              <button type="button" class="st-live-toggle-btn ${pfOn ? 'on' : ''}" id="stTogglePropBtn">${pfOn ? 'Configure' : 'Enable'}</button>
             </div>
 
             <div class="st-live-row">
               <div class="st-live-info">
                 <div class="st-live-title">
-                  <span>3. Live Candle (60FPS Anatomy)</span>
+                  <span>3. Live Candle</span>
                   <span class="st-state-badge ${liveOn ? 'on' : ''}">${liveOn ? 'Enabled' : 'Disabled'}</span>
                 </div>
-                <div class="st-live-sub">60FPS live candle breathing, intra-bar wicks &amp; real-time floating PnL motion.</div>
+                <div class="st-live-sub">MT5 discrete intra-bar ticks scaled to Replay speed · freezes instantly on stop/pause.</div>
               </div>
               <button type="button" class="st-live-toggle-btn ${liveOn ? 'on' : ''}" id="stToggleLiveBtn">${liveOn ? 'Disable' : 'Enable'}</button>
             </div>
