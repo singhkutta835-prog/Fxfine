@@ -3928,6 +3928,561 @@
       .st-hero-edge-grid { grid-template-columns: 1fr; }
       .st-prop-meters { grid-template-columns: 1fr; }
     }
+
+    /* ==================== MODULE 13–16: SPECIAL TOOLS LIVE SUITE, UPI QR, ADMIN, BLIND, PROP-FIRM & LIVE CANDLE ==================== */
+    .tv-quick-item.st-gold-menu {
+      background:
+        radial-gradient(120% 100% at 0% 0%, rgba(255, 214, 10, 0.24) 0%, rgba(245, 158, 11, 0.14) 52%, rgba(28, 22, 8, 0.88) 100%);
+      border: 0.8px solid rgba(255, 214, 10, 0.65);
+      color: #FFF4CC;
+      box-shadow:
+        0 6px 18px -4px rgba(245, 158, 11, 0.42),
+        inset 0 1px 1px rgba(255, 245, 190, 0.36);
+    }
+    .tv-quick-item.st-gold-menu svg {
+      color: #FFD60A;
+    }
+    .tv-quick-item.st-gold-menu .tv-quick-pill {
+      background: linear-gradient(135deg, #FFD60A 0%, #F59E0B 100%);
+      color: #1A1202;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .tv-quick-item.st-gold-menu.is-live {
+      border-color: rgba(59, 228, 190, 0.72);
+      box-shadow: 0 6px 20px -4px rgba(245, 158, 11, 0.45), 0 0 14px rgba(8, 153, 129, 0.28);
+    }
+
+    /* Liquid Glass Gold Unlock CTA & Admin Header Pill */
+    .st-unlock-cta {
+      width: 100%;
+      height: 46px;
+      border-radius: 16px;
+      border: 0.8px solid rgba(255, 224, 130, 0.78);
+      background: linear-gradient(135deg, #F6D37F 0%, #E5A93B 55%, #FFD60A 100%);
+      color: #140E02;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow:
+        0 10px 26px -6px rgba(245, 158, 11, 0.55),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.72);
+      transition: transform 0.2s var(--tv-spring);
+    }
+    .st-unlock-cta:active { transform: scale(0.97); }
+    .st-unlock-cta.emerald {
+      background: linear-gradient(135deg, #2AD4AA 0%, #089981 100%);
+      border-color: rgba(110, 247, 210, 0.75);
+      color: #031A15;
+      box-shadow: 0 10px 24px -6px rgba(8, 153, 129, 0.48), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.55);
+    }
+
+    /* Generic Premium Obsidian Modal Backdrop (Zero backdrop-filter for 60fps) */
+    .st-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(4, 6, 11, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .st-modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+    .st-modal-card {
+      width: 100%;
+      max-width: 410px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 26px;
+      padding: 20px 18px;
+      background:
+        radial-gradient(120% 90% at 50% 0%, rgba(232, 195, 112, 0.14) 0%, rgba(16, 19, 27, 0.98) 54%, rgba(10, 12, 18, 0.99) 100%);
+      border: 0.6px solid rgba(232, 195, 112, 0.42);
+      box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.88),
+        inset 0 1.5px 1.5px rgba(255, 240, 200, 0.28);
+      color: #F4F7FC;
+      transform: translate3d(0, 14px, 0) scale(0.97);
+      transition: transform 0.28s var(--tv-spring);
+    }
+    .st-modal-backdrop.open .st-modal-card {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .st-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .st-modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFF4D2;
+    }
+    .st-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #DCE3EF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* UPI QR Box */
+    .st-qr-frame {
+      margin: 10px auto 12px;
+      width: 212px;
+      height: 212px;
+      padding: 12px;
+      border-radius: 22px;
+      background: #FFFFFF;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(232, 195, 112, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #upiQrCanvas {
+      width: 188px;
+      height: 188px;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .st-upi-meta-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 0.5px solid rgba(232, 195, 112, 0.25);
+      font-size: 11.5px;
+      color: #DCE4F2;
+      margin-bottom: 12px;
+    }
+    .st-field-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #B4C0D4;
+      margin-bottom: 6px;
+    }
+    .st-dark-input {
+      width: 100%;
+      height: 42px;
+      border-radius: 14px;
+      border: 0.8px solid rgba(232, 195, 112, 0.34);
+      background: rgba(6, 8, 13, 0.9);
+      color: #FFFFFF;
+      padding: 0 13px;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    .st-dark-input:focus {
+      border-color: #F6D37F;
+      box-shadow: 0 0 0 2px rgba(246, 211, 127, 0.20);
+    }
+    .st-dark-select {
+      height: 42px;
+      border-radius: 14px;
+      border: 0.8px solid rgba(232, 195, 112, 0.34);
+      background: rgba(6, 8, 13, 0.94);
+      color: #FFFFFF;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    /* Admin Manage Premium Card & List */
+    .st-admin-entry {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 20px;
+      border: 0.8px solid rgba(255, 214, 10, 0.65);
+      background:
+        radial-gradient(100% 100% at 0% 0%, rgba(255, 214, 10, 0.22) 0%, rgba(28, 22, 9, 0.94) 60%, rgba(12, 14, 20, 0.98) 100%);
+      color: #FFF4D2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -8px rgba(245, 158, 11, 0.42), inset 0 1px 1px rgba(255, 240, 190, 0.32);
+    }
+    .st-seg-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .st-seg-btn {
+      height: 36px;
+      border-radius: 12px;
+      border: 0.6px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #CBD5E1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .st-seg-btn.active {
+      background: rgba(246, 211, 127, 0.2);
+      border-color: rgba(246, 211, 127, 0.78);
+      color: #FFF4D2;
+    }
+    .st-grant-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .st-grant-row {
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .st-grant-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .st-grant-email {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #F4F7FC;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .st-chip-btn {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 0.5px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .st-chip-btn.danger {
+      border-color: rgba(255, 59, 48, 0.45);
+      background: rgba(255, 59, 48, 0.14);
+      color: #FF8A80;
+    }
+    .st-chip-btn.gold {
+      border-color: rgba(246, 211, 127, 0.55);
+      background: rgba(246, 211, 127, 0.16);
+      color: #FFF4D2;
+    }
+
+    /* Live Special Tools Control Drawer */
+    .st-live-row {
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 0.6px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.18s var(--tv-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+    .st-live-row:active { transform: scale(0.985); }
+    .st-live-row.is-enabled {
+      background: radial-gradient(110% 100% at 0% 0%, rgba(232, 195, 112, 0.15) 0%, rgba(16, 22, 30, 0.94) 100%);
+      border-color: rgba(246, 211, 127, 0.52);
+    }
+    .st-live-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .st-live-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(232, 195, 112, 0.14);
+      color: #F6D37F;
+      border: 0.5px solid rgba(232, 195, 112, 0.34);
+      flex-shrink: 0;
+    }
+    .st-live-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #F8FAFC;
+      letter-spacing: -0.01em;
+    }
+    .st-live-sub {
+      font-size: 11px;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+    .st-status-chip {
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .st-status-chip.disabled {
+      background: rgba(148, 163, 184, 0.14);
+      border: 0.5px solid rgba(148, 163, 184, 0.28);
+      color: #94A3B8;
+    }
+    .st-status-chip.enabled {
+      background: rgba(8, 153, 129, 0.22);
+      border: 0.6px solid rgba(59, 228, 190, 0.62);
+      color: #4EF2C8;
+      box-shadow: 0 0 12px rgba(8, 153, 129, 0.35);
+    }
+
+    /* Blind Chart Action Montage + Volumetric White Smoke Curtain */
+    .blind-smoke-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 42;
+      pointer-events: none;
+      display: none;
+      opacity: 0;
+      overflow: hidden;
+    }
+    .blind-smoke-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+    #blindSmokeCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .blind-glitch-hud {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .blind-glitch-digits {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #FFFFFF;
+      text-shadow: -3px 0 #FF3B30, 3px 0 #00E5FF, 0 0 16px rgba(255, 214, 10, 0.85);
+      background: rgba(6, 8, 14, 0.72);
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 0.5px solid rgba(255, 214, 10, 0.5);
+    }
+    .blind-glitch-sub {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #FFD60A;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Prop-Firm Setup Full-Screen Page & Real-Time HUD Bar */
+    .pf-setup-page {
+      position: fixed;
+      inset: 0;
+      z-index: 82;
+      background:
+        radial-gradient(120% 60% at 50% 0%, rgba(232, 195, 112, 0.14) 0%, rgba(7, 9, 14, 0.99) 48%, #040509 100%);
+      color: #F4F7FC;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 28px, 0);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    }
+    .pf-setup-page.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
+    }
+    .pf-setup-body {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pf-section-card {
+      border-radius: 22px;
+      padding: 16px;
+      background: rgba(14, 17, 25, 0.94);
+      border: 0.6px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pf-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .pf-hidden-rule-row {
+      padding: 11px 12px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 0.5px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pf-hidden-rule-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pf-hud-bar {
+      width: 100%;
+      padding: 6px 10px;
+      background: linear-gradient(90deg, rgba(13, 17, 26, 0.96) 0%, rgba(21, 25, 36, 0.96) 100%);
+      border-bottom: 0.6px solid rgba(232, 195, 112, 0.36);
+      color: #F4F7FC;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      z-index: 18;
+    }
+    .pf-hud-meters {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .pf-hud-metric {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pf-hud-lbl {
+      color: #94A3B8;
+      font-weight: 700;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+    .pf-hud-val {
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    /* Live Candle 2.5-Second Cinematic Banner ("NOW TRIGGER YOUR EMOTIONS") */
+    .live-emotion-banner {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease;
+    }
+    .live-emotion-banner.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .live-emotion-plaque {
+      position: relative;
+      padding: 20px 26px;
+      border-radius: 26px;
+      text-align: center;
+      background:
+        radial-gradient(120% 100% at 50% 0%, rgba(255, 214, 10, 0.28) 0%, rgba(16, 19, 28, 0.94) 55%, rgba(7, 9, 14, 0.98) 100%);
+      border: 1px solid rgba(255, 214, 10, 0.72);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.75),
+        0 0 42px rgba(245, 158, 11, 0.38),
+        inset 0 1.5px 1.5px rgba(255, 250, 215, 0.45);
+      transform: translate3d(0, 10px, 0) scale(0.92);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .live-emotion-banner.active .live-emotion-plaque {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .live-emotion-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #3BE4BE;
+      margin-bottom: 6px;
+    }
+    .live-emotion-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      color: #FFF4D2;
+      text-shadow: 0 2px 14px rgba(255, 214, 10, 0.48);
+    }
   </style>
 </head>
 <body>
@@ -4022,11 +4577,30 @@
         </div>
         <span class="tv-acc-pos-meta" id="barPosMeta">0 open</span>
       </div>
+      <!-- Prop-Firm Live Challenge HUD Strip -->
+      <div class="pf-hud-bar" id="propFirmHudBar" style="display:none;"></div>
     </header>
 
     <!-- Main Chart Viewport -->
     <main class="tv-viewport" id="chartViewport">
       <canvas id="chartCanvas"></canvas>
+
+      <!-- Live Candle 2.5s Cinematic Emotion Banner -->
+      <div class="live-emotion-banner" id="liveEmotionBanner" aria-hidden="true">
+        <div class="live-emotion-plaque">
+          <div class="live-emotion-kicker">60FPS ANATOMY ENGINE ACTIVE</div>
+          <h2 class="live-emotion-title">NOW TRIGGER YOUR EMOTIONS</h2>
+        </div>
+      </div>
+
+      <!-- Blind Chart 2s Action Montage + White Smoke Curtain -->
+      <div class="blind-smoke-overlay" id="blindSmokeOverlay" aria-hidden="true">
+        <canvas id="blindSmokeCanvas"></canvas>
+        <div class="blind-glitch-hud" id="blindGlitchHud">
+          <div class="blind-glitch-digits" id="blindGlitchDigits">••••• · ••:••</div>
+          <div class="blind-glitch-sub" id="blindGlitchSub">RANDOM HISTORICAL CUTTER</div>
+        </div>
+      </div>
 
       <!-- Top-Left Real-Time OHLCV HUD Overlay -->
       <div class="tv-hud" id="ohlcvHud" style="display:none;">
@@ -4111,6 +4685,16 @@
               <span>Replay toggle</span>
             </span>
             <span class="tv-quick-pill" id="qmReplayPill">Off</span>
+          </button>
+
+          <button type="button" class="tv-quick-item st-gold-menu" id="qmSpecialToolsBtn" data-quick-action="specialTools" role="menuitem">
+            <span class="tv-quick-item-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 18h20L19 7l-4.5 5L12 4l-2.5 8L5 7l-3 11z"></path>
+              </svg>
+              <span>Special Tools</span>
+            </span>
+            <span class="tv-quick-pill" id="qmSpecialToolsPill">PRO</span>
           </button>
 
           <button type="button" class="tv-quick-item" id="qmSettingsBtn" data-quick-action="settings" role="menuitem">
@@ -4362,31 +4946,162 @@
         <span id="stBackLabel">Back to Chart</span>
       </button>
 
-      <div class="st-lang-wrap" id="stLangWrap">
-        <button type="button" class="st-pill-btn gold-edge" id="stLangBtn" aria-expanded="false" aria-controls="stLangMenu">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F7D788" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="2" y1="12" x2="22" y2="12"></line>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="st-pill-btn gold-edge" id="stAdminHeaderBtn" style="display:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 18h20L19 7l-4.5 5L12 4l-2.5 8L5 7l-3 11z"></path>
           </svg>
-          <span id="stLangCurrentLabel">Hinglish</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
+          <span>Manage Premium</span>
         </button>
 
-        <div class="st-lang-menu" id="stLangMenu" role="menu" aria-label="Select Showcase Language">
-          <button type="button" class="st-lang-opt active" data-st-lang="hinglish"><span>Hinglish</span><span class="st-lang-code">HI-EN</span></button>
-          <button type="button" class="st-lang-opt" data-st-lang="en"><span>English (ENG)</span><span class="st-lang-code">ENG</span></button>
-          <button type="button" class="st-lang-opt" data-st-lang="hi"><span>Hindi (हिंदी)</span><span class="st-lang-code">HI</span></button>
-          <button type="button" class="st-lang-opt" data-st-lang="ur"><span>Urdu (اردو)</span><span class="st-lang-code">UR</span></button>
-          <button type="button" class="st-lang-opt" data-st-lang="ja"><span>Japanese (日本語)</span><span class="st-lang-code">JP</span></button>
+        <div class="st-lang-wrap" id="stLangWrap">
+          <button type="button" class="st-pill-btn gold-edge" id="stLangBtn" aria-expanded="false" aria-controls="stLangMenu">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F7D788" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span id="stLangCurrentLabel">Hinglish</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div class="st-lang-menu" id="stLangMenu" role="menu" aria-label="Select Showcase Language">
+            <button type="button" class="st-lang-opt active" data-st-lang="hinglish"><span>Hinglish</span><span class="st-lang-code">HI-EN</span></button>
+            <button type="button" class="st-lang-opt" data-st-lang="en"><span>English (ENG)</span><span class="st-lang-code">ENG</span></button>
+            <button type="button" class="st-lang-opt" data-st-lang="hi"><span>Hindi (हिंदी)</span><span class="st-lang-code">HI</span></button>
+            <button type="button" class="st-lang-opt" data-st-lang="ur"><span>Urdu (اردو)</span><span class="st-lang-code">UR</span></button>
+            <button type="button" class="st-lang-opt" data-st-lang="ja"><span>Japanese (日本語)</span><span class="st-lang-code">JP</span></button>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="st-body" id="specialToolsBody"></div>
   </section>
+
+  <!-- UPI ₹99/Month QR Checkout Modal -->
+  <div class="st-modal-backdrop" id="upiPayModalBackdrop" role="dialog" aria-modal="true" aria-label="Unlock Special Tools UPI Checkout">
+    <div class="st-modal-card">
+      <div class="st-modal-head">
+        <div>
+          <span class="st-hero-badge" style="margin-bottom:4px;">INSTITUTIONAL PASS · ₹99/MO</span>
+          <h3 class="st-modal-title">Unlock Special Tools</h3>
+        </div>
+        <button type="button" class="st-modal-close" id="upiModalCloseBtn" aria-label="Close Payment Modal">×</button>
+      </div>
+      <div class="st-qr-frame">
+        <canvas id="upiQrCanvas" width="188" height="188"></canvas>
+      </div>
+      <div style="text-align:center;font-size:12.5px;font-weight:700;color:#FFF4D2;margin-bottom:8px;">
+        Scan with any UPI App — ₹99/Month
+      </div>
+      <div class="st-upi-meta-pill">
+        <div>
+          <div style="font-size:10px;color:#8E9BB0;">PAY TO VANSH BHARDWAJ</div>
+          <div style="font-weight:800;color:#F6D37F;">9027319783-2@ybl</div>
+        </div>
+        <button type="button" class="st-chip-btn gold" id="upiCopyIdBtn">Copy UPI</button>
+      </div>
+      <label class="st-field-lbl" for="upiUtrInput">Verify Payment (Enter 12-Digit UPI UTR / Ref ID)</label>
+      <input type="text" class="st-dark-input" id="upiUtrInput" inputmode="numeric" maxlength="12" placeholder="e.g. 432198765432" />
+      <div id="upiErrorMsg" style="font-size:11.5px;color:#FF8A80;min-height:18px;margin-top:6px;"></div>
+      <button type="button" class="st-unlock-cta" id="upiActivateBtn" style="margin-top:6px;">Activate / Submit</button>
+    </div>
+  </div>
+
+  <!-- Master Admin "Manage Premium" Dashboard (singhkutta835@gmail.com ONLY) -->
+  <div class="st-modal-backdrop" id="adminPremiumModalBackdrop" role="dialog" aria-modal="true" aria-label="Manage Premium Admin Panel">
+    <div class="st-modal-card" style="max-width:440px;">
+      <div class="st-modal-head">
+        <div>
+          <span class="st-hero-badge" style="margin-bottom:4px;">MASTER SUPER-ADMIN</span>
+          <h3 class="st-modal-title">Manage Premium Access</h3>
+        </div>
+        <button type="button" class="st-modal-close" id="adminModalCloseBtn" aria-label="Close Admin Panel">×</button>
+      </div>
+      <label class="st-field-lbl" for="adminEmailInput">Target User Gmail Address</label>
+      <input type="email" class="st-dark-input" id="adminEmailInput" placeholder="trader@gmail.com" style="margin-bottom:10px;" />
+      <label class="st-field-lbl">Access Duration</label>
+      <div class="st-seg-row">
+        <button type="button" class="st-seg-btn active" id="adminDurCustomBtn">Custom Duration</button>
+        <button type="button" class="st-seg-btn" id="adminDurLifetimeBtn">Lifetime</button>
+      </div>
+      <div id="adminCustomDurRow" style="display:flex;gap:8px;margin-bottom:10px;">
+        <input type="number" class="st-dark-input" id="adminDurNumInput" min="1" max="3650" value="30" style="flex:1;" />
+        <select class="st-dark-select" id="adminDurUnitSelect">
+          <option value="days">Days</option>
+          <option value="months">Months</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+        <button type="button" class="st-chip-btn" data-admin-preset="7:days">7 Days</button>
+        <button type="button" class="st-chip-btn" data-admin-preset="1:months">1 Month</button>
+        <button type="button" class="st-chip-btn" data-admin-preset="6:months">6 Months</button>
+        <button type="button" class="st-chip-btn gold" data-admin-preset="lifetime">Lifetime</button>
+      </div>
+      <button type="button" class="st-unlock-cta" id="adminGrantBtn">Grant Access</button>
+      <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;">
+        <span class="st-field-lbl" style="margin:0;">Active Grants &amp; UTR Audit Log</span>
+        <span id="adminGrantCountBadge" style="font-size:11px;color:#F6D37F;font-weight:700;">0 users</span>
+      </div>
+      <div class="st-grant-list" id="adminGrantList"></div>
+    </div>
+  </div>
+
+  <!-- Live Special Tools Control Drawer (Premium Active Users) -->
+  <div class="st-modal-backdrop" id="stLiveDrawerBackdrop" role="dialog" aria-modal="true" aria-label="Special Tools Live Control Drawer">
+    <div class="st-modal-card">
+      <div class="st-modal-head">
+        <div>
+          <span class="st-hero-badge" style="margin-bottom:4px;">INSTITUTIONAL PRO · LIVE</span>
+          <h3 class="st-modal-title">Special Tools Suite</h3>
+        </div>
+        <button type="button" class="st-modal-close" id="stLiveCloseBtn" aria-label="Close Special Tools Drawer">×</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;" id="stLiveDrawerBody"></div>
+    </div>
+  </div>
+
+  <!-- Blind Chart "Are You Ready?" Gatekeeper Modal -->
+  <div class="st-modal-backdrop" id="blindReadyModalBackdrop" role="dialog" aria-modal="true" aria-label="Blind Chart Confirmation">
+    <div class="st-modal-card" style="max-width:380px;text-align:center;">
+      <div style="width:52px;height:52px;border-radius:16px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:rgba(246,211,127,0.16);border:0.8px solid rgba(246,211,127,0.65);color:#FFD60A;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle>
+          <line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+        </svg>
+      </div>
+      <h3 class="st-modal-title" style="font-size:20px;margin-bottom:8px;">Are you ready?</h3>
+      <p style="margin:0 0 16px;font-size:12.5px;line-height:1.55;color:#B8C3D6;">
+        Random Cutter will keep <b>XAUUSD</b> intact, mask all calendar dates &amp; historical price numbers, and teleport you to a blind historical slice.
+      </p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="st-seg-btn" id="blindCancelBtn" style="flex:1;height:44px;">Cancel</button>
+        <button type="button" class="st-unlock-cta" id="blindConfirmCutBtn" style="flex:1.5;height:44px;">YES, CUT CHART</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Animated Prop-Firm Challenge Configurator Page -->
+  <section class="pf-setup-page" id="propFirmSetupPage" role="dialog" aria-modal="true" aria-label="Prop-Firm Challenge Setup">
+    <div class="st-topbar">
+      <button type="button" class="st-pill-btn" id="pfSetupBackBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Back</span>
+      </button>
+      <span class="st-hero-badge">PROP-FIRM RULE ENGINE</span>
+    </div>
+    <div class="pf-setup-body" id="propFirmSetupBody"></div>
+  </section>
+
+  <!-- Prop-Firm Challenge Result Modal (Passed / Failed) -->
+  <div class="st-modal-backdrop" id="propFirmResultBackdrop" role="dialog" aria-modal="true" aria-label="Prop-Firm Challenge Result">
+    <div class="st-modal-card" id="propFirmResultCard"></div>
+  </div>
 
   <script>
     (function () {
@@ -4543,7 +5258,58 @@
           lastSyncedAt: 0
         },
 
-        needsRender: true
+        needsRender: true,
+
+        // Special Tools Institutional Suite State (Modules 13-16)
+        specialTools: {
+          blind: {
+            enabled: false,
+            animating: false,
+            priceOffset: 0,
+            cutoffIdx: null
+          },
+          propFirm: {
+            enabled: false,
+            phase: 'idle', // 'idle' | 'running' | 'passed' | 'failed'
+            accountSize: 100000,
+            profitTargetPct: 8,
+            dailyDdPct: 5,
+            maxDdPct: 10,
+            ddType: 'trailing', // 'static' | 'trailing'
+            hiddenRules: {
+              consistencyEnabled: true,
+              consistencyMaxSharePct: 35,
+              maxLotEnabled: true,
+              maxLots: 5.0,
+              minDaysEnabled: false,
+              minTradingDays: 3,
+              maxDailyTradesEnabled: false,
+              maxDailyTrades: 6,
+              newsRestrictEnabled: false
+            },
+            peakEquity: 100000,
+            dayStartEquity: 100000,
+            currentDayKey: '',
+            tradingDays: [],
+            dailyTradesCount: 0,
+            dailyTradesDayKey: '',
+            dailyRealizedPnlMap: {},
+            breachReason: '',
+            startedAt: 0,
+            endedAt: 0
+          },
+          liveCandle: {
+            enabled: false,
+            phase: 0,
+            barKey: '',
+            simClose: null,
+            simHigh: null,
+            simLow: null,
+            lastTickAt: 0,
+            lastUiSyncAt: 0,
+            bannerTimerId: null
+          }
+        }
       };
 
       /* ==================== MODULE 3A: NATIVE LOCAL VAULT BRIDGE (ANDROID SHAREDPREFS) ==================== */
@@ -5225,6 +5991,15 @@
           AppState.trading.pendingEdit = null;
           AppState.trading.orderPreview = null;
           AppState.trading.ticket.size = 0.3;
+          if (typeof BlindChartEngine !== 'undefined' && typeof BlindChartEngine.disable === 'function') {
+            BlindChartEngine.disable(true);
+          }
+          if (typeof PropFirmEngine !== 'undefined' && typeof PropFirmEngine.disable === 'function') {
+            PropFirmEngine.disable(true);
+          }
+          if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.disable === 'function') {
+            LiveCandleEngine.disable(true);
+          }
           this.hasSavedDataset = false;
         },
 
@@ -5762,6 +6537,9 @@
             if (typeof GestureEngine !== 'undefined' && GestureEngine.tickFrame) {
               GestureEngine.tickFrame(now);
             }
+            if (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.tick) {
+              LiveCandleEngine.tick(now);
+            }
             if (AppState.needsRender) {
               AppState.needsRender = false;
               try {
@@ -5930,8 +6708,9 @@
 
           let minP = Infinity;
           let maxP = -Infinity;
+          const useLive = typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.getAnimatedBar === 'function';
           for (let i = startIdx; i <= endIdx; i++) {
-            const c = candles[i];
+            const c = useLive ? LiveCandleEngine.getAnimatedBar(candles[i], i) : candles[i];
             if (c.low < minP) minP = c.low;
             if (c.high > maxP) maxP = c.high;
           }
@@ -6121,6 +6900,14 @@
           return price.toFixed(AppState.pricePrecision);
         },
 
+        formatDisplayPrice(price) {
+          if (!Number.isFinite(price)) return '--';
+          const adj = (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive())
+            ? BlindChartEngine.toDisplayPrice(price)
+            : price;
+          return adj.toFixed(AppState.pricePrecision);
+        },
+
         formatTimeLabel(sec, tfSec, detailed) {
           const d = new Date(sec * 1000);
           const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -6140,6 +6927,16 @@
             return `${dd} ${mon}`;
           }
           return `${hh}:${mm}`;
+        },
+
+        formatDisplayTimeLabel(sec, tfSec, detailed, barIdx = null) {
+          if (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive()) {
+            if (detailed) {
+              return Number.isFinite(barIdx) ? `BLIND · #${Math.round(barIdx) + 1}` : '••••-••-•• ••:••';
+            }
+            return Number.isFinite(barIdx) ? `#${Math.round(barIdx) + 1}` : '••:••';
+          }
+          return this.formatTimeLabel(sec, tfSec, detailed);
         },
 
         formatVolume(v) {
@@ -6536,7 +7333,7 @@
                   ctx.textAlign = 'left';
                   ctx.textBaseline = 'bottom';
                   ctx.fillStyle = baseCol;
-                  ctx.fillText(`${lvl} (${this.formatPrice(lvlPrice)})`, left + 4, ly - 2);
+                  ctx.fillText(`${lvl} (${this.formatDisplayPrice(lvlPrice)})`, left + 4, ly - 2);
                 }
               }
               ctx.setLineDash([]);
@@ -6629,7 +7426,7 @@
               close: 'C'
             };
             const tagPrefix = kindMap[snap.kind] || 'SNAP';
-            const tagText = `${tagPrefix} · ${this.formatPrice(snap.price)}`;
+            const tagText = `${tagPrefix} · ${this.formatDisplayPrice(snap.price)}`;
             ctx.font = `700 10px ${this.UI_FONT}`;
             const tw = ctx.measureText(tagText).width + 12;
             const th = 18;
@@ -6740,7 +7537,7 @@
                 ctx.font = '600 11px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(this.formatPrice(d.price), plotWidth + 6, ly + 0.5);
+                ctx.fillText(this.formatDisplayPrice(d.price), plotWidth + 6, ly + 0.5);
               }
             } else if ((d.type === 'long' || d.type === 'short') && isSelected) {
               const tags = [
@@ -6757,7 +7554,7 @@
                   ctx.fillStyle = tag.bg;
                   ctx.fillRect(plotWidth + 1, ly - 9, priceAxisWidth - 1, 18);
                   ctx.fillStyle = '#FFFFFF';
-                  ctx.fillText(this.formatPrice(tag.p), plotWidth + 6, ly + 0.5);
+                  ctx.fillText(this.formatDisplayPrice(tag.p), plotWidth + 6, ly + 0.5);
                 }
               }
             }
@@ -6990,7 +7787,10 @@
           TradingEngine.confirmHitRects = null;
           const candles = AppState.candles;
           if (!candles.length) return;
-          const activeBar = candles[candles.length - 1];
+          const rawLast = candles[candles.length - 1];
+          const activeBar = (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.getAnimatedBar)
+            ? LiveCandleEngine.getAnimatedBar(rawLast, candles.length - 1)
+            : rawLast;
           const { plotWidth, plotHeight } = AppState.layout;
           const pending = AppState.trading.pendingEdit;
 
@@ -7049,7 +7849,7 @@
               if (ySl >= -20 && ySl <= plotHeight + 20) {
                 const slProjPnl = TradingEngine.calcPnL(pos, effSl);
                 const slPrefix = isSlTpUnlocked ? '≡  ' : '';
-                const slText = `${slPrefix}SL ${this.formatPrice(effSl)} (${TradingEngine.formatCurrency(slProjPnl, true)})`;
+                const slText = `${slPrefix}SL ${this.formatDisplayPrice(effSl)} (${TradingEngine.formatCurrency(slProjPnl, true)})`;
 
                 ctx.save();
                 ctx.strokeStyle = '#FF3B30';
@@ -7096,7 +7896,7 @@
               if (yTp >= -20 && yTp <= plotHeight + 20) {
                 const tpProjPnl = TradingEngine.calcPnL(pos, effTp);
                 const tpPrefix = isSlTpUnlocked ? '≡  ' : '';
-                const tpText = `${tpPrefix}TP ${this.formatPrice(effTp)} (${TradingEngine.formatCurrency(tpProjPnl, true)}${rrLabel})`;
+                const tpText = `${tpPrefix}TP ${this.formatDisplayPrice(effTp)} (${TradingEngine.formatCurrency(tpProjPnl, true)}${rrLabel})`;
 
                 ctx.save();
                 ctx.strokeStyle = '#089981';
@@ -7236,7 +8036,7 @@
                 ctx.fillStyle = tag.bg;
                 ctx.fillRect(plotWidth + 1, ly - 9, priceAxisWidth - 1, 18);
                 ctx.fillStyle = '#FFFFFF';
-                ctx.fillText(this.formatPrice(tag.p), plotWidth + 6, ly + 0.5);
+                ctx.fillText(this.formatDisplayPrice(tag.p), plotWidth + 6, ly + 0.5);
               }
             }
           }
@@ -7255,7 +8055,7 @@
                 ctx.fillStyle = tag.bg;
                 ctx.fillRect(plotWidth + 1, ly - 9, priceAxisWidth - 1, 18);
                 ctx.fillStyle = '#FFFFFF';
-                ctx.fillText(this.formatPrice(tag.p), plotWidth + 6, ly + 0.5);
+                ctx.fillText(this.formatDisplayPrice(tag.p), plotWidth + 6, ly + 0.5);
               }
             }
           }
@@ -7340,10 +8140,17 @@
           const wickDown = s.candleWickDown || bodyDown;
           const usePrevClose = !!s.colorBasedOnPrevClose;
 
+          const getAnimBar = (idx) => {
+            const raw = candles[idx];
+            return (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.getAnimatedBar)
+              ? LiveCandleEngine.getAnimatedBar(raw, idx)
+              : raw;
+          };
+
           const isBarUp = (idx) => {
-            const cur = candles[idx];
+            const cur = getAnimBar(idx);
             if (usePrevClose && idx > 0) {
-              return cur.close >= candles[idx - 1].close;
+              return cur.close >= getAnimBar(idx - 1).close;
             }
             return cur.close >= cur.open;
           };
@@ -7411,7 +8218,7 @@
 
             for (let k = 0; k < barCount; k++) {
               const i = startIdx + k;
-              const c = candles[i];
+              const c = getAnimBar(i);
               barUpArr[k] = isBarUp(i) ? 1 : 0;
 
               const cxPx = bar0Px + i * stepPx;
@@ -7528,7 +8335,7 @@
             // 5. Last Price Line (Crisp Integer Pixel Row)
             if (s.showLastPriceLine) {
               const lastIdx = isGhostCutMode ? ghostCutIdx : (candles.length - 1);
-              const last = candles[lastIdx];
+              const last = getAnimBar(lastIdx);
               const lyPx = priceToPxY(last.close);
               if (lyPx >= 0 && lyPx < plotHPx) {
                 const lastColor = isBarUp(lastIdx) ? bodyUp : bodyDown;
@@ -7658,7 +8465,10 @@
             const yy = String(d.getUTCFullYear()).slice(-2);
             const hh = String(d.getUTCHours()).padStart(2, '0');
             const mm = String(d.getUTCMinutes()).padStart(2, '0');
-            const cutTooltipText = `${dd} ${mon} '${yy} ${hh}:${mm} UTC · ${this.formatPrice(cutBar.close)}`;
+            const cutTimeLabel = (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive())
+              ? `BLIND · #${ghostCutIdx + 1}`
+              : `${dd} ${mon} '${yy} ${hh}:${mm} UTC`;
+            const cutTooltipText = `${cutTimeLabel} · ${this.formatDisplayPrice(cutBar.close)}`;
 
             ctx.save();
             ctx.beginPath();
@@ -7787,13 +8597,13 @@
               const p = (firstTickMult + k) * priceStep;
               const yCss = priceToPxY(p) / dpr;
               if (yCss >= 10 && yCss <= plotHeightCss - 10) {
-                ctx.fillText(this.formatPrice(p), plotWidth + 6, yCss);
+                ctx.fillText(this.formatDisplayPrice(p), plotWidth + 6, yCss);
               }
             }
 
             if (s.showLastPriceLine) {
               const lastIdx = isGhostCutMode ? ghostCutIdx : (candles.length - 1);
-              const last = candles[lastIdx];
+              const last = getAnimBar(lastIdx);
               const lyCss = priceToPxY(last.close) / dpr;
               if (lyCss >= 8 && lyCss <= plotHeightCss - 8) {
                 const badgeColor = isBarUp(lastIdx) ? bodyUp : bodyDown;
@@ -7801,7 +8611,7 @@
                 ctx.fillRect(plotWidth + 1, lyCss - 10, priceAxisWidth - 1, 20);
                 ctx.fillStyle = '#FFFFFF';
                 ctx.font = '600 11px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
-                ctx.fillText(this.formatPrice(last.close), plotWidth + 6, lyCss + 0.5);
+                ctx.fillText(this.formatDisplayPrice(last.close), plotWidth + 6, lyCss + 0.5);
               }
             }
 
@@ -7817,7 +8627,7 @@
               ctx.fillRect(plotWidth + 1, cy - 10, priceAxisWidth - 1, 20);
               ctx.fillStyle = '#FFFFFF';
               ctx.font = '600 11px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
-              ctx.fillText(this.formatPrice(AppState.crosshair.price), plotWidth + 6, cy + 0.5);
+              ctx.fillText(this.formatDisplayPrice(AppState.crosshair.price), plotWidth + 6, cy + 0.5);
             }
           }
 
@@ -7836,14 +8646,14 @@
               if (i < 0 || i >= candles.length) continue;
               const x = (bar0Px + i * stepPx) / dpr;
               if (x > 26 && x < plotWidthCss - 26) {
-                const label = this.formatTimeLabel(candles[i].time, tfSec, false);
+                const label = this.formatDisplayTimeLabel(candles[i].time, tfSec, false, i);
                 ctx.fillText(label, x, ty);
               }
             }
 
             if (AppState.crosshair.active && AppState.crosshair.barIndex >= 0 && AppState.crosshair.barIndex < candles.length) {
               const c = candles[AppState.crosshair.barIndex];
-              const label = this.formatTimeLabel(c.time, tfSec, true);
+              const label = this.formatDisplayTimeLabel(c.time, tfSec, true, AppState.crosshair.barIndex);
               ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
               const tw = ctx.measureText(label).width + 14;
               const cx = Math.max(tw / 2 + 2, Math.min(plotWidthCss - tw / 2 - 2, (bar0Px + AppState.crosshair.barIndex * stepPx) / dpr));
@@ -10403,6 +11213,9 @@
           }
 
           // Phase 4: Evaluate SL/TP triggers & live wick/close PnL on the revealed bar
+          if (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.onBarStep) {
+            LiveCandleEngine.onBarStep(revealedBar);
+          }
           TradingEngine.onBarRevealed(revealedBar);
 
           document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
@@ -10536,6 +11349,9 @@
           AppState.replay.cutoffTime = null;
           AppState.candles = Array.isArray(AppState.fullCandles) ? AppState.fullCandles : [];
 
+          if (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive()) {
+            BlindChartEngine.disable(true);
+          }
           const barMeta = document.getElementById('barCountMeta');
           if (barMeta) barMeta.textContent = `${AppState.candles.length.toLocaleString()} bars`;
           UIController?.updateJumpLatestVisibility?.();
@@ -10802,7 +11618,11 @@
 
         getAccountMetrics() {
           const candles = AppState.candles;
-          const activeBar = candles.length ? candles[candles.length - 1] : null;
+          const activeBar = candles.length
+            ? ((typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.getLiveLastBar)
+              ? LiveCandleEngine.getLiveLastBar()
+              : candles[candles.length - 1])
+            : null;
           let floatingPnL = 0;
           let usedMargin = 0;
 
@@ -11027,13 +11847,23 @@
             UIController.showToast('Import CSV data first');
             return false;
           }
-          const bar = candles[candles.length - 1];
+          const bar = (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.getLiveLastBar)
+            ? LiveCandleEngine.getLiveLastBar()
+            : candles[candles.length - 1];
           const entryPrice = bar.close;
           const size = Number(AppState.trading.ticket.size);
 
           if (!Number.isFinite(size) || size <= 0) {
             UIController.showToast('Enter a valid position size > 0');
             return false;
+          }
+
+          if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.canExecuteOrder) {
+            const gate = PropFirmEngine.canExecuteOrder(side, size, entryPrice, bar);
+            if (!gate.allowed) {
+              UIController.showToast(gate.reason || 'Blocked by Prop-Firm Challenge Rule', 3600);
+              return false;
+            }
           }
 
           const contractSize = this.resolveContractSize(entryPrice);
@@ -11091,6 +11921,9 @@
           AppState.trading.orderPreview = null;
           this.previewHits = null;
           AppState.trading.openPositions.push(pos);
+          if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.onOrderExecuted) {
+            PropFirmEngine.onOrderExecuted(pos, bar);
+          }
           this.saveState();
           this.syncUI();
           CanvasEngine.renderNow();
@@ -11159,6 +11992,9 @@
           };
 
           AppState.trading.history.unshift(record);
+          if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.onTradeClosed) {
+            PropFirmEngine.onTradeClosed(record);
+          }
           this.saveState();
           this.syncUI();
           if (UIController.currentDrawer === 'trading') {
@@ -11213,6 +12049,9 @@
 
           for (const item of toClose) {
             this.closePosition(item.id, item.reason, item.price, item.time);
+          }
+          if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.evaluate) {
+            PropFirmEngine.evaluate(bar);
           }
           this.syncUI();
         },
@@ -11970,7 +12809,7 @@
           if (!Number.isFinite(price)) {
             return { pre: '--', big: '', pip: '' };
           }
-          const str = CanvasEngine.formatPrice(price);
+          const str = CanvasEngine.formatDisplayPrice(price);
           const dotIdx = str.indexOf('.');
           if (dotIdx !== -1) {
             const decimals = str.length - dotIdx - 1;
@@ -12032,7 +12871,11 @@
           const lotEl = document.getElementById('mt5LotInput');
           const candles = AppState.candles;
           const hasCandles = candles && candles.length > 0;
-          const curBar = hasCandles ? candles[candles.length - 1] : null;
+          const curBar = hasCandles
+            ? ((typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.getLiveLastBar)
+              ? LiveCandleEngine.getLiveLastBar()
+              : candles[candles.length - 1])
+            : null;
           const parts = curBar ? this.formatMt5PriceParts(curBar.close) : { pre: '--', big: '', pip: '' };
           const renderParts = (el) => {
             if (!el) return;
@@ -12042,7 +12885,7 @@
               spans[1].textContent = parts.big;
               spans[2].textContent = parts.pip;
             } else {
-              el.textContent = curBar ? CanvasEngine.formatPrice(curBar.close) : '--';
+              el.textContent = curBar ? CanvasEngine.formatDisplayPrice(curBar.close) : '--';
             }
           };
           renderParts(bidEl);
@@ -12634,6 +13477,8 @@
                 this.openDrawer('trading');
               } else if (act === 'replay') {
                 ReplayEngine.toggle();
+              } else if (act === 'specialTools') {
+                SpecialToolsLiveEngine.handleEntryClick();
               } else if (act === 'settings') {
                 this.openDrawer('settings');
               }
@@ -13165,10 +14010,13 @@ timestamp,open,high,low,close,volume
         updateHUD(bar) {
           const candles = AppState.candles;
           if (!candles.length) return;
-          const target = bar || candles[candles.length - 1];
+          const target = bar || ((typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.getLiveLastBar)
+            ? LiveCandleEngine.getLiveLastBar()
+            : candles[candles.length - 1]);
+          if (!target) return;
           let isBull = target.close >= target.open;
           if (AppState.settings.colorBasedOnPrevClose) {
-            const idx = candles.indexOf(target);
+            const idx = bar ? candles.indexOf(target) : (candles.length - 1);
             if (idx > 0) {
               isBull = target.close >= candles[idx - 1].close;
             }
@@ -13189,10 +14037,10 @@ timestamp,open,high,low,close,volume
           const hEl = document.getElementById('hudH');
           const lEl = document.getElementById('hudL');
           const cEl = document.getElementById('hudC');
-          oEl.textContent = CanvasEngine.formatPrice(target.open);
-          hEl.textContent = CanvasEngine.formatPrice(target.high);
-          lEl.textContent = CanvasEngine.formatPrice(target.low);
-          cEl.textContent = CanvasEngine.formatPrice(target.close);
+          oEl.textContent = CanvasEngine.formatDisplayPrice(target.open);
+          hEl.textContent = CanvasEngine.formatDisplayPrice(target.high);
+          lEl.textContent = CanvasEngine.formatDisplayPrice(target.low);
+          cEl.textContent = CanvasEngine.formatDisplayPrice(target.close);
           oEl.className = `tv-ohlcv-val ${cls}`;
           hEl.className = `tv-ohlcv-val ${cls}`;
           lEl.className = `tv-ohlcv-val ${cls}`;
@@ -13200,7 +14048,10 @@ timestamp,open,high,low,close,volume
 
           document.getElementById('hudV').textContent = CanvasEngine.formatVolume(target.volume);
           const tfSec = TF_MAP[AppState.activeTf]?.sec || 60;
-          document.getElementById('hudTime').textContent = CanvasEngine.formatTimeLabel(target.time, tfSec, true) + ' UTC';
+          const isBlind = (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive());
+          document.getElementById('hudTime').textContent = isBlind
+            ? '••••-••-•• ••:•• BLIND'
+            : (CanvasEngine.formatTimeLabel(target.time, tfSec, true) + ' UTC');
         },
 
         toggleCrosshairMode() {
@@ -13606,6 +14457,11 @@ timestamp,open,high,low,close,volume
             const aAge = AppState.auth.age ? `Age ${AppState.auth.age}` : '';
             const aEmail = AppState.auth.email || PersistenceEngine.activeEmail || 'Offline Guest';
             const syncBadge = 'Local Vault Active';
+            const isMasterAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
+            const hasProPass = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
+            const stPillLabel = isMasterAdmin
+              ? 'LIFETIME ADMIN'
+              : (hasProPass ? ('PRO · ' + SubscriptionEngine.getRemainingLabel()) : '₹99/MO · UNLOCK');
 
             body.innerHTML = `
               <div class="tv-drawer-header">
@@ -13626,7 +14482,7 @@ timestamp,open,high,low,close,volume
                   <div class="st-settings-meta">
                     <div class="st-settings-title-row">
                       <span class="st-settings-title">Special Tools</span>
-                      <span class="st-pro-pill">INSTITUTIONAL · PRO</span>
+                      <span class="st-pro-pill">${stPillLabel}</span>
                     </div>
                     <div class="st-settings-sub">Prop-Firm Sim · Blind Chart · Live Candle 60FPS</div>
                   </div>
@@ -13637,6 +14493,30 @@ timestamp,open,high,low,close,volume
                   </svg>
                 </span>
               </button>
+
+              ${isMasterAdmin ? `
+              <!-- 0A-ADMIN. Master Super-Admin Panel Entry (singhkutta835@gmail.com ONLY) -->
+              <button type="button" class="st-settings-entry" id="adminManagePremiumBtn" style="border-color:rgba(255,214,10,0.65);">
+                <div class="st-settings-entry-left">
+                  <div class="st-settings-diamond" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 18h20L19 7l-4.5 5L12 4l-2.5 8L5 7l-3 11z"></path>
+                    </svg>
+                  </div>
+                  <div class="st-settings-meta">
+                    <div class="st-settings-title-row">
+                      <span class="st-settings-title">Manage Premium</span>
+                      <span class="st-pro-pill">SUPER ADMIN</span>
+                    </div>
+                    <div class="st-settings-sub">Grant Lifetime or Custom Pass · Audit UTR Logs</div>
+                  </div>
+                </div>
+                <span class="st-settings-arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </span>
+              </button>` : ''}
 
               <!-- 0B. Account & Local Vault Profile Card -->
               <div class="tv-settings-card" style="margin-bottom:12px;">
@@ -13966,6 +14846,14 @@ timestamp,open,high,low,close,volume
               specialToolsBtn.addEventListener('click', () => {
                 this.closeDrawer();
                 SpecialToolsEngine.launchWithBlackholeWarp();
+              });
+            }
+
+            const adminManageBtn = document.getElementById('adminManagePremiumBtn');
+            if (adminManageBtn) {
+              adminManageBtn.addEventListener('click', () => {
+                this.closeDrawer();
+                SubscriptionEngine.openAdminModal();
               });
             }
 
@@ -15134,6 +16022,23 @@ timestamp,open,high,low,close,volume
             rplBtn.classList.toggle('active', !!AppState.replay.active);
             rplPill.textContent = AppState.replay.active ? 'On' : 'Off';
           }
+
+          const stBtn = document.getElementById('qmSpecialToolsBtn');
+          const stPill = document.getElementById('qmSpecialToolsPill');
+          if (stBtn && stPill) {
+            const st = AppState.specialTools;
+            const activeCount = (st.blind.enabled ? 1 : 0) + (st.propFirm.enabled ? 1 : 0) + (st.liveCandle.enabled ? 1 : 0);
+            const hasPro = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
+            const isAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
+            stBtn.classList.toggle('active', activeCount > 0);
+            if (activeCount > 0) {
+              stPill.textContent = `${activeCount} ON`;
+            } else if (isAdmin) {
+              stPill.textContent = 'ADMIN';
+            } else {
+              stPill.textContent = hasPro ? 'PRO' : '₹99';
+            }
+          }
         },
 
         syncFloatingControlsOffset() {
@@ -15266,6 +16171,7 @@ timestamp,open,high,low,close,volume
           if (authEl) authEl.classList.remove('active');
           if (profEl) profEl.classList.remove('active');
           if (welEl) welEl.classList.remove('active');
+          if (typeof SubscriptionEngine !== 'undefined') SubscriptionEngine.syncUI();
           CanvasEngine.resize();
           CanvasEngine.renderNow();
         },
@@ -15598,30 +16504,48 @@ timestamp,open,high,low,close,volume
             showErr('Please enter a valid email address.');
             return;
           }
-          if (!pwd || pwd.length < 6) {
-            showErr('Password must be at least 6 characters.');
-            return;
-          }
 
-          const existingCred = await PersistenceEngine.getCredential(email);
-          if (existingCred && existingCred.passwordHash && existingCred.salt) {
-            const candidateHash = await PersistenceEngine.hashPassword(pwd, existingCred.salt);
-            if (candidateHash !== existingCred.passwordHash) {
-              showErr('Incorrect password for this account. Try again or tap Sign in with Email.');
+          const isMasterAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin(email));
+          if (!isMasterAdmin) {
+            if (!pwd || pwd.length < 6) {
+              showErr('Password must be at least 6 characters.');
               return;
             }
+
+            const existingCred = await PersistenceEngine.getCredential(email);
+            if (existingCred && existingCred.passwordHash && existingCred.salt) {
+              const candidateHash = await PersistenceEngine.hashPassword(pwd, existingCred.salt);
+              if (candidateHash !== existingCred.passwordHash) {
+                showErr('Incorrect password for this account. Try again or tap Sign in with Email.');
+                return;
+              }
+            } else {
+              const salt = PersistenceEngine.getRandomSaltHex();
+              const passwordHash = await PersistenceEngine.hashPassword(pwd, salt);
+              await PersistenceEngine.upsertLinkedAccount({
+                email,
+                provider: 'email',
+                salt,
+                passwordHash
+              });
+            }
           } else {
-            const salt = PersistenceEngine.getRandomSaltHex();
-            const passwordHash = await PersistenceEngine.hashPassword(pwd, salt);
-            await PersistenceEngine.upsertLinkedAccount({
-              email,
-              provider: 'email',
-              salt,
-              passwordHash
-            });
+            const existingCred = await PersistenceEngine.getCredential(email);
+            if (!existingCred) {
+              const salt = PersistenceEngine.getRandomSaltHex();
+              const passwordHash = await PersistenceEngine.hashPassword(pwd || 'master_admin_access', salt);
+              await PersistenceEngine.upsertLinkedAccount({
+                email,
+                provider: 'email',
+                salt,
+                passwordHash
+              });
+            }
           }
 
-          const suggestedName = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+          const suggestedName = isMasterAdmin
+            ? 'Master Admin'
+            : email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
           await this.resolveAuthenticatedUser(email, suggestedName, 'email');
         },
 
@@ -15677,6 +16601,7 @@ timestamp,open,high,low,close,volume
         async resolveAuthenticatedUser(email, suggestedName, provider = 'email') {
           const norm = PersistenceEngine.normalizeEmail(email);
           PersistenceEngine.setActiveEmail(norm);
+          if (typeof SubscriptionEngine !== 'undefined') SubscriptionEngine.syncUI();
           const profile = await PersistenceEngine.getProfile(norm);
 
           if (!profile || !profile.name || !Number.isInteger(Number(profile.age))) {
@@ -15805,6 +16730,7 @@ timestamp,open,high,low,close,volume
           AppState.auth.name = '';
           AppState.auth.age = null;
           AppState.auth.uid = '';
+          if (typeof SubscriptionEngine !== 'undefined') SubscriptionEngine.syncUI();
           this.lockWorkspaceShell();
           this.showAuthScreen();
         }
@@ -16201,6 +17127,11 @@ timestamp,open,high,low,close,volume
             backBtn.addEventListener('click', () => this.closePage());
           }
 
+          const adminHeaderBtn = document.getElementById('stAdminHeaderBtn');
+          if (adminHeaderBtn) {
+            adminHeaderBtn.addEventListener('click', () => SubscriptionEngine.openAdminModal());
+          }
+
           const langBtn = document.getElementById('stLangBtn');
           const langMenu = document.getElementById('stLangMenu');
           const langWrap = document.getElementById('stLangWrap');
@@ -16228,6 +17159,7 @@ timestamp,open,high,low,close,volume
               else this.closePage();
             }
           });
+          if (typeof SubscriptionEngine !== 'undefined') SubscriptionEngine.syncUI();
         },
 
         launchWithBlackholeWarp() {
@@ -16399,6 +17331,13 @@ timestamp,open,high,low,close,volume
             `;
           }).join('');
 
+          const hasPro = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
+          const isAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
+          const remLabel = (typeof SubscriptionEngine !== 'undefined') ? SubscriptionEngine.getRemainingLabel() : 'Locked';
+          const statusBannerText = isAdmin
+            ? 'PERMANENT LIFETIME SUPER-ADMIN'
+            : (hasPro ? `INSTITUTIONAL PASS ACTIVE · ${remLabel}` : t.accessStatus);
+
           body.innerHTML = `
             <section class="st-hero">
               <canvas class="st-hero-canvas" id="stHeroCanvas"></canvas>
@@ -16425,10 +17364,20 @@ timestamp,open,high,low,close,volume
             <section class="st-access-banner">
               <div class="st-access-top">
                 <span class="st-hero-badge">${t.accessBadge}</span>
-                <span class="st-status-pill"><span class="st-status-dot"></span><span>${t.accessStatus}</span></span>
+                <span class="st-status-pill"><span class="st-status-dot"></span><span>${statusBannerText}</span></span>
               </div>
-              <h3 class="st-access-title">${t.accessTitle}</h3>
-              <p class="st-access-desc">${t.accessDesc}</p>
+              <h3 class="st-access-title">${hasPro ? 'Institutional Suite Unlocked — Ready for Live Execution' : t.accessTitle}</h3>
+              <p class="st-access-desc">${hasPro ? 'Blind Chart, Prop-Firm Challenge Simulator, and 60FPS Live Candle Anatomy are active for your account. Launch the live suite below or directly from the chart quick menu.' : t.accessDesc}</p>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;">
+                ${hasPro
+                  ? `<button type="button" class="st-unlock-cta" id="stOpenLiveDrawerBtn">Launch Live Special Tools</button>`
+                  : `<button type="button" class="st-unlock-cta" id="stUnlockProBtn">Unlock Special Tools — ₹99 / Month</button>`
+                }
+                ${isAdmin
+                  ? `<button type="button" class="st-seg-btn" id="stBannerAdminBtn" style="height:44px;border-color:rgba(255,214,10,0.65);color:#FFF4D2;">Manage Premium (Admin Dashboard)</button>`
+                  : ''
+                }
+              </div>
             </section>
           `;
 
@@ -16442,6 +17391,22 @@ timestamp,open,high,low,close,volume
               if (acc) acc.classList.toggle('open', next);
             });
           });
+
+          const unlockBtn = document.getElementById('stUnlockProBtn');
+          if (unlockBtn) {
+            unlockBtn.addEventListener('click', () => SubscriptionEngine.openUpiModal());
+          }
+          const launchBtn = document.getElementById('stOpenLiveDrawerBtn');
+          if (launchBtn) {
+            launchBtn.addEventListener('click', () => {
+              this.closePage();
+              SpecialToolsLiveEngine.openDrawer();
+            });
+          }
+          const bannerAdminBtn = document.getElementById('stBannerAdminBtn');
+          if (bannerAdminBtn) {
+            bannerAdminBtn.addEventListener('click', () => SubscriptionEngine.openAdminModal());
+          }
         },
 
         measureCanvases() {
@@ -16753,12 +17718,1846 @@ timestamp,open,high,low,close,volume
         }
       };
 
+      /* ==================== MODULE 13: PURE-JS QR ENCODER & SUBSCRIPTION / MASTER ADMIN ENGINE ==================== */
+      const QRMatrixEncoder = {
+        EC_TABLE: {
+          // [totalDataBytes, ecBytesPerBlock, g1Blocks, g1DataBytes, g2Blocks, g2DataBytes] at ECC Level M
+          1: [16, 10, 1, 16, 0, 0],
+          2: [28, 16, 1, 28, 0, 0],
+          3: [44, 26, 1, 44, 0, 0],
+          4: [64, 18, 2, 32, 0, 0],
+          5: [86, 24, 2, 43, 0, 0],
+          6: [108, 16, 4, 27, 0, 0],
+          7: [124, 18, 4, 31, 0, 0],
+          8: [154, 22, 2, 38, 2, 39]
+        },
+        AP_COORDS: {
+          1: [],
+          2: [6, 18],
+          3: [6, 22],
+          4: [6, 26],
+          5: [6, 30],
+          6: [6, 34],
+          7: [6, 22, 38],
+          8: [6, 24, 42]
+        },
+        GF_EXP: null,
+        GF_LOG: null,
+
+        initGF() {
+          if (this.GF_EXP) return;
+          const exp = new Uint8Array(512);
+          const log = new Uint8Array(256);
+          let x = 1;
+          for (let i = 0; i < 255; i++) {
+            exp[i] = x;
+            log[x] = i;
+            x <<= 1;
+            if (x & 0x100) x ^= 0x11d;
+          }
+          for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+          this.GF_EXP = exp;
+          this.GF_LOG = log;
+        },
+
+        gfMul(a, b) {
+          if (a === 0 || b === 0) return 0;
+          return this.GF_EXP[this.GF_LOG[a] + this.GF_LOG[b]];
+        },
+
+        rsGeneratorPoly(deg) {
+          this.initGF();
+          let poly = [1];
+          for (let i = 0; i < deg; i++) {
+            const next = new Array(poly.length + 1).fill(0);
+            const root = this.GF_EXP[i];
+            for (let j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= this.gfMul(poly[j], root);
+            }
+            poly = next;
+          }
+          return poly;
+        },
+
+        rsEncode(data, ecLen) {
+          const gen = this.rsGeneratorPoly(ecLen);
+          const res = new Uint8Array(data.length + ecLen);
+          res.set(data, 0);
+          for (let i = 0; i < data.length; i++) {
+            const factor = res[i];
+            if (factor !== 0) {
+              for (let j = 0; j < gen.length; j++) {
+                res[i + j] ^= this.gfMul(gen[j], factor);
+              }
+            }
+          }
+          return Array.from(res.slice(data.length));
+        },
+
+        utf8Bytes(str) {
+          const out = [];
+          for (let i = 0; i < str.length; i++) {
+            let code = str.charCodeAt(i);
+            if (code < 0x80) out.push(code);
+            else if (code < 0x800) out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+            else out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+          }
+          return out;
+        },
+
+        chooseVersion(byteLen) {
+          for (let v = 1; v <= 8; v++) {
+            const cap = this.EC_TABLE[v][0];
+            const headerBits = 4 + (v >= 10 ? 16 : 8);
+            const neededBytes = Math.ceil((headerBits + byteLen * 8 + 4) / 8);
+            if (neededBytes <= cap) return v;
+          }
+          return 8;
+        },
+
+        encodeBytes(str) {
+          const bytes = this.utf8Bytes(str);
+          const version = this.chooseVersion(bytes.length);
+          const [totalData, ecLen, g1B, g1D, g2B, g2D] = this.EC_TABLE[version];
+
+          const bits = [];
+          const pushBits = (val, len) => {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+          };
+
+          // Byte mode indicator 0100 + 8-bit length
+          pushBits(0b0100, 4);
+          pushBits(bytes.length, 8);
+          for (const b of bytes) pushBits(b, 8);
+
+          const maxBits = totalData * 8;
+          const term = Math.min(4, maxBits - bits.length);
+          for (let i = 0; i < term; i++) bits.push(0);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataCW = [];
+          for (let i = 0; i < bits.length; i += 8) {
+            let b = 0;
+            for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+            dataCW.push(b);
+          }
+          const pads = [0xec, 0x11];
+          let padIdx = 0;
+          while (dataCW.length < totalData) {
+            dataCW.push(pads[padIdx % 2]);
+            padIdx++;
+          }
+
+          // Split into RS blocks & interleave
+          const blocks = [];
+          const ecBlocks = [];
+          let offset = 0;
+          for (let i = 0; i < g1B; i++) {
+            const slice = dataCW.slice(offset, offset + g1D);
+            offset += g1D;
+            blocks.push(slice);
+            ecBlocks.push(this.rsEncode(slice, ecLen));
+          }
+          for (let i = 0; i < g2B; i++) {
+            const slice = dataCW.slice(offset, offset + g2D);
+            offset += g2D;
+            blocks.push(slice);
+            ecBlocks.push(this.rsEncode(slice, ecLen));
+          }
+
+          const finalCW = [];
+          const maxDataLen = Math.max(g1D, g2D || 0);
+          for (let i = 0; i < maxDataLen; i++) {
+            for (const b of blocks) if (i < b.length) finalCW.push(b[i]);
+          }
+          for (let i = 0; i < ecLen; i++) {
+            for (const eb of ecBlocks) if (i < eb.length) finalCW.push(eb[i]);
+          }
+          return { version, codewords: finalCW };
+        },
+
+        bchFormatBits(mask) {
+          // ECC M = 00
+          const data = (0b00 << 3) | (mask & 7);
+          let rem = data << 10;
+          const gen = 0b10100110111;
+          for (let i = 14; i >= 10; i--) {
+            if ((rem >> i) & 1) rem ^= gen << (i - 10);
+          }
+          return ((data << 10) | rem) ^ 0b101010000010010;
+        },
+
+        bchVersionBits(version) {
+          let rem = version << 12;
+          const gen = 0b1111100100101;
+          for (let i = 17; i >= 12; i--) {
+            if ((rem >> i) & 1) rem ^= gen << (i - 12);
+          }
+          return (version << 12) | rem;
+        },
+
+        buildMatrix(text) {
+          const { version, codewords } = this.encodeBytes(text);
+          const size = version * 4 + 17;
+          const grid = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+          const reserved = Array.from({ length: size }, () => new Uint8Array(size));
+
+          const setFunc = (r, c, val) => {
+            if (r < 0 || c < 0 || r >= size || c >= size) return;
+            grid[r][c] = val ? 1 : 0;
+            reserved[r][c] = 1;
+          };
+
+          const drawFinder = (tr, tc) => {
+            for (let r = -1; r <= 7; r++) {
+              for (let c = -1; c <= 7; c++) {
+                const rr = tr + r;
+                const cc = tc + c;
+                if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+                const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                const dark = inOuter && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+                setFunc(rr, cc, dark);
+              }
+            }
+          };
+
+          drawFinder(0, 0);
+          drawFinder(0, size - 7);
+          drawFinder(size - 7, 0);
+
+          // Alignment patterns
+          const coords = this.AP_COORDS[version] || [];
+          for (const r0 of coords) {
+            for (const c0 of coords) {
+              if (reserved[r0][c0]) continue;
+              for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) {
+                  const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                  setFunc(r0 + dr, c0 + dc, dark);
+                }
+              }
+            }
+          }
+
+          // Timing strips
+          for (let i = 8; i < size - 8; i++) {
+            const dark = i % 2 === 0;
+            if (!reserved[6][i]) setFunc(6, i, dark);
+            if (!reserved[i][6]) setFunc(i, 6, dark);
+          }
+
+          // Dark module & reserve format areas
+          setFunc(size - 8, 8, true);
+          for (let i = 0; i < 9; i++) {
+            if (!reserved[8][i]) reserved[8][i] = 1;
+            if (!reserved[i][8]) reserved[i][8] = 1;
+          }
+          for (let i = 0; i < 8; i++) {
+            if (!reserved[8][size - 1 - i]) reserved[8][size - 1 - i] = 1;
+            if (!reserved[size - 1 - i][8]) reserved[size - 1 - i][8] = 1;
+          }
+
+          // Version info for >= 7
+          if (version >= 7) {
+            const vBits = this.bchVersionBits(version);
+            for (let i = 0; i < 18; i++) {
+              const dark = ((vBits >> i) & 1) === 1;
+              const r = Math.floor(i / 3);
+              const c = size - 11 + (i % 3);
+              setFunc(r, c, dark);
+              setFunc(c, r, dark);
+            }
+          }
+
+          // Convert codewords to bit stream + remainder zero padding
+          const stream = [];
+          for (const cw of codewords) {
+            for (let b = 7; b >= 0; b--) stream.push((cw >> b) & 1);
+          }
+
+          // Place data bits in zig-zag order
+          let bitIdx = 0;
+          let up = true;
+          for (let col = size - 1; col >= 1; col -= 2) {
+            if (col === 6) col--;
+            for (let step = 0; step < size; step++) {
+              const r = up ? (size - 1 - step) : step;
+              for (let dc = 0; dc < 2; dc++) {
+                const c = col - dc;
+                if (!reserved[r][c]) {
+                  grid[r][c] = bitIdx < stream.length ? stream[bitIdx++] : 0;
+                }
+              }
+            }
+            up = !up;
+          }
+
+          // Evaluate all 8 mask patterns & choose lowest penalty
+          const maskCond = (m, r, c) => {
+            switch (m) {
+              case 0: return (r + c) % 2 === 0;
+              case 1: return r % 2 === 0;
+              case 2: return c % 3 === 0;
+              case 3: return (r + c) % 3 === 0;
+              case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+              case 5: return ((r * c) % 2 + (r * c) % 3) === 0;
+              case 6: return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+              default: return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+            }
+          };
+
+          const writeFormat = (mGrid, maskId) => {
+            const fmt = this.bchFormatBits(maskId);
+            for (let i = 0; i < 15; i++) {
+              const dark = ((fmt >> i) & 1) === 1 ? 1 : 0;
+              if (i < 6) mGrid[i][8] = dark;
+              else if (i < 8) mGrid[i + 1][8] = dark;
+              else mGrid[size - 15 + i][8] = dark;
+
+              if (i < 8) mGrid[8][size - 1 - i] = dark;
+              else if (i === 8) mGrid[8][7] = dark;
+              else mGrid[8][14 - i] = dark;
+            }
+          };
+
+          const calcPenalty = (mGrid) => {
+            let pen = 0;
+            for (let r = 0; r < size; r++) {
+              let runR = 1, runC = 1;
+              for (let i = 1; i < size; i++) {
+                if (mGrid[r][i] === mGrid[r][i - 1]) runR++;
+                else { if (runR >= 5) pen += 3 + (runR - 5); runR = 1; }
+                if (mGrid[i][r] === mGrid[i - 1][r]) runC++;
+                else { if (runC >= 5) pen += 3 + (runC - 5); runC = 1; }
+              }
+              if (runR >= 5) pen += 3 + (runR - 5);
+              if (runC >= 5) pen += 3 + (runC - 5);
+            }
+            for (let r = 0; r < size - 1; r++) {
+              for (let c = 0; c < size - 1; c++) {
+                const v = mGrid[r][c];
+                if (v === mGrid[r][c + 1] && v === mGrid[r + 1][c] && v === mGrid[r + 1][c + 1]) pen += 3;
+              }
+            }
+            let darkCount = 0;
+            for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (mGrid[r][c]) darkCount++;
+            pen += Math.floor(Math.abs(darkCount * 100 / (size * size) - 50) / 5) * 10;
+            return pen;
+          };
+
+          let bestMask = 0;
+          let bestScore = Infinity;
+          let bestMatrix = null;
+          for (let m = 0; m < 8; m++) {
+            const candidate = grid.map((row, r) => row.map((v, c) => (reserved[r][c] ? v : (maskCond(m, r, c) ? (v ^ 1) : v))));
+            writeFormat(candidate, m);
+            const score = calcPenalty(candidate);
+            if (score < bestScore) {
+              bestScore = score;
+              bestMask = m;
+              bestMatrix = candidate;
+            }
+          }
+          return { size, version, mask: bestMask, matrix: bestMatrix };
+        },
+
+        drawToCanvas(canvas, text) {
+          if (!canvas) return null;
+          const qr = this.buildMatrix(text);
+          const ctx = canvas.getContext('2d');
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cssSize = 188;
+          canvas.width = cssSize * dpr;
+          canvas.height = cssSize * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const quiet = 3;
+          const totalModules = qr.size + quiet * 2;
+          const cell = Math.floor(cssSize / totalModules);
+          const offset = Math.floor((cssSize - cell * qr.size) * 0.5);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, cssSize, cssSize);
+
+          ctx.fillStyle = '#0B0F17';
+          for (let r = 0; r < qr.size; r++) {
+            for (let c = 0; c < qr.size; c++) {
+              if (qr.matrix[r][c]) {
+                ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+              }
+            }
+          }
+          return qr;
+        }
+      };
+
+      const SubscriptionEngine = {
+        STORAGE_KEY: 'fxFine_subscriptions',
+        VAULT_KEY: 'fxFine_subscriptions_vault_v1',
+        MASTER_ADMIN_EMAIL: 'singhkutta835@gmail.com',
+        UPI_ID: '9027319783-2@ybl',
+        UPI_PAYEE: 'Vansh Bhardwaj',
+        UPI_AMOUNT_INR: 99,
+        UPI_URI: 'upi://pay?pa=9027319783-2@ybl&pn=Vansh%20Bhardwaj&am=99&cu=INR',
+        store: { grants: {}, utrLogs: [] },
+        adminModeLifetime: false,
+
+        init() {
+          this.loadStore();
+          this.ensureMasterAdminRecord();
+
+          // UPI Checkout Modal bindings
+          const upiClose = document.getElementById('upiModalCloseBtn');
+          if (upiClose) upiClose.addEventListener('click', () => this.closeUpiModal());
+          const upiBackdrop = document.getElementById('upiPayModalBackdrop');
+          if (upiBackdrop) {
+            upiBackdrop.addEventListener('click', (e) => {
+              if (e.target === upiBackdrop) this.closeUpiModal();
+            });
+          }
+          const copyBtn = document.getElementById('upiCopyIdBtn');
+          if (copyBtn) {
+            copyBtn.addEventListener('click', () => this.copyUpiId());
+          }
+          const activateBtn = document.getElementById('upiActivateBtn');
+          if (activateBtn) {
+            activateBtn.addEventListener('click', () => this.handleUpiSubmit());
+          }
+
+          // Master Admin Modal bindings
+          const adminClose = document.getElementById('adminModalCloseBtn');
+          if (adminClose) adminClose.addEventListener('click', () => this.closeAdminModal());
+          const adminBackdrop = document.getElementById('adminPremiumModalBackdrop');
+          if (adminBackdrop) {
+            adminBackdrop.addEventListener('click', (e) => {
+              if (e.target === adminBackdrop) this.closeAdminModal();
+            });
+          }
+          const durCustomBtn = document.getElementById('adminDurCustomBtn');
+          const durLifeBtn = document.getElementById('adminDurLifetimeBtn');
+          if (durCustomBtn) durCustomBtn.addEventListener('click', () => this.setAdminDurationMode(false));
+          if (durLifeBtn) durLifeBtn.addEventListener('click', () => this.setAdminDurationMode(true));
+
+          document.querySelectorAll('[data-admin-preset]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const p = btn.dataset.adminPreset;
+              if (p === 'lifetime') {
+                this.setAdminDurationMode(true);
+              } else {
+                const [numStr, unit] = p.split(':');
+                this.setAdminDurationMode(false);
+                const numEl = document.getElementById('adminDurNumInput');
+                const unitEl = document.getElementById('adminDurUnitSelect');
+                if (numEl) numEl.value = numStr;
+                if (unitEl) unitEl.value = unit;
+              }
+            });
+          });
+
+          const grantBtn = document.getElementById('adminGrantBtn');
+          if (grantBtn) {
+            grantBtn.addEventListener('click', () => this.handleAdminGrantClick());
+          }
+
+          this.syncUI();
+        },
+
+        normalizeEmail(email) {
+          return PersistenceEngine.normalizeEmail(email);
+        },
+
+        getCurrentEmail() {
+          return this.normalizeEmail(AppState.auth.email || PersistenceEngine.activeEmail || '');
+        },
+
+        isAdmin(email) {
+          const target = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          return target === this.MASTER_ADMIN_EMAIL;
+        },
+
+        loadStore() {
+          let parsed = null;
+          try {
+            const raw = localStorage.getItem(this.STORAGE_KEY);
+            if (raw) parsed = JSON.parse(raw);
+          } catch (_) {}
+          if (!parsed || typeof parsed !== 'object') {
+            const vaultData = LocalVaultBridge.loadEntry(this.VAULT_KEY);
+            if (vaultData && typeof vaultData === 'object') parsed = vaultData;
+          }
+          if (parsed && typeof parsed === 'object') {
+            this.store = {
+              grants: parsed.grants && typeof parsed.grants === 'object' ? parsed.grants : {},
+              utrLogs: Array.isArray(parsed.utrLogs) ? parsed.utrLogs : []
+            };
+          } else {
+            this.store = { grants: {}, utrLogs: [] };
+          }
+        },
+
+        saveStore() {
+          try {
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.store));
+          } catch (_) {}
+          LocalVaultBridge.saveEntry(this.VAULT_KEY, this.store);
+        },
+
+        ensureMasterAdminRecord() {
+          const admin = this.MASTER_ADMIN_EMAIL;
+          const cur = this.store.grants[admin];
+          if (!cur || !cur.lifetime || cur.status !== 'active') {
+            this.store.grants[admin] = {
+              email: admin,
+              plan: 'master_admin_lifetime',
+              lifetime: true,
+              expiresAt: null,
+              grantedAt: cur?.grantedAt || Date.now(),
+              grantedBy: 'system',
+              utr: 'MASTER-ADMIN',
+              auditFlag: false,
+              status: 'active'
+            };
+            this.saveStore();
+          }
+        },
+
+        getGrant(email) {
+          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          if (!norm) return null;
+          if (norm === this.MASTER_ADMIN_EMAIL) {
+            this.ensureMasterAdminRecord();
+            return this.store.grants[norm];
+          }
+          return this.store.grants[norm] || null;
+        },
+
+        hasPremiumAccess(email) {
+          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          if (!norm) return false;
+          if (norm === this.MASTER_ADMIN_EMAIL) return true;
+          const g = this.store.grants[norm];
+          if (!g || g.status === 'revoked') return false;
+          if (g.lifetime) return true;
+          return Number.isFinite(Number(g.expiresAt)) && Number(g.expiresAt) > Date.now();
+        },
+
+        getRemainingMs(email) {
+          const g = this.getGrant(email);
+          if (!g || g.status === 'revoked') return 0;
+          if (g.lifetime || this.isAdmin(email)) return Infinity;
+          if (!Number.isFinite(Number(g.expiresAt))) return 0;
+          return Math.max(0, Number(g.expiresAt) - Date.now());
+        },
+
+        getRemainingLabel(email) {
+          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          if (norm === this.MASTER_ADMIN_EMAIL) return 'LIFETIME';
+          const g = this.getGrant(norm);
+          if (!g || g.status === 'revoked') return 'Inactive';
+          if (g.lifetime) return 'Lifetime';
+          const rem = this.getRemainingMs(norm);
+          if (rem <= 0) return 'Expired';
+          const days = Math.ceil(rem / 86400000);
+          if (days > 1) return `${days}d left`;
+          const hrs = Math.max(1, Math.ceil(rem / 3600000));
+          return `${hrs}h left`;
+        },
+
+        openUpiModal() {
+          const backdrop = document.getElementById('upiPayModalBackdrop');
+          const canvas = document.getElementById('upiQrCanvas');
+          const utrInput = document.getElementById('upiUtrInput');
+          const errEl = document.getElementById('upiErrorMsg');
+          if (utrInput) utrInput.value = '';
+          if (errEl) errEl.textContent = '';
+          if (canvas) QRMatrixEncoder.drawToCanvas(canvas, this.UPI_URI);
+          if (backdrop) backdrop.classList.add('open');
+        },
+
+        closeUpiModal() {
+          const backdrop = document.getElementById('upiPayModalBackdrop');
+          if (backdrop) backdrop.classList.remove('open');
+        },
+
+        copyUpiId() {
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(this.UPI_ID);
+            }
+          } catch (_) {}
+          UIController.showToast(`Copied UPI ID: ${this.UPI_ID}`);
+        },
+
+        handleUpiSubmit() {
+          const utrInput = document.getElementById('upiUtrInput');
+          const errEl = document.getElementById('upiErrorMsg');
+          const raw = String(utrInput ? utrInput.value : '').trim();
+          const ok = this.submitUpiPayment(raw);
+          if (!ok && errEl) {
+            errEl.textContent = 'Enter a valid 12-digit numeric UPI UTR / Reference ID.';
+          }
+        },
+
+        submitUpiPayment(rawUtr, emailOverride) {
+          const utr = String(rawUtr || '').trim();
+          if (!/^\d{12}$/.test(utr)) return false;
+
+          const email = this.normalizeEmail(emailOverride || this.getCurrentEmail() || 'trader@fxfine.local');
+          const now = Date.now();
+          const expiresAt = now + 30 * 86400000;
+
+          this.store.grants[email] = {
+            email,
+            plan: 'monthly_upi_99',
+            lifetime: false,
+            expiresAt,
+            grantedAt: now,
+            grantedBy: 'upi_self_checkout',
+            utr,
+            auditFlag: true,
+            status: 'active'
+          };
+          this.store.utrLogs.unshift({
+            utr,
+            email,
+            amountInr: this.UPI_AMOUNT_INR,
+            submittedAt: now,
+            expiresAt,
+            auditStatus: 'pending_audit'
+          });
+          this.saveStore();
+          this.closeUpiModal();
+          this.syncUI();
+          UIController.showToast('Special Tools Unlocked for 30 Days! UTR flagged for audit.');
+          return true;
+        },
+
+        openAdminModal() {
+          if (!this.isAdmin()) {
+            UIController.showToast('Master Super-Admin access only');
+            return;
+          }
+          const backdrop = document.getElementById('adminPremiumModalBackdrop');
+          const emailIn = document.getElementById('adminEmailInput');
+          if (emailIn) emailIn.value = '';
+          this.setAdminDurationMode(false);
+          this.renderAdminGrantList();
+          if (backdrop) backdrop.classList.add('open');
+        },
+
+        closeAdminModal() {
+          const backdrop = document.getElementById('adminPremiumModalBackdrop');
+          if (backdrop) backdrop.classList.remove('open');
+        },
+
+        setAdminDurationMode(isLifetime) {
+          this.adminModeLifetime = !!isLifetime;
+          const customBtn = document.getElementById('adminDurCustomBtn');
+          const lifeBtn = document.getElementById('adminDurLifetimeBtn');
+          const customRow = document.getElementById('adminCustomDurRow');
+          if (customBtn) customBtn.classList.toggle('active', !this.adminModeLifetime);
+          if (lifeBtn) lifeBtn.classList.toggle('active', this.adminModeLifetime);
+          if (customRow) customRow.style.display = this.adminModeLifetime ? 'none' : 'flex';
+        },
+
+        handleAdminGrantClick() {
+          const emailIn = document.getElementById('adminEmailInput');
+          const numIn = document.getElementById('adminDurNumInput');
+          const unitSel = document.getElementById('adminDurUnitSelect');
+          const targetEmail = this.normalizeEmail(emailIn ? emailIn.value : '');
+          if (!PersistenceEngine.isValidEmail(targetEmail)) {
+            UIController.showToast('Enter a valid Gmail / email address');
+            return;
+          }
+          const durNum = Math.max(1, parseInt(numIn ? numIn.value : '30', 10) || 30);
+          const durUnit = unitSel ? unitSel.value : 'days';
+          if (this.grantAccess(targetEmail, { lifetime: this.adminModeLifetime, durationNum: durNum, durationUnit: durUnit })) {
+            if (emailIn) emailIn.value = '';
+            UIController.showToast(
+              this.adminModeLifetime
+                ? `Granted Lifetime Premium to ${targetEmail}`
+                : `Granted ${durNum} ${durUnit} to ${targetEmail}`
+            );
+          }
+        },
+
+        grantAccess(targetEmail, opts = {}) {
+          const norm = this.normalizeEmail(targetEmail);
+          if (!PersistenceEngine.isValidEmail(norm)) return false;
+          const now = Date.now();
+          const lifetime = !!opts.lifetime || norm === this.MASTER_ADMIN_EMAIL;
+          const num = Math.max(1, Number(opts.durationNum || 30));
+          const mult = opts.durationUnit === 'months' ? 30 * 86400000 : 86400000;
+          const expiresAt = lifetime ? null : (now + num * mult);
+
+          this.store.grants[norm] = {
+            email: norm,
+            plan: lifetime ? 'admin_lifetime' : 'admin_custom',
+            lifetime,
+            expiresAt,
+            grantedAt: now,
+            grantedBy: this.MASTER_ADMIN_EMAIL,
+            utr: opts.utr || this.store.grants[norm]?.utr || 'ADMIN-GRANT',
+            auditFlag: false,
+            status: 'active'
+          };
+          this.saveStore();
+          this.renderAdminGrantList();
+          this.syncUI();
+          return true;
+        },
+
+        extendGrant(targetEmail, addDays = 30) {
+          const norm = this.normalizeEmail(targetEmail);
+          const g = this.store.grants[norm];
+          if (!g) return false;
+          if (g.lifetime || norm === this.MASTER_ADMIN_EMAIL) return true;
+          const base = Math.max(Date.now(), Number(g.expiresAt || Date.now()));
+          g.expiresAt = base + addDays * 86400000;
+          g.status = 'active';
+          g.auditFlag = false;
+          this.saveStore();
+          this.renderAdminGrantList();
+          this.syncUI();
+          UIController.showToast(`Extended ${norm} by +${addDays} days`);
+          return true;
+        },
+
+        revokeGrant(targetEmail) {
+          const norm = this.normalizeEmail(targetEmail);
+          if (!norm || norm === this.MASTER_ADMIN_EMAIL) {
+            UIController.showToast('Cannot revoke Master Super-Admin');
+            return false;
+          }
+          const g = this.store.grants[norm];
+          if (!g) return false;
+          g.status = 'revoked';
+          g.lifetime = false;
+          g.expiresAt = 0;
+          g.auditFlag = false;
+          for (const log of this.store.utrLogs) {
+            if (log.email === norm && log.utr === g.utr) log.auditStatus = 'revoked';
+          }
+          this.saveStore();
+          this.renderAdminGrantList();
+          this.syncUI();
+          UIController.showToast(`Revoked access for ${norm}`);
+          return true;
+        },
+
+        renderAdminGrantList() {
+          const listEl = document.getElementById('adminGrantList');
+          const badgeEl = document.getElementById('adminGrantCountBadge');
+          if (!listEl) return;
+
+          const entries = Object.values(this.store.grants || {})
+            .sort((a, b) => (b.grantedAt || 0) - (a.grantedAt || 0));
+
+          if (badgeEl) badgeEl.textContent = `${entries.length} user${entries.length === 1 ? '' : 's'}`;
+
+          if (!entries.length) {
+            listEl.innerHTML = `<div style="padding:14px;text-align:center;color:#8E9BB0;font-size:12px;">No users granted yet.</div>`;
+            return;
+          }
+
+          listEl.innerHTML = entries.map(g => {
+            const isMaster = g.email === this.MASTER_ADMIN_EMAIL;
+            const active = this.hasPremiumAccess(g.email);
+            const rem = this.getRemainingLabel(g.email);
+            const auditTag = g.auditFlag ? `<span style="color:#FFD60A;"> · UTR Audit: ${g.utr}</span>` : (g.utr ? ` · Ref: ${g.utr}` : '');
+            return `
+              <div class="st-grant-row">
+                <div class="st-grant-meta">
+                  <div class="st-grant-email">${g.email}</div>
+                  <div class="st-grant-sub">
+                    <span style="color:${active ? '#3BE4BE' : '#FF8A80'};font-weight:700;">${active ? rem : (g.status === 'revoked' ? 'Revoked' : 'Expired')}</span>${auditTag}
+                  </div>
+                </div>
+                <div class="st-grant-actions">
+                  ${(!isMaster && !g.lifetime) ? `<button type="button" class="st-chip-btn" data-admin-extend="${g.email}">+30d</button>` : ''}
+                  ${!isMaster ? `<button type="button" class="st-chip-btn danger" data-admin-revoke="${g.email}">Revoke</button>` : '<span class="st-chip-btn gold">OWNER</span>'}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('[data-admin-extend]').forEach(btn => {
+            btn.addEventListener('click', () => this.extendGrant(btn.dataset.adminExtend, 30));
+          });
+          listEl.querySelectorAll('[data-admin-revoke]').forEach(btn => {
+            btn.addEventListener('click', () => this.revokeGrant(btn.dataset.adminRevoke));
+          });
+        },
+
+        syncUI() {
+          const isAdminUser = this.isAdmin();
+          const stAdminBtn = document.getElementById('stAdminHeaderBtn');
+          if (stAdminBtn) {
+            stAdminBtn.style.display = isAdminUser ? 'inline-flex' : 'none';
+          }
+          if (typeof UIController !== 'undefined' && UIController.syncQuickMenuUI) {
+            UIController.syncQuickMenuUI();
+          }
+          if (typeof SpecialToolsEngine !== 'undefined' && SpecialToolsEngine.isOpen) {
+            SpecialToolsEngine.render();
+            requestAnimationFrame(() => SpecialToolsEngine.measureCanvases());
+          }
+        }
+      };
+
+      /* ==================== MODULE 14: BLIND CHART (RANDOM CUTTER + 2S SMOKE TRANSITION) ==================== */
+      const BlindChartEngine = {
+        smokeRaf: null,
+
+        init() {
+          const cancelBtn = document.getElementById('blindCancelBtn');
+          const confirmBtn = document.getElementById('blindConfirmCutBtn');
+          const backdrop = document.getElementById('blindReadyModalBackdrop');
+          if (cancelBtn) cancelBtn.addEventListener('click', () => this.closeReadyModal());
+          if (backdrop) {
+            backdrop.addEventListener('click', (e) => {
+              if (e.target === backdrop) this.closeReadyModal();
+            });
+          }
+          if (confirmBtn) {
+            confirmBtn.addEventListener('click', () => {
+              this.closeReadyModal();
+              this.startCutTransition();
+            });
+          }
+        },
+
+        isActive() {
+          return !!(AppState.specialTools && AppState.specialTools.blind && AppState.specialTools.blind.enabled);
+        },
+
+        toDisplayPrice(price) {
+          if (!Number.isFinite(price)) return price;
+          return this.isActive() ? (price + (Number(AppState.specialTools.blind.priceOffset) || 0)) : price;
+        },
+
+        requestEnable() {
+          if (!AppState.fullCandles.length || AppState.fullCandles.length < 10) {
+            UIController.showToast('Import CSV dataset first to use Blind Chart');
+            return;
+          }
+          const backdrop = document.getElementById('blindReadyModalBackdrop');
+          if (backdrop) backdrop.classList.add('open');
+        },
+
+        closeReadyModal() {
+          const backdrop = document.getElementById('blindReadyModalBackdrop');
+          if (backdrop) backdrop.classList.remove('open');
+        },
+
+        pickRandomSliceAndOffset(fullCandles) {
+          const len = fullCandles.length;
+          const minIdx = Math.min(len - 2, Math.max(12, Math.floor(len * 0.22)));
+          const maxIdx = Math.max(minIdx + 1, Math.floor(len * 0.85));
+          const cutoffIdx = minIdx + Math.floor(Math.random() * Math.max(1, maxIdx - minIdx));
+
+          // Non-zero additive Y-axis shift keeping displayed values cleanly positive while preserving 100% pip geometry
+          const samplePrice = fullCandles[cutoffIdx]?.close || 2000;
+          const sign = Math.random() > 0.5 ? 1 : -1;
+          const rawMag = 180 + Math.floor(Math.random() * 680);
+          let offset = sign * rawMag;
+          if (samplePrice + offset < 120) offset = Math.abs(offset);
+          return { cutoffIdx, priceOffset: offset };
+        },
+
+        applyCutSlice(cutoffIdx, priceOffset) {
+          const full = AppState.fullCandles;
+          if (!full.length) return;
+          const clampedIdx = Math.max(4, Math.min(full.length - 1, cutoffIdx));
+          const cutBar = full[clampedIdx];
+
+          ReplayEngine.stopPlay();
+          AppState.replay.active = true;
+          AppState.replay.awaitingCut = false;
+          AppState.replay.cutoffIdx = clampedIdx;
+          AppState.replay.cutoffTime = cutBar.time;
+          AppState.candles = full.slice(0, clampedIdx + 1);
+          AppState.rightBarIndex = Math.max(0, AppState.candles.length - 1);
+
+          AppState.specialTools.blind.enabled = true;
+          AppState.specialTools.blind.cutoffIdx = clampedIdx;
+          AppState.specialTools.blind.priceOffset = Number(priceOffset) || 0;
+
+          if (AppState.specialTools.liveCandle.enabled) {
+            LiveCandleEngine.onBarStep(AppState.candles[AppState.candles.length - 1]);
+          }
+          CanvasEngine.fitVisiblePriceRange();
+          CanvasEngine.renderNow();
+          UIController.updateHUD();
+          ReplayEngine.syncUI();
+          TradingEngine.syncUI();
+          UIController.syncQuickMenuUI();
+          PersistenceEngine.scheduleWorkspaceSave(500);
+        },
+
+        startCutTransition() {
+          const full = AppState.fullCandles;
+          if (!full.length || AppState.specialTools.blind.animating) return;
+          if (this.smokeRaf) {
+            cancelAnimationFrame(this.smokeRaf);
+            this.smokeRaf = null;
+          }
+
+          const overlay = document.getElementById('blindSmokeOverlay');
+          const canvas = document.getElementById('blindSmokeCanvas');
+          const digitsEl = document.getElementById('blindGlitchDigits');
+          const viewport = document.getElementById('chartViewport');
+
+          const targetCut = this.pickRandomSliceAndOffset(full);
+          AppState.specialTools.blind.animating = true;
+
+          // Build volumetric smoke puff particles
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = viewport ? viewport.clientWidth : (window.innerWidth || 390);
+          const h = viewport ? viewport.clientHeight : (window.innerHeight || 540);
+          if (canvas) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+          }
+          const ctx = canvas ? canvas.getContext('2d') : null;
+
+          const puffs = [];
+          for (let i = 0; i < 64; i++) {
+            const ang = ((i * 137.5) % 360) * (Math.PI / 180);
+            const dist = ((i * 23) % 100) / 100;
+            puffs.push({
+              x: w * 0.5 + Math.cos(ang) * dist * w * 0.52,
+              y: h * 0.5 + Math.sin(ang) * dist * h * 0.48,
+              vx: Math.cos(ang) * (18 + (i % 7) * 9),
+              vy: Math.sin(ang) * (14 + (i % 5) * 8) - 8,
+              baseR: Math.max(w, h) * (0.16 + (i % 5) * 0.045),
+              phase: i * 0.41
+            });
+          }
+
+          if (overlay) {
+            overlay.style.opacity = '1';
+            overlay.classList.add('active');
+          }
+
+          const DURATION_MS = 2000;
+          const startTs = performance.now();
+          let lastMontageJump = -100;
+          let appliedRealCut = false;
+
+          const finish = () => {
+            if (this.smokeRaf) {
+              cancelAnimationFrame(this.smokeRaf);
+              this.smokeRaf = null;
+            }
+            if (!appliedRealCut) {
+              this.applyCutSlice(targetCut.cutoffIdx, targetCut.priceOffset);
+            }
+            AppState.specialTools.blind.animating = false;
+            if (viewport) {
+              viewport.style.transform = '';
+              viewport.style.filter = '';
+            }
+            if (overlay) {
+              overlay.classList.remove('active');
+              overlay.style.opacity = '1';
+            }
+            UIController.showToast(`Blind Chart Active · ${AppState.symbol} Dates & Prices Masked`);
+          };
+
+          const frame = (now) => {
+            const elapsed = now - startTs;
+            const tSec = elapsed * 0.001;
+
+            // Phase 1 (0 - 1.2s): Rapid random bar jumps, camera shake, RGB glitch & digits scramble
+            if (elapsed < 1200) {
+              if (elapsed - lastMontageJump >= 75 && full.length > 20) {
+                lastMontageJump = elapsed;
+                const randEnd = 10 + Math.floor(Math.random() * Math.max(1, full.length - 10));
+                AppState.candles = full.slice(0, randEnd);
+                AppState.rightBarIndex = AppState.candles.length - 1;
+                CanvasEngine.fitVisiblePriceRange();
+                CanvasEngine.renderNow();
+              }
+              if (viewport) {
+                const sx = Math.sin(tSec * 65) * 5.5;
+                const sy = Math.cos(tSec * 52) * 3.5;
+                viewport.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+              }
+              if (digitsEl) {
+                const chars = '0123456789•#@$';
+                let s = '';
+                for (let k = 0; k < 5; k++) s += chars[Math.floor((tSec * 29 + k * 7) % chars.length)];
+                digitsEl.textContent = `${s} · ••:•• · ${AppState.symbol}`;
+              }
+            } else {
+              // Phase 2 (1.2s - 2.0s): Apply exact blind slice hidden behind dense White Smoke Screen Curtain!
+              if (!appliedRealCut) {
+                appliedRealCut = true;
+                if (viewport) viewport.style.transform = '';
+                this.applyCutSlice(targetCut.cutoffIdx, targetCut.priceOffset);
+              }
+              if (digitsEl) {
+                digitsEl.textContent = `BLIND SLICE · ${AppState.symbol}`;
+              }
+            }
+
+            if (ctx) {
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.clearRect(0, 0, w, h);
+
+              // Chromatic scanlines in Phase 1
+              if (elapsed < 1300) {
+                const intensity = 1 - Math.max(0, (elapsed - 900) / 400);
+                for (let b = 0; b < 6; b++) {
+                  const by = ((Math.sin(tSec * 19 + b * 2.1) * 0.5 + 0.5) * h);
+                  const bh = 3 + (b % 3) * 4;
+                  ctx.fillStyle = b % 2 === 0
+                    ? `rgba(255, 59, 48, ${(0.18 * intensity).toFixed(2)})`
+                    : `rgba(10, 132, 255, ${(0.20 * intensity).toFixed(2)})`;
+                  ctx.fillRect(0, by, w, bh);
+                }
+              }
+
+              // Volumetric White Smoke Screen Curtain (ramps up 0.9s -> 1.35s, clears cleanly 1.55s -> 2.0s)
+              let smokeDensity = 0;
+              if (elapsed >= 750 && elapsed < 1300) {
+                smokeDensity = (elapsed - 750) / 550;
+              } else if (elapsed >= 1300 && elapsed < 1580) {
+                smokeDensity = 1;
+              } else if (elapsed >= 1580) {
+                smokeDensity = Math.max(0, 1 - (elapsed - 1580) / 420);
+              }
+
+              if (smokeDensity > 0.01) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${(smokeDensity * 0.92).toFixed(3)})`;
+                ctx.fillRect(0, 0, w, h);
+
+                const drift = Math.max(0, (elapsed - 900) * 0.001);
+                for (let i = 0; i < puffs.length; i++) {
+                  const p = puffs[i];
+                  const px = p.x + p.vx * drift;
+                  const py = p.y + p.vy * drift;
+                  const r = p.baseR * (0.85 + drift * 0.65);
+                  const alpha = smokeDensity * (0.35 + 0.25 * Math.sin(p.phase + tSec * 2));
+                  const grad = ctx.createRadialGradient(px, py, r * 0.1, px, py, r);
+                  grad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.95, alpha).toFixed(3)})`);
+                  grad.addColorStop(0.55, `rgba(241, 245, 249, ${(alpha * 0.72).toFixed(3)})`);
+                  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                  ctx.fillStyle = grad;
+                  ctx.beginPath();
+                  ctx.arc(px, py, r, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            }
+
+            if (elapsed >= DURATION_MS) {
+              finish();
+              return;
+            }
+            this.smokeRaf = requestAnimationFrame(frame);
+          };
+
+          this.smokeRaf = requestAnimationFrame(frame);
+        },
+
+        disable(silent = false) {
+          if (this.smokeRaf) {
+            cancelAnimationFrame(this.smokeRaf);
+            this.smokeRaf = null;
+          }
+          const viewport = document.getElementById('chartViewport');
+          if (viewport) viewport.style.transform = '';
+          const overlay = document.getElementById('blindSmokeOverlay');
+          if (overlay) overlay.classList.remove('active');
+
+          const wasEnabled = this.isActive();
+          AppState.specialTools.blind.enabled = false;
+          AppState.specialTools.blind.animating = false;
+          AppState.specialTools.blind.priceOffset = 0;
+          AppState.specialTools.blind.cutoffIdx = null;
+
+          if (wasEnabled && AppState.candles.length) {
+            CanvasEngine.fitVisiblePriceRange();
+            CanvasEngine.renderNow();
+            UIController.updateHUD();
+            TradingEngine.syncUI();
+            UIController.syncQuickMenuUI();
+            if (!silent) {
+              PersistenceEngine.scheduleWorkspaceSave(500);
+              UIController.showToast('Blind Chart Disabled · Real Dates & Prices Restored');
+            }
+          }
+        }
+      };
+
+      /* ==================== MODULE 15: PROP-FIRM CHALLENGE SIMULATOR ==================== */
+      const PropFirmEngine = {
+        init() {
+          const backBtn = document.getElementById('pfSetupBackBtn');
+          if (backBtn) backBtn.addEventListener('click', () => this.closeSetupPage());
+          this.renderHud();
+        },
+
+        openSetupPage() {
+          const page = document.getElementById('propFirmSetupPage');
+          this.renderSetupPage();
+          if (page) {
+            page.classList.add('open');
+            page.scrollTop = 0;
+          }
+        },
+
+        closeSetupPage() {
+          const page = document.getElementById('propFirmSetupPage');
+          if (page) page.classList.remove('open');
+        },
+
+        renderSetupPage() {
+          const body = document.getElementById('propFirmSetupBody');
+          if (!body) return;
+          const pf = AppState.specialTools.propFirm;
+          const hr = pf.hiddenRules;
+          const sizes = [5000, 10000, 25000, 50000, 100000, 200000];
+          const hiddenList = [
+            {
+              key: 'consistencyEnabled',
+              title: 'Consistency Rule (35% Day Cap)',
+              desc: 'No single trading day can contribute more than 35% of total target profit.'
+            },
+            {
+              key: 'maxLotEnabled',
+              title: `Max Lot Size / Margin Cap (${hr.maxLots} Lots)`,
+              desc: `Blocks orders above ${hr.maxLots} lots per ticket or excess exposure.`
+            },
+            {
+              key: 'minDaysEnabled',
+              title: `Minimum Trading Days (${hr.minTradingDays} Days)`,
+              desc: `Requires executing trades on at least ${hr.minTradingDays} distinct UTC days to pass.`
+            },
+            {
+              key: 'maxDailyTradesEnabled',
+              title: `Max Daily Trades (${hr.maxDailyTrades} / Day)`,
+              desc: `Prevents overtrading beyond ${hr.maxDailyTrades} filled entries per UTC day.`
+            },
+            {
+              key: 'newsRestrictEnabled',
+              title: 'News / High-Volatility Restriction',
+              desc: 'Blocks entries during abnormal volatility spikes (>2.2x trailing 14-bar range).'
+            }
+          ];
+
+          body.innerHTML = `
+            <div class="st-hero" style="padding:18px;margin-bottom:14px;">
+              <span class="st-hero-badge" style="margin-bottom:8px;">INSTITUTIONAL EVALUATION ENGINE</span>
+              <h2 class="st-hero-title" style="font-size:22px;margin-bottom:6px;">Prop-Firm Challenge Simulator</h2>
+              <p class="st-hero-sub" style="font-size:12.5px;">Configure capital, profit targets, drawdown mode, and optional hidden desk rules tested live on every Replay candle &amp; tick.</p>
+            </div>
+
+            <div class="pf-card">
+              <div class="pf-card-title">Standard Risk Parameters</div>
+              <label class="st-field-lbl">Challenge Account Capital</label>
+              <div class="pf-preset-row">
+                ${sizes.map(sz => `<button type="button" class="st-chip-btn ${pf.accountSize === sz ? 'gold' : ''}" data-pf-size="${sz}">$${(sz / 1000)}k</button>`).join('')}
+              </div>
+
+              <div class="pf-grid-2">
+                <div>
+                  <label class="st-field-lbl" for="pfTargetInput">Profit Target (%)</label>
+                  <input type="number" class="st-dark-input" id="pfTargetInput" min="1" max="50" step="0.5" value="${pf.profitTargetPct}" />
+                </div>
+                <div>
+                  <label class="st-field-lbl" for="pfDailyDdInput">Daily Drawdown (%)</label>
+                  <input type="number" class="st-dark-input" id="pfDailyDdInput" min="1" max="25" step="0.5" value="${pf.dailyDdPct}" />
+                </div>
+                <div>
+                  <label class="st-field-lbl" for="pfMaxDdInput">Max Overall DD (%)</label>
+                  <input type="number" class="st-dark-input" id="pfMaxDdInput" min="2" max="50" step="0.5" value="${pf.maxDdPct}" />
+                </div>
+                <div>
+                  <label class="st-field-lbl">Drawdown Mode</label>
+                  <div class="st-seg-row" style="margin-bottom:0;">
+                    <button type="button" class="st-seg-btn ${pf.ddType === 'static' ? 'active' : ''}" data-pf-dd="static">Static</button>
+                    <button type="button" class="st-seg-btn ${pf.ddType === 'trailing' ? 'active' : ''}" data-pf-dd="trailing">Trailing</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pf-card">
+              <div class="pf-card-title">Institutional Hidden Rules (Include or Skip)</div>
+              ${hiddenList.map(r => {
+                const inc = !!hr[r.key];
+                return `
+                  <div class="pf-hidden-rule">
+                    <div class="pf-hidden-meta">
+                      <div class="pf-hidden-title">${r.title}</div>
+                      <div class="pf-hidden-desc">${r.desc}</div>
+                    </div>
+                    <button type="button" class="pf-toggle-pill ${inc ? 'included' : ''}" data-pf-hidden="${r.key}">${inc ? 'Include' : 'Skip'}</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;padding-bottom:24px;">
+              <button type="button" class="st-unlock-cta" id="pfStartChallengeBtn">Start Challenge</button>
+              ${pf.enabled ? `<button type="button" class="st-seg-btn" id="pfDisableChallengeBtn" style="height:44px;color:#FF8A80;border-color:rgba(255,69,58,0.4);">Disable Active Prop-Firm Mode</button>` : ''}
+            </div>
+          `;
+
+          body.querySelectorAll('[data-pf-size]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              pf.accountSize = Number(btn.dataset.pfSize);
+              this.renderSetupPage();
+            });
+          });
+          body.querySelectorAll('[data-pf-dd]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              pf.ddType = btn.dataset.pfDd;
+              this.renderSetupPage();
+            });
+          });
+          body.querySelectorAll('[data-pf-hidden]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const k = btn.dataset.pfHidden;
+              hr[k] = !hr[k];
+              this.renderSetupPage();
+            });
+          });
+
+          const startBtn = document.getElementById('pfStartChallengeBtn');
+          if (startBtn) {
+            startBtn.addEventListener('click', () => {
+              const tVal = parseFloat(document.getElementById('pfTargetInput')?.value || '8');
+              const dVal = parseFloat(document.getElementById('pfDailyDdInput')?.value || '5');
+              const mVal = parseFloat(document.getElementById('pfMaxDdInput')?.value || '10');
+              if (Number.isFinite(tVal) && tVal >= 1 && tVal <= 100) pf.profitTargetPct = tVal;
+              if (Number.isFinite(dVal) && dVal >= 1 && dVal <= 50) pf.dailyDdPct = dVal;
+              if (Number.isFinite(mVal) && mVal >= 1 && mVal <= 80) pf.maxDdPct = mVal;
+              this.startChallenge();
+            });
+          }
+
+          const disableBtn = document.getElementById('pfDisableChallengeBtn');
+          if (disableBtn) {
+            disableBtn.addEventListener('click', () => {
+              this.disable(false);
+              this.closeSetupPage();
+            });
+          }
+        },
+
+        getBarDayKey(bar) {
+          const sec = Number(bar?.time || (AppState.candles[AppState.candles.length - 1]?.time) || Math.floor(Date.now() / 1000));
+          const d = new Date(sec * 1000);
+          return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+        },
+
+        startChallenge() {
+          const pf = AppState.specialTools.propFirm;
+          const cap = pf.accountSize || 100000;
+
+          // Reset paper account cleanly to exact challenge capital
+          AppState.trading.initialBalance = cap;
+          AppState.trading.balance = cap;
+          AppState.trading.openPositions = [];
+          AppState.trading.history = [];
+          AppState.trading.pendingEdit = null;
+
+          const curBar = AppState.candles[AppState.candles.length - 1] || null;
+          const dayKey = this.getBarDayKey(curBar);
+
+          pf.enabled = true;
+          pf.phase = 'running';
+          pf.peakEquity = cap;
+          pf.dayStartEquity = cap;
+          pf.currentDayKey = dayKey;
+          pf.tradingDays = [];
+          pf.dailyTradesCount = 0;
+          pf.dailyTradesDayKey = dayKey;
+          pf.dailyRealizedPnlMap = {};
+          pf.breachReason = '';
+          pf.startedAt = Date.now();
+          pf.endedAt = 0;
+
+          this.closeSetupPage();
+          this.closeResultModal();
+          this.renderHud();
+          TradingEngine.syncUI();
+          UIController.syncQuickMenuUI();
+          CanvasEngine.renderNow();
+          PersistenceEngine.scheduleWorkspaceSave(400);
+          UIController.showToast(`Prop-Firm $${(cap / 1000).toFixed(0)}k Challenge Started!`);
+        },
+
+        syncBarDay(bar) {
+          const pf = AppState.specialTools.propFirm;
+          if (!pf.enabled || !bar) return;
+          const dayKey = this.getBarDayKey(bar);
+          if (pf.currentDayKey && pf.currentDayKey !== dayKey) {
+            const metrics = TradingEngine.getAccountMetrics();
+            pf.currentDayKey = dayKey;
+            pf.dayStartEquity = metrics.equity;
+            pf.dailyTradesDayKey = dayKey;
+            pf.dailyTradesCount = 0;
+          } else if (!pf.currentDayKey) {
+            pf.currentDayKey = dayKey;
+            pf.dailyTradesDayKey = dayKey;
+          }
+        },
+
+        canExecuteOrder({ size, bar }) {
+          const pf = AppState.specialTools.propFirm;
+          if (!pf.enabled) return { allowed: true };
+          if (pf.phase === 'passed' || pf.phase === 'failed') {
+            return { allowed: false, reason: `Prop-Firm Challenge ${pf.phase.toUpperCase()}. Restart or exit challenge.` };
+          }
+          const hr = pf.hiddenRules;
+          const reqLots = Number(size) || 0;
+
+          if (hr.maxLotEnabled) {
+            const openLots = AppState.trading.openPositions.reduce((s, p) => s + (Number(p.size) || 0), 0);
+            if (reqLots > hr.maxLots) {
+              return { allowed: false, reason: `Hidden Rule: Max Lot Size (${hr.maxLots} lots) exceeded.` };
+            }
+            if (openLots + reqLots > hr.maxLots * 2) {
+              return { allowed: false, reason: `Hidden Rule: Max Margin Exposure (${(hr.maxLots * 2).toFixed(1)} lots) exceeded.` };
+            }
+          }
+
+          if (hr.maxDailyTradesEnabled) {
+            this.syncBarDay(bar);
+            if (pf.dailyTradesCount >= hr.maxDailyTrades) {
+              return { allowed: false, reason: `Hidden Rule: Max Daily Trades (${hr.maxDailyTrades}) reached today.` };
+            }
+          }
+
+          if (hr.newsRestrictEnabled && bar && AppState.candles.length >= 15) {
+            const c = AppState.candles;
+            const start = Math.max(0, c.length - 15);
+            let sumRange = 0;
+            let cnt = 0;
+            for (let i = start; i < c.length - 1; i++) {
+              sumRange += Math.abs(c[i].high - c[i].low);
+              cnt++;
+            }
+            const avgRange = cnt > 0 ? sumRange / cnt : 0;
+            const curRange = Math.abs(bar.high - bar.low);
+            if (avgRange > 0 && curRange > avgRange * 2.2) {
+              return { allowed: false, reason: 'Hidden Rule: High-Volatility News Restriction active!' };
+            }
+          }
+
+          return { allowed: true };
+        },
+
+        onOrderExecuted(pos, bar) {
+          const pf = AppState.specialTools.propFirm;
+          if (!pf.enabled || pf.phase !== 'running') return;
+          this.syncBarDay(bar);
+          const dayKey = this.getBarDayKey(bar);
+          if (!pf.tradingDays.includes(dayKey)) pf.tradingDays.push(dayKey);
+          pf.dailyTradesCount += 1;
+          this.evaluate(bar);
+        },
+
+        onTradeClosed(tradeRecord, bar) {
+          const pf = AppState.specialTools.propFirm;
+          if (!pf.enabled) return;
+          const dayKey = this.getBarDayKey(bar);
+          pf.dailyRealizedPnlMap[dayKey] = (pf.dailyRealizedPnlMap[dayKey] || 0) + (Number(tradeRecord.pnl) || 0);
+          if (!pf.tradingDays.includes(dayKey)) pf.tradingDays.push(dayKey);
+          this.evaluate(bar);
+        },
+
+        evaluate(bar) {
+          const pf = AppState.specialTools.propFirm;
+          if (!pf.enabled) return;
+          if (pf.phase !== 'running') {
+            this.renderHud();
+            return;
+          }
+
+          this.syncBarDay(bar);
+          const metrics = TradingEngine.getAccountMetrics();
+          const eq = metrics.equity;
+          if (eq > pf.peakEquity) pf.peakEquity = eq;
+
+          // 1. Daily Drawdown Limit check
+          const dailyFloor = pf.dayStartEquity * (1 - pf.dailyDdPct / 100);
+          if (eq <= dailyFloor) {
+            this.triggerResult('failed', `Daily Drawdown limit (-${pf.dailyDdPct}%) breached! Equity dropped to ${TradingEngine.formatCurrency(eq)}.`, bar);
+            return;
+          }
+
+          // 2. Max Overall Drawdown (Static vs Trailing) check
+          const maxFloor = pf.ddType === 'trailing'
+            ? pf.peakEquity * (1 - pf.maxDdPct / 100)
+            : pf.accountSize * (1 - pf.maxDdPct / 100);
+          if (eq <= maxFloor) {
+            const label = pf.ddType === 'trailing' ? 'Trailing' : 'Static';
+            this.triggerResult('failed', `${label} Max Overall Drawdown (-${pf.maxDdPct}%) breached at ${TradingEngine.formatCurrency(eq)}.`, bar);
+            return;
+          }
+
+          // 3. Profit Target check + Hidden Rules Gate
+          const targetEquity = pf.accountSize * (1 + pf.profitTargetPct / 100);
+          if (eq >= targetEquity) {
+            const hr = pf.hiddenRules;
+            if (hr.minDaysEnabled && pf.tradingDays.length < hr.minTradingDays) {
+              this.renderHud(`Min Days: ${pf.tradingDays.length}/${hr.minTradingDays}`);
+              return;
+            }
+            if (hr.consistencyEnabled) {
+              const totalGain = Math.max(0.01, eq - pf.accountSize);
+              const bestDay = Math.max(0, ...Object.values(pf.dailyRealizedPnlMap || {}));
+              const sharePct = (bestDay / totalGain) * 100;
+              if (sharePct > hr.consistencyMaxSharePct && Object.keys(pf.dailyRealizedPnlMap).length > 0) {
+                this.renderHud(`Consistency: ${sharePct.toFixed(0)}% > ${hr.consistencyMaxSharePct}%`);
+                return;
+              }
+            }
+            this.triggerResult('passed', `Profit Target (+${pf.profitTargetPct}%) achieved cleanly within all institutional risk rules!`, bar);
+            return;
+          }
+
+          this.renderHud();
+        },
+
+        triggerResult(phase, reason, bar) {
+          const pf = AppState.specialTools.propFirm;
+          pf.phase = phase;
+          pf.breachReason = reason;
+          pf.endedAt = Date.now();
+
+          // Settle open positions without infinite recursion
+          const liveLast = (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.getLiveLastBar)
+            ? LiveCandleEngine.getLiveLastBar()
+            : AppState.candles[AppState.candles.length - 1];
+          const curPrice = bar?.close || liveLast?.close || 0;
+          if (curPrice > 0 && AppState.trading.openPositions.length > 0) {
+            const openCopy = [...AppState.trading.openPositions];
+            for (const pos of openCopy) {
+              const idx = AppState.trading.openPositions.findIndex(p => p.id === pos.id);
+              if (idx === -1) continue;
+              const diff = pos.side === 'long' ? (curPrice - pos.entryPrice) : (pos.entryPrice - curPrice);
+              const pnl = diff * pos.size * pos.contractSize;
+              AppState.trading.openPositions.splice(idx, 1);
+              AppState.trading.balance += pnl;
+              AppState.trading.history.unshift({
+                id: pos.id,
+                symbol: pos.symbol,
+                side: pos.side,
+                size: pos.size,
+                contractSize: pos.contractSize,
+                entryPrice: pos.entryPrice,
+                exitPrice: curPrice,
+                pnl,
+                closeReason: phase === 'passed' ? 'Prop Target' : 'Prop Breach',
+                openedAt: pos.openedAt,
+                closedAt: bar?.time || Math.floor(Date.now() / 1000)
+              });
+            }
+          }
+
+          ReplayEngine.stopPlay();
+          TradingEngine.syncUI();
+          CanvasEngine.renderNow();
+          this.renderHud();
+          this.openResultModal();
+          PersistenceEngine.scheduleWorkspaceSave(300);
+        },
+
+        openResultModal() {
+          const pf = AppState.specialTools.propFirm;
+          const backdrop = document.getElementById('propFirmResultBackdrop');
+          const card = document.getElementById('propFirmResultCard');
+          if (!backdrop || !card) return;
+          const passed = pf.phase === 'passed';
+          const netPnl = AppState.trading.balance - pf.accountSize;
+          card.innerHTML = `
+            <div style="text-align:center;">
+              <span class="st-hero-badge" style="margin-bottom:8px;${passed ? 'border-color:rgba(59,228,190,0.6);color:#3BE4BE;' : 'border-color:rgba(255,69,58,0.6);color:#FF8A80;'}">
+                ${passed ? 'FUNDED EVALUATION PASSED' : 'CHALLENGE RULE BREACHED'}
+              </span>
+              <h3 class="st-modal-title" style="font-size:21px;margin-bottom:8px;">
+                ${passed ? 'Congratulations — Challenge Passed!' : 'Account Locked — Challenge Failed'}
+              </h3>
+              <p style="margin:0 0 14px;font-size:12.5px;line-height:1.5;color:#B8C3D6;">${pf.breachReason}</p>
+              <div class="st-hero-edge-grid" style="margin-bottom:14px;">
+                <div class="st-hero-edge-cell">
+                  <div class="st-hero-edge-lbl">Final Balance</div>
+                  <div class="st-hero-edge-val">${TradingEngine.formatCurrency(AppState.trading.balance)}</div>
+                </div>
+                <div class="st-hero-edge-cell">
+                  <div class="st-hero-edge-lbl">Net Return</div>
+                  <div class="st-hero-edge-val" style="color:${netPnl >= 0 ? '#3BE4BE' : '#FF8A80'};">${TradingEngine.formatCurrency(netPnl, true)}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button type="button" class="st-seg-btn" id="pfResExitBtn" style="flex:1;height:44px;">Exit Mode</button>
+                <button type="button" class="st-unlock-cta" id="pfResRetryBtn" style="flex:1.4;height:44px;">Restart Challenge</button>
+              </div>
+            </div>
+          `;
+          backdrop.classList.add('open');
+          document.getElementById('pfResExitBtn')?.addEventListener('click', () => {
+            this.closeResultModal();
+            this.disable(false);
+          });
+          document.getElementById('pfResRetryBtn')?.addEventListener('click', () => {
+            this.closeResultModal();
+            this.startChallenge();
+          });
+        },
+
+        closeResultModal() {
+          const backdrop = document.getElementById('propFirmResultBackdrop');
+          if (backdrop) backdrop.classList.remove('open');
+        },
+
+        renderHud(gateNote = '') {
+          const bar = document.getElementById('propFirmHudBar');
+          if (!bar) return;
+          const pf = AppState.specialTools.propFirm;
+          if (!pf.enabled) {
+            bar.style.display = 'none';
+            return;
+          }
+
+          bar.style.display = 'flex';
+          const metrics = TradingEngine.getAccountMetrics();
+          const eq = metrics.equity;
+          const profitPct = ((eq - pf.accountSize) / pf.accountSize) * 100;
+          const dailyDdPctNow = Math.max(0, ((pf.dayStartEquity - eq) / pf.dayStartEquity) * 100);
+          const refPeak = pf.ddType === 'trailing' ? pf.peakEquity : pf.accountSize;
+          const maxDdPctNow = Math.max(0, ((refPeak - eq) / refPeak) * 100);
+
+          const phaseClass = pf.phase === 'passed' ? 'pass' : (pf.phase === 'failed' ? 'fail' : '');
+          const phaseText = pf.phase === 'passed' ? 'PASSED' : (pf.phase === 'failed' ? 'FAILED' : 'PROP LIVE');
+
+          bar.innerHTML = `
+            <span class="pf-pill ${phaseClass}">${phaseText}</span>
+            <span class="pf-pill">Target: ${profitPct >= 0 ? '+' : ''}${profitPct.toFixed(2)}% / +${pf.profitTargetPct}%</span>
+            <span class="pf-pill ${dailyDdPctNow > pf.dailyDdPct * 0.75 ? 'fail' : ''}">Daily DD: -${dailyDdPctNow.toFixed(2)}% / ${pf.dailyDdPct}%</span>
+            <span class="pf-pill ${maxDdPctNow > pf.maxDdPct * 0.75 ? 'fail' : ''}">${pf.ddType === 'trailing' ? 'Trail' : 'Static'} DD: -${maxDdPctNow.toFixed(2)}% / ${pf.maxDdPct}%</span>
+            <span class="pf-pill">Days: ${pf.tradingDays.length}</span>
+            ${gateNote ? `<span class="pf-pill" style="color:#FFD60A;border-color:rgba(255,214,10,0.45);">${gateNote}</span>` : ''}
+            <button type="button" class="pf-hud-action" id="pfHudSetupBtn">Rules</button>
+            <button type="button" class="pf-hud-action" id="pfHudExitBtn">Exit</button>
+          `;
+
+          document.getElementById('pfHudSetupBtn')?.addEventListener('click', () => this.openSetupPage());
+          document.getElementById('pfHudExitBtn')?.addEventListener('click', () => this.disable(false));
+        },
+
+        disable(silent = false) {
+          const pf = AppState.specialTools.propFirm;
+          const wasEnabled = pf.enabled;
+          pf.enabled = false;
+          pf.phase = 'idle';
+          pf.breachReason = '';
+          this.closeResultModal();
+          this.renderHud();
+          TradingEngine.syncUI();
+          UIController.syncQuickMenuUI();
+          if (wasEnabled && !silent) {
+            PersistenceEngine.scheduleWorkspaceSave(400);
+            UIController.showToast('Prop-Firm Challenge Mode Disabled');
+          }
+        }
+      };
+
+      /* ==================== MODULE 16: LIVE CANDLE (60FPS ANATOMY) & LIVE CONTROL DRAWER ==================== */
+      const LiveCandleEngine = {
+        _liveBar: { open: 0, high: 0, low: 0, close: 0, volume: 0, time: 0 },
+
+        init() {},
+
+        isEnabled() {
+          return !!(AppState.specialTools && AppState.specialTools.liveCandle && AppState.specialTools.liveCandle.enabled);
+        },
+
+        enable() {
+          if (!AppState.candles.length) {
+            UIController.showToast('Load CSV dataset first to animate Live Candle');
+            return;
+          }
+          const lc = AppState.specialTools.liveCandle;
+          lc.enabled = true;
+          lc.phase = 0;
+          lc.barKey = '';
+          lc.simClose = null;
+          lc.lastTickAt = performance.now();
+          lc.lastUiSyncAt = 0;
+          this.onBarStep(AppState.candles[AppState.candles.length - 1]);
+          this.showEmotionBanner();
+          CanvasEngine.needsRender = true;
+          UIController.syncQuickMenuUI();
+          PersistenceEngine.scheduleWorkspaceSave(400);
+        },
+
+        disable(silent = false) {
+          const lc = AppState.specialTools.liveCandle;
+          const wasEnabled = lc.enabled;
+          lc.enabled = false;
+          lc.simClose = null;
+          lc.simHigh = null;
+          lc.simLow = null;
+          lc.barKey = '';
+          if (lc.bannerTimerId) {
+            clearTimeout(lc.bannerTimerId);
+            lc.bannerTimerId = null;
+          }
+          const banner = document.getElementById('liveEmotionBanner');
+          if (banner) banner.classList.remove('visible');
+          if (wasEnabled) {
+            CanvasEngine.renderNow();
+            UIController.updateHUD();
+            TradingEngine.syncUI();
+            UIController.syncQuickMenuUI();
+            if (!silent) {
+              PersistenceEngine.scheduleWorkspaceSave(400);
+              UIController.showToast('Live Candle 60FPS Disabled');
+            }
+          }
+        },
+
+        showEmotionBanner() {
+          const lc = AppState.specialTools.liveCandle;
+          const banner = document.getElementById('liveEmotionBanner');
+          if (!banner) return;
+          if (lc.bannerTimerId) clearTimeout(lc.bannerTimerId);
+          banner.classList.add('visible');
+          lc.bannerTimerId = setTimeout(() => {
+            banner.classList.remove('visible');
+            lc.bannerTimerId = null;
+          }, 2500);
+        },
+
+        onBarStep(bar) {
+          const lc = AppState.specialTools.liveCandle;
+          if (!bar) return;
+          lc.barKey = `${bar.time}_${AppState.candles.length}`;
+          lc.phase = 0;
+          lc.simClose = bar.open;
+          lc.simHigh = bar.open;
+          lc.simLow = bar.open;
+          lc.lastTickAt = performance.now();
+          this._liveBar.open = bar.open;
+          this._liveBar.high = bar.open;
+          this._liveBar.low = bar.open;
+          this._liveBar.close = bar.open;
+          this._liveBar.volume = bar.volume;
+          this._liveBar.time = bar.time;
+        },
+
+        tick(now) {
+          const lc = AppState.specialTools.liveCandle;
+          const candles = AppState.candles;
+          if (!lc || !lc.enabled || !candles.length) return;
+
+          const last = candles[candles.length - 1];
+          const key = `${last.time}_${candles.length}`;
+          if (lc.barKey !== key) {
+            this.onBarStep(last);
+          }
+
+          const dt = Math.min(0.05, Math.max(0.004, ((now || performance.now()) - (lc.lastTickAt || now)) * 0.001));
+          lc.lastTickAt = now || performance.now();
+          lc.phase = (lc.phase + dt * 0.95) % (Math.PI * 2);
+
+          // Multi-harmonic intra-bar micro-tick breathing bounded realistically by the bar's wick-to-wick envelope
+          const span = Math.max(0.08, last.high - last.low);
+          const wave =
+            Math.sin(lc.phase) * 0.55 +
+            Math.sin(lc.phase * 2.3 + 0.7) * 0.28 +
+            Math.cos(lc.phase * 4.7) * 0.17;
+          const normWave = Math.max(-1, Math.min(1, wave));
+
+          const mid = (last.high + last.low) * 0.5;
+          const targetCenter = mid + (last.close - mid) * 0.45;
+          const microClose = Math.max(
+            last.low + span * 0.04,
+            Math.min(last.high - span * 0.04, targetCenter + normWave * span * 0.42)
+          );
+
+          lc.simClose = microClose;
+          lc.simHigh = Math.max(last.open, microClose, Math.min(last.high, Math.max(lc.simHigh || last.open, microClose)));
+          lc.simLow = Math.min(last.open, microClose, Math.max(last.low, Math.min(lc.simLow || last.open, microClose)));
+
+          // Populate zero-allocation live bar view
+          this._liveBar.open = last.open;
+          this._liveBar.high = lc.simHigh;
+          this._liveBar.low = lc.simLow;
+          this._liveBar.close = microClose;
+          this._liveBar.volume = last.volume;
+          this._liveBar.time = last.time;
+
+          AppState.needsRender = true;
+
+          // Throttle HUD, MT5 prices, and Prop-Firm evaluation to ~10Hz for zero main-thread stutter
+          if ((lc.lastTickAt - lc.lastUiSyncAt) >= 100) {
+            lc.lastUiSyncAt = lc.lastTickAt;
+            UIController.updateHUD(this._liveBar);
+            TradingEngine.syncUI();
+            if (AppState.specialTools.propFirm.enabled) {
+              PropFirmEngine.evaluate(this._liveBar);
+            }
+          }
+        },
+
+        getAnimatedBar(bar, idx, candles) {
+          const list = candles || AppState.candles;
+          if (!this.isEnabled() || !list || !list.length || idx !== list.length - 1 || !bar) {
+            return bar;
+          }
+          const lc = AppState.specialTools.liveCandle;
+          if (lc.simClose !== null && this._liveBar.time === bar.time) {
+            return this._liveBar;
+          }
+          return bar;
+        },
+
+        getLiveLastBar() {
+          const candles = AppState.candles;
+          if (!candles.length) return null;
+          const last = candles[candles.length - 1];
+          return this.getAnimatedBar(last, candles.length - 1, candles);
+        }
+      };
+
+      const SpecialToolsLiveEngine = {
+        init() {
+          const closeBtn = document.getElementById('stLiveCloseBtn');
+          if (closeBtn) closeBtn.addEventListener('click', () => this.closeDrawer());
+          const backdrop = document.getElementById('stLiveDrawerBackdrop');
+          if (backdrop) {
+            backdrop.addEventListener('click', (e) => {
+              if (e.target === backdrop) this.closeDrawer();
+            });
+          }
+        },
+
+        handleEntryClick() {
+          if (SubscriptionEngine.hasPremiumAccess()) {
+            this.openDrawer();
+          } else {
+            SpecialToolsEngine.launchWithBlackholeWarp();
+          }
+        },
+
+        openDrawer() {
+          this.renderDrawer();
+          const backdrop = document.getElementById('stLiveDrawerBackdrop');
+          if (backdrop) backdrop.classList.add('open');
+        },
+
+        closeDrawer() {
+          const backdrop = document.getElementById('stLiveDrawerBackdrop');
+          if (backdrop) backdrop.classList.remove('open');
+        },
+
+        renderDrawer() {
+          const body = document.getElementById('stLiveDrawerBody');
+          if (!body) return;
+
+          const blindOn = BlindChartEngine.isActive();
+          const pf = AppState.specialTools.propFirm;
+          const pfOn = !!pf.enabled;
+          const liveOn = LiveCandleEngine.isEnabled();
+          const isAdmin = SubscriptionEngine.isAdmin();
+          const remLabel = SubscriptionEngine.getRemainingLabel();
+
+          body.innerHTML = `
+            <div class="st-live-row">
+              <div class="st-live-info">
+                <div class="st-live-title">
+                  <span>1. Blind Chart (Random Cutter)</span>
+                  <span class="st-state-badge ${blindOn ? 'on' : ''}">${blindOn ? 'Enabled' : 'Disabled'}</span>
+                </div>
+                <div class="st-live-sub">Keeps XAUUSD intact, scrambles history with 2s smoke curtain, masks dates &amp; prices.</div>
+              </div>
+              <button type="button" class="st-live-toggle-btn ${blindOn ? 'on' : ''}" id="stToggleBlindBtn">${blindOn ? 'Disable' : 'Enable'}</button>
+            </div>
+
+            <div class="st-live-row">
+              <div class="st-live-info">
+                <div class="st-live-title">
+                  <span>2. Prop-Firm Challenge Simulator</span>
+                  <span class="st-state-badge ${pfOn ? 'on' : ''}">${pfOn ? pf.phase.toUpperCase() : 'Disabled'}</span>
+                </div>
+                <div class="st-live-sub">Target, Daily DD, Static/Trailing DD + 5 toggleable hidden institutional rules.</div>
+              </div>
+              <button type="button" class="st-live-toggle-btn ${pfOn ? 'on' : ''}" id="stTogglePropBtn">${pfOn ? 'Setup' : 'Launch'}</button>
+            </div>
+
+            <div class="st-live-row">
+              <div class="st-live-info">
+                <div class="st-live-title">
+                  <span>3. Live Candle (60FPS Anatomy)</span>
+                  <span class="st-state-badge ${liveOn ? 'on' : ''}">${liveOn ? 'Enabled' : 'Disabled'}</span>
+                </div>
+                <div class="st-live-sub">60FPS live candle breathing, intra-bar wicks &amp; real-time floating PnL motion.</div>
+              </div>
+              <button type="button" class="st-live-toggle-btn ${liveOn ? 'on' : ''}" id="stToggleLiveBtn">${liveOn ? 'Disable' : 'Enable'}</button>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;font-size:11.5px;color:#9BA7BA;">
+              <span>Pass Status: <b style="color:#F6D37F;">${remLabel}</b></span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="st-chip-btn" id="stLiveShowcaseBtn">Showcase</button>
+                ${isAdmin ? `<button type="button" class="st-chip-btn gold" id="stLiveAdminBtn">Manage Premium</button>` : ''}
+              </div>
+            </div>
+          `;
+
+          document.getElementById('stToggleBlindBtn')?.addEventListener('click', () => {
+            this.closeDrawer();
+            if (BlindChartEngine.isActive()) BlindChartEngine.disable(false);
+            else BlindChartEngine.requestEnable();
+          });
+
+          document.getElementById('stTogglePropBtn')?.addEventListener('click', () => {
+            this.closeDrawer();
+            PropFirmEngine.openSetupPage();
+          });
+
+          document.getElementById('stToggleLiveBtn')?.addEventListener('click', () => {
+            if (LiveCandleEngine.isEnabled()) LiveCandleEngine.disable(false);
+            else {
+              LiveCandleEngine.enable();
+              this.closeDrawer();
+            }
+            this.renderDrawer();
+          });
+
+          document.getElementById('stLiveShowcaseBtn')?.addEventListener('click', () => {
+            this.closeDrawer();
+            SpecialToolsEngine.launchWithBlackholeWarp();
+          });
+
+          document.getElementById('stLiveAdminBtn')?.addEventListener('click', () => {
+            this.closeDrawer();
+            SubscriptionEngine.openAdminModal();
+          });
+        }
+      };
+
       /* ==================== BOOTSTRAP & AUTO-SAVE HOOKS ==================== */
       document.addEventListener('DOMContentLoaded', () => {
         CanvasEngine.init();
         GestureEngine.init();
         TradingEngine.init();
         UIController.init();
+        SubscriptionEngine.init();
+        SpecialToolsLiveEngine.init();
+        PropFirmEngine.init();
+        BlindChartEngine.init();
+        LiveCandleEngine.init();
         SpecialToolsEngine.init();
         OnboardingAuthEngine.init();
         OnboardingAuthEngine.boot();
