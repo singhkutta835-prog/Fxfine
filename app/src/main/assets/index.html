@@ -6440,105 +6440,99 @@
           let restored = false;
 
           if (dataset && Array.isArray(dataset.rawCandles) && dataset.rawCandles.length > 0) {
-            const baseIntervalMs = CSVEngine.getBaseIntervalMs(dataset.rawCandles);
-            if (baseIntervalMs <= 300000) {
-              const candles = dataset.rawCandles;
-              AppState.rawCandles = candles;
-              AppState.fileName = dataset.fileName || '';
-              AppState.symbol = (dataset.symbol && dataset.symbol !== 'NO CSV LOADED')
-                ? dataset.symbol
-                : ((ws && ws.symbol && ws.symbol !== 'NO CSV LOADED') ? ws.symbol : 'XAUUSD');
-              AppState.pricePrecision = dataset.pricePrecision || CSVEngine.inferPricePrecision(candles);
-              AppState.sourceIntervalSec = dataset.sourceIntervalSec || CSVEngine.detectSourceInterval(candles);
+            const candles = dataset.rawCandles;
+            AppState.rawCandles = candles;
+            AppState.fileName = dataset.fileName || '';
+            AppState.symbol = (dataset.symbol && dataset.symbol !== 'NO CSV LOADED')
+              ? dataset.symbol
+              : ((ws && ws.symbol && ws.symbol !== 'NO CSV LOADED') ? ws.symbol : 'XAUUSD');
+            AppState.pricePrecision = dataset.pricePrecision || CSVEngine.inferPricePrecision(candles);
+            AppState.sourceIntervalSec = dataset.sourceIntervalSec || CSVEngine.detectSourceInterval(candles);
 
-              const preferredTf = ws && ws.activeTf && TF_MAP[ws.activeTf] ? ws.activeTf : null;
-              let targetTf = preferredTf;
-              if (!targetTf || TF_MAP[targetTf].sec < AppState.sourceIntervalSec) {
-                targetTf = (TIMEFRAMES.find(t => t.sec >= AppState.sourceIntervalSec) || TIMEFRAMES[0]).id;
-              }
-              AppState.activeTf = targetTf;
+            const preferredTf = ws && ws.activeTf && TF_MAP[ws.activeTf] ? ws.activeTf : null;
+            let targetTf = preferredTf;
+            if (!targetTf || TF_MAP[targetTf].sec < AppState.sourceIntervalSec) {
+              targetTf = (TIMEFRAMES.find(t => t.sec >= AppState.sourceIntervalSec) || TIMEFRAMES[TIMEFRAMES.length - 1]).id;
+            }
+            AppState.activeTf = targetTf;
 
-              if (ws && ws.replay) {
-                AppState.replay.active = !!ws.replay.active;
-                AppState.replay.awaitingCut = !!ws.replay.awaitingCut;
-                AppState.replay.cutoffTime = ws.replay.cutoffTime ?? null;
-                AppState.replay.speed = ReplayEngine.SPEEDS.includes(ws.replay.speed) ? ws.replay.speed : 1;
-                AppState.replay.playing = false;
-              }
+            if (ws && ws.replay) {
+              AppState.replay.active = !!ws.replay.active;
+              AppState.replay.awaitingCut = !!ws.replay.awaitingCut;
+              AppState.replay.cutoffTime = ws.replay.cutoffTime ?? null;
+              AppState.replay.speed = ReplayEngine.SPEEDS.includes(ws.replay.speed) ? ws.replay.speed : 1;
+              AppState.replay.playing = false;
+            }
 
-              const series = CSVEngine.buildSeriesForTimeframe(candles, AppState.sourceIntervalSec, TF_MAP[targetTf].sec);
-              AppState.resampledCache.set(targetTf, series);
-              AppState.fullCandles = series;
+            const series = CSVEngine.buildSeriesForTimeframe(candles, AppState.sourceIntervalSec, TF_MAP[targetTf].sec);
+            AppState.resampledCache.set(targetTf, series);
+            AppState.fullCandles = series;
 
-              if (ws && ws.replay) {
-                AppState.replay.hoverCutIdx = Number.isFinite(ws.replay.hoverCutIdx)
-                  ? Math.max(0, Math.min(series.length - 1, ws.replay.hoverCutIdx))
-                  : Math.max(0, series.length - 1);
-                AppState.replay.cutoffIdx = Number.isFinite(ws.replay.cutoffIdx) ? ws.replay.cutoffIdx : 0;
-              }
+            if (ws && ws.replay) {
+              AppState.replay.hoverCutIdx = Number.isFinite(ws.replay.hoverCutIdx)
+                ? Math.max(0, Math.min(series.length - 1, ws.replay.hoverCutIdx))
+                : Math.max(0, series.length - 1);
+              AppState.replay.cutoffIdx = Number.isFinite(ws.replay.cutoffIdx) ? ws.replay.cutoffIdx : 0;
+            }
 
-              if (AppState.replay.active && !AppState.replay.awaitingCut && AppState.replay.cutoffTime !== null) {
-                const idx = ReplayEngine.findCutoffIndex(series, AppState.replay.cutoffTime);
-                AppState.replay.cutoffIdx = idx;
-                AppState.candles = series.slice(0, idx + 1);
+            if (AppState.replay.active && !AppState.replay.awaitingCut && AppState.replay.cutoffTime !== null) {
+              const idx = ReplayEngine.findCutoffIndex(series, AppState.replay.cutoffTime);
+              AppState.replay.cutoffIdx = idx;
+              AppState.candles = series.slice(0, idx + 1);
+            } else {
+              AppState.candles = series;
+            }
+
+            const appRoot = document.getElementById('appRoot');
+            if (appRoot) appRoot.classList.remove('pre-csv');
+            UIController.closeCsvGuide();
+            CanvasEngine.resize();
+
+            if (ws) {
+              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(Number.isFinite(ws.barSpacing) ? ws.barSpacing : 9);
+              if (Number.isFinite(ws.viewRightTime) || Number.isFinite(ws.rightBarIndex)) {
+                AppState.rightBarIndex = Number.isFinite(ws.viewRightTime)
+                  ? CanvasEngine.timeToBarIndex(ws.viewRightTime)
+                  : ws.rightBarIndex;
+                GestureEngine.clampPan();
+                const defaultManual = AppState.rightBarIndex < AppState.candles.length - 1;
+                AppState.manualScrollActive = (typeof ws.manualScrollActive === 'boolean') ? ws.manualScrollActive : defaultManual;
+                AppState.lockToLatest = (typeof ws.lockToLatest === 'boolean') ? ws.lockToLatest : !AppState.manualScrollActive;
               } else {
-                AppState.candles = series;
-              }
-
-              const appRoot = document.getElementById('appRoot');
-              if (appRoot) appRoot.classList.remove('pre-csv');
-              UIController.closeCsvGuide();
-              CanvasEngine.resize();
-
-              if (ws) {
-                AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(Number.isFinite(ws.barSpacing) ? ws.barSpacing : 9);
-                if (Number.isFinite(ws.viewRightTime) || Number.isFinite(ws.rightBarIndex)) {
-                  AppState.rightBarIndex = Number.isFinite(ws.viewRightTime)
-                    ? CanvasEngine.timeToBarIndex(ws.viewRightTime)
-                    : ws.rightBarIndex;
-                  GestureEngine.clampPan();
-                  const defaultManual = AppState.rightBarIndex < AppState.candles.length - 1;
-                  AppState.manualScrollActive = (typeof ws.manualScrollActive === 'boolean') ? ws.manualScrollActive : defaultManual;
-                  AppState.lockToLatest = (typeof ws.lockToLatest === 'boolean') ? ws.lockToLatest : !AppState.manualScrollActive;
-                } else {
-                  UIController.resetViewToLatest();
-                }
-                if (typeof ws.autoScale === 'boolean') {
-                  AppState.autoScale = ws.autoScale;
-                }
-                const preserveSavedRange = Number.isFinite(ws.priceMin) && Number.isFinite(ws.priceMax) && ws.priceMax > ws.priceMin && (!AppState.autoScale || (AppState.replay.active && !AppState.replay.awaitingCut));
-                if (preserveSavedRange) {
-                  AppState.priceMin = ws.priceMin;
-                  AppState.priceMax = ws.priceMax;
-                } else if (AppState.autoScale) {
-                  CanvasEngine.fitVisiblePriceRange();
-                }
-              } else {
-                AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(9);
                 UIController.resetViewToLatest();
               }
-
-              UIController.updateTimeframeAvailability();
-              const hdrSymEl = document.getElementById('headerSymbol');
-              if (hdrSymEl) hdrSymEl.textContent = AppState.symbol;
-              document.getElementById('headerTfLabel').textContent = AppState.activeTf;
-              document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
-              document.getElementById('emptyState').classList.add('hidden');
-              document.getElementById('ohlcvHud').style.display = 'flex';
-              document.getElementById('floatingControls').style.display = 'flex';
-              document.getElementById('quickMenuWrap').classList.add('visible');
-
-              UIController.updateJumpLatestVisibility();
-              UIController.updateHUD(null);
-              UIController.syncDrawingUI();
-              ReplayEngine.syncUI();
-              TradingEngine.syncUI();
-              CanvasEngine.renderNow();
-              restored = true;
+              if (typeof ws.autoScale === 'boolean') {
+                AppState.autoScale = ws.autoScale;
+              }
+              const preserveSavedRange = Number.isFinite(ws.priceMin) && Number.isFinite(ws.priceMax) && ws.priceMax > ws.priceMin && (!AppState.autoScale || (AppState.replay.active && !AppState.replay.awaitingCut));
+              if (preserveSavedRange) {
+                AppState.priceMin = ws.priceMin;
+                AppState.priceMax = ws.priceMax;
+              } else if (AppState.autoScale) {
+                CanvasEngine.fitVisiblePriceRange();
+              }
             } else {
-              await this.idbDelete(this.STORE_NAME, this.getDatasetKey(norm));
-              this.hasSavedDataset = false;
+              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(9);
+              UIController.resetViewToLatest();
             }
+
+            UIController.updateTimeframeAvailability();
+            const hdrSymEl = document.getElementById('headerSymbol');
+            if (hdrSymEl) hdrSymEl.textContent = AppState.symbol;
+            document.getElementById('headerTfLabel').textContent = AppState.activeTf;
+            document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('ohlcvHud').style.display = 'flex';
+            document.getElementById('floatingControls').style.display = 'flex';
+            document.getElementById('quickMenuWrap').classList.add('visible');
+
+            UIController.updateJumpLatestVisibility();
+            UIController.updateHUD(null);
+            UIController.syncDrawingUI();
+            ReplayEngine.syncUI();
+            TradingEngine.syncUI();
+            CanvasEngine.renderNow();
+            restored = true;
           }
 
           if (!restored) {
@@ -6567,46 +6561,172 @@
         }
       };
 
-      /* ==================== MODULE 4: CSV PARSER & MULTI-TIMEFRAME RESAMPLER ==================== */
+      /* ==================== MODULE 4: UNIVERSAL CSV PARSER & MULTI-TIMEFRAME RESAMPLER ==================== */
       const CSVEngine = {
-        detectDelimiter(sampleLine) {
-          const candidates = [',', ';', '\t'];
+        stripOuterQuotes(raw) {
+          if (raw === undefined || raw === null) return '';
+          let s = String(raw).trim();
+          if (s.length >= 2) {
+            const first = s[0];
+            const last = s[s.length - 1];
+            if ((first === '"' && last === '"') || (first === "'" && last === "'")) {
+              s = s.slice(1, -1).trim();
+            }
+          }
+          return s.replace(/""/g, '"');
+        },
+
+        splitCSVLine(line, sep) {
+          const out = [];
+          let cur = '';
+          let inDoubleQuote = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              if (inDoubleQuote && line[i + 1] === '"') {
+                cur += '"';
+                i++;
+              } else {
+                inDoubleQuote = !inDoubleQuote;
+                cur += ch;
+              }
+            } else if (ch === sep && !inDoubleQuote) {
+              out.push(cur);
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+          out.push(cur);
+          return out;
+        },
+
+        detectDelimiter(sampleInput) {
+          const lines = Array.isArray(sampleInput)
+            ? sampleInput
+            : String(sampleInput || '').split(/\r\n|\n|\r/).filter(l => l.trim());
+          const candidates = [',', ';', '\t', '|'];
           let best = ',';
-          let bestCount = -1;
+          let bestScore = -1;
+
           for (const sep of candidates) {
-            const count = sampleLine.split(sep).length - 1;
-            if (count > bestCount) {
-              bestCount = count;
+            let totalCols = 0;
+            let consistentRows = 0;
+            let firstColCount = -1;
+            const limit = Math.min(lines.length, 15);
+            for (let r = 0; r < limit; r++) {
+              const line = lines[r];
+              let inQ = false;
+              let count = 0;
+              for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                  if (inQ && line[i + 1] === '"') i++;
+                  else inQ = !inQ;
+                } else if (ch === sep && !inQ) {
+                  count++;
+                }
+              }
+              if (count > 0) {
+                totalCols += count;
+                if (firstColCount === -1) firstColCount = count;
+                if (count === firstColCount) consistentRows++;
+              }
+            }
+            const score = totalCols + consistentRows * 2;
+            if (totalCols > 0 && score > bestScore) {
+              bestScore = score;
               best = sep;
             }
           }
           return best;
         },
 
-        parseTimestamp(raw) {
+        inferDayFirstOrder(samples) {
+          for (const raw of samples) {
+            const s = this.stripOuterQuotes(raw);
+            const m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
+            if (!m) continue;
+            const a = Number(m[1]);
+            const b = Number(m[2]);
+            if (a > 12) return true;
+            if (b > 12) return false;
+          }
+          return true;
+        },
+
+        parseTimestamp(raw, preferDayFirst = true) {
           if (raw === undefined || raw === null) return NaN;
-          const s = String(raw).trim().replace(/^["']|["']$/g, '');
+          const s = this.stripOuterQuotes(raw);
           if (!s) return NaN;
 
           if (/^\d+(\.\d+)?$/.test(s)) {
             const num = Number(s);
             if (!Number.isFinite(num)) return NaN;
-            return num > 1e11 ? Math.floor(num / 1000) : Math.floor(num);
+            if (num >= 1e17) return Math.floor(num / 1e9);
+            if (num >= 1e14) return Math.floor(num / 1e6);
+            if (num >= 1e11) return Math.floor(num / 1000);
+            if (num >= 1e8) return Math.floor(num);
+            // Compact YYYYMMDD numeric without separator
+            if (/^\d{8}$/.test(s)) {
+              const y = +s.slice(0, 4);
+              const m = +s.slice(4, 6);
+              const d = +s.slice(6, 8);
+              if (y >= 1970 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                return Math.floor(Date.UTC(y, m - 1, d, 0, 0, 0) / 1000);
+              }
+            }
+            return NaN;
           }
 
-          const compactMatch = s.match(/^(\d{4})(\d{2})(\d{2})(?:[\sT_]?(\d{2})(\d{2})(\d{2})?)?$/);
+          const compactMatch = s.match(/^(\d{4})(\d{2})(\d{2})(?:[\sT_:-]?(\d{2})[:.]?(\d{2})(?:[:.]?(\d{2}))?)?$/);
           if (compactMatch) {
             const [, y, m, d, hh = '00', mm = '00', ss = '00'] = compactMatch;
             const ms = Date.UTC(+y, +m - 1, +d, +hh, +mm, +ss);
-            return Math.floor(ms / 1000);
+            if (Number.isFinite(ms)) return Math.floor(ms / 1000);
           }
 
-          // Fast path for standard YYYY-MM-DD HH:MM:SS (or / or .)
-          const stdMatch = s.match(/^(\d{4})[-/.](\d{2})[-/.](\d{2})(?:[\sT]+(\d{2}):(\d{2})(?::(\d{2}))?)?/);
+          // ISO 8601 / explicit timezone offset / Z / UTC / GMT handling via Date.parse
+          if (/(?:Z|[+-]\d{2}:?\d{2}|\bUTC\b|\bGMT\b)/i.test(s)) {
+            let iso = s.replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3');
+            iso = iso.replace(/^(\d{4})\/(\d{2})\/(\d{2})/, '$1-$2-$3');
+            iso = iso.replace(/\s+(UTC|GMT)\s*$/i, 'Z');
+            const ms = Date.parse(iso);
+            if (Number.isFinite(ms)) return Math.floor(ms / 1000);
+          }
+
+          // Fast path for YYYY-MM-DD[ T]HH:MM[:SS] (or / or .)
+          const stdMatch = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[\sT]+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.\d+)?)?)?/);
           if (stdMatch) {
             const [, y, m, d, hh = '0', mm = '0', ss = '0'] = stdMatch;
             const ms = Date.UTC(+y, +m - 1, +d, +hh, +mm, +ss);
             if (Number.isFinite(ms)) return Math.floor(ms / 1000);
+          }
+
+          // Regional DD/MM/YYYY or MM/DD/YYYY (supports 2-digit years and optional AM/PM)
+          const regMatch = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?:[\sT]+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.\d+)?)?(?:\s*(AM|PM))?)?$/i);
+          if (regMatch) {
+            const p1 = Number(regMatch[1]);
+            const p2 = Number(regMatch[2]);
+            let year = Number(regMatch[3]);
+            if (year < 100) year += year < 70 ? 2000 : 1900;
+            let day, month;
+            if (p1 > 12) { day = p1; month = p2; }
+            else if (p2 > 12) { month = p1; day = p2; }
+            else if (preferDayFirst) { day = p1; month = p2; }
+            else { month = p1; day = p2; }
+
+            let hh = Number(regMatch[4] || 0);
+            const mm = Number(regMatch[5] || 0);
+            const ss = Number(regMatch[6] || 0);
+            const ampm = regMatch[7] ? regMatch[7].toUpperCase() : '';
+            if (ampm === 'PM' && hh < 12) hh += 12;
+            if (ampm === 'AM' && hh === 12) hh = 0;
+
+            if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+              const ms = Date.UTC(year, month - 1, day, hh, mm, ss);
+              if (Number.isFinite(ms)) return Math.floor(ms / 1000);
+            }
           }
 
           let normalized = s.replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3');
@@ -6619,12 +6739,55 @@
           return NaN;
         },
 
-        parseNumber(raw) {
+        isLikelyTimestampCell(raw) {
+          const s = this.stripOuterQuotes(raw);
+          if (!s) return false;
+          if (/^\d+(\.\d+)?$/.test(s)) {
+            const num = Number(s);
+            if (num >= 1e8) return true;
+            if (/^\d{8}$/.test(s)) {
+              const y = +s.slice(0, 4), m = +s.slice(4, 6), d = +s.slice(6, 8);
+              return y >= 1970 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31;
+            }
+            return false;
+          }
+          return Number.isFinite(this.parseTimestamp(s, true));
+        },
+
+        parseNumber(raw, sepHint = ',') {
           if (raw === undefined || raw === null) return NaN;
-          const cleaned = String(raw).trim().replace(/^["']|["']$/g, '').replace(/,/g, '');
-          if (!cleaned) return NaN;
+          let cleaned = this.stripOuterQuotes(raw).replace(/[$€£¥₹\u00A0]/g, '').replace(/\s+/g, '');
+          if (!cleaned || cleaned === '-' || cleaned === '--' || /^(nan|null|n\/a|na)$/i.test(cleaned)) {
+            return NaN;
+          }
+
+          const hasComma = cleaned.includes(',');
+          const hasDot = cleaned.includes('.');
+          if (hasComma && hasDot) {
+            if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+              cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+            } else {
+              cleaned = cleaned.replace(/,/g, '');
+            }
+          } else if (hasComma) {
+            const commaCount = (cleaned.match(/,/g) || []).length;
+            if (commaCount === 1 && sepHint !== ',' && /^[-+]?\d+,\d{1,6}$/.test(cleaned)) {
+              cleaned = cleaned.replace(',', '.');
+            } else {
+              cleaned = cleaned.replace(/,/g, '');
+            }
+          }
+
           const val = Number(cleaned);
           return Number.isFinite(val) ? val : NaN;
+        },
+
+        normalizeHeaderToken(raw) {
+          return this.stripOuterQuotes(raw)
+            .toLowerCase()
+            .replace(/[\[\]()<>]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
         },
 
         deriveSymbolFromFilename(filename) {
@@ -6667,11 +6830,9 @@
           diffs.sort((a, b) => a - b);
           const median = diffs[Math.floor(diffs.length * 0.5)] || diffs[0];
           for (const tf of TIMEFRAMES) {
-            if (tf.sec === 300 && median > 305) continue;
             if (Math.abs(median - tf.sec) <= tf.sec * 0.15) return tf.sec;
           }
-          const rounded = Math.max(60, Math.round(median / 60) * 60);
-          return (median > 300 && rounded <= 300) ? Math.ceil(median) : rounded;
+          return Math.max(60, Math.round(median / 60) * 60);
         },
 
         getBaseIntervalMs(candles) {
@@ -6689,100 +6850,303 @@
         },
 
         parseCSV(text) {
-          const lines = text.split(/\r?\n/);
-          let firstNonEmpty = '';
-          let startLine = 0;
-          for (let i = 0; i < lines.length; i++) {
-            const trimmed = lines[i].trim();
-            if (trimmed) {
-              firstNonEmpty = trimmed;
-              startLine = i;
-              break;
-            }
+          if (text === undefined || text === null) {
+            throw new Error('CSV file is empty.');
           }
-          if (!firstNonEmpty) {
+          const cleanText = String(text).replace(/^\uFEFF/, '');
+          const rawLines = cleanText.split(/\r\n|\n|\r/);
+          const nonEmptyLines = [];
+          for (let i = 0; i < rawLines.length; i++) {
+            const trimmed = rawLines[i].trim();
+            if (trimmed) nonEmptyLines.push(trimmed);
+          }
+          if (!nonEmptyLines.length) {
             throw new Error('CSV file is empty.');
           }
 
-          const sep = this.detectDelimiter(firstNonEmpty);
-          const firstCols = firstNonEmpty.split(sep).map(c => c.trim().toLowerCase().replace(/^["']|["']$/g, ''));
+          let directiveSep = null;
+          let lineCursor = 0;
+          const sepDirMatch = nonEmptyLines[0].match(/^sep=(.+)$/i);
+          if (sepDirMatch) {
+            directiveSep = sepDirMatch[1] === '\\t' ? '\t' : sepDirMatch[1].slice(0, 1);
+            lineCursor = 1;
+          }
 
-          const hasHeader = firstCols.some(col =>
-            /^(time|timestamp|date|datetime|unix|epoch|open|high|low|close|vol|volume|o|h|l|c|v)$/.test(col)
-          );
+          const sampleLines = nonEmptyLines.slice(lineCursor, lineCursor + 15).filter(l => !l.startsWith('#'));
+          if (!sampleLines.length) {
+            throw new Error('CSV file is empty.');
+          }
 
-          let idxTime = 0, idxDate = -1, idxTimePart = -1;
-          let idxOpen = 1, idxHigh = 2, idxLow = 3, idxClose = 4, idxVol = 5;
+          const sep = directiveSep || this.detectDelimiter(sampleLines);
 
-          if (hasHeader) {
-            idxTime = -1; idxOpen = -1; idxHigh = -1; idxLow = -1; idxClose = -1; idxVol = -1;
-            firstCols.forEach((h, i) => {
-              if (idxTime === -1 && /^(timestamp|datetime|unix|epoch|time_utc|open_time)$/.test(h)) idxTime = i;
-              else if (idxDate === -1 && /^(date|day)$/.test(h)) idxDate = i;
-              else if (idxTimePart === -1 && /^(time|hour)$/.test(h)) idxTimePart = i;
-              else if (idxOpen === -1 && /^(open|o|open_price)$/.test(h)) idxOpen = i;
-              else if (idxHigh === -1 && /^(high|h|high_price)$/.test(h)) idxHigh = i;
-              else if (idxLow === -1 && /^(low|l|low_price)$/.test(h)) idxLow = i;
-              else if (idxClose === -1 && /^(close|c|close_price|last)$/.test(h)) idxClose = i;
-              else if (idxVol === -1 && /^(volume|vol|v|tick_volume|quote_volume|vol_btc)$/.test(h)) idxVol = i;
+          // Scan initial lines for a header row (handles leading comment/metadata rows cleanly)
+          let headerLineIdx = -1;
+          let headerCols = null;
+          let idxTime = -1, idxDate = -1, idxTimePart = -1;
+          let idxOpen = -1, idxHigh = -1, idxLow = -1, idxClose = -1, idxVol = -1;
+          let idxBid = -1, idxAsk = -1;
+
+          const maxHeaderScan = Math.min(nonEmptyLines.length, lineCursor + 10);
+          for (let li = lineCursor; li < maxHeaderScan; li++) {
+            const line = nonEmptyLines[li];
+            if (line.startsWith('#') || line.startsWith('//')) continue;
+            const rawCols = this.splitCSVLine(line, sep);
+            const normCols = rawCols.map(c => this.normalizeHeaderToken(c));
+
+            const matchesHeaderTokens = normCols.some(col =>
+              /^(time|timestamp|date|datetime|date\/time|date_time|unix|epoch|etc\/utc|utc|gmt|local time|local_time|bar time|bar_time|period|open|high|low|close|adj close|adj_close|last|price|vol|volume|tickvol|tick_volume|tick volume|real_volume|real volume|bid|ask|o|h|l|c|v)$/.test(col) ||
+              /\b(timestamp|datetime|utc|gmt|open|high|low|close|volume)\b/.test(col)
+            );
+            if (!matchesHeaderTokens) continue;
+
+            headerLineIdx = li;
+            headerCols = normCols;
+            normCols.forEach((h, i) => {
+              const compact = h.replace(/[\s_-]+/g, '');
+              if (idxTime === -1 && (
+                /^(timestamp|datetime|date\/time|date_time|unix|epoch|time_utc|open_time|bar_time|localtime|etc\/utc|utc|gmt|period)$/.test(h) ||
+                compact === 'etcutc' || compact === 'localdatetime' || compact === 'bartime' || compact === 'opentime' ||
+                ((h.includes('utc') || h.includes('gmt') || h.includes('timestamp') || h.includes('datetime') || h.includes('epoch') || h.includes('unix')) && !h.includes('timeframe'))
+              )) {
+                idxTime = i;
+              } else if (idxDate === -1 && /^(date|day|trading date|trading_date)$/.test(h)) {
+                idxDate = i;
+              } else if (idxTimePart === -1 && /^(time|hour|clock)$/.test(h)) {
+                idxTimePart = i;
+              } else if (idxOpen === -1 && /^(open|o|open_price|open price|bid open|ask open|first)$/.test(h)) {
+                idxOpen = i;
+              } else if (idxHigh === -1 && /^(high|h|high_price|high price|max|bid high|ask high)$/.test(h)) {
+                idxHigh = i;
+              } else if (idxLow === -1 && /^(low|l|low_price|low price|min|bid low|ask low)$/.test(h)) {
+                idxLow = i;
+              } else if (idxClose === -1 && /^(close|c|close_price|close price|adj close|adj_close|last|price|rate|value|mid|bid close|ask close)$/.test(h)) {
+                idxClose = i;
+              } else if (idxBid === -1 && /^bid$/.test(h)) {
+                idxBid = i;
+              } else if (idxAsk === -1 && /^ask$/.test(h)) {
+                idxAsk = i;
+              } else if (idxVol === -1 && /^(volume|vol|v|tick_volume|tick volume|tickvol|real_volume|real volume|quote_volume|quote volume|vol_btc|qty|quantity|size)$/.test(h)) {
+                idxVol = i;
+              }
             });
 
-            if (idxTime === -1 && idxDate !== -1) idxTime = idxDate;
-            if (idxTime === -1 && idxTimePart !== -1) idxTime = idxTimePart;
-            startLine += 1;
+            // Broad fallback substring matching for non-standard headers (e.g. "bar time (est)", "close (xau)", etc.)
+            normCols.forEach((h, i) => {
+              if (idxTime === -1 && idxDate === -1 && idxTimePart === -1 && h.includes('time') && !h.includes('timeframe')) {
+                idxTime = i;
+              } else if (idxOpen === -1 && h.startsWith('open')) {
+                idxOpen = i;
+              } else if (idxHigh === -1 && h.startsWith('high')) {
+                idxHigh = i;
+              } else if (idxLow === -1 && h.startsWith('low')) {
+                idxLow = i;
+              } else if (idxClose === -1 && (h.startsWith('close') || h.includes('price'))) {
+                idxClose = i;
+              } else if (idxVol === -1 && (h.includes('vol') || h.includes('tickvol'))) {
+                idxVol = i;
+              }
+            });
+
+            if (idxTime === -1 && idxDate !== -1 && idxTimePart === -1) idxTime = idxDate;
+            if (idxTime === -1 && idxTimePart !== -1 && idxDate === -1) idxTime = idxTimePart;
+            break;
           }
 
-          if (idxTime === -1 || idxOpen === -1 || idxHigh === -1 || idxLow === -1 || idxClose === -1) {
-            throw new Error('Missing required columns: timestamp/date, open, high, low, close.');
-          }
+          let startIdx = headerLineIdx !== -1 ? headerLineIdx + 1 : lineCursor;
 
-          const candles = [];
-          for (let i = startLine; i < lines.length; i++) {
-            const rawLine = lines[i].trim();
-            if (!rawLine) continue;
-            const cols = rawLine.split(sep);
-            if (cols.length < 5) continue;
-
-            let timeRaw = cols[idxTime];
-            if (hasHeader && idxDate !== -1 && idxTimePart !== -1 && idxDate !== idxTimePart) {
-              timeRaw = `${cols[idxDate].trim()} ${cols[idxTimePart].trim()}`;
+          // If headerless (or completely unrecognized header labels), infer column layout from data rows
+          const hasPriceCol = idxOpen !== -1 || idxHigh !== -1 || idxLow !== -1 || idxClose !== -1 || idxBid !== -1 || idxAsk !== -1;
+          if (!hasPriceCol) {
+            const firstDataRow = this.splitCSVLine(nonEmptyLines[startIdx] || '', sep);
+            const looksTextOnly = firstDataRow.length > 0 && firstDataRow.every(cell => {
+              const stripped = this.stripOuterQuotes(cell);
+              return stripped && !this.isLikelyTimestampCell(stripped) && !Number.isFinite(this.parseNumber(stripped, sep));
+            });
+            if (looksTextOnly && startIdx + 1 < nonEmptyLines.length) {
+              startIdx += 1;
             }
 
-            const time = this.parseTimestamp(timeRaw);
-            const open = this.parseNumber(cols[idxOpen]);
-            const high = this.parseNumber(cols[idxHigh]);
-            const low = this.parseNumber(cols[idxLow]);
-            const close = this.parseNumber(cols[idxClose]);
-            const volume = (idxVol !== -1 && cols[idxVol] !== undefined)
-              ? (this.parseNumber(cols[idxVol]) || 0)
+            const probeRows = [];
+            for (let li = startIdx; li < Math.min(nonEmptyLines.length, startIdx + 20); li++) {
+              const l = nonEmptyLines[li];
+              if (l.startsWith('#') || l.startsWith('//')) continue;
+              const cols = this.splitCSVLine(l, sep);
+              if (cols.length > 0) probeRows.push(cols);
+            }
+
+            const maxCols = probeRows.reduce((mx, r) => Math.max(mx, r.length), 0);
+            const colScores = Array.from({ length: maxCols }, () => ({ ts: 0, timeOnly: 0, num: 0 }));
+            for (const row of probeRows) {
+              for (let c = 0; c < row.length; c++) {
+                const cell = this.stripOuterQuotes(row[c]);
+                if (!cell) continue;
+                if (/^\d{1,2}:\d{2}(:\d{2})?(\.\d+)?$/.test(cell)) {
+                  colScores[c].timeOnly++;
+                } else if (this.isLikelyTimestampCell(cell)) {
+                  colScores[c].ts++;
+                } else if (Number.isFinite(this.parseNumber(cell, sep))) {
+                  colScores[c].num++;
+                }
+              }
+            }
+
+            if (idxTime === -1 && idxDate === -1) {
+              let bestTsCol = -1, bestTsCount = 0;
+              for (let c = 0; c < colScores.length; c++) {
+                if (colScores[c].ts > bestTsCount) {
+                  bestTsCount = colScores[c].ts;
+                  bestTsCol = c;
+                }
+              }
+              if (bestTsCol !== -1) {
+                idxTime = bestTsCol;
+                if (bestTsCol + 1 < colScores.length && colScores[bestTsCol + 1].timeOnly >= Math.max(1, Math.floor(bestTsCount * 0.5))) {
+                  idxDate = bestTsCol;
+                  idxTimePart = bestTsCol + 1;
+                }
+              }
+            }
+
+            const numericCols = [];
+            for (let c = 0; c < colScores.length; c++) {
+              if (c === idxTime || c === idxDate || c === idxTimePart) continue;
+              if (colScores[c].num > 0) numericCols.push(c);
+            }
+
+            if (numericCols.length >= 4) {
+              idxOpen = numericCols[0];
+              idxHigh = numericCols[1];
+              idxLow = numericCols[2];
+              idxClose = numericCols[3];
+              if (numericCols.length >= 5) idxVol = numericCols[4];
+            } else if (numericCols.length === 3) {
+              idxOpen = numericCols[0];
+              idxHigh = numericCols[1];
+              idxClose = numericCols[2];
+            } else if (numericCols.length === 2) {
+              idxOpen = numericCols[0];
+              idxClose = numericCols[1];
+            } else if (numericCols.length === 1) {
+              idxClose = numericCols[0];
+            }
+          }
+
+          // Gather date samples to disambiguate DD/MM/YYYY vs MM/DD/YYYY
+          const dateSamples = [];
+          const sampleEnd = Math.min(nonEmptyLines.length, startIdx + 120);
+          const probeTimeIdx = idxDate !== -1 ? idxDate : idxTime;
+          if (probeTimeIdx !== -1) {
+            for (let i = startIdx; i < sampleEnd; i++) {
+              const cols = this.splitCSVLine(nonEmptyLines[i], sep);
+              if (cols[probeTimeIdx] !== undefined) dateSamples.push(cols[probeTimeIdx]);
+            }
+          }
+          const preferDayFirst = this.inferDayFirstOrder(dateSamples);
+
+          const parsedRows = [];
+          let validTimestampCount = 0;
+          let prevValidClose = null;
+
+          for (let i = startIdx; i < nonEmptyLines.length; i++) {
+            const rawLine = nonEmptyLines[i];
+            if (!rawLine || rawLine.startsWith('#') || rawLine.startsWith('//')) continue;
+
+            const cols = this.splitCSVLine(rawLine, sep);
+            if (!cols.length) continue;
+
+            const rawO = idxOpen !== -1 ? this.parseNumber(cols[idxOpen], sep) : NaN;
+            const rawH = idxHigh !== -1 ? this.parseNumber(cols[idxHigh], sep) : NaN;
+            const rawL = idxLow !== -1 ? this.parseNumber(cols[idxLow], sep) : NaN;
+            const rawC = idxClose !== -1 ? this.parseNumber(cols[idxClose], sep) : NaN;
+            const rawBid = idxBid !== -1 ? this.parseNumber(cols[idxBid], sep) : NaN;
+            const rawAsk = idxAsk !== -1 ? this.parseNumber(cols[idxAsk], sep) : NaN;
+
+            let derivedClose = rawC;
+            if (!Number.isFinite(derivedClose)) {
+              if (Number.isFinite(rawBid) && Number.isFinite(rawAsk)) derivedClose = (rawBid + rawAsk) * 0.5;
+              else if (Number.isFinite(rawBid)) derivedClose = rawBid;
+              else if (Number.isFinite(rawAsk)) derivedClose = rawAsk;
+              else if (Number.isFinite(rawO)) derivedClose = rawO;
+              else if (Number.isFinite(rawH) && Number.isFinite(rawL)) derivedClose = (rawH + rawL) * 0.5;
+              else if (Number.isFinite(rawH)) derivedClose = rawH;
+              else if (Number.isFinite(rawL)) derivedClose = rawL;
+            }
+
+            // Skip header-repeats, footer notes, or corrupt non-numeric rows cleanly
+            if (!Number.isFinite(derivedClose)) continue;
+
+            const open = Number.isFinite(rawO) ? rawO : (prevValidClose !== null ? prevValidClose : derivedClose);
+            const close = derivedClose;
+            const bidBound = Number.isFinite(rawBid) ? rawBid : close;
+            const askBound = Number.isFinite(rawAsk) ? rawAsk : close;
+            const high = Number.isFinite(rawH)
+              ? Math.max(rawH, open, close, Number.isFinite(rawL) ? rawL : close)
+              : Math.max(open, close, bidBound, askBound);
+            const low = Number.isFinite(rawL)
+              ? Math.min(rawL, open, close, high)
+              : Math.min(open, close, bidBound, askBound);
+            prevValidClose = close;
+
+            const rawVol = (idxVol !== -1 && cols[idxVol] !== undefined)
+              ? this.parseNumber(cols[idxVol], sep)
               : 0;
+            const volume = Number.isFinite(rawVol) ? Math.max(0, rawVol) : 0;
 
-            if (!Number.isFinite(time) || !Number.isFinite(open) || !Number.isFinite(high) ||
-                !Number.isFinite(low) || !Number.isFinite(close)) {
-              continue;
+            let timeRaw = '';
+            if (idxDate !== -1 && idxTimePart !== -1 && idxDate !== idxTimePart) {
+              timeRaw = `${this.stripOuterQuotes(cols[idxDate] || '')} ${this.stripOuterQuotes(cols[idxTimePart] || '')}`.trim();
+            } else if (idxTime !== -1 && cols[idxTime] !== undefined) {
+              timeRaw = cols[idxTime];
+            } else if (idxDate !== -1 && cols[idxDate] !== undefined) {
+              timeRaw = cols[idxDate];
             }
 
-            candles.push({
-              time,
-              open,
-              high: Math.max(high, open, close, low),
-              low: Math.min(low, open, close, high),
-              close,
-              volume: Math.max(0, volume)
-            });
+            const time = timeRaw ? this.parseTimestamp(timeRaw, preferDayFirst) : NaN;
+            if (Number.isFinite(time)) validTimestampCount++;
+
+            parsedRows.push({ time, open, high, low, close, volume, seq: parsedRows.length });
           }
 
-          if (candles.length === 0) {
-            throw new Error('No valid OHLCV rows found in CSV.');
+          if (parsedRows.length === 0) {
+            throw new Error('No valid numeric price rows found in CSV.');
           }
 
-          candles.sort((a, b) => a.time - b.time);
+          let candles;
+          if (validTimestampCount > 0) {
+            // Keep rows with valid timestamps and sort chronologically
+            candles = parsedRows.filter(r => Number.isFinite(r.time));
+            candles.sort((a, b) => (a.time - b.time) || (a.seq - b.seq));
+          } else {
+            // Synthesize clean sequential 1m timestamps if CSV lacked date/time columns
+            const baseEpochSec = 1704067200; // 2024-01-01 00:00:00 UTC
+            candles = parsedRows.map((r, idx) => ({
+              time: baseEpochSec + idx * 60,
+              open: r.open,
+              high: r.high,
+              low: r.low,
+              close: r.close,
+              volume: r.volume
+            }));
+          }
+
           const deduped = [];
           for (let i = 0; i < candles.length; i++) {
-            if (deduped.length > 0 && deduped[deduped.length - 1].time === candles[i].time) {
-              deduped[deduped.length - 1] = candles[i];
+            const cur = {
+              time: candles[i].time,
+              open: candles[i].open,
+              high: candles[i].high,
+              low: candles[i].low,
+              close: candles[i].close,
+              volume: candles[i].volume
+            };
+            if (deduped.length > 0 && deduped[deduped.length - 1].time === cur.time) {
+              const prev = deduped[deduped.length - 1];
+              prev.high = Math.max(prev.high, cur.high);
+              prev.low = Math.min(prev.low, cur.low);
+              prev.close = cur.close;
+              prev.volume += cur.volume;
             } else {
-              deduped.push(candles[i]);
+              deduped.push(cur);
             }
           }
 
@@ -14161,11 +14525,6 @@ timestamp,open,high,low,close,volume
         async loadCSVText(text, fileName) {
           try {
             const parsed = CSVEngine.parseCSV(text);
-            const baseIntervalMs = CSVEngine.getBaseIntervalMs(parsed);
-            if (baseIntervalMs > 300000) {
-              this.showToast('Base timeframe must be 5m or lower (1m–5m). Higher timeframe CSVs (e.g. 15m, 1H, 1D) are not supported.', 4200);
-              return;
-            }
 
             const sym = CSVEngine.deriveSymbolFromFilename(fileName) || 'XAUUSD';
             const pricePrecision = CSVEngine.inferPricePrecision(parsed);
@@ -14196,7 +14555,7 @@ timestamp,open,high,low,close,volume
             AppState.activeDrawingConfirm = null;
 
             if (!TF_MAP[AppState.activeTf] || TF_MAP[AppState.activeTf].sec < sourceIntervalSec) {
-              AppState.activeTf = (TIMEFRAMES.find(t => t.sec >= sourceIntervalSec) || TIMEFRAMES[0]).id;
+              AppState.activeTf = (TIMEFRAMES.find(t => t.sec >= sourceIntervalSec) || TIMEFRAMES[TIMEFRAMES.length - 1]).id;
             }
 
             const appRoot = document.getElementById('appRoot');
