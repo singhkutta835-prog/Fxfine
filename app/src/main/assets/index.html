@@ -4811,7 +4811,7 @@
   <!-- ==================== MODULE 2: HTML LAYOUT & UI SHELL ==================== -->
   <div class="tv-app pre-csv auth-locked" id="appRoot">
     <!-- Hidden File Input -->
-    <input type="file" id="csvFileInput" accept=".csv,text/csv,text/comma-separated-values,text/plain,*/*" style="display:none" />
+    <input type="file" id="csvFileInput" accept=".csv,.zip,text/csv,text/comma-separated-values,application/zip,application/x-zip-compressed,text/plain,*/*" style="display:none" />
 
     <!-- Top Header Bar -->
     <header class="tv-header" id="appHeader">
@@ -4838,7 +4838,7 @@
             </svg>
           </button>
 
-          <button class="tv-btn-ghost tv-btn-upload liquid-glass-curved" id="headerUploadBtn" title="Import CSV Data">
+          <button class="tv-btn-ghost tv-btn-upload liquid-glass-curved" id="headerUploadBtn" title="Import CSV or ZIP Archive">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="17 8 12 3 7 8"></polyline>
@@ -5064,7 +5064,7 @@
               <polyline points="17 8 12 3 7 8"></polyline>
               <line x1="12" y1="3" x2="12" y2="15"></line>
             </svg>
-            <span>Upload CSV</span>
+            <span>Upload CSV / ZIP</span>
           </button>
           <button type="button" class="tv-launch-guide-link" id="emptyWhatIsCsvBtn">What is CSV?</button>
           <div id="restoreStatusText" style="font-size:11px;color:var(--tv-blue-text);min-height:16px;display:none;"></div>
@@ -6561,8 +6561,487 @@
         }
       };
 
-      /* ==================== MODULE 4: UNIVERSAL CSV PARSER & MULTI-TIMEFRAME RESAMPLER ==================== */
+      /* ==================== MODULE 4: IN-BROWSER ZIP EXTRACTOR, UNIVERSAL CSV PARSER & RESAMPLER ==================== */
+      const ZIPEngine = {
+        _fixedLitTable: null,
+        _fixedDistTable: null,
+
+        isZipBytes(bytes) {
+          return Boolean(bytes && bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B && (bytes[2] === 0x03 || bytes[2] === 0x05));
+        },
+
+        _buildHuffTable(lengths) {
+          let maxBits = 0;
+          for (let i = 0; i < lengths.length; i++) {
+            if (lengths[i] > maxBits) maxBits = lengths[i];
+          }
+          if (maxBits === 0) return { maxBits: 0, table: new Int32Array(1) };
+
+          const blCount = new Int32Array(maxBits + 1);
+          for (let i = 0; i < lengths.length; i++) {
+            if (lengths[i] > 0) blCount[lengths[i]]++;
+          }
+
+          const nextCode = new Int32Array(maxBits + 1);
+          let code = 0;
+          for (let bits = 1; bits <= maxBits; bits++) {
+            code = (code + blCount[bits - 1]) << 1;
+            nextCode[bits] = code;
+          }
+
+          const tableSize = 1 << maxBits;
+          const table = new Int32Array(tableSize);
+          table.fill(-1);
+
+          for (let sym = 0; sym < lengths.length; sym++) {
+            const len = lengths[sym];
+            if (len === 0) continue;
+            const c = nextCode[len]++;
+            // Reverse bits of c (len bits) for LSB-first lookup
+            let rev = 0;
+            for (let b = 0; b < len; b++) {
+              rev = (rev << 1) | ((c >>> b) & 1);
+            }
+            const packed = (sym << 5) | len;
+            const step = 1 << len;
+            for (let idx = rev; idx < tableSize; idx += step) {
+              table[idx] = packed;
+            }
+          }
+          return { maxBits, table };
+        },
+
+        _getFixedTables() {
+          if (!this._fixedLitTable) {
+            const litLen = new Uint8Array(288);
+            for (let i = 0; i <= 143; i++) litLen[i] = 8;
+            for (let i = 144; i <= 255; i++) litLen[i] = 9;
+            for (let i = 256; i <= 279; i++) litLen[i] = 7;
+            for (let i = 280; i <= 287; i++) litLen[i] = 8;
+            const distLen = new Uint8Array(32);
+            distLen.fill(5);
+            this._fixedLitTable = this._buildHuffTable(litLen);
+            this._fixedDistTable = this._buildHuffTable(distLen);
+          }
+          return { litTable: this._fixedLitTable, distTable: this._fixedDistTable };
+        },
+
+        inflateRaw(src) {
+          const lenBase = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+          const lenExtra = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+          const distBase = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+          const distExtra = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+          const clOrder = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+
+          let pos = 0;
+          let bitBuf = 0;
+          let bitCount = 0;
+
+          const ensureBits = (n) => {
+            while (bitCount < n) {
+              if (pos >= src.length) throw new Error('Unexpected end of DEFLATE stream.');
+              bitBuf |= src[pos++] << bitCount;
+              bitCount += 8;
+            }
+          };
+
+          const readBits = (n) => {
+            if (n === 0) return 0;
+            ensureBits(n);
+            const val = bitBuf & ((1 << n) - 1);
+            bitBuf >>>= n;
+            bitCount -= n;
+            return val;
+          };
+
+          const readHuff = (huff) => {
+            const mask = (1 << huff.maxBits) - 1;
+            while (bitCount < huff.maxBits && pos < src.length) {
+              bitBuf |= src[pos++] << bitCount;
+              bitCount += 8;
+            }
+            const entry = huff.table[bitBuf & mask];
+            if (entry < 0) throw new Error('Corrupt Huffman code in ZIP entry.');
+            const bitsUsed = entry & 31;
+            if (bitCount < bitsUsed) throw new Error('Truncated Huffman code in ZIP entry.');
+            bitBuf >>>= bitsUsed;
+            bitCount -= bitsUsed;
+            return entry >>> 5;
+          };
+
+          let outCap = Math.max(4096, src.length * 3);
+          let out = new Uint8Array(outCap);
+          let outLen = 0;
+
+          const ensureOut = (extra) => {
+            if (outLen + extra <= outCap) return;
+            while (outLen + extra > outCap) {
+              outCap = outCap < 1048576 ? outCap * 2 : outCap + Math.max(extra, outCap >> 1);
+            }
+            const next = new Uint8Array(outCap);
+            next.set(out.subarray(0, outLen));
+            out = next;
+          };
+
+          let bfinal = 0;
+          do {
+            bfinal = readBits(1);
+            const btype = readBits(2);
+
+            if (btype === 0) {
+              // Stored block: align to byte boundary
+              bitBuf = 0;
+              bitCount = 0;
+              if (pos + 4 > src.length) throw new Error('Truncated stored ZIP block.');
+              const len = src[pos] | (src[pos + 1] << 8);
+              const nlen = src[pos + 2] | (src[pos + 3] << 8);
+              pos += 4;
+              if ((len ^ 0xFFFF) !== nlen) throw new Error('Invalid stored block length in ZIP.');
+              if (pos + len > src.length) throw new Error('Truncated stored block payload in ZIP.');
+              ensureOut(len);
+              out.set(src.subarray(pos, pos + len), outLen);
+              outLen += len;
+              pos += len;
+            } else if (btype === 1 || btype === 2) {
+              let litTable, distTable;
+              if (btype === 1) {
+                const fixed = this._getFixedTables();
+                litTable = fixed.litTable;
+                distTable = fixed.distTable;
+              } else {
+                const hlit = readBits(5) + 257;
+                const hdist = readBits(5) + 1;
+                const hclen = readBits(4) + 4;
+                const clLengths = new Uint8Array(19);
+                for (let i = 0; i < hclen; i++) {
+                  clLengths[clOrder[i]] = readBits(3);
+                }
+                const clTable = this._buildHuffTable(clLengths);
+                const totalCodes = hlit + hdist;
+                const allLengths = new Uint8Array(totalCodes);
+                let idx = 0;
+                while (idx < totalCodes) {
+                  const sym = readHuff(clTable);
+                  if (sym < 16) {
+                    allLengths[idx++] = sym;
+                  } else if (sym === 16) {
+                    if (idx === 0) throw new Error('Invalid RLE repeat in ZIP.');
+                    const rep = readBits(2) + 3;
+                    const prevVal = allLengths[idx - 1];
+                    for (let r = 0; r < rep && idx < totalCodes; r++) allLengths[idx++] = prevVal;
+                  } else if (sym === 17) {
+                    const rep = readBits(3) + 3;
+                    for (let r = 0; r < rep && idx < totalCodes; r++) allLengths[idx++] = 0;
+                  } else {
+                    const rep = readBits(7) + 11;
+                    for (let r = 0; r < rep && idx < totalCodes; r++) allLengths[idx++] = 0;
+                  }
+                }
+                litTable = this._buildHuffTable(allLengths.subarray(0, hlit));
+                distTable = this._buildHuffTable(allLengths.subarray(hlit, totalCodes));
+              }
+
+              while (true) {
+                const sym = readHuff(litTable);
+                if (sym < 256) {
+                  ensureOut(1);
+                  out[outLen++] = sym;
+                } else if (sym === 256) {
+                  break;
+                } else {
+                  const lIdx = sym - 257;
+                  if (lIdx < 0 || lIdx >= lenBase.length) throw new Error('Invalid DEFLATE length symbol.');
+                  const copyLen = lenBase[lIdx] + readBits(lenExtra[lIdx]);
+                  const dSym = readHuff(distTable);
+                  if (dSym >= distBase.length) throw new Error('Invalid DEFLATE distance symbol.');
+                  const copyDist = distBase[dSym] + readBits(distExtra[dSym]);
+                  if (copyDist > outLen) throw new Error('Invalid DEFLATE back-reference distance.');
+                  ensureOut(copyLen);
+                  for (let k = 0; k < copyLen; k++) {
+                    out[outLen] = out[outLen - copyDist];
+                    outLen++;
+                  }
+                }
+              }
+            } else {
+              throw new Error('Invalid DEFLATE block type in ZIP.');
+            }
+          } while (!bfinal);
+
+          return out.subarray(0, outLen);
+        },
+
+        async decompressDeflateRaw(compressedBytes) {
+          if (typeof DecompressionStream === 'function' && typeof Response === 'function') {
+            try {
+              const ds = new DecompressionStream('deflate-raw');
+              const writer = ds.writable.getWriter();
+              writer.write(compressedBytes);
+              writer.close();
+              const buf = await new Response(ds.readable).arrayBuffer();
+              return new Uint8Array(buf);
+            } catch (_) {
+              // Fall back cleanly to pure-JS RFC 1951 inflate
+            }
+          }
+          return this.inflateRaw(compressedBytes);
+        },
+
+        decodeFilename(nameBytes, isUtf8) {
+          if (typeof TextDecoder === 'function') {
+            try {
+              return new TextDecoder(isUtf8 ? 'utf-8' : 'utf-8', { fatal: false }).decode(nameBytes);
+            } catch (_) {}
+          }
+          let s = '';
+          for (let i = 0; i < nameBytes.length; i++) s += String.fromCharCode(nameBytes[i]);
+          return s;
+        },
+
+        parseEntries(bytes) {
+          const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+          const len = bytes.length;
+          const entries = [];
+
+          // 1. Locate End of Central Directory (PK\x05\x06)
+          let eocdOffset = -1;
+          const minSearch = Math.max(0, len - 65557);
+          for (let i = len - 22; i >= minSearch; i--) {
+            if (bytes[i] === 0x50 && bytes[i + 1] === 0x4B && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) {
+              const commentLen = dv.getUint16(i + 20, true);
+              if (i + 22 + commentLen <= len) {
+                eocdOffset = i;
+                break;
+              }
+            }
+          }
+
+          if (eocdOffset !== -1) {
+            let cdEntries = dv.getUint16(eocdOffset + 10, true);
+            let cdSize = dv.getUint32(eocdOffset + 12, true);
+            let cdOffset = dv.getUint32(eocdOffset + 16, true);
+
+            // Handle Zip64 EOCD Locator if 32-bit fields overflow
+            if ((cdOffset === 0xFFFFFFFF || cdEntries === 0xFFFF) && eocdOffset >= 20) {
+              const locOff = eocdOffset - 20;
+              if (dv.getUint32(locOff, true) === 0x07064B50) {
+                const z64Off = Number(dv.getUint32(locOff + 8, true)) + Number(dv.getUint32(locOff + 12, true)) * 4294967296;
+                if (z64Off >= 0 && z64Off + 56 <= len && dv.getUint32(z64Off, true) === 0x06064B50) {
+                  cdEntries = Number(dv.getUint32(z64Off + 32, true));
+                  cdSize = Number(dv.getUint32(z64Off + 40, true)) + Number(dv.getUint32(z64Off + 44, true)) * 4294967296;
+                  cdOffset = Number(dv.getUint32(z64Off + 48, true)) + Number(dv.getUint32(z64Off + 52, true)) * 4294967296;
+                }
+              }
+            }
+
+            let ptr = cdOffset;
+            const cdEnd = Math.min(len, cdOffset + cdSize);
+            while (ptr + 46 <= cdEnd) {
+              if (dv.getUint32(ptr, true) !== 0x02014B50) break;
+              const flags = dv.getUint16(ptr + 8, true);
+              const method = dv.getUint16(ptr + 10, true);
+              let compSize = dv.getUint32(ptr + 20, true);
+              let uncompSize = dv.getUint32(ptr + 24, true);
+              const nameLen = dv.getUint16(ptr + 28, true);
+              const extraLen = dv.getUint16(ptr + 30, true);
+              const commentLen = dv.getUint16(ptr + 32, true);
+              let localOffset = dv.getUint32(ptr + 42, true);
+
+              const nameBytes = bytes.subarray(ptr + 46, ptr + 46 + nameLen);
+              const extraEnd = ptr + 46 + nameLen + extraLen;
+
+              if (compSize === 0xFFFFFFFF || uncompSize === 0xFFFFFFFF || localOffset === 0xFFFFFFFF) {
+                let ex = ptr + 46 + nameLen;
+                while (ex + 4 <= extraEnd) {
+                  const tag = dv.getUint16(ex, true);
+                  const sz = dv.getUint16(ex + 2, true);
+                  if (tag === 0x0001) {
+                    let vp = ex + 4;
+                    if (uncompSize === 0xFFFFFFFF && vp + 8 <= ex + 4 + sz) {
+                      uncompSize = dv.getUint32(vp, true) + dv.getUint32(vp + 4, true) * 4294967296;
+                      vp += 8;
+                    }
+                    if (compSize === 0xFFFFFFFF && vp + 8 <= ex + 4 + sz) {
+                      compSize = dv.getUint32(vp, true) + dv.getUint32(vp + 4, true) * 4294967296;
+                      vp += 8;
+                    }
+                    if (localOffset === 0xFFFFFFFF && vp + 8 <= ex + 4 + sz) {
+                      localOffset = dv.getUint32(vp, true) + dv.getUint32(vp + 4, true) * 4294967296;
+                    }
+                    break;
+                  }
+                  ex += 4 + sz;
+                }
+              }
+
+              const name = this.decodeFilename(nameBytes, (flags & 0x0800) !== 0);
+              if (localOffset + 30 <= len && dv.getUint32(localOffset, true) === 0x04034B50) {
+                const lfhNameLen = dv.getUint16(localOffset + 26, true);
+                const lfhExtraLen = dv.getUint16(localOffset + 28, true);
+                const dataStart = localOffset + 30 + lfhNameLen + lfhExtraLen;
+                const dataEnd = Math.min(len, dataStart + compSize);
+                if (dataStart <= len && dataEnd >= dataStart) {
+                  entries.push({
+                    name,
+                    method,
+                    encrypted: (flags & 0x01) !== 0,
+                    compressedSize: compSize,
+                    uncompressedSize: uncompSize,
+                    dataStart,
+                    dataEnd
+                  });
+                }
+              }
+              ptr += 46 + nameLen + extraLen + commentLen;
+            }
+          }
+
+          // 2. Fallback: Direct Local File Header scan if EOCD was stripped or malformed
+          if (entries.length === 0) {
+            let ptr = 0;
+            while (ptr + 30 <= len && dv.getUint32(ptr, true) === 0x04034B50) {
+              const flags = dv.getUint16(ptr + 6, true);
+              const method = dv.getUint16(ptr + 8, true);
+              const compSize = dv.getUint32(ptr + 18, true);
+              const uncompSize = dv.getUint32(ptr + 22, true);
+              const nameLen = dv.getUint16(ptr + 26, true);
+              const extraLen = dv.getUint16(ptr + 28, true);
+              const name = this.decodeFilename(bytes.subarray(ptr + 30, ptr + 30 + nameLen), (flags & 0x0800) !== 0);
+              const dataStart = ptr + 30 + nameLen + extraLen;
+              if ((flags & 0x08) !== 0 && compSize === 0) break;
+              const dataEnd = Math.min(len, dataStart + compSize);
+              entries.push({
+                name,
+                method,
+                encrypted: (flags & 0x01) !== 0,
+                compressedSize: compSize,
+                uncompressedSize: uncompSize,
+                dataStart,
+                dataEnd
+              });
+              ptr = dataEnd;
+            }
+          }
+
+          return entries;
+        },
+
+        async extractBestCSVFromZip(arrayBuffer, zipFileName) {
+          const bytes = new Uint8Array(arrayBuffer);
+          const entries = this.parseEntries(bytes);
+          if (!entries.length) {
+            throw new Error('ZIP archive contains no readable files.');
+          }
+
+          const usable = entries.filter(e => {
+            const norm = e.name.replace(/\\/g, '/');
+            const base = norm.split('/').pop() || '';
+            if (!base || norm.endsWith('/')) return false;
+            if (norm.startsWith('__MACOSX/') || base.startsWith('._') || base === '.DS_Store') return false;
+            return true;
+          });
+
+          const scoreEntry = (e) => {
+            const low = e.name.toLowerCase();
+            if (low.endsWith('.csv')) return 3;
+            if (low.endsWith('.tsv') || low.endsWith('.txt') || low.endsWith('.dat')) return 2;
+            if (/\.(png|jpe?g|gif|webp|pdf|xlsx?|docx?|exe|dll|so|bin|DS_Store)$/i.test(low)) return 0;
+            return 1;
+          };
+
+          const ranked = usable
+            .map(e => ({ entry: e, tier: scoreEntry(e) }))
+            .filter(item => item.tier > 0)
+            .sort((a, b) => (b.tier - a.tier) || ((b.entry.uncompressedSize || b.entry.compressedSize) - (a.entry.uncompressedSize || a.entry.compressedSize)));
+
+          if (!ranked.length) {
+            throw new Error('No .csv data file found inside ZIP archive.');
+          }
+
+          let bestResult = null;
+          let encryptedDetected = false;
+
+          for (const item of ranked) {
+            const e = item.entry;
+            if (e.encrypted) {
+              encryptedDetected = true;
+              continue;
+            }
+            if (e.method !== 0 && e.method !== 8) continue;
+
+            const compressedSlice = bytes.subarray(e.dataStart, e.dataEnd);
+            let rawBytes;
+            try {
+              rawBytes = e.method === 0
+                ? compressedSlice
+                : await this.decompressDeflateRaw(compressedSlice);
+            } catch (_) {
+              continue;
+            }
+
+            const text = CSVEngine.decodeBufferToText(rawBytes);
+            try {
+              const candles = CSVEngine.parseCSV(text);
+              if (candles && candles.length > 0) {
+                const baseName = e.name.replace(/\\/g, '/').split('/').pop() || zipFileName;
+                if (!bestResult || candles.length > bestResult.candles.length) {
+                  bestResult = { text, candles, extractedName: baseName };
+                }
+                // Largest valid multi-bar .csv candidate wins immediately
+                if (item.tier === 3 && candles.length >= 2) {
+                  break;
+                }
+              }
+            } catch (_) {
+              // Skip non-price CSVs (e.g. manifest/summary CSV) and try next candidate
+            }
+          }
+
+          if (!bestResult) {
+            if (encryptedDetected) {
+              throw new Error('ZIP archive is password-encrypted. Please upload an unencrypted ZIP or CSV.');
+            }
+            throw new Error('No valid numeric OHLC/price CSV found inside ZIP archive.');
+          }
+
+          const candidateSym = CSVEngine.deriveSymbolFromFilename(bestResult.extractedName);
+          const genericNames = new Set(['CUSTOM', 'DATA', 'EXPORT', 'HISTORY', 'HIST', 'PRICES', 'PRICE', 'OHLC', 'OHLCV', 'CSV', 'CHART', 'MARKET', 'BARS', 'CANDLES']);
+          const displayName = (!candidateSym || genericNames.has(candidateSym))
+            ? (zipFileName.replace(/\.zip$/i, '.csv'))
+            : bestResult.extractedName;
+
+          return {
+            text: bestResult.text,
+            candles: bestResult.candles,
+            extractedName: bestResult.extractedName,
+            displayName
+          };
+        }
+      };
+
       const CSVEngine = {
+        decodeBufferToText(bufferOrBytes) {
+          const bytes = bufferOrBytes instanceof Uint8Array
+            ? bufferOrBytes
+            : new Uint8Array(bufferOrBytes);
+          if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+            return typeof TextDecoder === 'function'
+              ? new TextDecoder('utf-16le', { fatal: false }).decode(bytes.subarray(2))
+              : '';
+          }
+          if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+            return typeof TextDecoder === 'function'
+              ? new TextDecoder('utf-16be', { fatal: false }).decode(bytes.subarray(2))
+              : '';
+          }
+          if (typeof TextDecoder === 'function') {
+            return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+          }
+          let out = '';
+          for (let i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+          return out;
+        },
+
         stripOuterQuotes(raw) {
           if (raw === undefined || raw === null) return '';
           let s = String(raw).trim();
@@ -6930,17 +7409,17 @@
               }
             });
 
-            // Broad fallback substring matching for non-standard headers (e.g. "bar time (est)", "close (xau)", etc.)
+            // Broad fallback substring matching for non-standard headers (e.g. "bar time (est)", "date (local)", "close (xau)", etc.)
             normCols.forEach((h, i) => {
-              if (idxTime === -1 && idxDate === -1 && idxTimePart === -1 && h.includes('time') && !h.includes('timeframe')) {
+              if (idxTime === -1 && idxDate === -1 && idxTimePart === -1 && (h.includes('time') || h.includes('date')) && !h.includes('timeframe')) {
                 idxTime = i;
-              } else if (idxOpen === -1 && h.startsWith('open')) {
+              } else if (idxOpen === -1 && (h.startsWith('open') || /\bopen\b/.test(h))) {
                 idxOpen = i;
-              } else if (idxHigh === -1 && h.startsWith('high')) {
+              } else if (idxHigh === -1 && (h.startsWith('high') || /\bhigh\b/.test(h))) {
                 idxHigh = i;
-              } else if (idxLow === -1 && h.startsWith('low')) {
+              } else if (idxLow === -1 && (h.startsWith('low') || /\blow\b/.test(h))) {
                 idxLow = i;
-              } else if (idxClose === -1 && (h.startsWith('close') || h.includes('price'))) {
+              } else if (idxClose === -1 && (h.startsWith('close') || h.includes('price') || h.includes('last') || /\bclose\b/.test(h))) {
                 idxClose = i;
               } else if (idxVol === -1 && (h.includes('vol') || h.includes('tickvol'))) {
                 idxVol = i;
@@ -7303,34 +7782,42 @@
           return { dpr, minStepPx, maxStepPx };
         },
 
-        clampSnapBarSpacing(rawSpacing) {
+        clampBarSpacing(rawSpacing) {
           const { dpr, minStepPx, maxStepPx } = this.getStepBoundsPx();
           const safe = Number.isFinite(rawSpacing) ? rawSpacing : 9;
-          const stepPx = Math.max(minStepPx, Math.min(maxStepPx, Math.round(safe * dpr)));
-          return stepPx / dpr;
+          const minSpacing = minStepPx / dpr;
+          const maxSpacing = maxStepPx / dpr;
+          return Math.max(minSpacing, Math.min(maxSpacing, safe));
+        },
+
+        clampSnapBarSpacing(rawSpacing) {
+          return this.clampBarSpacing(rawSpacing);
         },
 
         stepBarSpacing(curSpacing, zoomFactor) {
+          return this.clampBarSpacing((curSpacing || 9) * zoomFactor);
+        },
+
+        getStepPxFloat() {
           const { dpr, minStepPx, maxStepPx } = this.getStepBoundsPx();
-          const curStepPx = Math.max(minStepPx, Math.min(maxStepPx, Math.round((curSpacing || 9) * dpr)));
-          let nextStepPx = Math.round(curStepPx * zoomFactor);
-          if (nextStepPx === curStepPx) {
-            nextStepPx = zoomFactor > 1 ? curStepPx + 1 : curStepPx - 1;
-          }
-          nextStepPx = Math.max(minStepPx, Math.min(maxStepPx, nextStepPx));
-          return nextStepPx / dpr;
+          const safe = Number.isFinite(AppState.barSpacing) ? AppState.barSpacing : 9;
+          return Math.max(minStepPx, Math.min(maxStepPx, safe * dpr));
+        },
+
+        getBar0PxFloat() {
+          const dpr = AppState.layout.dpr || 1;
+          const stepPxFloat = this.getStepPxFloat();
+          const plotWPx = AppState.layout.plotWidth * dpr;
+          return plotWPx - AppState.rightBarIndex * stepPxFloat;
         },
 
         getStepPx() {
-          const { dpr, minStepPx, maxStepPx } = this.getStepBoundsPx();
-          return Math.max(minStepPx, Math.min(maxStepPx, Math.round(AppState.barSpacing * dpr)));
+          const { minStepPx, maxStepPx } = this.getStepBoundsPx();
+          return Math.max(minStepPx, Math.min(maxStepPx, Math.round(this.getStepPxFloat())));
         },
 
         getBar0Px() {
-          const dpr = AppState.layout.dpr || 1;
-          const stepPx = this.getStepPx();
-          const plotWPx = Math.round(AppState.layout.plotWidth * dpr);
-          return plotWPx - Math.round(AppState.rightBarIndex * stepPx);
+          return Math.round(this.getBar0PxFloat());
         },
 
         getCandleMetricsPx(stepPx, dpr) {
@@ -7378,11 +7865,11 @@
           if (!candles.length) return { startIdx: 0, endIdx: -1 };
 
           const dpr = AppState.layout.dpr || 1;
-          const stepPx = this.getStepPx();
-          const bar0Px = this.getBar0Px();
+          const stepPxFloat = this.getStepPxFloat();
+          const bar0PxFloat = this.getBar0PxFloat();
           const plotWPx = Math.round(plotWidth * dpr);
-          const leftFloat = (0 - bar0Px) / stepPx;
-          const rightFloat = (plotWPx - bar0Px) / stepPx;
+          const leftFloat = (0 - bar0PxFloat) / stepPxFloat;
+          const rightFloat = (plotWPx - bar0PxFloat) / stepPxFloat;
 
           const startIdx = Math.max(0, Math.floor(leftFloat));
           const endIdx = Math.min(candles.length - 1, Math.floor(rightFloat));
@@ -7434,12 +7921,12 @@
 
         barIndexToX(idx) {
           const dpr = AppState.layout.dpr || 1;
-          return (this.getBar0Px() + idx * this.getStepPx()) / dpr;
+          return (this.getBar0PxFloat() + idx * this.getStepPxFloat()) / dpr;
         },
 
         xToBarIndex(x) {
           const dpr = AppState.layout.dpr || 1;
-          return (x * dpr - this.getBar0Px()) / this.getStepPx();
+          return (x * dpr - this.getBar0PxFloat()) / this.getStepPxFloat();
         },
 
         // Time <-> BarIndex continuous mapping for time-locked drawings across pan/zoom/timeframes
@@ -8778,8 +9265,9 @@
           const canvasHPx = this.canvas.height;
           const plotWPx = Math.max(1, Math.min(canvasWPx - 1, Math.round(plotWidth * dpr)));
           const plotHPx = Math.max(1, Math.min(canvasHPx - 1, Math.round(plotHeight * dpr)));
+          const stepPxFloat = this.getStepPxFloat();
+          const bar0PxFloat = this.getBar0PxFloat();
           const stepPx = this.getStepPx();
-          const bar0Px = this.getBar0Px();
           const plotWidthCss = plotWPx / dpr;
           const plotHeightCss = plotHPx / dpr;
 
@@ -8823,7 +9311,7 @@
             ctx.fill();
           }
 
-          const stepCss = stepPx / Math.max(1, dpr);
+          const stepCss = stepPxFloat / Math.max(1, dpr);
           const barStep = this.computeLockedBarStep(stepCss);
           if (s.vertGridEnabled !== false && candles.length > 0 && endIdx >= startIdx) {
             ctx.fillStyle = this.hexToRgba(s.vertGridColor || pal.defaultGrid, s.vertGridOpacity ?? (pal.isLightTheme ? 0.75 : 0.55));
@@ -8831,7 +9319,7 @@
             const firstTimeIdx = Math.floor(startIdx / barStep) * barStep;
             for (let i = firstTimeIdx; i <= endIdx; i += barStep) {
               if (i < 0 || i >= candles.length) continue;
-              const xPx = bar0Px + i * stepPx;
+              const xPx = Math.round(bar0PxFloat + i * stepPxFloat);
               if (xPx >= 0 && xPx < plotWPx) {
                 ctx.rect(xPx, 0, 1, plotHPx);
               }
@@ -8887,7 +9375,7 @@
                   for (let i = vStart; i <= vEnd; i++) {
                     const c = candles[i];
                     if (c.volume <= 0 || (isBarUp(i) ? 1 : 0) !== wantUp) continue;
-                    const cxPx = bar0Px + i * stepPx;
+                    const cxPx = Math.round(bar0PxFloat + i * stepPxFloat);
                     const bodyLeftPx = cxPx - halfBodyFloorPx;
                     if (bodyLeftPx + bodyWPx < 0 || bodyLeftPx >= plotWPx) continue;
                     const vhPx = Math.max(1, Math.round((c.volume / maxVol) * volMaxHPx));
@@ -8928,7 +9416,7 @@
               const c = getAnimBar(i);
               barUpArr[k] = isBarUp(i) ? 1 : 0;
 
-              const cxPx = bar0Px + i * stepPx;
+              const cxPx = Math.round(bar0PxFloat + i * stepPxFloat);
               const bodyLeftPx = cxPx - halfBodyFloorPx;
               barBodyLeftArr[k] = bodyLeftPx;
               barWickLeftArr[k] = bodyLeftPx + wickOffsetPx;
@@ -9090,8 +9578,8 @@
 
           const rplCutXPx = AppState.replay.active && candles.length > 0
             ? (isGhostCutMode
-              ? (bar0Px + ghostCutIdx * stepPx)
-              : (bar0Px + (candles.length - 1) * stepPx + Math.round(stepPx * 0.5)))
+              ? Math.round(bar0PxFloat + ghostCutIdx * stepPxFloat)
+              : Math.round(bar0PxFloat + (candles.length - 1) * stepPxFloat + stepPxFloat * 0.5))
             : null;
 
           if (rplCutXPx !== null) {
@@ -9127,7 +9615,7 @@
           if (AppState.crosshair.active && candles.length > 0) {
             const ch = AppState.crosshair;
             chSnapXPx = (ch.barIndex >= 0 && ch.barIndex < candles.length)
-              ? (bar0Px + ch.barIndex * stepPx)
+              ? Math.round(bar0PxFloat + ch.barIndex * stepPxFloat)
               : Math.round(ch.x * dpr);
             chSnapYPx = Math.round(ch.y * dpr);
             const dashPx = Math.max(2, Math.round(4 * dpr));
@@ -9351,7 +9839,7 @@
             const ty = plotHeightCss + timeAxisHeight * 0.5 + 1;
             for (let i = firstTimeIdx; i <= endIdx; i += barStep) {
               if (i < 0 || i >= candles.length) continue;
-              const x = (bar0Px + i * stepPx) / dpr;
+              const x = (bar0PxFloat + i * stepPxFloat) / dpr;
               if (x > 26 && x < plotWidthCss - 26) {
                 const label = this.formatDisplayTimeLabel(candles[i].time, tfSec, false, i);
                 ctx.fillText(label, x, ty);
@@ -9363,7 +9851,7 @@
               const label = this.formatDisplayTimeLabel(c.time, tfSec, true, AppState.crosshair.barIndex);
               ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, Roboto, sans-serif';
               const tw = ctx.measureText(label).width + 14;
-              const cx = Math.max(tw / 2 + 2, Math.min(plotWidthCss - tw / 2 - 2, (bar0Px + AppState.crosshair.barIndex * stepPx) / dpr));
+              const cx = Math.max(tw / 2 + 2, Math.min(plotWidthCss - tw / 2 - 2, (bar0PxFloat + AppState.crosshair.barIndex * stepPxFloat) / dpr));
               ctx.fillStyle = pal.crosshairPillBg;
               ctx.fillRect(cx - tw / 2, plotHeightCss + 2, tw, timeAxisHeight - 4);
               ctx.fillStyle = '#FFFFFF';
@@ -10191,24 +10679,22 @@
           this.pendingPinchDirty = false;
           if (!AppState.candles.length) return;
 
-          const prevDist = Math.max(12, this.pinchPrevDist || 12);
-          const currDist = Math.max(12, this.pinchCurrDist || prevDist);
+          const prevDist = Math.max(8, this.pinchPrevDist || 8);
+          const currDist = Math.max(8, this.pinchCurrDist || prevDist);
           const midX = this.pinchCurrMidX;
           const midY = this.pinchCurrMidY;
 
-          // 1. Capture bar index currently pinned under previous midpoint BEFORE scaling
+          // 1. Capture continuous bar index pinned under previous midpoint BEFORE scaling
           const prevAnchorBar = CanvasEngine.xToBarIndex(this.pinchPrevMidX);
 
-          // 2. Scale candle spacing incrementally (S = D_t / D_{t-1}) with smooth float precision
+          // 2. Scale candle spacing incrementally (S = D_t / D_{t-1}) with continuous float precision
           const ratio = Math.max(0.5, Math.min(2.0, currDist / prevDist));
-          const { dpr, minStepPx, maxStepPx } = CanvasEngine.getStepBoundsPx();
-          const minSpacing = minStepPx / dpr;
-          const maxSpacing = maxStepPx / dpr;
-          this.pinchFloatSpacing = Math.max(minSpacing, Math.min(maxSpacing, this.pinchFloatSpacing * ratio));
+          const dpr = AppState.layout.dpr || 1;
+          this.pinchFloatSpacing = CanvasEngine.clampBarSpacing(this.pinchFloatSpacing * ratio);
           AppState.barSpacing = this.pinchFloatSpacing;
 
           // 3. Simultaneously anchor-lock candle under midX AND pan horizontally by midpoint delta
-          const effSpacing = CanvasEngine.getStepPx() / (dpr || 1);
+          const effSpacing = CanvasEngine.getStepPxFloat() / dpr;
           AppState.rightBarIndex = prevAnchorBar + (AppState.layout.plotWidth - midX) / effSpacing;
           this.clampPan();
 
@@ -10273,7 +10759,7 @@
               AppState.manualScrollActive = true;
               AppState.lockToLatest = false;
             }
-            const effSpacing = CanvasEngine.getStepPx() / (AppState.layout.dpr || 1);
+            const effSpacing = CanvasEngine.getStepPxFloat() / (AppState.layout.dpr || 1);
             AppState.rightBarIndex -= dx / effSpacing;
             this.clampPan();
 
@@ -10301,7 +10787,7 @@
             AppState.manualScrollActive = true;
             AppState.lockToLatest = false;
             const scale = Math.exp(-totalDx * 0.006);
-            AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(this.startBarSpacing * scale);
+            AppState.barSpacing = CanvasEngine.clampBarSpacing(this.startBarSpacing * scale);
             this.clampPan();
             UIController.updateJumpLatestVisibility();
             CanvasEngine.requestRender();
@@ -10341,7 +10827,7 @@
               return;
             }
 
-            const effSpacing = CanvasEngine.getStepPx() / (AppState.layout.dpr || 1);
+            const effSpacing = CanvasEngine.getStepPxFloat() / (AppState.layout.dpr || 1);
             const stepDx = this.velocityX * frameUnits;
             const stepDy = this.velocityY * frameUnits;
 
@@ -10364,7 +10850,7 @@
           const len = AppState.candles.length;
           if (!len) return;
           const minRight = 1.5;
-          const effSpacing = Math.max(1.5, CanvasEngine.getStepPx() / (AppState.layout.dpr || 1));
+          const effSpacing = Math.max(1.5, CanvasEngine.getStepPxFloat() / (AppState.layout.dpr || 1));
           const maxRight = len + (AppState.layout.plotWidth / effSpacing) * 0.45;
           AppState.rightBarIndex = Math.max(minRight, Math.min(maxRight, AppState.rightBarIndex));
         },
@@ -10754,6 +11240,9 @@
           }
 
           if (this.activePointers.size >= 2) {
+            if (this.pendingSingleDirty && this.mode === 'pan') {
+              this.applyPendingSingle();
+            }
             const iter = this.activePointers.values();
             this.beginPinchFromPointers(iter.next().value, iter.next().value);
             return;
@@ -10930,7 +11419,7 @@
 
             this.clearLongPress();
             this.didMoveOrZoom = true;
-            this.pinchCurrDist = Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+            this.pinchCurrDist = Math.max(8, Math.hypot(p2.x - p1.x, p2.y - p1.y));
             this.pinchCurrMidX = (p1.x + p2.x) * 0.5;
             this.pinchCurrMidY = (p1.y + p2.y) * 0.5;
             this.pendingPinchDirty = true;
@@ -10947,7 +11436,7 @@
               this.mode = 'pan';
               this.touch2Id = null;
               this.pendingPinchDirty = false;
-              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(this.pinchFloatSpacing);
+              AppState.barSpacing = CanvasEngine.clampBarSpacing(this.pinchFloatSpacing);
               p.startX = pt.x;
               p.startY = pt.y;
               p.lastX = pt.x;
@@ -11014,7 +11503,7 @@
             AppState.isUserZooming = false;
 
             if (this.mode === 'pinch') {
-              AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(this.pinchFloatSpacing);
+              AppState.barSpacing = CanvasEngine.clampBarSpacing(this.pinchFloatSpacing);
               CanvasEngine.requestRender();
               PersistenceEngine.scheduleWorkspaceSave();
             } else if (this.mode === 'justPlaced') {
@@ -11204,7 +11693,7 @@
             if (this.pendingPinchDirty) {
               this.applyPendingPinch();
             }
-            AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(this.pinchFloatSpacing);
+            AppState.barSpacing = CanvasEngine.clampBarSpacing(this.pinchFloatSpacing);
             const rem = this.activePointers.values().next().value;
             this.touch1Id = rem.id;
             this.touch2Id = null;
@@ -11373,7 +11862,7 @@
               AppState.manualScrollActive = true;
               AppState.lockToLatest = false;
             }
-            const effSpacing = CanvasEngine.getStepPx() / (AppState.layout.dpr || 1);
+            const effSpacing = CanvasEngine.getStepPxFloat() / (AppState.layout.dpr || 1);
             AppState.rightBarIndex -= dx / effSpacing;
             this.clampPan();
             if (!AppState.autoScale && AppState.layout.plotHeight > 0) {
@@ -11399,7 +11888,7 @@
             AppState.manualScrollActive = true;
             AppState.lockToLatest = false;
             const scale = Math.exp(-(pt.x - this.startX) * 0.006);
-            AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(this.startBarSpacing * scale);
+            AppState.barSpacing = CanvasEngine.clampBarSpacing(this.startBarSpacing * scale);
             this.clampPan();
             UIController.updateJumpLatestVisibility();
             CanvasEngine.requestRender();
@@ -14522,9 +15011,11 @@ timestamp,open,high,low,close,volume
           this.loadCSVText(rows.join('\n'), 'BTCUSDT_1m.csv');
         },
 
-        async loadCSVText(text, fileName) {
+        async loadCSVText(text, fileName, preParsedCandles = null) {
           try {
-            const parsed = CSVEngine.parseCSV(text);
+            const parsed = Array.isArray(preParsedCandles) && preParsedCandles.length
+              ? preParsedCandles
+              : CSVEngine.parseCSV(text);
 
             const sym = CSVEngine.deriveSymbolFromFilename(fileName) || 'XAUUSD';
             const pricePrecision = CSVEngine.inferPricePrecision(parsed);
@@ -14590,11 +15081,35 @@ timestamp,open,high,low,close,volume
           }
         },
 
-        loadCSVFile(file) {
-          const reader = new FileReader();
-          reader.onload = (ev) => this.loadCSVText(ev.target.result, file.name);
-          reader.onerror = () => this.showToast('Unable to read selected file');
-          reader.readAsText(file);
+        async loadCSVFile(file) {
+          if (!file) return;
+          try {
+            let buffer;
+            if (typeof file.arrayBuffer === 'function') {
+              buffer = await file.arrayBuffer();
+            } else {
+              buffer = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => resolve(ev.target.result);
+                reader.onerror = () => reject(new Error('Unable to read selected file'));
+                reader.readAsArrayBuffer(file);
+              });
+            }
+
+            const bytes = new Uint8Array(buffer);
+            const looksLikeZip = ZIPEngine.isZipBytes(bytes) || /\.zip$/i.test(file.name || '');
+
+            if (looksLikeZip) {
+              this.showToast('Extracting ZIP archive...');
+              const extracted = await ZIPEngine.extractBestCSVFromZip(buffer, file.name || 'archive.zip');
+              await this.loadCSVText(extracted.text, extracted.displayName, extracted.candles);
+            } else {
+              const text = CSVEngine.decodeBufferToText(bytes);
+              await this.loadCSVText(text, file.name || 'dataset.csv');
+            }
+          } catch (err) {
+            this.showToast(err?.message || 'Unable to read selected file');
+          }
         },
 
         toggleTfCapsule() {
