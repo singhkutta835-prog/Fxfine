@@ -6052,6 +6052,14 @@
     <div class="strat-container" id="strategyTestBody"></div>
   </section>
 
+  <script type="module">
+    try {
+      if (typeof import.meta !== 'undefined' && import.meta && import.meta.env) {
+        globalThis.__fxFineImportMetaEnv = import.meta.env;
+      }
+    } catch (_) {}
+  </script>
+
   <script>
     (function () {
       'use strict';
@@ -21877,6 +21885,276 @@ timestamp,open,high,low,close,volume
           }
         },
 
+        _PLACEHOLDER_KEYS: new Set([
+          'MY_GEMINI_API_KEY',
+          'YOUR_API_KEY',
+          'YOUR_GEMINI_API_KEY',
+          'REPLACE_ME',
+          'PLACEHOLDER',
+          'UNDEFINED',
+          'NULL'
+        ]),
+
+        cleanUsableApiKey(val) {
+          if (typeof val !== 'string') return '';
+          const trimmed = val.trim();
+          if (!trimmed) return '';
+          if (this._PLACEHOLDER_KEYS.has(trimmed.toUpperCase())) return '';
+          return trimmed;
+        },
+
+        resolveGeminiApiKey() {
+          const importMetaEnv = (typeof globalThis !== 'undefined' && globalThis.__fxFineImportMetaEnv)
+            ? globalThis.__fxFineImportMetaEnv
+            : null;
+          const procEnv = (typeof process !== 'undefined' && process && process.env)
+            ? process.env
+            : null;
+          const g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : null);
+
+          const candidates = [
+            importMetaEnv?.VITE_GEMINI_API_KEY,
+            importMetaEnv?.GEMINI_API_KEY,
+            procEnv?.GEMINI_API_KEY,
+            procEnv?.VITE_GEMINI_API_KEY,
+            procEnv?.API_KEY,
+            g?.GEMINI_API_KEY,
+            g?.VITE_GEMINI_API_KEY,
+            g?.API_KEY
+          ];
+
+          for (const candidate of candidates) {
+            const cleaned = this.cleanUsableApiKey(candidate);
+            if (cleaned) return cleaned;
+          }
+          return '';
+        },
+
+        isAnyApiKeyAvailable() {
+          if (this.resolveGeminiApiKey()) return true;
+          const bridge = typeof window !== 'undefined' ? window.FxFineAndroidBridge : null;
+          if (bridge && typeof bridge.isAiKeyConfigured === 'function') {
+            try {
+              if (bridge.isAiKeyConfigured()) return true;
+            } catch (_) {}
+          }
+          return false;
+        },
+
+        buildDirectSheetRequest(payload) {
+          const strategyText = String(payload?.strategyText || '').trim();
+          const sheetNameHint = String(payload?.sheetNameHint || '').trim();
+          const rawImg = String(payload?.imageBase64 || '').trim();
+          const imageMime = String(payload?.imageMimeType || 'image/jpeg').trim() || 'image/jpeg';
+          const cleanImgB64 = rawImg.includes(',') ? rawImg.split(',').pop().trim() : rawImg;
+
+          const lines = [
+            'You are an institutional quantitative trading risk manager for fxFine (primarily XAUUSD & FX backtesting).',
+            "Analyze the trader's written strategy rules and/or attached strategy image (notes, handwritten playbook, annotated chart rules, or Notion/Doc rules).",
+            'Support English, Hinglish, or bullet-point shorthand accurately. Produce a crystal-clear, structured, enforceable Strategy Rulebook Sheet in JSON matching the exact schema.',
+            '',
+            'CRITICAL REQUIREMENTS:',
+            '1. Organize rules cleanly into all 6 categories: biasRules, confirmationChecklist, entryRules, riskRules, dailyLimitRules, invalidationRules.',
+            '2. In confirmationChecklist, provide ordered step-by-step confirmations required BEFORE pressing Buy/Sell.',
+            '3. For maxDailyTrades: enforce 2 trades per trading day by default (maxDailyTrades = 2). ONLY set maxDailyTrades = 1 if the strategy explicitly states max 1 trade per day. Keep maxDailyTrades <= 2 and include an explicit rule in dailyLimitRules capping trades per trading day.',
+            '4. Set requireStopLoss = true unless the strategy explicitly rejects stop losses. Extract minRiskReward as a number (default 2.0 if unspecified).',
+            '5. Keep each rule concise, measurable, and actionable so an automated trade compliance auditor can score FOLLOWED / SKIPPED / VIOLATED objectively.'
+          ];
+          if (sheetNameHint) lines.push(`Suggested Strategy Name: ${sheetNameHint}`);
+          if (strategyText) {
+            lines.push('', '=== TRADER STRATEGY INPUT ===', strategyText);
+          } else {
+            lines.push('', 'Read all text, arrows, annotations, and checklist items visible in the attached image thoroughly.');
+          }
+
+          const parts = [{ text: lines.join('\n') }];
+          if (cleanImgB64) {
+            parts.push({
+              inline_data: {
+                mime_type: imageMime,
+                data: cleanImgB64
+              }
+            });
+          }
+
+          const ruleArraySchema = {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                id: { type: 'STRING' },
+                text: { type: 'STRING' },
+                required: { type: 'BOOLEAN' }
+              },
+              required: ['id', 'text', 'required']
+            }
+          };
+
+          const responseSchema = {
+            type: 'OBJECT',
+            properties: {
+              name: { type: 'STRING' },
+              summary: { type: 'STRING' },
+              preferredBias: { type: 'STRING', enum: ['LONG', 'SHORT', 'BOTH'] },
+              minRiskReward: { type: 'NUMBER' },
+              requireStopLoss: { type: 'BOOLEAN' },
+              maxDailyTrades: { type: 'INTEGER' },
+              biasRules: ruleArraySchema,
+              confirmationChecklist: ruleArraySchema,
+              entryRules: ruleArraySchema,
+              riskRules: ruleArraySchema,
+              dailyLimitRules: ruleArraySchema,
+              invalidationRules: ruleArraySchema
+            },
+            required: [
+              'name', 'summary', 'preferredBias', 'minRiskReward', 'requireStopLoss', 'maxDailyTrades',
+              'biasRules', 'confirmationChecklist', 'entryRules', 'riskRules', 'dailyLimitRules', 'invalidationRules'
+            ]
+          };
+
+          return { parts, responseSchema, temperature: 0.2 };
+        },
+
+        buildDirectAuditRequest(payload) {
+          const sheet = payload?.sheet || {};
+          const trade = payload?.trade || {};
+          const market = payload?.marketContext || {};
+          const eventType = String(payload?.event || 'OPEN');
+          const dailyTradeNum = Number(trade.dailyTradeNumber) || 1;
+          const rawMax = Number(sheet.maxDailyTrades) || 2;
+          const maxDaily = Math.max(1, Math.min(2, Math.round(rawMax)));
+
+          const prompt = [
+            'You are a strict, calm, high-precision Institutional Trading Discipline Auditor running silently in the background.',
+            `Evaluate this executed trade (${eventType}) strictly against the trader's active Strategy Rulebook Sheet and captured market price-structure context.`,
+            '',
+            'MANDATORY AUDIT CHECKS:',
+            `1. Daily Overtrading Cap: Compare dailyTradeNumber (${dailyTradeNum}) against maxDailyTrades (${maxDaily}). If dailyTradeNumber > maxDailyTrades, set overtradingBreach = true and mark violation clearly (e.g., 'Rule Break: Trade ${dailyTradeNum}/${maxDaily} — exceeds ${maxDaily} trades/day limit').`,
+            "2. Opposite-to-Strategy Direction Check: Check trade side ('long'/'short') vs Strategy preferredBias, biasRules, and recent trend/EMA structure. If trade direction conflicts with strategy bias or trend rules, set oppositeDirection = true.",
+            '3. Skipped / Missed Confirmation Steps: Inspect recent candle structure (swing sweep, displacement, close vs EMA20/50, wick rejection, session timing) and evaluate whether mandatory confirmationChecklist and entryRules appear present or skipped. If confirmations look missing/premature/chased without structure confirmation, set missedConfirmation = true.',
+            '4. Risk / SL / TP Discipline: Check whether Stop Loss is missing when requireStopLoss is true, or whether Risk-to-Reward ratio violates minRiskReward. Set riskSlBreach = true if breached.',
+            "5. Step-by-Step Verdict: Evaluate the strategy's key rules into ruleChecks array where each entry has status 'FOLLOWED', 'SKIPPED', or 'VIOLATED'.",
+            "6. Overall status: 'RULE VIOLATION' if overtradingBreach || oppositeDirection || riskSlBreach || any VIOLATED rule; 'STEP SKIPPED' if missedConfirmation or any SKIPPED rule without hard violation; otherwise 'CLEAN EXECUTION'.",
+            '',
+            '=== ACTIVE STRATEGY SHEET ===',
+            JSON.stringify(sheet),
+            '',
+            '=== EXECUTED TRADE CONTEXT ===',
+            JSON.stringify(trade),
+            '',
+            '=== MARKET STRUCTURE CONTEXT ===',
+            JSON.stringify(market)
+          ].join('\n');
+
+          const responseSchema = {
+            type: 'OBJECT',
+            properties: {
+              status: { type: 'STRING', enum: ['CLEAN EXECUTION', 'STEP SKIPPED', 'RULE VIOLATION'] },
+              tradeScore: { type: 'INTEGER' },
+              summaryHeadline: { type: 'STRING' },
+              diagnosis: { type: 'STRING' },
+              missedConfirmation: { type: 'BOOLEAN' },
+              oppositeDirection: { type: 'BOOLEAN' },
+              overtradingBreach: { type: 'BOOLEAN' },
+              riskSlBreach: { type: 'BOOLEAN' },
+              ruleChecks: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    category: { type: 'STRING' },
+                    ruleText: { type: 'STRING' },
+                    status: { type: 'STRING', enum: ['FOLLOWED', 'SKIPPED', 'VIOLATED'] },
+                    reason: { type: 'STRING' }
+                  },
+                  required: ['category', 'ruleText', 'status', 'reason']
+                }
+              }
+            },
+            required: [
+              'status', 'tradeScore', 'summaryHeadline', 'diagnosis',
+              'missedConfirmation', 'oppositeDirection', 'overtradingBreach', 'riskSlBreach', 'ruleChecks'
+            ]
+          };
+
+          return { parts: [{ text: prompt }], responseSchema, temperature: 0.15, dailyTradeNum, maxDaily };
+        },
+
+        async callDirectGeminiRest(methodName, payloadObj, apiKey) {
+          if (typeof fetch !== 'function') {
+            return { ok: false, error: 'Fetch runtime unavailable for direct Gemini REST call.' };
+          }
+          const isSheet = methodName === 'requestStrategySheetAi';
+          const reqSpec = isSheet
+            ? this.buildDirectSheetRequest(payloadObj)
+            : this.buildDirectAuditRequest(payloadObj);
+
+          const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+          let lastErr = null;
+
+          for (const model of models) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            try {
+              const resp = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ role: 'user', parts: reqSpec.parts }],
+                  generationConfig: {
+                    temperature: reqSpec.temperature,
+                    responseMimeType: 'application/json',
+                    responseSchema: reqSpec.responseSchema
+                  }
+                })
+              });
+
+              const rawBody = await resp.text();
+              if (!resp.ok) {
+                let msg = `Gemini API error (HTTP ${resp.status})`;
+                try {
+                  const errParsed = JSON.parse(rawBody);
+                  if (errParsed?.error?.message) msg = errParsed.error.message;
+                } catch (_) {}
+                if (resp.status === 404 || resp.status === 503) {
+                  lastErr = new Error(msg);
+                  continue;
+                }
+                return { ok: false, error: msg };
+              }
+
+              const parsed = JSON.parse(rawBody);
+              const text = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (!text || !String(text).trim()) {
+                return { ok: false, error: 'AI returned an empty response.' };
+              }
+              const obj = JSON.parse(String(text).trim());
+
+              if (isSheet) {
+                const rawCap = Number(obj.maxDailyTrades);
+                obj.maxDailyTrades = (Number.isFinite(rawCap) && rawCap >= 1) ? Math.min(2, Math.round(rawCap)) : 2;
+                return { ok: true, sheet: obj };
+              } else {
+                if (reqSpec.dailyTradeNum > reqSpec.maxDaily) {
+                  obj.overtradingBreach = true;
+                  obj.status = 'RULE VIOLATION';
+                }
+                return { ok: true, audit: obj };
+              }
+            } catch (err) {
+              if (!ConnectivityGate.isOnline()) {
+                return {
+                  ok: false,
+                  offline: true,
+                  error: 'Offline — Connect Internet to Activate AI Strategy Auditor'
+                };
+              }
+              lastErr = err;
+            }
+          }
+
+          return { ok: false, error: lastErr?.message || 'Gemini AI request failed.' };
+        },
+
         callNativeAi(methodName, payloadObj, timeoutMs = 55000) {
           if (!ConnectivityGate.isOnline()) {
             return Promise.resolve({
@@ -21890,34 +22168,42 @@ timestamp,open,high,low,close,volume
             return Promise.resolve().then(() => window.__fxFineStrategyAiMock(methodName, payloadObj));
           }
 
+          const jsResolvedKey = this.resolveGeminiApiKey();
           const bridge = typeof window !== 'undefined' ? window.FxFineAndroidBridge : null;
-          if (!bridge || typeof bridge[methodName] !== 'function') {
-            return Promise.resolve({
-              ok: false,
-              errorCode: 'NO_BRIDGE',
-              error: 'Gemini AI native bridge requires the Android app runtime with active internet.'
+          const bridgeHasMethod = !!(bridge && typeof bridge[methodName] === 'function');
+          const bridgeHasKey = !!(bridge && typeof bridge.isAiKeyConfigured === 'function' && bridge.isAiKeyConfigured());
+
+          if (bridgeHasMethod && bridgeHasKey) {
+            return new Promise((resolve) => {
+              const reqId = 'strat_ai_' + (this._reqSeq++) + '_' + Date.now();
+              const timer = setTimeout(() => {
+                this._pendingCallbacks.delete(reqId);
+                resolve({ ok: false, error: 'AI request timed out. Please retry.' });
+              }, timeoutMs);
+
+              this._pendingCallbacks.set(reqId, (res) => {
+                clearTimeout(timer);
+                resolve(res);
+              });
+
+              try {
+                bridge[methodName](reqId, JSON.stringify(payloadObj));
+              } catch (err) {
+                clearTimeout(timer);
+                this._pendingCallbacks.delete(reqId);
+                resolve({ ok: false, error: err?.message || 'Unable to invoke AI bridge.' });
+              }
             });
           }
 
-          return new Promise((resolve) => {
-            const reqId = 'strat_ai_' + (this._reqSeq++) + '_' + Date.now();
-            const timer = setTimeout(() => {
-              this._pendingCallbacks.delete(reqId);
-              resolve({ ok: false, error: 'AI request timed out. Please retry.' });
-            }, timeoutMs);
+          if (jsResolvedKey) {
+            return this.callDirectGeminiRest(methodName, payloadObj, jsResolvedKey);
+          }
 
-            this._pendingCallbacks.set(reqId, (res) => {
-              clearTimeout(timer);
-              resolve(res);
-            });
-
-            try {
-              bridge[methodName](reqId, JSON.stringify(payloadObj));
-            } catch (err) {
-              clearTimeout(timer);
-              this._pendingCallbacks.delete(reqId);
-              resolve({ ok: false, error: err?.message || 'Unable to invoke AI bridge.' });
-            }
+          return Promise.resolve({
+            ok: false,
+            errorCode: 'NO_API_KEY',
+            error: 'Gemini API key is not configured yet. Please check GEMINI_API_KEY or VITE_GEMINI_API_KEY in the AI Studio Secrets panel and rebuild the app.'
           });
         },
 
@@ -21930,6 +22216,11 @@ timestamp,open,high,low,close,volume
             this.renderWorkspace();
             return;
           }
+          const lowerType = String(file.type || '').toLowerCase();
+          const preferredMime = lowerType === 'image/png' || /\.png$/i.test(file.name || '')
+            ? 'image/png'
+            : (lowerType === 'image/webp' || /\.webp$/i.test(file.name || '') ? 'image/webp' : 'image/jpeg');
+
           const reader = new FileReader();
           reader.onload = () => {
             const dataUrl = String(reader.result || '');
@@ -21949,18 +22240,26 @@ timestamp,open,high,low,close,volume
                 c.height = h;
                 const ctx = c.getContext('2d');
                 ctx.drawImage(img, 0, 0, w, h);
-                const normalized = c.toDataURL('image/jpeg', 0.86);
+                let outMime = preferredMime;
+                let normalized = outMime === 'image/png'
+                  ? c.toDataURL('image/png')
+                  : c.toDataURL(outMime, 0.90);
+                // Keep payload efficient for inline multimodal transport if PNG is oversized (> 2.2 MB)
+                if (normalized.length > 3000000 && outMime === 'image/png') {
+                  outMime = 'image/jpeg';
+                  normalized = c.toDataURL('image/jpeg', 0.90);
+                }
                 const comma = normalized.indexOf(',');
                 this.draft.imageBase64 = comma >= 0 ? normalized.slice(comma + 1) : normalized;
-                this.draft.imageMimeType = 'image/jpeg';
+                this.draft.imageMimeType = outMime;
                 this.draft.imagePreviewUrl = normalized;
-                this.draft.imageName = file.name || 'strategy_image.jpg';
+                this.draft.imageName = file.name || 'strategy_image';
                 this.draft.errorMsg = '';
                 this.renderWorkspace();
               } catch (_) {
                 const comma = dataUrl.indexOf(',');
                 this.draft.imageBase64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
-                this.draft.imageMimeType = file.type || 'image/png';
+                this.draft.imageMimeType = preferredMime;
                 this.draft.imagePreviewUrl = dataUrl;
                 this.draft.imageName = file.name || 'strategy_image';
                 this.draft.errorMsg = '';
@@ -21970,7 +22269,7 @@ timestamp,open,high,low,close,volume
             img.onerror = () => {
               const comma = dataUrl.indexOf(',');
               this.draft.imageBase64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
-              this.draft.imageMimeType = file.type || 'image/png';
+              this.draft.imageMimeType = preferredMime;
               this.draft.imagePreviewUrl = dataUrl;
               this.draft.imageName = file.name || 'strategy_image';
               this.draft.errorMsg = '';
@@ -22235,13 +22534,72 @@ timestamp,open,high,low,close,volume
         onTradeClosed(record, bar) {
           if (!record) return;
           const existing = this.state.audits.find(a => a.tradeId === record.id);
-          if (!existing) return;
-          existing.exitPrice = record.exitPrice;
-          existing.exitTime = record.exitTime;
-          existing.pnl = record.pnl;
-          existing.closeReason = record.reason;
+          if (existing) {
+            existing.exitPrice = record.exitPrice;
+            existing.exitTime = record.exitTime;
+            existing.pnl = record.pnl;
+            existing.closeReason = record.reason;
+            this.saveState();
+            if (this.isWorkspaceOpen()) this.renderWorkspace();
+            return;
+          }
+          const sheet = this.getActiveSheet();
+          if (!sheet || !this.state.auditingEnabled) return;
+          const dayKey = this.getUtcDayKey(record.entryTime || record.exitTime);
+          const dailyTradeNumber = this.getTradesCountOnDay(dayKey);
+          const hasSl = record.slPrice !== null && record.slPrice !== undefined && Number.isFinite(record.slPrice);
+          const hasTp = record.tpPrice !== null && record.tpPrice !== undefined && Number.isFinite(record.tpPrice);
+          let rr = null;
+          if (hasSl && hasTp && Math.abs(record.entryPrice - record.slPrice) > 1e-9) {
+            rr = Number((Math.abs(record.tpPrice - record.entryPrice) / Math.abs(record.entryPrice - record.slPrice)).toFixed(2));
+          }
+          const entry = {
+            tradeId: record.id,
+            sheetId: sheet.id,
+            sheetName: sheet.name,
+            symbol: record.symbol,
+            timeframe: record.timeframe || AppState.activeTf,
+            side: record.side,
+            size: record.size,
+            entryPrice: record.entryPrice,
+            exitPrice: record.exitPrice,
+            slPrice: hasSl ? record.slPrice : null,
+            tpPrice: hasTp ? record.tpPrice : null,
+            entryTime: record.entryTime,
+            exitTime: record.exitTime,
+            pnl: record.pnl,
+            closeReason: record.reason,
+            riskRewardRatio: rr,
+            dailyDayKey: dayKey,
+            dailyTradeNumber,
+            maxDailyTrades: sheet.maxDailyTrades,
+            auditState: ConnectivityGate.isOnline() ? 'PENDING' : 'PAUSED_OFFLINE',
+            status: dailyTradeNumber > sheet.maxDailyTrades ? 'RULE VIOLATION' : 'CLEAN EXECUTION',
+            tradeScore: null,
+            summaryHeadline: ConnectivityGate.isOnline()
+              ? 'Background AI Compliance Audit running...'
+              : 'Offline — Connect Internet to Activate AI Strategy Auditor',
+            diagnosis: '',
+            missedConfirmation: false,
+            oppositeDirection: false,
+            overtradingBreach: dailyTradeNumber > sheet.maxDailyTrades,
+            riskSlBreach: (sheet.requireStopLoss && !hasSl) || (rr !== null && rr < sheet.minRiskReward),
+            ruleChecks: [],
+            marketSnapshot: this.captureMarketContext(bar),
+            auditedAt: 0
+          };
+          this.state.audits.unshift(entry);
+          if (!ConnectivityGate.isOnline()) {
+            if (!this.state.pendingQueue.includes(record.id)) this.state.pendingQueue.push(record.id);
+            this.saveState();
+            if (this.isWorkspaceOpen()) this.renderWorkspace();
+            return;
+          }
           this.saveState();
           if (this.isWorkspaceOpen()) this.renderWorkspace();
+          setTimeout(() => {
+            this.runTradeAudit(entry.tradeId, 'CLOSE');
+          }, 0);
         },
 
         async runTradeAudit(tradeId, eventType = 'OPEN') {
@@ -22432,9 +22790,7 @@ timestamp,open,high,low,close,volume
           this.syncConnectivityBadge();
 
           const online = ConnectivityGate.isOnline();
-          const hasApiKey = !(window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.isAiKeyConfigured === 'function')
-            ? true
-            : !!window.FxFineAndroidBridge.isAiKeyConfigured();
+          const hasApiKey = this.isAnyApiKeyAvailable();
           const activeSheet = this.getActiveSheet();
           const metrics = this.computeDisciplineMetrics();
 
@@ -22446,7 +22802,7 @@ timestamp,open,high,low,close,volume
           ` : (!hasApiKey ? `
             <div class="strat-offline-notice" id="stratNoKeyBanner">
               <span>🔑</span>
-              <div>Gemini API key is not configured yet. Add <b>GEMINI_API_KEY</b> in the AI Studio Secrets panel to run Strategy Sheet extraction &amp; background trade auditing.</div>
+              <div>Gemini API key is not configured yet. Please add <b>GEMINI_API_KEY</b> or <b>VITE_GEMINI_API_KEY</b> in the AI Studio Secrets panel and rebuild to enable AI Strategy Sheet creation &amp; background trade auditing.</div>
             </div>
           ` : '');
 
@@ -22789,6 +23145,13 @@ timestamp,open,high,low,close,volume
                   <label class="strat-kpi-lbl" style="display:block;">Minimum R:R</label>
                   <input type="number" class="strat-input" min="0.5" max="20" step="0.5" data-edit-field="minRiskReward" data-sheet-id="${this.escapeHtml(sheet.id)}" value="${sheet.minRiskReward}" />
                 </div>
+                <div>
+                  <label class="strat-kpi-lbl" style="display:block;">Mandatory Stop Loss</label>
+                  <select class="strat-select" data-edit-field="requireStopLoss" data-sheet-id="${this.escapeHtml(sheet.id)}">
+                    <option value="true" ${sheet.requireStopLoss ? 'selected' : ''}>Required (Enforced)</option>
+                    <option value="false" ${!sheet.requireStopLoss ? 'selected' : ''}>Optional</option>
+                  </select>
+                </div>
               </div>
 
               ${this.CATEGORY_META.map(cat => {
@@ -22915,6 +23278,7 @@ timestamp,open,high,low,close,volume
               else if (field === 'preferredBias') sheet.preferredBias = el.value;
               else if (field === 'maxDailyTrades') sheet.maxDailyTrades = Math.max(1, Math.min(2, Math.round(Number(el.value) || 2)));
               else if (field === 'minRiskReward') sheet.minRiskReward = Math.max(0.5, Number(el.value) || 2.0);
+              else if (field === 'requireStopLoss') sheet.requireStopLoss = el.value !== 'false';
               sheet.updatedAt = Date.now();
               this.saveState();
               this.syncQuickMenuPill();

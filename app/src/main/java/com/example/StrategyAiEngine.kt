@@ -48,9 +48,36 @@ object StrategyAiEngine {
     }
   }
 
+  private val PLACEHOLDER_KEYS =
+    setOf(
+      "MY_GEMINI_API_KEY",
+      "YOUR_API_KEY",
+      "YOUR_GEMINI_API_KEY",
+      "REPLACE_ME",
+      "PLACEHOLDER",
+      "UNDEFINED",
+      "NULL",
+    )
+
+  private fun cleanUsableKey(raw: String?): String {
+    val key = raw?.trim().orEmpty()
+    if (key.isEmpty()) return ""
+    if (key.uppercase() in PLACEHOLDER_KEYS) return ""
+    return key
+  }
+
+  fun resolveApiKey(): String {
+    val buildVal = cleanUsableKey(BuildConfig.GEMINI_API_KEY)
+    if (buildVal.isNotEmpty()) return buildVal
+    for (envName in listOf("VITE_GEMINI_API_KEY", "GEMINI_API_KEY", "API_KEY", "GOOGLE_API_KEY")) {
+      val envVal = cleanUsableKey(System.getenv(envName))
+      if (envVal.isNotEmpty()) return envVal
+    }
+    return ""
+  }
+
   fun hasConfiguredApiKey(): Boolean {
-    val key = BuildConfig.GEMINI_API_KEY.trim()
-    return key.isNotEmpty() && key != "MY_GEMINI_API_KEY" && key != "YOUR_API_KEY"
+    return resolveApiKey().isNotEmpty()
   }
 
   private fun errorJson(
@@ -77,7 +104,7 @@ object StrategyAiEngine {
     }
     if (!hasConfiguredApiKey()) {
       return errorJson(
-        "Gemini API key is not configured. Add GEMINI_API_KEY in AI Studio Secrets and rebuild.",
+        "Gemini API key is not configured yet. Please check GEMINI_API_KEY or VITE_GEMINI_API_KEY in AI Studio Secrets and rebuild the app.",
         offline = false,
         errorCode = "NO_API_KEY",
       )
@@ -233,7 +260,7 @@ object StrategyAiEngine {
     }
     if (!hasConfiguredApiKey()) {
       return errorJson(
-        "Gemini API key is not configured. Add GEMINI_API_KEY in AI Studio Secrets and rebuild.",
+        "Gemini API key is not configured yet. Please check GEMINI_API_KEY or VITE_GEMINI_API_KEY in AI Studio Secrets and rebuild the app.",
         offline = false,
         errorCode = "NO_API_KEY",
       )
@@ -394,7 +421,7 @@ object StrategyAiEngine {
     responseSchema: JSONObject,
     temperature: Double,
   ): String {
-    val apiKey = BuildConfig.GEMINI_API_KEY.trim()
+    val apiKey = resolveApiKey()
     val endpoint =
       "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent"
     val conn = (URL(endpoint).openConnection() as HttpURLConnection)
