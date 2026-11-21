@@ -1173,7 +1173,9 @@
       position: absolute;
       bottom: calc(100% + 12px);
       left: 0;
-      width: 232px;
+      width: 242px;
+      max-height: calc(100dvh - 135px);
+      overflow-y: auto;
       background: rgba(20, 22, 28, 0.96);
       border: var(--tv-glass-border);
       border-radius: 28px;
@@ -4804,6 +4806,563 @@
       line-height: 1.15;
       color: #F5E6C4;
     }
+
+    /* ==================== MODULE 17: STRATEGY TEST AI COMPLIANCE SUITE ==================== */
+    .tv-quick-item.st-strategy-menu {
+      background: linear-gradient(135deg, rgba(15, 157, 104, 0.16) 0%, rgba(16, 185, 129, 0.08) 100%);
+      border: 0.6px solid rgba(15, 157, 104, 0.36);
+      color: #6EE7B7;
+    }
+    .tv-quick-item.st-strategy-menu svg {
+      color: #10B981;
+    }
+    .tv-quick-item.st-strategy-menu .tv-quick-pill {
+      background: #0F9D68;
+      border-color: transparent;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .tv-quick-item.st-strategy-menu.is-offline .tv-quick-pill {
+      background: #D97706;
+      color: #FFFFFF;
+    }
+    .tv-quick-item.st-strategy-menu.has-breach .tv-quick-pill {
+      background: #DC3545;
+      color: #FFFFFF;
+    }
+    :root.light-theme .tv-quick-item.st-strategy-menu {
+      background: linear-gradient(135deg, rgba(15, 157, 104, 0.12) 0%, rgba(15, 157, 104, 0.05) 100%);
+      border: 0.6px solid rgba(15, 157, 104, 0.28);
+      color: #065F46;
+    }
+    :root.light-theme .tv-quick-item.st-strategy-menu svg {
+      color: #0F9D68;
+    }
+
+    /* Real-Time Strategy Rule-Break Alert Toast */
+    .strat-alert-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translate3d(-50%, -18px, 0) scale(0.96);
+      width: min(calc(100% - 24px), 440px);
+      z-index: 46;
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 0.7px solid rgba(220, 53, 69, 0.48);
+      border-left: 4px solid #DC3545;
+      color: #F8FAFC;
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.52);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    :root.light-theme .strat-alert-banner {
+      background: rgba(255, 255, 255, 0.98);
+      color: #0F172A;
+      border-color: rgba(220, 53, 69, 0.32);
+      box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.20);
+    }
+    .strat-alert-banner.is-warn {
+      border-color: rgba(217, 119, 6, 0.45);
+      border-left-color: #D97706;
+    }
+    .strat-alert-banner.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+    .strat-alert-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(220, 53, 69, 0.14);
+      color: #DC3545;
+    }
+    .strat-alert-banner.is-warn .strat-alert-icon {
+      background: rgba(217, 119, 6, 0.14);
+      color: #D97706;
+    }
+    .strat-alert-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .strat-alert-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #DC3545;
+    }
+    .strat-alert-banner.is-warn .strat-alert-kicker {
+      color: #D97706;
+    }
+    .strat-alert-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 2px 0 3px;
+    }
+    .strat-alert-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #94A3B8;
+      margin-bottom: 8px;
+    }
+    :root.light-theme .strat-alert-meta {
+      color: #475569;
+    }
+    .strat-alert-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .strat-alert-inspect {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: none;
+      background: #DC3545;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .strat-alert-banner.is-warn .strat-alert-inspect {
+      background: #D97706;
+    }
+    .strat-alert-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      border: 0.5px solid rgba(148, 163, 184, 0.3);
+      background: transparent;
+      color: inherit;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Full-Height Strategy Test Workspace */
+    .strat-page {
+      position: fixed;
+      inset: 0;
+      z-index: 84;
+      background: #0B1018;
+      color: #F1F5F9;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 18px, 0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    :root.light-theme .strat-page {
+      background: #F8FAFC;
+      color: #0F172A;
+    }
+    .strat-page.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
+    }
+    .strat-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      background: rgba(11, 16, 24, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    :root.light-theme .strat-topbar {
+      background: rgba(255, 255, 255, 0.95);
+      border-bottom-color: rgba(15, 23, 42, 0.08);
+    }
+    .strat-back-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    :root.light-theme .strat-back-btn {
+      background: #F1F5F9;
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .strat-top-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .strat-net-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(15, 157, 104, 0.35);
+      background: rgba(15, 157, 104, 0.14);
+      color: #0F9D68;
+      max-width: 100%;
+    }
+    .strat-net-badge.offline {
+      border-color: rgba(217, 119, 6, 0.42);
+      background: rgba(217, 119, 6, 0.14);
+      color: #D97706;
+    }
+    .strat-net-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #0F9D68;
+      flex-shrink: 0;
+    }
+    .strat-net-badge.offline .strat-net-dot {
+      background: #D97706;
+    }
+    .strat-container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px calc(32px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .strat-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    :root.light-theme .strat-tabs {
+      background: #E2E8F0;
+      border-color: rgba(15, 23, 42, 0.06);
+    }
+    .strat-tab-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    :root.light-theme .strat-tab-btn {
+      color: #475569;
+    }
+    .strat-tab-btn.active {
+      background: #1E293B;
+      color: #F8FAFC;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    :root.light-theme .strat-tab-btn.active {
+      background: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .strat-card {
+      border-radius: 18px;
+      padding: 15px;
+      background: #121926;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    :root.light-theme .strat-card {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.09);
+      box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.06);
+    }
+    .strat-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .strat-card-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .strat-offline-notice {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(217, 119, 6, 0.36);
+      background: rgba(217, 119, 6, 0.11);
+      color: #FBBF24;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    :root.light-theme .strat-offline-notice {
+      color: #92400E;
+      background: #FEF3C7;
+      border-color: rgba(180, 83, 9, 0.28);
+    }
+    .strat-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .strat-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .strat-kpi-box {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    :root.light-theme .strat-kpi-box {
+      background: #F8FAFC;
+      border-color: rgba(15, 23, 42, 0.07);
+    }
+    .strat-kpi-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--tv-muted);
+      margin-bottom: 4px;
+    }
+    .strat-kpi-val {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .strat-score-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .strat-ring-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+    .strat-ring-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .strat-input, .strat-textarea, .strat-select {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: inherit;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      padding: 10px 12px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    :root.light-theme .strat-input,
+    :root.light-theme .strat-textarea,
+    :root.light-theme .strat-select {
+      background: #F8FAFC;
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #0F172A;
+    }
+    .strat-textarea {
+      min-height: 132px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .strat-upload-zone {
+      border: 1.5px dashed rgba(37, 99, 235, 0.42);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(37, 99, 235, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .strat-img-preview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      object-fit: contain;
+    }
+    .strat-primary-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #0F9D68 0%, #0B8155 100%);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px -6px rgba(15, 157, 104, 0.42);
+    }
+    .strat-primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .strat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .strat-badge.clean { background: rgba(15, 157, 104, 0.14); color: #0F9D68; border: 1px solid rgba(15, 157, 104, 0.34); }
+    .strat-badge.warn { background: rgba(217, 119, 6, 0.14); color: #D97706; border: 1px solid rgba(217, 119, 6, 0.34); }
+    .strat-badge.breach { background: rgba(220, 53, 69, 0.14); color: #DC3545; border: 1px solid rgba(220, 53, 69, 0.34); }
+    .strat-badge.neutral { background: rgba(148, 163, 184, 0.14); color: var(--tv-muted); border: 1px solid rgba(148, 163, 184, 0.26); }
+    .strat-cat-block {
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    :root.light-theme .strat-cat-block {
+      background: #F8FAFC;
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    .strat-cat-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .strat-rule-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    :root.light-theme .strat-rule-row {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    .strat-audit-item {
+      border-radius: 16px;
+      padding: 13px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    :root.light-theme .strat-audit-item {
+      background: #F8FAFC;
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    .strat-audit-item.status-breach { border-left: 4px solid #DC3545; }
+    .strat-audit-item.status-warn { border-left: 4px solid #D97706; }
+    .strat-audit-item.status-clean { border-left: 4px solid #0F9D68; }
+    .strat-mini-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: transparent;
+      color: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .strat-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .strat-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .strat-check-mark {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      width: 18px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .strat-check-mark.FOLLOWED { color: #0F9D68; }
+    .strat-check-mark.SKIPPED { color: #D97706; }
+    .strat-check-mark.VIOLATED { color: #DC3545; }
   </style>
 </head>
 <body>
@@ -4923,6 +5482,20 @@
         </div>
       </div>
 
+      <!-- Strategy Test Real-Time Rule Breach Alert Banner -->
+      <div class="strat-alert-banner" id="strategyAlertBanner" role="status" aria-live="polite">
+        <div class="strat-alert-icon" id="strategyAlertIcon">!</div>
+        <div class="strat-alert-body">
+          <div class="strat-alert-kicker" id="strategyAlertKicker">STRATEGY RULE BREAK</div>
+          <div class="strat-alert-title" id="strategyAlertTitle">Rule Violation Detected</div>
+          <div class="strat-alert-meta" id="strategyAlertMeta">--</div>
+          <div class="strat-alert-actions">
+            <button type="button" class="strat-alert-inspect" id="strategyAlertInspectBtn">Inspect in Strategy Test</button>
+          </div>
+        </div>
+        <button type="button" class="strat-alert-close" id="strategyAlertDismissBtn" aria-label="Dismiss alert">×</button>
+      </div>
+
       <!-- Top-Left Real-Time OHLCV HUD Overlay -->
       <div class="tv-hud" id="ohlcvHud" style="display:none;">
         <div class="tv-hud-title-row">
@@ -5006,6 +5579,17 @@
               <span>Replay toggle</span>
             </span>
             <span class="tv-quick-pill" id="qmReplayPill">Off</span>
+          </button>
+
+          <button type="button" class="tv-quick-item st-strategy-menu" id="qmStrategyTestBtn" data-quick-action="strategyTest" role="menuitem">
+            <span class="tv-quick-item-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+              <span>Strategy Test</span>
+            </span>
+            <span class="tv-quick-pill" id="qmStrategyTestPill">AI</span>
           </button>
 
           <button type="button" class="tv-quick-item st-gold-menu" id="qmSpecialToolsBtn" data-quick-action="specialTools" role="menuitem">
@@ -5448,6 +6032,25 @@
   <div class="st-modal-backdrop" id="propFirmResultBackdrop" role="dialog" aria-modal="true" aria-label="Prop-Firm Challenge Result">
     <div class="st-modal-card" id="propFirmResultCard"></div>
   </div>
+
+  <!-- Full-Height Strategy Test AI Compliance Workspace -->
+  <section class="strat-page" id="strategyTestPage" role="dialog" aria-modal="true" aria-label="Strategy Test AI Compliance Auditor">
+    <input type="file" id="strategyImageInput" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" style="display:none;" />
+    <div class="strat-topbar">
+      <button type="button" class="strat-back-btn" id="strategyBackBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Chart</span>
+      </button>
+      <span class="strat-top-title">Strategy Test</span>
+      <span class="strat-net-badge" id="strategyNetBadge">
+        <span class="strat-net-dot"></span>
+        <span id="strategyNetBadgeText">Online · AI Auditor Active</span>
+      </span>
+    </div>
+    <div class="strat-container" id="strategyTestBody"></div>
+  </section>
 
   <script>
     (function () {
@@ -6551,6 +7154,9 @@
           if (statusEl) {
             statusEl.textContent = '';
             statusEl.style.display = 'none';
+          }
+          if (typeof StrategyTestEngine !== 'undefined' && StrategyTestEngine.loadForEmail) {
+            StrategyTestEngine.loadForEmail(norm);
           }
           return restored;
         },
@@ -13148,6 +13754,9 @@
           if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.onOrderExecuted) {
             PropFirmEngine.onOrderExecuted(pos, bar);
           }
+          if (typeof StrategyTestEngine !== 'undefined' && StrategyTestEngine.onTradeOpened) {
+            try { StrategyTestEngine.onTradeOpened(pos, bar); } catch (_) {}
+          }
           this.saveState();
           this.syncUI();
           CanvasEngine.renderNow();
@@ -13218,6 +13827,9 @@
           AppState.trading.history.unshift(record);
           if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.onTradeClosed) {
             PropFirmEngine.onTradeClosed(record);
+          }
+          if (typeof StrategyTestEngine !== 'undefined' && StrategyTestEngine.onTradeClosed) {
+            try { StrategyTestEngine.onTradeClosed(record, activeBar); } catch (_) {}
           }
           this.saveState();
           this.syncUI();
@@ -14701,6 +15313,10 @@
                 this.openDrawer('trading');
               } else if (act === 'replay') {
                 ReplayEngine.toggle();
+              } else if (act === 'strategyTest') {
+                if (typeof StrategyTestEngine !== 'undefined' && StrategyTestEngine.openWorkspace) {
+                  StrategyTestEngine.openWorkspace();
+                }
               } else if (act === 'specialTools') {
                 SpecialToolsLiveEngine.handleEntryClick();
               } else if (act === 'settings') {
@@ -17283,6 +17899,10 @@ timestamp,open,high,low,close,volume
             } else {
               stPill.textContent = hasPro ? 'PRO' : '₹99';
             }
+          }
+
+          if (typeof StrategyTestEngine !== 'undefined' && StrategyTestEngine.syncQuickMenuPill) {
+            StrategyTestEngine.syncQuickMenuPill();
           }
         },
 
@@ -20914,6 +21534,1437 @@ timestamp,open,high,low,close,volume
         }
       };
 
+      /* ==================== MODULE 17: STRATEGY TEST AI COMPLIANCE & BACKGROUND AUDITOR ==================== */
+      const ConnectivityGate = {
+        _nativeOnline: null,
+        _listeners: [],
+        _initialized: false,
+
+        init() {
+          if (this._initialized) return;
+          this._initialized = true;
+
+          window.__fxFineSetNetworkOnline = (flag) => {
+            this._nativeOnline = !!flag;
+            this.notify();
+          };
+
+          window.addEventListener('online', () => {
+            if (window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.isNetworkOnline === 'function') {
+              try { this._nativeOnline = !!window.FxFineAndroidBridge.isNetworkOnline(); } catch (_) {}
+            } else {
+              this._nativeOnline = null;
+            }
+            this.notify();
+          });
+
+          window.addEventListener('offline', () => {
+            this._nativeOnline = false;
+            this.notify();
+          });
+
+          if (window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.isNetworkOnline === 'function') {
+            try { this._nativeOnline = !!window.FxFineAndroidBridge.isNetworkOnline(); } catch (_) {}
+          }
+        },
+
+        isOnline() {
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+          if (window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.isNetworkOnline === 'function') {
+            try {
+              const live = !!window.FxFineAndroidBridge.isNetworkOnline();
+              this._nativeOnline = live;
+              return live;
+            } catch (_) {}
+          }
+          if (this._nativeOnline !== null) return this._nativeOnline;
+          return typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+        },
+
+        subscribe(fn) {
+          if (typeof fn === 'function' && !this._listeners.includes(fn)) {
+            this._listeners.push(fn);
+          }
+        },
+
+        notify() {
+          const online = this.isOnline();
+          for (const fn of this._listeners) {
+            try { fn(online); } catch (_) {}
+          }
+        }
+      };
+
+      const StrategyTestEngine = {
+        STORAGE_PREFIX: 'fxFine_strategy_test_v1_',
+        CATEGORY_META: [
+          { key: 'biasRules',             title: '1. Market Bias & Direction Rules',            hint: 'Valid Long vs. Short bias conditions' },
+          { key: 'confirmationChecklist', title: '2. Mandatory Pre-Entry Confirmations',        hint: 'Ordered confirmations required before clicking Buy/Sell' },
+          { key: 'entryRules',            title: '3. Entry Trigger & Execution Rules',          hint: 'Candle close, retest, zone & session triggers' },
+          { key: 'riskRules',             title: '4. Risk Management & SL / TP Rules',          hint: 'Mandatory Stop Loss, minimum R:R & sizing' },
+          { key: 'dailyLimitRules',       title: '5. Daily Trade Frequency Cap',                hint: 'Max 2 Trades Per Day limit (or stricter)' },
+          { key: 'invalidationRules',     title: '6. Invalidation / No-Trade Conditions',       hint: 'When trader must stand aside' }
+        ],
+
+        state: {
+          activeTab: 'audit', // 'audit' | 'build' | 'sheets'
+          sheets: [],
+          activeSheetId: null,
+          auditingEnabled: true,
+          audits: [],
+          pendingQueue: [],
+          editingSheetId: null,
+          expandedAuditIds: {}
+        },
+
+        draft: {
+          title: '',
+          text: '',
+          imageBase64: '',
+          imageMimeType: '',
+          imagePreviewUrl: '',
+          imageName: '',
+          isAnalyzing: false,
+          errorMsg: ''
+        },
+
+        _pendingCallbacks: new Map(),
+        _reqSeq: 1,
+        _alertTimer: null,
+        _lastEmail: '__init__',
+        _flushInFlight: false,
+
+        init() {
+          ConnectivityGate.init();
+          window.__fxFineStrategyAiCallback = (reqId, resultJson) => {
+            const resolver = this._pendingCallbacks.get(reqId);
+            if (!resolver) return;
+            this._pendingCallbacks.delete(reqId);
+            try {
+              resolver(typeof resultJson === 'string' ? JSON.parse(resultJson) : resultJson);
+            } catch (_) {
+              resolver({ ok: false, error: 'Malformed AI response payload.' });
+            }
+          };
+
+          const backBtn = document.getElementById('strategyBackBtn');
+          if (backBtn) backBtn.addEventListener('click', () => this.closeWorkspace());
+
+          const imgInput = document.getElementById('strategyImageInput');
+          if (imgInput) {
+            imgInput.addEventListener('change', (e) => {
+              const file = e.target.files && e.target.files[0];
+              if (file) this.handleImageFileSelected(file);
+              imgInput.value = '';
+            });
+          }
+
+          document.getElementById('strategyAlertDismissBtn')?.addEventListener('click', () => this.hideAlertBanner());
+          document.getElementById('strategyAlertInspectBtn')?.addEventListener('click', () => {
+            this.hideAlertBanner();
+            this.state.activeTab = 'audit';
+            this.openWorkspace();
+          });
+
+          ConnectivityGate.subscribe((online) => {
+            this.syncConnectivityBadge();
+            this.syncQuickMenuPill();
+            if (this.isWorkspaceOpen()) {
+              this.renderWorkspace();
+            }
+            if (online) {
+              this.resumePendingAudits();
+            }
+          });
+
+          this.loadForEmail(PersistenceEngine.activeEmail || '');
+          this.syncConnectivityBadge();
+          this.syncQuickMenuPill();
+        },
+
+        escapeHtml(str) {
+          return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        },
+
+        getStorageKey(email = null) {
+          const norm = PersistenceEngine.normalizeEmail(email !== null ? email : (PersistenceEngine.activeEmail || ''));
+          return this.STORAGE_PREFIX + (norm || 'guest');
+        },
+
+        loadForEmail(email = '') {
+          const norm = PersistenceEngine.normalizeEmail(email);
+          const key = this.getStorageKey(norm);
+          this._lastEmail = norm;
+          let parsed = null;
+          try {
+            const raw = localStorage.getItem(key);
+            if (raw) parsed = JSON.parse(raw);
+          } catch (_) {}
+          if (!parsed) {
+            parsed = LocalVaultBridge.loadEntry(key);
+          }
+          if (parsed && typeof parsed === 'object') {
+            this.state.sheets = Array.isArray(parsed.sheets) ? parsed.sheets.map(s => this.normalizeSheet(s)) : [];
+            this.state.activeSheetId = parsed.activeSheetId || (this.state.sheets[0]?.id || null);
+            this.state.auditingEnabled = parsed.auditingEnabled !== false;
+            this.state.audits = Array.isArray(parsed.audits) ? parsed.audits : [];
+            this.state.pendingQueue = Array.isArray(parsed.pendingQueue) ? parsed.pendingQueue : [];
+            this.state.activeTab = this.state.sheets.length ? 'audit' : 'build';
+          } else {
+            this.state.sheets = [];
+            this.state.activeSheetId = null;
+            this.state.auditingEnabled = true;
+            this.state.audits = [];
+            this.state.pendingQueue = [];
+            this.state.activeTab = 'build';
+          }
+          this.state.editingSheetId = null;
+          this.syncConnectivityBadge();
+          this.syncQuickMenuPill();
+          if (this.isWorkspaceOpen()) this.renderWorkspace();
+          if (ConnectivityGate.isOnline()) this.resumePendingAudits();
+        },
+
+        saveState() {
+          const key = this.getStorageKey();
+          const payload = {
+            version: 1,
+            sheets: this.state.sheets,
+            activeSheetId: this.state.activeSheetId,
+            auditingEnabled: this.state.auditingEnabled,
+            audits: this.state.audits.slice(0, 120),
+            pendingQueue: this.state.pendingQueue.slice(0, 40),
+            savedAt: Date.now()
+          };
+          const raw = JSON.stringify(payload);
+          try { localStorage.setItem(key, raw); } catch (_) {}
+          LocalVaultBridge.saveEntry(key, raw);
+          this.syncQuickMenuPill();
+        },
+
+        getActiveSheet() {
+          if (!this.state.sheets.length) return null;
+          if (this.state.activeSheetId) {
+            const found = this.state.sheets.find(s => s.id === this.state.activeSheetId);
+            if (found) return found;
+          }
+          return null;
+        },
+
+        normalizeSheet(raw) {
+          const s = raw && typeof raw === 'object' ? raw : {};
+          const cats = s.categories && typeof s.categories === 'object' ? s.categories : s;
+          const normalizeArr = (arr, prefix) => {
+            if (!Array.isArray(arr)) return [];
+            return arr
+              .map((item, idx) => {
+                if (typeof item === 'string') {
+                  return { id: `${prefix}_${idx + 1}`, text: item.trim(), required: true };
+                }
+                if (item && typeof item === 'object' && String(item.text || '').trim()) {
+                  return {
+                    id: String(item.id || `${prefix}_${idx + 1}`),
+                    text: String(item.text).trim(),
+                    required: item.required !== false
+                  };
+                }
+                return null;
+              })
+              .filter(Boolean);
+          };
+
+          const rawMax = Number(s.maxDailyTrades);
+          const maxDailyTrades = (Number.isFinite(rawMax) && rawMax >= 1) ? Math.min(2, Math.round(rawMax)) : 2;
+          const minRR = Number(s.minRiskReward);
+          const minRiskReward = (Number.isFinite(minRR) && minRR > 0) ? Number(minRR.toFixed(2)) : 2.0;
+
+          const categories = {
+            biasRules: normalizeArr(cats.biasRules, 'bias'),
+            confirmationChecklist: normalizeArr(cats.confirmationChecklist, 'conf'),
+            entryRules: normalizeArr(cats.entryRules, 'entry'),
+            riskRules: normalizeArr(cats.riskRules, 'risk'),
+            dailyLimitRules: normalizeArr(cats.dailyLimitRules, 'daily'),
+            invalidationRules: normalizeArr(cats.invalidationRules, 'inv')
+          };
+
+          if (!categories.dailyLimitRules.length) {
+            categories.dailyLimitRules.push({
+              id: 'daily_cap_1',
+              text: `Maximum ${maxDailyTrades} trade${maxDailyTrades === 1 ? '' : 's'} per trading day — 3rd+ trade triggers overtrading violation.`,
+              required: true
+            });
+          }
+
+          return {
+            id: String(s.id || ('strat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+            name: String(s.name || 'Institutional Rulebook').trim(),
+            summary: String(s.summary || 'Structured rule compliance playbook.').trim(),
+            sourceType: s.sourceType || 'text',
+            rawText: String(s.rawText || ''),
+            imageThumbDataUrl: String(s.imageThumbDataUrl || ''),
+            preferredBias: ['LONG', 'SHORT', 'BOTH'].includes(String(s.preferredBias || '').toUpperCase())
+              ? String(s.preferredBias).toUpperCase()
+              : 'BOTH',
+            minRiskReward,
+            requireStopLoss: s.requireStopLoss !== false,
+            maxDailyTrades,
+            categories,
+            createdAt: Number(s.createdAt) || Date.now(),
+            updatedAt: Number(s.updatedAt) || Date.now()
+          };
+        },
+
+        isWorkspaceOpen() {
+          const el = document.getElementById('strategyTestPage');
+          return !!(el && el.classList.contains('open'));
+        },
+
+        openWorkspace(tab = null) {
+          if (tab) this.state.activeTab = tab;
+          else if (!this.state.sheets.length) this.state.activeTab = 'build';
+          this.syncConnectivityBadge();
+          this.renderWorkspace();
+          const el = document.getElementById('strategyTestPage');
+          if (el) {
+            el.classList.add('open');
+            el.scrollTop = 0;
+          }
+        },
+
+        closeWorkspace() {
+          const el = document.getElementById('strategyTestPage');
+          if (el) el.classList.remove('open');
+        },
+
+        syncConnectivityBadge() {
+          const online = ConnectivityGate.isOnline();
+          const badge = document.getElementById('strategyNetBadge');
+          const txt = document.getElementById('strategyNetBadgeText');
+          if (badge) badge.classList.toggle('offline', !online);
+          if (txt) {
+            txt.textContent = online
+              ? 'Online · AI Auditor Active'
+              : 'Offline — Connect Internet to Activate AI Strategy Auditor';
+          }
+        },
+
+        syncQuickMenuPill() {
+          const btn = document.getElementById('qmStrategyTestBtn');
+          const pill = document.getElementById('qmStrategyTestPill');
+          if (!btn || !pill) return;
+          const online = ConnectivityGate.isOnline();
+          const activeSheet = this.getActiveSheet();
+          const metrics = this.computeDisciplineMetrics();
+          const hasRecentBreach = this.state.audits.some(a => a.status === 'RULE VIOLATION');
+
+          btn.classList.toggle('is-offline', !online);
+          btn.classList.toggle('has-breach', online && hasRecentBreach && metrics.auditedCount > 0);
+          btn.classList.toggle('active', online && !!(activeSheet && this.state.auditingEnabled));
+
+          if (!online) {
+            pill.textContent = 'OFFLINE';
+          } else if (activeSheet && this.state.auditingEnabled) {
+            pill.textContent = metrics.auditedCount > 0 ? `${metrics.disciplineScore}%` : 'ON';
+          } else if (this.state.sheets.length > 0) {
+            pill.textContent = 'PAUSED';
+          } else {
+            pill.textContent = 'SETUP';
+          }
+        },
+
+        callNativeAi(methodName, payloadObj, timeoutMs = 55000) {
+          if (!ConnectivityGate.isOnline()) {
+            return Promise.resolve({
+              ok: false,
+              offline: true,
+              error: 'Offline — Connect Internet to Activate AI Strategy Auditor'
+            });
+          }
+
+          if (typeof window !== 'undefined' && typeof window.__fxFineStrategyAiMock === 'function') {
+            return Promise.resolve().then(() => window.__fxFineStrategyAiMock(methodName, payloadObj));
+          }
+
+          const bridge = typeof window !== 'undefined' ? window.FxFineAndroidBridge : null;
+          if (!bridge || typeof bridge[methodName] !== 'function') {
+            return Promise.resolve({
+              ok: false,
+              errorCode: 'NO_BRIDGE',
+              error: 'Gemini AI native bridge requires the Android app runtime with active internet.'
+            });
+          }
+
+          return new Promise((resolve) => {
+            const reqId = 'strat_ai_' + (this._reqSeq++) + '_' + Date.now();
+            const timer = setTimeout(() => {
+              this._pendingCallbacks.delete(reqId);
+              resolve({ ok: false, error: 'AI request timed out. Please retry.' });
+            }, timeoutMs);
+
+            this._pendingCallbacks.set(reqId, (res) => {
+              clearTimeout(timer);
+              resolve(res);
+            });
+
+            try {
+              bridge[methodName](reqId, JSON.stringify(payloadObj));
+            } catch (err) {
+              clearTimeout(timer);
+              this._pendingCallbacks.delete(reqId);
+              resolve({ ok: false, error: err?.message || 'Unable to invoke AI bridge.' });
+            }
+          });
+        },
+
+        handleImageFileSelected(file) {
+          if (!file) return;
+          const allowed = /\.(png|jpe?g|webp)$/i.test(file.name || '') ||
+            ['image/png', 'image/jpeg', 'image/webp'].includes(String(file.type || '').toLowerCase());
+          if (!allowed) {
+            this.draft.errorMsg = 'Please select a PNG, JPG, JPEG, or WEBP strategy screenshot/photo.';
+            this.renderWorkspace();
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = String(reader.result || '');
+            const img = new Image();
+            img.onload = () => {
+              try {
+                const maxSide = 1440;
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                if (w > maxSide || h > maxSide) {
+                  const ratio = Math.min(maxSide / w, maxSide / h);
+                  w = Math.max(1, Math.round(w * ratio));
+                  h = Math.max(1, Math.round(h * ratio));
+                }
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                const ctx = c.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                const normalized = c.toDataURL('image/jpeg', 0.86);
+                const comma = normalized.indexOf(',');
+                this.draft.imageBase64 = comma >= 0 ? normalized.slice(comma + 1) : normalized;
+                this.draft.imageMimeType = 'image/jpeg';
+                this.draft.imagePreviewUrl = normalized;
+                this.draft.imageName = file.name || 'strategy_image.jpg';
+                this.draft.errorMsg = '';
+                this.renderWorkspace();
+              } catch (_) {
+                const comma = dataUrl.indexOf(',');
+                this.draft.imageBase64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+                this.draft.imageMimeType = file.type || 'image/png';
+                this.draft.imagePreviewUrl = dataUrl;
+                this.draft.imageName = file.name || 'strategy_image';
+                this.draft.errorMsg = '';
+                this.renderWorkspace();
+              }
+            };
+            img.onerror = () => {
+              const comma = dataUrl.indexOf(',');
+              this.draft.imageBase64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+              this.draft.imageMimeType = file.type || 'image/png';
+              this.draft.imagePreviewUrl = dataUrl;
+              this.draft.imageName = file.name || 'strategy_image';
+              this.draft.errorMsg = '';
+              this.renderWorkspace();
+            };
+            img.src = dataUrl;
+          };
+          reader.readAsDataURL(file);
+        },
+
+        async analyzeAndBuildSheet() {
+          if (this.draft.isAnalyzing) return;
+          if (!ConnectivityGate.isOnline()) {
+            this.draft.errorMsg = 'Offline — Connect Internet to Activate AI Strategy Auditor';
+            this.renderWorkspace();
+            UIController.showToast('Offline — Connect Internet to Activate AI Strategy Auditor');
+            return;
+          }
+
+          const titleEl = document.getElementById('stratDraftTitleInput');
+          const textEl = document.getElementById('stratDraftTextInput');
+          if (titleEl) this.draft.title = titleEl.value.trim();
+          if (textEl) this.draft.text = textEl.value.trim();
+
+          if (!this.draft.text && !this.draft.imageBase64) {
+            this.draft.errorMsg = 'Enter your strategy rules or upload a strategy screenshot/photo.';
+            this.renderWorkspace();
+            return;
+          }
+
+          this.draft.isAnalyzing = true;
+          this.draft.errorMsg = '';
+          this.renderWorkspace();
+
+          const res = await this.callNativeAi('requestStrategySheetAi', {
+            strategyText: this.draft.text,
+            imageBase64: this.draft.imageBase64,
+            imageMimeType: this.draft.imageMimeType || 'image/jpeg',
+            sheetNameHint: this.draft.title
+          });
+
+          this.draft.isAnalyzing = false;
+
+          if (!res || !res.ok || !res.sheet) {
+            if (res && res.offline) {
+              this.draft.errorMsg = 'Offline — Connect Internet to Activate AI Strategy Auditor';
+            } else {
+              this.draft.errorMsg = (res && res.error) ? res.error : 'Failed to generate Strategy Sheet.';
+            }
+            this.renderWorkspace();
+            return;
+          }
+
+          const normalized = this.normalizeSheet({
+            ...res.sheet,
+            sourceType: (this.draft.text && this.draft.imageBase64)
+              ? 'both'
+              : (this.draft.imageBase64 ? 'image' : 'text'),
+            rawText: this.draft.text,
+            imageThumbDataUrl: this.draft.imagePreviewUrl || '',
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+
+          this.state.sheets.unshift(normalized);
+          this.state.activeSheetId = normalized.id;
+          this.state.auditingEnabled = true;
+          this.state.editingSheetId = normalized.id;
+          this.state.activeTab = 'sheets';
+
+          this.draft.title = '';
+          this.draft.text = '';
+          this.draft.imageBase64 = '';
+          this.draft.imageMimeType = '';
+          this.draft.imagePreviewUrl = '';
+          this.draft.imageName = '';
+          this.draft.errorMsg = '';
+
+          this.saveState();
+          this.renderWorkspace();
+          UIController.showToast(`Strategy Sheet "${normalized.name}" Active!`);
+        },
+
+        getUtcDayKey(sec) {
+          const ts = Number(sec) > 0 ? Number(sec) : Math.floor(Date.now() / 1000);
+          const d = new Date(ts * 1000);
+          return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+        },
+
+        getTradesCountOnDay(dayKey) {
+          const ids = new Set();
+          for (const p of (AppState.trading.openPositions || [])) {
+            if (this.getUtcDayKey(p.entryTime) === dayKey) ids.add(p.id);
+          }
+          for (const h of (AppState.trading.history || [])) {
+            if (this.getUtcDayKey(h.entryTime) === dayKey) ids.add(h.id);
+          }
+          for (const a of (this.state.audits || [])) {
+            if (a.dailyDayKey === dayKey && a.tradeId) ids.add(a.tradeId);
+          }
+          return ids.size;
+        },
+
+        captureMarketContext(bar) {
+          const candles = Array.isArray(AppState.candles) ? AppState.candles : [];
+          const n = candles.length;
+          const tail = candles.slice(Math.max(0, n - 40));
+          const last = bar || tail[tail.length - 1] || null;
+          if (!last) {
+            return { session: 'Unknown', trendDirection: 'NEUTRAL', recentBars: [] };
+          }
+
+          const closes = tail.map(c => Number(c.close)).filter(Number.isFinite);
+          const calcEma = (arr, period) => {
+            if (!arr.length) return last.close;
+            const k = 2 / (period + 1);
+            let ema = arr[0];
+            for (let i = 1; i < arr.length; i++) ema = arr[i] * k + ema * (1 - k);
+            return ema;
+          };
+          const ema20 = Number(calcEma(closes.slice(-25), 20).toFixed(4));
+          const ema50 = Number(calcEma(closes, 50).toFixed(4));
+
+          let trSum = 0;
+          const atrSlice = tail.slice(-15);
+          for (let i = 1; i < atrSlice.length; i++) {
+            const cur = atrSlice[i];
+            const prev = atrSlice[i - 1];
+            const tr = Math.max(cur.high - cur.low, Math.abs(cur.high - prev.close), Math.abs(cur.low - prev.close));
+            trSum += tr;
+          }
+          const atr14 = atrSlice.length > 1 ? Number((trSum / (atrSlice.length - 1)).toFixed(4)) : 0;
+
+          const win20 = tail.slice(Math.max(0, tail.length - 21), Math.max(0, tail.length - 1));
+          const swingHigh20 = win20.length ? Math.max(...win20.map(c => c.high)) : last.high;
+          const swingLow20 = win20.length ? Math.min(...win20.map(c => c.low)) : last.low;
+
+          const lastRange = Math.max(1e-9, last.high - last.low);
+          const bodySize = Math.abs(last.close - last.open);
+          const upperWick = Math.max(0, last.high - Math.max(last.open, last.close));
+          const lowerWick = Math.max(0, Math.min(last.open, last.close) - last.low);
+
+          const sweptRecentHigh = last.high > swingHigh20 && last.close < swingHigh20;
+          const sweptRecentLow = last.low < swingLow20 && last.close > swingLow20;
+          const brokeRecentHighClose = last.close > swingHigh20;
+          const brokeRecentLowClose = last.close < swingLow20;
+
+          let trendDirection = 'NEUTRAL';
+          if (last.close > ema20 && ema20 >= ema50) trendDirection = 'BULLISH';
+          else if (last.close < ema20 && ema20 <= ema50) trendDirection = 'BEARISH';
+
+          const utcHour = new Date((Number(last.time) || 0) * 1000).getUTCHours();
+          let session = 'Asia';
+          if (utcHour >= 7 && utcHour < 12) session = 'London';
+          else if (utcHour >= 12 && utcHour < 16) session = 'London/NY Overlap';
+          else if (utcHour >= 16 && utcHour < 21) session = 'New York';
+
+          const recentBars = tail.slice(-6).map(c => ({
+            t: c.time,
+            o: c.open,
+            h: c.high,
+            l: c.low,
+            c: c.close
+          }));
+
+          return {
+            timeframe: AppState.activeTf,
+            symbol: AppState.symbol,
+            utcHour,
+            session,
+            trendDirection,
+            ema20,
+            ema50,
+            atr14,
+            swingHigh20,
+            swingLow20,
+            sweptRecentHigh,
+            sweptRecentLow,
+            brokeRecentHighClose,
+            brokeRecentLowClose,
+            currentCandle: {
+              open: last.open,
+              high: last.high,
+              low: last.low,
+              close: last.close,
+              bullish: last.close >= last.open,
+              bodyRatio: Number((bodySize / lastRange).toFixed(2)),
+              upperWickRatio: Number((upperWick / lastRange).toFixed(2)),
+              lowerWickRatio: Number((lowerWick / lastRange).toFixed(2))
+            },
+            blindChartActive: !!(AppState.specialTools && AppState.specialTools.blind && AppState.specialTools.blind.enabled),
+            recentBars
+          };
+        },
+
+        onTradeOpened(pos, bar) {
+          const sheet = this.getActiveSheet();
+          if (!sheet || !this.state.auditingEnabled || !pos) return;
+
+          const dayKey = this.getUtcDayKey(pos.entryTime);
+          const dailyTradeNumber = this.getTradesCountOnDay(dayKey);
+          const hasSl = pos.slPrice !== null && pos.slPrice !== undefined && Number.isFinite(pos.slPrice);
+          const hasTp = pos.tpPrice !== null && pos.tpPrice !== undefined && Number.isFinite(pos.tpPrice);
+          let rr = null;
+          if (hasSl && hasTp && Math.abs(pos.entryPrice - pos.slPrice) > 1e-9) {
+            rr = Number((Math.abs(pos.tpPrice - pos.entryPrice) / Math.abs(pos.entryPrice - pos.slPrice)).toFixed(2));
+          }
+
+          const marketSnapshot = this.captureMarketContext(bar);
+          const entry = {
+            tradeId: pos.id,
+            sheetId: sheet.id,
+            sheetName: sheet.name,
+            symbol: pos.symbol,
+            timeframe: pos.timeframe || AppState.activeTf,
+            side: pos.side,
+            size: pos.size,
+            entryPrice: pos.entryPrice,
+            exitPrice: null,
+            slPrice: hasSl ? pos.slPrice : null,
+            tpPrice: hasTp ? pos.tpPrice : null,
+            entryTime: pos.entryTime,
+            exitTime: null,
+            pnl: null,
+            riskRewardRatio: rr,
+            dailyDayKey: dayKey,
+            dailyTradeNumber,
+            maxDailyTrades: sheet.maxDailyTrades,
+            auditState: ConnectivityGate.isOnline() ? 'PENDING' : 'PAUSED_OFFLINE',
+            status: dailyTradeNumber > sheet.maxDailyTrades ? 'RULE VIOLATION' : 'CLEAN EXECUTION',
+            tradeScore: null,
+            summaryHeadline: ConnectivityGate.isOnline()
+              ? 'Background AI Compliance Audit running...'
+              : 'Offline — Connect Internet to Activate AI Strategy Auditor',
+            diagnosis: '',
+            missedConfirmation: false,
+            oppositeDirection: false,
+            overtradingBreach: dailyTradeNumber > sheet.maxDailyTrades,
+            riskSlBreach: (sheet.requireStopLoss && !hasSl) || (rr !== null && rr < sheet.minRiskReward),
+            ruleChecks: [],
+            marketSnapshot,
+            auditedAt: 0
+          };
+
+          this.state.audits.unshift(entry);
+          if (!ConnectivityGate.isOnline()) {
+            if (!this.state.pendingQueue.includes(pos.id)) {
+              this.state.pendingQueue.push(pos.id);
+            }
+            this.saveState();
+            if (this.isWorkspaceOpen()) this.renderWorkspace();
+            return;
+          }
+
+          this.saveState();
+          if (this.isWorkspaceOpen()) this.renderWorkspace();
+          setTimeout(() => {
+            this.runTradeAudit(entry.tradeId, 'OPEN');
+          }, 0);
+        },
+
+        onTradeClosed(record, bar) {
+          if (!record) return;
+          const existing = this.state.audits.find(a => a.tradeId === record.id);
+          if (!existing) return;
+          existing.exitPrice = record.exitPrice;
+          existing.exitTime = record.exitTime;
+          existing.pnl = record.pnl;
+          existing.closeReason = record.reason;
+          this.saveState();
+          if (this.isWorkspaceOpen()) this.renderWorkspace();
+        },
+
+        async runTradeAudit(tradeId, eventType = 'OPEN') {
+          const record = this.state.audits.find(a => a.tradeId === tradeId);
+          if (!record) return;
+          const sheet = this.state.sheets.find(s => s.id === record.sheetId) || this.getActiveSheet();
+          if (!sheet) return;
+
+          if (!ConnectivityGate.isOnline()) {
+            record.auditState = 'PAUSED_OFFLINE';
+            record.summaryHeadline = 'Offline — Connect Internet to Activate AI Strategy Auditor';
+            if (!this.state.pendingQueue.includes(tradeId)) this.state.pendingQueue.push(tradeId);
+            this.saveState();
+            if (this.isWorkspaceOpen()) this.renderWorkspace();
+            return;
+          }
+
+          record.auditState = 'PENDING';
+          if (this.isWorkspaceOpen()) this.renderWorkspace();
+
+          const payload = {
+            event: eventType,
+            sheet: {
+              id: sheet.id,
+              name: sheet.name,
+              preferredBias: sheet.preferredBias,
+              minRiskReward: sheet.minRiskReward,
+              requireStopLoss: sheet.requireStopLoss,
+              maxDailyTrades: sheet.maxDailyTrades,
+              categories: sheet.categories
+            },
+            trade: {
+              tradeId: record.tradeId,
+              symbol: record.symbol,
+              timeframe: record.timeframe,
+              side: record.side,
+              size: record.size,
+              entryPrice: record.entryPrice,
+              slPrice: record.slPrice,
+              tpPrice: record.tpPrice,
+              riskRewardRatio: record.riskRewardRatio,
+              entryTime: record.entryTime,
+              dailyDayKey: record.dailyDayKey,
+              dailyTradeNumber: record.dailyTradeNumber,
+              maxDailyTrades: sheet.maxDailyTrades
+            },
+            marketContext: record.marketSnapshot || {}
+          };
+
+          const res = await this.callNativeAi('requestTradeAuditAi', payload);
+          if (!res || !res.ok || !res.audit) {
+            if (res && res.offline) {
+              record.auditState = 'PAUSED_OFFLINE';
+              record.summaryHeadline = 'Offline — Connect Internet to Activate AI Strategy Auditor';
+              if (!this.state.pendingQueue.includes(tradeId)) this.state.pendingQueue.push(tradeId);
+            } else {
+              record.auditState = 'ERROR';
+              record.summaryHeadline = (res && res.error) ? res.error : 'AI Audit failed.';
+            }
+            this.saveState();
+            if (this.isWorkspaceOpen()) this.renderWorkspace();
+            return;
+          }
+
+          const a = res.audit;
+          const overtrading = !!a.overtradingBreach || (record.dailyTradeNumber > sheet.maxDailyTrades);
+          const opposite = !!a.oppositeDirection;
+          const riskBreach = !!a.riskSlBreach;
+          const missedConf = !!a.missedConfirmation;
+          let status = ['CLEAN EXECUTION', 'STEP SKIPPED', 'RULE VIOLATION'].includes(a.status)
+            ? a.status
+            : 'CLEAN EXECUTION';
+          if (overtrading || opposite || riskBreach) {
+            status = 'RULE VIOLATION';
+          } else if (missedConf && status === 'CLEAN EXECUTION') {
+            status = 'STEP SKIPPED';
+          }
+
+          const rawScore = Number(a.tradeScore);
+          const tradeScore = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.round(rawScore))) : (status === 'CLEAN EXECUTION' ? 95 : (status === 'STEP SKIPPED' ? 68 : 35));
+
+          record.auditState = 'DONE';
+          record.status = status;
+          record.tradeScore = tradeScore;
+          record.overtradingBreach = overtrading;
+          record.oppositeDirection = opposite;
+          record.riskSlBreach = riskBreach;
+          record.missedConfirmation = missedConf;
+          record.summaryHeadline = String(a.summaryHeadline || status);
+          record.diagnosis = String(a.diagnosis || '');
+          record.ruleChecks = Array.isArray(a.ruleChecks) ? a.ruleChecks : [];
+          record.auditedAt = Date.now();
+          this.state.pendingQueue = this.state.pendingQueue.filter(id => id !== tradeId);
+
+          this.saveState();
+          if (this.isWorkspaceOpen()) this.renderWorkspace();
+
+          if (status !== 'CLEAN EXECUTION' || overtrading || opposite || riskBreach || missedConf) {
+            this.showAlertBanner(record);
+          }
+        },
+
+        async resumePendingAudits() {
+          if (this._flushInFlight || !ConnectivityGate.isOnline()) return;
+          if (!this.state.pendingQueue.length) return;
+          this._flushInFlight = true;
+          try {
+            const copy = [...this.state.pendingQueue];
+            for (const tradeId of copy) {
+              if (!ConnectivityGate.isOnline()) break;
+              await this.runTradeAudit(tradeId, 'OPEN');
+            }
+          } finally {
+            this._flushInFlight = false;
+          }
+        },
+
+        showAlertBanner(audit) {
+          const banner = document.getElementById('strategyAlertBanner');
+          if (!banner || !audit) return;
+          const isWarn = audit.status === 'STEP SKIPPED' && !audit.overtradingBreach && !audit.oppositeDirection && !audit.riskSlBreach;
+          banner.classList.toggle('is-warn', isWarn);
+
+          const icon = document.getElementById('strategyAlertIcon');
+          const kicker = document.getElementById('strategyAlertKicker');
+          const title = document.getElementById('strategyAlertTitle');
+          const meta = document.getElementById('strategyAlertMeta');
+
+          if (icon) icon.textContent = isWarn ? '⚠' : '✕';
+          if (kicker) kicker.textContent = isWarn ? 'STEP SKIPPED · WARNING' : 'STRATEGY RULE VIOLATION';
+          if (title) title.textContent = audit.summaryHeadline || audit.status;
+          if (meta) {
+            const sideLbl = String(audit.side || '').toUpperCase() === 'LONG' ? 'BUY' : 'SELL';
+            meta.textContent = `${sideLbl} ${audit.size} ${audit.symbol} @ ${CanvasEngine.formatPrice(audit.entryPrice)} · Trade ${audit.dailyTradeNumber}/${audit.maxDailyTrades}`;
+          }
+
+          banner.classList.add('visible');
+          clearTimeout(this._alertTimer);
+          this._alertTimer = setTimeout(() => {
+            banner.classList.remove('visible');
+          }, 6800);
+        },
+
+        hideAlertBanner() {
+          clearTimeout(this._alertTimer);
+          document.getElementById('strategyAlertBanner')?.classList.remove('visible');
+        },
+
+        computeDisciplineMetrics() {
+          const done = this.state.audits.filter(a => a.auditState === 'DONE');
+          const auditedCount = done.length;
+          const cleanCount = done.filter(a => a.status === 'CLEAN EXECUTION').length;
+          const warnCount = done.filter(a => a.status === 'STEP SKIPPED').length;
+          const breachCount = done.filter(a => a.status === 'RULE VIOLATION').length;
+          const disciplineScore = auditedCount > 0
+            ? Math.round(done.reduce((s, a) => s + (Number(a.tradeScore) || 0), 0) / auditedCount)
+            : 100;
+
+          let totalChecks = 0;
+          let followedChecks = 0;
+          for (const a of done) {
+            for (const c of (a.ruleChecks || [])) {
+              totalChecks++;
+              if (c.status === 'FOLLOWED') followedChecks++;
+            }
+          }
+          const complianceRate = totalChecks > 0 ? Math.round((followedChecks / totalChecks) * 100) : 100;
+
+          const curBar = (AppState.candles && AppState.candles.length) ? AppState.candles[AppState.candles.length - 1] : null;
+          const currentDayKey = this.getUtcDayKey(curBar ? curBar.time : Math.floor(Date.now() / 1000));
+          const todayTradesCount = this.getTradesCountOnDay(currentDayKey);
+
+          return {
+            auditedCount,
+            cleanCount,
+            warnCount,
+            breachCount,
+            disciplineScore,
+            complianceRate,
+            todayTradesCount,
+            currentDayKey
+          };
+        },
+
+        renderWorkspace() {
+          const body = document.getElementById('strategyTestBody');
+          if (!body) return;
+          this.syncConnectivityBadge();
+
+          const online = ConnectivityGate.isOnline();
+          const hasApiKey = !(window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.isAiKeyConfigured === 'function')
+            ? true
+            : !!window.FxFineAndroidBridge.isAiKeyConfigured();
+          const activeSheet = this.getActiveSheet();
+          const metrics = this.computeDisciplineMetrics();
+
+          const offlineBannerHtml = !online ? `
+            <div class="strat-offline-notice" id="stratOfflineBanner">
+              <span>⚠</span>
+              <div>Offline — Connect Internet to Activate AI Strategy Auditor. Chart replay and local tools remain 100% usable.</div>
+            </div>
+          ` : (!hasApiKey ? `
+            <div class="strat-offline-notice" id="stratNoKeyBanner">
+              <span>🔑</span>
+              <div>Gemini API key is not configured yet. Add <b>GEMINI_API_KEY</b> in the AI Studio Secrets panel to run Strategy Sheet extraction &amp; background trade auditing.</div>
+            </div>
+          ` : '');
+
+          const tabsHtml = `
+            <div class="strat-tabs" role="tablist">
+              <button type="button" class="strat-tab-btn ${this.state.activeTab === 'audit' ? 'active' : ''}" data-strat-tab="audit">Audit &amp; Score (${metrics.auditedCount})</button>
+              <button type="button" class="strat-tab-btn ${this.state.activeTab === 'build' ? 'active' : ''}" data-strat-tab="build">Build Strategy</button>
+              <button type="button" class="strat-tab-btn ${this.state.activeTab === 'sheets' ? 'active' : ''}" data-strat-tab="sheets">Sheets (${this.state.sheets.length})</button>
+            </div>
+          `;
+
+          let contentHtml = '';
+          if (this.state.activeTab === 'build') {
+            contentHtml = this.renderBuildTab(online);
+          } else if (this.state.activeTab === 'sheets') {
+            contentHtml = this.renderSheetsTab();
+          } else {
+            contentHtml = this.renderAuditTab(activeSheet, metrics, online);
+          }
+
+          body.innerHTML = `${offlineBannerHtml}${tabsHtml}${contentHtml}`;
+          this.bindWorkspaceEvents(body);
+        },
+
+        renderBuildTab(online) {
+          const d = this.draft;
+          return `
+            <div class="strat-card">
+              <div class="strat-card-head">
+                <div class="strat-card-title">Create AI Strategy Rulebook Sheet</div>
+                <span class="strat-badge ${online ? 'clean' : 'warn'}">${online ? 'AI Ready' : 'Offline Paused'}</span>
+              </div>
+              <div style="font-size:12.5px;line-height:1.5;color:var(--tv-muted);">
+                Write or paste your rules in plain English, Hinglish, or bullet points — or upload a screenshot/photo of your strategy notes. AI builds an active 6-category compliance rulebook capped at <b>2 trades/day</b> by default.
+              </div>
+
+              <div>
+                <label class="strat-kpi-lbl" for="stratDraftTitleInput" style="display:block;">Strategy Name (Optional)</label>
+                <input type="text" class="strat-input" id="stratDraftTitleInput" placeholder="e.g. XAUUSD London Sweep + BOS" value="${this.escapeHtml(d.title)}" />
+              </div>
+
+              <div>
+                <label class="strat-kpi-lbl" for="stratDraftTextInput" style="display:block;">Option A — Write / Paste Strategy Rules</label>
+                <textarea class="strat-textarea" id="stratDraftTextInput" placeholder="Example: Trade only London/NY overlap. Wait for Asian high/low liquidity sweep + 1m/5m BOS confirmation before entry. Never enter against 15m bias. Mandatory SL, min 1:2 RR. Max 2 trades per day.">${this.escapeHtml(d.text)}</textarea>
+              </div>
+
+              <div>
+                <label class="strat-kpi-lbl" style="display:block;">Option B — Upload Strategy Screenshot / Photo (Vision Mode)</label>
+                ${d.imagePreviewUrl ? `
+                  <div class="strat-cat-block" style="align-items:center;">
+                    <img src="${d.imagePreviewUrl}" alt="Strategy Preview" class="strat-img-preview" />
+                    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
+                      <span style="font-size:11.5px;color:var(--tv-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this.escapeHtml(d.imageName)}</span>
+                      <div style="display:flex;gap:6px;">
+                        <button type="button" class="strat-mini-btn" id="stratUploadImgBtn">Replace</button>
+                        <button type="button" class="strat-mini-btn" id="stratClearImgBtn" style="color:#DC3545;">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+                ` : `
+                  <button type="button" class="strat-upload-zone" id="stratUploadImgBtn">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tv-blue-text);">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span style="font-size:12.5px;font-weight:700;">Tap to Upload Strategy Screenshot or Photo</span>
+                    <span style="font-size:11px;color:var(--tv-muted);">Supports PNG, JPG, JPEG, WEBP (handwritten notes, Notion/Docs, chart markups)</span>
+                  </button>
+                `}
+              </div>
+
+              ${d.errorMsg ? `<div style="font-size:12px;font-weight:600;color:#DC3545;">${this.escapeHtml(d.errorMsg)}</div>` : ''}
+
+              <button type="button" class="strat-primary-btn" id="stratAnalyzeBtn" ${(!online || d.isAnalyzing) ? 'disabled' : ''}>
+                ${d.isAnalyzing ? 'Analyzing Strategy with Gemini AI...' : (!online ? 'Offline — Connect Internet to Analyze' : 'Analyze &amp; Build Strategy Sheet')}
+              </button>
+            </div>
+          `;
+        },
+
+        renderAuditTab(activeSheet, metrics, online) {
+          const scoreColor = metrics.disciplineScore >= 80 ? '#0F9D68' : (metrics.disciplineScore >= 55 ? '#D97706' : '#DC3545');
+          const radius = 32;
+          const circ = Number((2 * Math.PI * radius).toFixed(2));
+          const offset = Number((circ * (1 - metrics.disciplineScore / 100)).toFixed(2));
+          const maxCap = activeSheet ? activeSheet.maxDailyTrades : 2;
+
+          const heroCard = `
+            <div class="strat-card">
+              <div class="strat-card-head">
+                <div class="strat-card-title">Trading Discipline Dashboard</div>
+                ${activeSheet ? `
+                  <button type="button" class="strat-mini-btn" id="stratToggleAuditBtn" style="${this.state.auditingEnabled ? 'border-color:#0F9D68;color:#0F9D68;' : 'border-color:#D97706;color:#D97706;'}">
+                    ${this.state.auditingEnabled ? 'Background Audit: ON' : 'Background Audit: PAUSED'}
+                  </button>
+                ` : `<button type="button" class="strat-mini-btn" id="stratQuickBuildBtn" style="border-color:#0F9D68;color:#0F9D68;">+ Create Strategy</button>`}
+              </div>
+
+              <div class="strat-score-hero">
+                <div class="strat-ring-wrap">
+                  <svg width="78" height="78" viewBox="0 0 78 78">
+                    <circle cx="39" cy="39" r="${radius}" fill="none" stroke="rgba(148,163,184,0.20)" stroke-width="7"></circle>
+                    <circle cx="39" cy="39" r="${radius}" fill="none" stroke="${scoreColor}" stroke-width="7" stroke-linecap="round"
+                      stroke-dasharray="${circ}" stroke-dashoffset="${offset}" transform="rotate(-90 39 39)"></circle>
+                  </svg>
+                  <div class="strat-ring-val" style="color:${scoreColor};">${metrics.disciplineScore}%</div>
+                </div>
+                <div style="flex:1;min-width:190px;">
+                  <div style="font-family:var(--font-display);font-size:15px;font-weight:700;">
+                    ${activeSheet ? this.escapeHtml(activeSheet.name) : 'No Active Strategy Sheet'}
+                  </div>
+                  <div style="font-size:12px;color:var(--tv-muted);margin-top:3px;line-height:1.45;">
+                    ${activeSheet ? this.escapeHtml(activeSheet.summary) : 'Build or select a Strategy Sheet so the AI Auditor checks every trade silently in the background.'}
+                  </div>
+                </div>
+              </div>
+
+              <div class="strat-kpi-grid">
+                <div class="strat-kpi-box">
+                  <div class="strat-kpi-lbl">Compliance Rate</div>
+                  <div class="strat-kpi-val" style="color:#0F9D68;">${metrics.complianceRate}%</div>
+                </div>
+                <div class="strat-kpi-box">
+                  <div class="strat-kpi-lbl">Trades Today</div>
+                  <div class="strat-kpi-val" style="color:${metrics.todayTradesCount > maxCap ? '#DC3545' : 'inherit'};">${metrics.todayTradesCount} / ${maxCap}</div>
+                </div>
+                <div class="strat-kpi-box">
+                  <div class="strat-kpi-lbl">Clean Trades</div>
+                  <div class="strat-kpi-val" style="color:#0F9D68;">${metrics.cleanCount}</div>
+                </div>
+                <div class="strat-kpi-box">
+                  <div class="strat-kpi-lbl">Skips / Breaches</div>
+                  <div class="strat-kpi-val" style="color:${(metrics.breachCount > 0) ? '#DC3545' : (metrics.warnCount > 0 ? '#D97706' : 'inherit')};">${metrics.warnCount} / ${metrics.breachCount}</div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const activeChecklistCard = activeSheet ? this.renderActiveRuleStatsCard(activeSheet) : '';
+
+          const pendingPaused = this.state.audits.filter(a => a.auditState === 'PAUSED_OFFLINE').length;
+          const timelineHtml = this.state.audits.length ? this.state.audits.map(a => {
+            const cls = a.status === 'RULE VIOLATION' ? 'status-breach' : (a.status === 'STEP SKIPPED' ? 'status-warn' : 'status-clean');
+            const badgeCls = a.auditState === 'PENDING' ? 'neutral' : (a.auditState === 'PAUSED_OFFLINE' ? 'warn' : (a.status === 'RULE VIOLATION' ? 'breach' : (a.status === 'STEP SKIPPED' ? 'warn' : 'clean')));
+            const badgeLabel = a.auditState === 'PENDING' ? 'AUDITING...' : (a.auditState === 'PAUSED_OFFLINE' ? 'OFFLINE PAUSED' : (a.auditState === 'ERROR' ? 'AUDIT ERROR' : a.status));
+            const sideLabel = String(a.side || '').toUpperCase() === 'LONG' ? 'BUY' : 'SELL';
+            const expanded = !!this.state.expandedAuditIds[a.tradeId];
+            const flagsHtml = [
+              a.overtradingBreach ? `<span class="strat-badge breach">Overtrading ${a.dailyTradeNumber}/${a.maxDailyTrades}</span>` : '',
+              a.oppositeDirection ? `<span class="strat-badge breach">Opposite to Strategy</span>` : '',
+              a.missedConfirmation ? `<span class="strat-badge warn">Step / Confirmation Skipped</span>` : '',
+              a.riskSlBreach ? `<span class="strat-badge breach">SL / Risk Breach</span>` : ''
+            ].filter(Boolean).join('');
+
+            const checksHtml = (a.ruleChecks || []).map(c => {
+              const mark = c.status === 'FOLLOWED' ? '✓' : (c.status === 'SKIPPED' ? '⚠' : '✕');
+              return `
+                <div class="strat-check-row">
+                  <span class="strat-check-mark ${this.escapeHtml(c.status)}">${mark}</span>
+                  <div style="flex:1;min-width:0;">
+                    <div><b>${this.escapeHtml(c.ruleText)}</b></div>
+                    <div style="color:var(--tv-muted);">${this.escapeHtml(c.reason)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            const timeStr = a.entryTime ? new Date(a.entryTime * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '';
+
+            return `
+              <div class="strat-audit-item ${cls}">
+                <div class="strat-card-head">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="strat-badge ${badgeCls}">${badgeLabel}</span>
+                    ${a.tradeScore !== null ? `<span class="strat-badge neutral">Score ${a.tradeScore}/100</span>` : ''}
+                    <span class="strat-badge ${a.dailyTradeNumber > a.maxDailyTrades ? 'breach' : 'neutral'}">Trade ${a.dailyTradeNumber}/${a.maxDailyTrades}</span>
+                  </div>
+                  <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--tv-muted);">${timeStr}</span>
+                </div>
+
+                <div style="font-family:var(--font-display);font-size:13.5px;font-weight:700;">
+                  ${this.escapeHtml(a.summaryHeadline || badgeLabel)}
+                </div>
+
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--tv-muted);">
+                  ${sideLabel} ${a.size} ${this.escapeHtml(a.symbol)} @ ${CanvasEngine.formatPrice(a.entryPrice)}
+                  ${a.slPrice !== null ? ` · SL ${CanvasEngine.formatPrice(a.slPrice)}` : ' · NO SL'}
+                  ${a.tpPrice !== null ? ` · TP ${CanvasEngine.formatPrice(a.tpPrice)}` : ''}
+                  ${a.riskRewardRatio !== null ? ` · ${a.riskRewardRatio}R` : ''}
+                  ${a.pnl !== null && a.pnl !== undefined ? ` · PnL ${TradingEngine.formatCurrency(a.pnl, true)}` : ''}
+                </div>
+
+                ${flagsHtml ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${flagsHtml}</div>` : ''}
+                ${a.diagnosis ? `<div style="font-size:12px;line-height:1.45;">${this.escapeHtml(a.diagnosis)}</div>` : ''}
+
+                <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                  ${(a.ruleChecks && a.ruleChecks.length) ? `
+                    <button type="button" class="strat-mini-btn" data-toggle-audit="${this.escapeHtml(a.tradeId)}">
+                      ${expanded ? 'Hide Checklist' : `Rule Breakdown (${a.ruleChecks.length})`}
+                    </button>
+                  ` : '<span></span>'}
+                  ${(a.auditState === 'PAUSED_OFFLINE' || a.auditState === 'ERROR') && online ? `
+                    <button type="button" class="strat-mini-btn" data-retry-audit="${this.escapeHtml(a.tradeId)}" style="border-color:#0F9D68;color:#0F9D68;">Run AI Audit Now</button>
+                  ` : ''}
+                </div>
+
+                ${expanded && checksHtml ? `<div class="strat-check-list">${checksHtml}</div>` : ''}
+              </div>
+            `;
+          }).join('') : `
+            <div style="font-size:12.5px;color:var(--tv-muted);padding:8px 0;">
+              No trades audited yet. Activate a Strategy Sheet and execute trades on Replay/Chart — the AI Auditor logs every entry automatically in the background.
+            </div>
+          `;
+
+          return `
+            ${heroCard}
+            ${activeChecklistCard}
+            <div class="strat-card">
+              <div class="strat-card-head">
+                <div class="strat-card-title">Trade-by-Trade Audit Timeline</div>
+                <div style="display:flex;gap:6px;">
+                  ${pendingPaused > 0 && online ? `<button type="button" class="strat-mini-btn" id="stratResumePendingBtn" style="border-color:#0F9D68;color:#0F9D68;">Audit Pending (${pendingPaused})</button>` : ''}
+                  ${this.state.audits.length ? `<button type="button" class="strat-mini-btn" id="stratClearAuditsBtn">Clear Log</button>` : ''}
+                </div>
+              </div>
+              ${timelineHtml}
+            </div>
+          `;
+        },
+
+        renderActiveRuleStatsCard(sheet) {
+          const allRules = [];
+          for (const cat of this.CATEGORY_META) {
+            for (const r of (sheet.categories[cat.key] || [])) {
+              allRules.push({ catTitle: cat.title, text: r.text });
+            }
+          }
+          const stats = new Map();
+          for (const a of this.state.audits) {
+            if (a.auditState !== 'DONE' || a.sheetId !== sheet.id) continue;
+            for (const c of (a.ruleChecks || [])) {
+              const key = String(c.ruleText || '').trim().toLowerCase();
+              if (!key) continue;
+              const rec = stats.get(key) || { pass: 0, skip: 0, fail: 0 };
+              if (c.status === 'FOLLOWED') rec.pass++;
+              else if (c.status === 'SKIPPED') rec.skip++;
+              else if (c.status === 'VIOLATED') rec.fail++;
+              stats.set(key, rec);
+            }
+          }
+
+          return `
+            <div class="strat-card">
+              <div class="strat-card-head">
+                <div class="strat-card-title">Active Rulebook Checklist</div>
+                <span class="strat-badge neutral">Bias: ${sheet.preferredBias} · Max ${sheet.maxDailyTrades}/day · Min ${sheet.minRiskReward}R</span>
+              </div>
+              ${allRules.map(r => {
+                const st = stats.get(r.text.toLowerCase()) || { pass: 0, skip: 0, fail: 0 };
+                return `
+                  <div class="strat-rule-row">
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-size:10px;font-weight:700;color:var(--tv-muted);margin-bottom:2px;">${this.escapeHtml(r.catTitle)}</div>
+                      <div>${this.escapeHtml(r.text)}</div>
+                    </div>
+                    <div style="display:flex;gap:4px;flex-shrink:0;">
+                      <span class="strat-badge clean">✓ ${st.pass}</span>
+                      ${st.skip ? `<span class="strat-badge warn">⚠ ${st.skip}</span>` : ''}
+                      ${st.fail ? `<span class="strat-badge breach">✕ ${st.fail}</span>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        },
+
+        renderSheetsTab() {
+          if (!this.state.sheets.length) {
+            return `
+              <div class="strat-card">
+                <div class="strat-card-title">Saved Strategy Sheets</div>
+                <div style="font-size:12.5px;color:var(--tv-muted);">No saved Strategy Sheets yet. Switch to <b>Build Strategy</b> to analyze written rules or a screenshot.</div>
+                <button type="button" class="strat-primary-btn" id="stratGoBuildBtn">Build Strategy Sheet</button>
+              </div>
+            `;
+          }
+
+          return this.state.sheets.map(sheet => {
+            const isActive = sheet.id === this.state.activeSheetId;
+            const isEditing = sheet.id === this.state.editingSheetId;
+            return `
+              <div class="strat-card" style="${isActive ? 'border-color:rgba(15,157,104,0.52);' : ''}">
+                <div class="strat-card-head">
+                  <div style="flex:1;min-width:0;">
+                    <div class="strat-card-title">${this.escapeHtml(sheet.name)}</div>
+                    <div style="font-size:11.5px;color:var(--tv-muted);margin-top:2px;">
+                      Bias: <b>${sheet.preferredBias}</b> · Max <b>${sheet.maxDailyTrades}</b> trades/day · Min <b>${sheet.minRiskReward}R</b> · SL ${sheet.requireStopLoss ? 'Required' : 'Optional'}
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="strat-mini-btn" data-activate-sheet="${this.escapeHtml(sheet.id)}" style="${isActive ? 'background:#0F9D68;border-color:#0F9D68;color:#fff;' : ''}">${isActive ? 'Active' : 'Activate'}</button>
+                    <button type="button" class="strat-mini-btn" data-edit-sheet="${this.escapeHtml(sheet.id)}">${isEditing ? 'Close Editor' : 'Edit Rules'}</button>
+                    <button type="button" class="strat-mini-btn" data-delete-sheet="${this.escapeHtml(sheet.id)}" style="color:#DC3545;">Delete</button>
+                  </div>
+                </div>
+
+                <div style="font-size:12px;line-height:1.45;">${this.escapeHtml(sheet.summary)}</div>
+                ${sheet.imageThumbDataUrl ? `<img src="${sheet.imageThumbDataUrl}" alt="Strategy Source" style="max-height:110px;object-fit:contain;border-radius:10px;align-self:flex-start;border:1px solid rgba(148,163,184,0.22);" />` : ''}
+
+                ${isEditing ? this.renderSheetEditor(sheet) : ''}
+              </div>
+            `;
+          }).join('');
+        },
+
+        renderSheetEditor(sheet) {
+          return `
+            <div style="display:flex;flex-direction:column;gap:10px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.18);">
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                <div>
+                  <label class="strat-kpi-lbl" style="display:block;">Sheet Name</label>
+                  <input type="text" class="strat-input" data-edit-field="name" data-sheet-id="${this.escapeHtml(sheet.id)}" value="${this.escapeHtml(sheet.name)}" />
+                </div>
+                <div>
+                  <label class="strat-kpi-lbl" style="display:block;">Allowed Direction Bias</label>
+                  <select class="strat-select" data-edit-field="preferredBias" data-sheet-id="${this.escapeHtml(sheet.id)}">
+                    <option value="BOTH" ${sheet.preferredBias === 'BOTH' ? 'selected' : ''}>BOTH (Long &amp; Short)</option>
+                    <option value="LONG" ${sheet.preferredBias === 'LONG' ? 'selected' : ''}>LONG Only</option>
+                    <option value="SHORT" ${sheet.preferredBias === 'SHORT' ? 'selected' : ''}>SHORT Only</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="strat-kpi-lbl" style="display:block;">Max Trades / Day (1–2)</label>
+                  <input type="number" class="strat-input" min="1" max="2" step="1" data-edit-field="maxDailyTrades" data-sheet-id="${this.escapeHtml(sheet.id)}" value="${sheet.maxDailyTrades}" />
+                </div>
+                <div>
+                  <label class="strat-kpi-lbl" style="display:block;">Minimum R:R</label>
+                  <input type="number" class="strat-input" min="0.5" max="20" step="0.5" data-edit-field="minRiskReward" data-sheet-id="${this.escapeHtml(sheet.id)}" value="${sheet.minRiskReward}" />
+                </div>
+              </div>
+
+              ${this.CATEGORY_META.map(cat => {
+                const items = sheet.categories[cat.key] || [];
+                return `
+                  <div class="strat-cat-block">
+                    <div class="strat-cat-title">
+                      <span>${cat.title}</span>
+                      <button type="button" class="strat-mini-btn" data-add-rule="${this.escapeHtml(cat.key)}" data-sheet-id="${this.escapeHtml(sheet.id)}">+ Add Rule</button>
+                    </div>
+                    ${items.map((r, idx) => `
+                      <div style="display:flex;gap:6px;align-items:center;">
+                        <input type="text" class="strat-input" style="padding:7px 10px;font-size:12px;" data-rule-input="1" data-sheet-id="${this.escapeHtml(sheet.id)}" data-cat-key="${this.escapeHtml(cat.key)}" data-rule-idx="${idx}" value="${this.escapeHtml(r.text)}" />
+                        <button type="button" class="strat-mini-btn" data-del-rule="${idx}" data-cat-key="${this.escapeHtml(cat.key)}" data-sheet-id="${this.escapeHtml(sheet.id)}" style="color:#DC3545;">×</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        },
+
+        bindWorkspaceEvents(body) {
+          body.querySelectorAll('[data-strat-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              this.state.activeTab = btn.dataset.stratTab;
+              this.renderWorkspace();
+            });
+          });
+
+          const titleEl = document.getElementById('stratDraftTitleInput');
+          if (titleEl) titleEl.addEventListener('input', () => { this.draft.title = titleEl.value; });
+          const textEl = document.getElementById('stratDraftTextInput');
+          if (textEl) textEl.addEventListener('input', () => { this.draft.text = textEl.value; });
+
+          document.getElementById('stratUploadImgBtn')?.addEventListener('click', () => {
+            document.getElementById('strategyImageInput')?.click();
+          });
+          document.getElementById('stratClearImgBtn')?.addEventListener('click', () => {
+            this.draft.imageBase64 = '';
+            this.draft.imageMimeType = '';
+            this.draft.imagePreviewUrl = '';
+            this.draft.imageName = '';
+            this.renderWorkspace();
+          });
+          document.getElementById('stratAnalyzeBtn')?.addEventListener('click', () => this.analyzeAndBuildSheet());
+          document.getElementById('stratQuickBuildBtn')?.addEventListener('click', () => {
+            this.state.activeTab = 'build';
+            this.renderWorkspace();
+          });
+          document.getElementById('stratGoBuildBtn')?.addEventListener('click', () => {
+            this.state.activeTab = 'build';
+            this.renderWorkspace();
+          });
+
+          document.getElementById('stratToggleAuditBtn')?.addEventListener('click', () => {
+            this.state.auditingEnabled = !this.state.auditingEnabled;
+            this.saveState();
+            this.renderWorkspace();
+          });
+
+          document.getElementById('stratClearAuditsBtn')?.addEventListener('click', () => {
+            this.state.audits = [];
+            this.state.pendingQueue = [];
+            this.saveState();
+            this.renderWorkspace();
+          });
+
+          document.getElementById('stratResumePendingBtn')?.addEventListener('click', () => {
+            this.resumePendingAudits();
+          });
+
+          body.querySelectorAll('[data-toggle-audit]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.toggleAudit;
+              this.state.expandedAuditIds[id] = !this.state.expandedAuditIds[id];
+              this.renderWorkspace();
+            });
+          });
+
+          body.querySelectorAll('[data-retry-audit]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              this.runTradeAudit(btn.dataset.retryAudit, 'OPEN');
+            });
+          });
+
+          body.querySelectorAll('[data-activate-sheet]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              this.state.activeSheetId = btn.dataset.activateSheet;
+              this.state.auditingEnabled = true;
+              this.saveState();
+              this.renderWorkspace();
+            });
+          });
+
+          body.querySelectorAll('[data-edit-sheet]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.editSheet;
+              this.state.editingSheetId = this.state.editingSheetId === id ? null : id;
+              this.renderWorkspace();
+            });
+          });
+
+          body.querySelectorAll('[data-delete-sheet]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.deleteSheet;
+              this.state.sheets = this.state.sheets.filter(s => s.id !== id);
+              if (this.state.activeSheetId === id) {
+                this.state.activeSheetId = this.state.sheets[0]?.id || null;
+              }
+              if (this.state.editingSheetId === id) this.state.editingSheetId = null;
+              this.saveState();
+              this.renderWorkspace();
+            });
+          });
+
+          body.querySelectorAll('[data-edit-field]').forEach(el => {
+            el.addEventListener('change', () => {
+              const sheet = this.state.sheets.find(s => s.id === el.dataset.sheetId);
+              if (!sheet) return;
+              const field = el.dataset.editField;
+              if (field === 'name') sheet.name = el.value.trim() || sheet.name;
+              else if (field === 'preferredBias') sheet.preferredBias = el.value;
+              else if (field === 'maxDailyTrades') sheet.maxDailyTrades = Math.max(1, Math.min(2, Math.round(Number(el.value) || 2)));
+              else if (field === 'minRiskReward') sheet.minRiskReward = Math.max(0.5, Number(el.value) || 2.0);
+              sheet.updatedAt = Date.now();
+              this.saveState();
+              this.syncQuickMenuPill();
+            });
+          });
+
+          body.querySelectorAll('[data-rule-input]').forEach(el => {
+            el.addEventListener('change', () => {
+              const sheet = this.state.sheets.find(s => s.id === el.dataset.sheetId);
+              if (!sheet) return;
+              const list = sheet.categories[el.dataset.catKey];
+              const idx = Number(el.dataset.ruleIdx);
+              if (list && list[idx]) {
+                list[idx].text = el.value.trim() || list[idx].text;
+                sheet.updatedAt = Date.now();
+                this.saveState();
+              }
+            });
+          });
+
+          body.querySelectorAll('[data-add-rule]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const sheet = this.state.sheets.find(s => s.id === btn.dataset.sheetId);
+              if (!sheet) return;
+              const key = btn.dataset.addRule;
+              sheet.categories[key] = sheet.categories[key] || [];
+              sheet.categories[key].push({ id: `${key}_${Date.now()}`, text: 'New rule condition', required: true });
+              sheet.updatedAt = Date.now();
+              this.saveState();
+              this.renderWorkspace();
+            });
+          });
+
+          body.querySelectorAll('[data-del-rule]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const sheet = this.state.sheets.find(s => s.id === btn.dataset.sheetId);
+              if (!sheet) return;
+              const key = btn.dataset.catKey;
+              const idx = Number(btn.dataset.delRule);
+              if (Array.isArray(sheet.categories[key])) {
+                sheet.categories[key].splice(idx, 1);
+                sheet.updatedAt = Date.now();
+                this.saveState();
+                this.renderWorkspace();
+              }
+            });
+          });
+        }
+      };
+
       /* ==================== BOOTSTRAP & AUTO-SAVE HOOKS ==================== */
       document.addEventListener('DOMContentLoaded', () => {
         CanvasEngine.init();
@@ -20926,6 +22977,7 @@ timestamp,open,high,low,close,volume
         BlindChartEngine.init();
         LiveCandleEngine.init();
         SpecialToolsEngine.init();
+        StrategyTestEngine.init();
         OnboardingAuthEngine.init();
         OnboardingAuthEngine.boot();
 

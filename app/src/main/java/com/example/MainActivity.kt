@@ -6,6 +6,8 @@ import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -37,6 +39,11 @@ import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import java.nio.charset.StandardCharsets
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
@@ -44,6 +51,8 @@ class MainActivity : ComponentActivity() {
   private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
   private var pendingExportContent: String? = null
   private var activeWebView: WebView? = null
+  private val bridgeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+  private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
   private val vaultPrefs by lazy {
     applicationContext.getSharedPreferences(VAULT_PREFS_NAME, Context.MODE_PRIVATE)
@@ -172,6 +181,73 @@ class MainActivity : ComponentActivity() {
         false
       }
     }
+
+    @JavascriptInterface
+    fun isNetworkOnline(): Boolean {
+      return StrategyAiEngine.isNetworkOnline(this@MainActivity)
+    }
+
+    @JavascriptInterface
+    fun isAiKeyConfigured(): Boolean {
+      return StrategyAiEngine.hasConfiguredApiKey()
+    }
+
+    @JavascriptInterface
+    fun requestStrategySheetAi(reqId: String, payloadJson: String) {
+      bridgeScope.launch {
+        val resultJson = StrategyAiEngine.generateStrategySheet(this@MainActivity, payloadJson)
+        dispatchAiResultToWebView(reqId, resultJson)
+      }
+    }
+
+    @JavascriptInterface
+    fun requestTradeAuditAi(reqId: String, payloadJson: String) {
+      bridgeScope.launch {
+        val resultJson = StrategyAiEngine.auditTrade(this@MainActivity, payloadJson)
+        dispatchAiResultToWebView(reqId, resultJson)
+      }
+    }
+  }
+
+  private fun dispatchAiResultToWebView(reqId: String, resultJson: String) {
+    val quotedReq = JSONObject.quote(reqId)
+    val quotedRes = JSONObject.quote(resultJson)
+    runOnUiThread {
+      activeWebView?.evaluateJavascript(
+        "if(window.__fxFineStrategyAiCallback){window.__fxFineStrategyAiCallback($quotedReq,$quotedRes);}",
+        null,
+      )
+    }
+  }
+
+  private fun notifyNetworkState(online: Boolean) {
+    val flag = if (online) "true" else "false"
+    runOnUiThread {
+      activeWebView?.evaluateJavascript(
+        "if(window.__fxFineSetNetworkOnline){window.__fxFineSetNetworkOnline($flag);}",
+        null,
+      )
+    }
+  }
+
+  private fun registerNetworkObserver() {
+    try {
+      val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        val cb =
+          object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+              notifyNetworkState(true)
+            }
+
+            override fun onLost(network: Network) {
+              notifyNetworkState(StrategyAiEngine.isNetworkOnline(this@MainActivity))
+            }
+          }
+        networkCallback = cb
+        cm.registerDefaultNetworkCallback(cb)
+      }
+    } catch (_: Exception) {}
   }
 
   @SuppressLint("SetJavaScriptEnabled")
@@ -184,6 +260,8 @@ class MainActivity : ComponentActivity() {
       statusBarStyle = SystemBarStyle.dark(pureBlack),
       navigationBarStyle = SystemBarStyle.dark(pureBlack),
     )
+
+    registerNetworkObserver()
 
     setContent {
       val webViewHolder = remember { arrayOfNulls<WebView>(1) }
@@ -200,7 +278,7 @@ class MainActivity : ComponentActivity() {
         val wv = webViewHolder[0]
         if (wv != null) {
           wv.evaluateJavascript(
-            "(function(){ var ac = document.getElementById('authChooserBackdrop'); if(ac && ac.classList.contains('open')){ ac.classList.remove('open'); return true; } var em = document.getElementById('exportModalBackdrop'); if(em && em.classList.contains('open')){ em.classList.remove('open'); return true; } var cp = document.getElementById('colorPaletteBackdrop'); if(cp && cp.classList.contains('open')){ cp.classList.remove('open'); return true; } var bd = document.getElementById('drawerBackdrop'); if(bd && bd.classList.contains('open')){ bd.classList.remove('open'); return true; } return false; })()"
+            "(function(){ var stp = document.getElementById('strategyTestPage'); if(stp && stp.classList.contains('open')){ stp.classList.remove('open'); return true; } var pfp = document.getElementById('propFirmSetupPage'); if(pfp && pfp.classList.contains('open')){ pfp.classList.remove('open'); return true; } var st = document.getElementById('specialToolsPage'); if(st && st.classList.contains('open')){ st.classList.remove('open'); return true; } var ac = document.getElementById('authChooserBackdrop'); if(ac && ac.classList.contains('open')){ ac.classList.remove('open'); return true; } var em = document.getElementById('exportModalBackdrop'); if(em && em.classList.contains('open')){ em.classList.remove('open'); return true; } var cp = document.getElementById('colorPaletteBackdrop'); if(cp && cp.classList.contains('open')){ cp.classList.remove('open'); return true; } var bd = document.getElementById('drawerBackdrop'); if(bd && bd.classList.contains('open')){ bd.classList.remove('open'); return true; } return false; })()"
           ) { result ->
             if (result != "true") {
               finish()
@@ -278,6 +356,14 @@ class MainActivity : ComponentActivity() {
   }
 
   override fun onDestroy() {
+    networkCallback?.let { cb ->
+      try {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        cm?.unregisterNetworkCallback(cb)
+      } catch (_: Exception) {}
+    }
+    networkCallback = null
+    bridgeScope.cancel()
     pendingFileCallback?.onReceiveValue(null)
     pendingFileCallback = null
     pendingExportContent = null

@@ -3,6 +3,25 @@ plugins {
   alias(libs.plugins.kotlin.compose)
 }
 
+fun resolveBuildSecret(key: String): String {
+  val envVal = System.getenv(key)?.trim().orEmpty()
+  if (envVal.isNotEmpty()) return envVal
+  val candidates = listOf(rootProject.file(".env"), rootProject.file(".env.example"))
+  for (file in candidates) {
+    if (file.exists()) {
+      for (rawLine in file.readLines()) {
+        val line = rawLine.trim()
+        if (line.isEmpty() || line.startsWith("#")) continue
+        val eqIdx = line.indexOf('=')
+        if (eqIdx > 0 && line.substring(0, eqIdx).trim() == key) {
+          return line.substring(eqIdx + 1).trim().removeSurrounding("\"").removeSurrounding("'")
+        }
+      }
+    }
+  }
+  return ""
+}
+
 android {
   namespace = "com.example"
   compileSdk = 36
@@ -14,6 +33,10 @@ android {
     versionCode = 1
     versionName = "1.0"
     multiDexEnabled = true
+
+    val geminiApiKey =
+      resolveBuildSecret("GEMINI_API_KEY").replace("\\", "\\\\").replace("\"", "\\\"")
+    buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -57,6 +80,7 @@ android {
   }
   buildFeatures {
     compose = true
+    buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
