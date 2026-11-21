@@ -3,69 +3,6 @@ plugins {
   alias(libs.plugins.kotlin.compose)
 }
 
-private val PLACEHOLDER_SECRETS =
-  setOf(
-    "MY_GEMINI_API_KEY",
-    "YOUR_API_KEY",
-    "YOUR_GEMINI_API_KEY",
-    "REPLACE_ME",
-    "PLACEHOLDER",
-    "UNDEFINED",
-    "NULL",
-  )
-
-fun isUsableSecret(value: String?): Boolean {
-  val trimmed = value?.trim().orEmpty()
-  if (trimmed.isEmpty()) return false
-  return trimmed.uppercase() !in PLACEHOLDER_SECRETS
-}
-
-fun readSecretFromEnvFile(file: java.io.File, keys: List<String>): String {
-  if (!file.exists()) return ""
-  val map = linkedMapOf<String, String>()
-  for (rawLine in file.readLines()) {
-    val line = rawLine.trim()
-    if (line.isEmpty() || line.startsWith("#")) continue
-    val cleanLine = if (line.startsWith("export ")) line.removePrefix("export ").trim() else line
-    val eqIdx = cleanLine.indexOf('=')
-    if (eqIdx > 0) {
-      val k = cleanLine.substring(0, eqIdx).trim()
-      val v = cleanLine.substring(eqIdx + 1).trim().removeSurrounding("\"").removeSurrounding("'")
-      if (isUsableSecret(v)) map[k] = v
-    }
-  }
-  for (k in keys) {
-    val found = map[k]
-    if (isUsableSecret(found)) return found!!
-  }
-  return ""
-}
-
-fun resolveBuildSecret(keys: List<String>): String {
-  for (key in keys) {
-    val envVal = System.getenv(key)?.trim()
-    if (isUsableSecret(envVal)) return envVal!!
-  }
-  for (key in keys) {
-    val propVal = (project.findProperty(key) as? String)?.trim()
-    if (isUsableSecret(propVal)) return propVal!!
-  }
-  val envFiles =
-    listOf(
-      rootProject.file(".env"),
-      rootProject.file(".env.local"),
-      rootProject.file(".env.production"),
-      projectDir.resolve(".env"),
-      projectDir.resolve(".env.local"),
-      rootProject.file(".env.example"),
-    )
-  for (file in envFiles) {
-    val found = readSecretFromEnvFile(file, keys)
-    if (isUsableSecret(found)) return found
-  }
-  return ""
-}
-
 android {
   namespace = "com.example"
   compileSdk = 36
@@ -77,14 +14,6 @@ android {
     versionCode = 1
     versionName = "1.0"
     multiDexEnabled = true
-
-    val geminiApiKey =
-      resolveBuildSecret(
-          listOf("VITE_GEMINI_API_KEY", "GEMINI_API_KEY", "API_KEY", "GOOGLE_API_KEY")
-        )
-        .replace("\\", "\\\\")
-        .replace("\"", "\\\"")
-    buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -128,7 +57,6 @@ android {
   }
   buildFeatures {
     compose = true
-    buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {

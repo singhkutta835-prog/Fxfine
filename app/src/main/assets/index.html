@@ -5589,7 +5589,7 @@
               </svg>
               <span>Strategy Test</span>
             </span>
-            <span class="tv-quick-pill" id="qmStrategyTestPill">AI</span>
+            <span class="tv-quick-pill" id="qmStrategyTestPill">SETUP</span>
           </button>
 
           <button type="button" class="tv-quick-item st-gold-menu" id="qmSpecialToolsBtn" data-quick-action="specialTools" role="menuitem">
@@ -6046,19 +6046,11 @@
       <span class="strat-top-title">Strategy Test</span>
       <span class="strat-net-badge" id="strategyNetBadge">
         <span class="strat-net-dot"></span>
-        <span id="strategyNetBadgeText">Online · AI Auditor Active</span>
+        <span id="strategyNetBadgeText">Offline AI Engine · Active</span>
       </span>
     </div>
     <div class="strat-container" id="strategyTestBody"></div>
   </section>
-
-  <script type="module">
-    try {
-      if (typeof import.meta !== 'undefined' && import.meta && import.meta.env) {
-        globalThis.__fxFineImportMetaEnv = import.meta.env;
-      }
-    } catch (_) {}
-  </script>
 
   <script>
     (function () {
@@ -13956,14 +13948,19 @@
           const pending = AppState.trading.pendingEdit;
           const pos = AppState.trading.openPositions.find(p => p.id === posId);
           if (pending && pending.posId === posId) {
+            const modField = pending.field;
             if (pos) {
-              pos[pending.field] = pending.draftPrice;
-              if (pending.field === 'entryPrice') {
+              pos[modField] = pending.draftPrice;
+              if (modField === 'entryPrice') {
                 pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
               }
             }
             AppState.trading.pendingEdit = null;
             this.confirmHitRects = null;
+            if (pos && typeof StrategyAuditorEngine !== 'undefined' && StrategyAuditorEngine.onTradeModified) {
+              const activeBar = AppState.candles.length ? AppState.candles[AppState.candles.length - 1] : null;
+              try { StrategyAuditorEngine.onTradeModified(pos, modField, activeBar); } catch (_) {}
+            }
           }
           if (pos) {
             pos.isLocked = true;
@@ -14017,13 +14014,15 @@
             return false;
           }
           const pos = AppState.trading.openPositions.find(p => p.id === pending.posId);
+          const editedField = pending.field;
+          const editedPrice = pending.draftPrice;
           if (pos) {
-            pos[pending.field] = pending.draftPrice;
-            if (pending.field === 'entryPrice') {
+            pos[editedField] = editedPrice;
+            if (editedField === 'entryPrice') {
               pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
             }
             if (shouldLock) {
-              if (pending.field === 'entryPrice') {
+              if (editedField === 'entryPrice') {
                 pos.isEntryLocked = true;
               } else {
                 pos.isLocked = true;
@@ -14031,6 +14030,10 @@
               if (pos.isLocked !== false && pos.isEntryLocked !== false) {
                 delete this.unlockSnapshots[pos.id];
               }
+            }
+            if (typeof StrategyAuditorEngine !== 'undefined' && StrategyAuditorEngine.onTradeModified) {
+              const activeBar = AppState.candles.length ? AppState.candles[AppState.candles.length - 1] : null;
+              try { StrategyAuditorEngine.onTradeModified(pos, editedField, activeBar); } catch (_) {}
             }
           }
           if (shouldLock) {
@@ -14043,11 +14046,11 @@
             UIController.renderTradingDrawer();
           }
           if (!silent && pos) {
-            const label = pending.field === 'entryPrice' ? 'Entry' : (pending.field === 'slPrice' ? 'SL' : 'TP');
+            const label = editedField === 'entryPrice' ? 'Entry' : (editedField === 'slPrice' ? 'SL' : 'TP');
             UIController.showToast(
               shouldLock
-                ? `${label} locked at ${CanvasEngine.formatPrice(pending.draftPrice)}`
-                : `${label} updated to ${CanvasEngine.formatPrice(pending.draftPrice)}`
+                ? `${label} locked at ${CanvasEngine.formatPrice(editedPrice)}`
+                : `${label} updated to ${CanvasEngine.formatPrice(editedPrice)}`
             );
           }
           CanvasEngine.requestRender();
@@ -21542,73 +21545,570 @@ timestamp,open,high,low,close,volume
         }
       };
 
-      /* ==================== MODULE 17: STRATEGY TEST AI COMPLIANCE & BACKGROUND AUDITOR ==================== */
-      const ConnectivityGate = {
-        _nativeOnline: null,
-        _listeners: [],
-        _initialized: false,
+      /* ==================== MODULE 17: OFFLINE STRATEGY AUDITOR ENGINE (ZERO API KEY) ==================== */
+      const OfflineImageReader = {
+        _GLYPHS: {
+          'A': '01110100011000111111100011000110001',
+          'B': '11110100011000111110100011000111110',
+          'C': '01110100011000010000100001000101110',
+          'D': '11110100011000110001100011000111110',
+          'E': '11111100001000011110100001000011111',
+          'F': '11111100001000011110100001000010000',
+          'G': '01110100011000010111100011000101110',
+          'H': '10001100011000111111100011000110001',
+          'I': '01110001000010000100001000010001110',
+          'J': '00111000100001000010100101001001100',
+          'K': '10001100101010011000101001001010001',
+          'L': '10000100001000010000100001000011111',
+          'M': '10001110111010110101100011000110001',
+          'N': '10001110011010110011100011000110001',
+          'O': '01110100011000110001100011000101110',
+          'P': '11110100011000111110100001000010000',
+          'Q': '01110100011000110001101011001001101',
+          'R': '11110100011000111110101001001010001',
+          'S': '01111100001000001110000010000111110',
+          'T': '11111001000010000100001000010000100',
+          'U': '10001100011000110001100011000101110',
+          'V': '10001100011000110001100010101000100',
+          'W': '10001100011000110101101011101110001',
+          'X': '10001100010101000100010101000110001',
+          'Y': '10001100010101000100001000010000100',
+          'Z': '11111000010001000100010001000011111',
+          '0': '01110100011001110101110011000101110',
+          '1': '00100011000010000100001000010001110',
+          '2': '01110100010000100110010001000011111',
+          '3': '11110000010000101110000010000111110',
+          '4': '00010001100101010010111110001000010',
+          '5': '11111100001111000001000011000101110',
+          '6': '01110100001000011110100011000101110',
+          '7': '11111000010001000100010000100001000',
+          '8': '01110100011000101110100011000101110',
+          '9': '01110100011000101111000010000101110',
+          ':': '00000001000010000000001000010000000',
+          '/': '00001000100010000100010000100010000',
+          '-': '00000000000000011111000000000000000',
+          '+': '00000001000010011111001000010000000',
+          '%': '11001110100010000100001000101110011',
+          'a': '00000000000111000001011111000101111',
+          'b': '10000100001111010001100011000111110',
+          'c': '00000000000111010001100001000101110',
+          'd': '00001000010111110001100011000101111',
+          'e': '00000000000111010001111111000001110',
+          'f': '00110010001111001000010000100001000',
+          'g': '00000000000111110001011110000101110',
+          'h': '10000100001111010001100011000110001',
+          'i': '00100000000110000100001000010001110',
+          'k': '10000100001001010100110001010010010',
+          'l': '01100001000010000100001000010001110',
+          'm': '00000000001101010101101011000110001',
+          'n': '00000000001111010001100011000110001',
+          'o': '00000000000111010001100011000101110',
+          'p': '00000000001111010001111101000010000',
+          'r': '00000000001011011001100001000010000',
+          's': '00000000000111110000011100000111110',
+          't': '01000010001111001000010000100100110',
+          'u': '00000000001000110001100011001101101',
+          'v': '00000000001000110001100010101000100',
+          'w': '00000000001000110001101011010101010',
+          'x': '00000000001000101010001000101010001',
+          'y': '00000000001000110001011110000101110'
+        },
 
-        init() {
-          if (this._initialized) return;
-          this._initialized = true;
+        _DOMAIN_WORDS: [
+          'LONDON', 'NEW YORK', 'OVERLAP', 'ASIA', 'SESSION', 'KILLZONE',
+          'LIQUIDITY', 'SWEEP', 'BOS', 'CHOCH', 'MSS', 'FVG', 'ORDERBLOCK',
+          'RETEST', 'PULLBACK', 'DISPLACEMENT', 'WICK', 'REJECTION', 'CLOSE',
+          'BIAS', 'TREND', 'BULLISH', 'BEARISH', 'LONG', 'SHORT', 'BUY', 'SELL',
+          'STOP LOSS', 'MANDATORY', 'SL', 'TP', 'RR', 'MAX', 'TRADES', 'DAY',
+          'NO TRADE', 'AVOID', 'CHOP', 'NEWS', 'INVALIDATION', 'AGAINST'
+        ],
 
-          window.__fxFineSetNetworkOnline = (flag) => {
-            this._nativeOnline = !!flag;
-            this.notify();
-          };
-
-          window.addEventListener('online', () => {
-            if (window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.isNetworkOnline === 'function') {
-              try { this._nativeOnline = !!window.FxFineAndroidBridge.isNetworkOnline(); } catch (_) {}
-            } else {
-              this._nativeOnline = null;
+        computeOtsuThreshold(lums) {
+          const hist = new Uint32Array(256);
+          for (let i = 0; i < lums.length; i++) hist[lums[i]]++;
+          const total = lums.length || 1;
+          let sum = 0;
+          for (let t = 0; t < 256; t++) sum += t * hist[t];
+          let sumB = 0;
+          let wB = 0;
+          let maxVar = -1;
+          let threshSum = 128;
+          let threshCount = 1;
+          for (let t = 0; t < 256; t++) {
+            wB += hist[t];
+            if (wB === 0) continue;
+            const wF = total - wB;
+            if (wF === 0) break;
+            sumB += t * hist[t];
+            const mB = sumB / wB;
+            const mF = (sum - sumB) / wF;
+            const between = wB * wF * (mB - mF) * (mB - mF);
+            if (between > maxVar + 1e-6) {
+              maxVar = between;
+              threshSum = t;
+              threshCount = 1;
+            } else if (Math.abs(between - maxVar) <= 1e-6) {
+              threshSum += t;
+              threshCount++;
             }
-            this.notify();
+          }
+          return Math.round(threshSum / Math.max(1, threshCount));
+        },
+
+        matchGlyph(binary, imgW, x0, y0, x1, y1) {
+          // Trim leading/trailing empty rows inside the glyph box for baseline tolerance
+          let ty0 = y0;
+          let ty1 = y1;
+          while (ty0 < ty1) {
+            let rowHasInk = false;
+            const off = ty0 * imgW;
+            for (let x = x0; x <= x1; x++) { if (binary[off + x]) { rowHasInk = true; break; } }
+            if (rowHasInk) break;
+            ty0++;
+          }
+          while (ty1 > ty0) {
+            let rowHasInk = false;
+            const off = ty1 * imgW;
+            for (let x = x0; x <= x1; x++) { if (binary[off + x]) { rowHasInk = true; break; } }
+            if (rowHasInk) break;
+            ty1--;
+          }
+
+          const bw = x1 - x0 + 1;
+          const bh = ty1 - ty0 + 1;
+          if (bw <= 0 || bh <= 2) return '';
+          if (bw / bh < 0.28 && bh >= 5) return 'I';
+
+          const sample = new Uint8Array(35);
+          for (let gy = 0; gy < 7; gy++) {
+            const sy0 = ty0 + Math.floor((gy * bh) / 7);
+            const sy1 = Math.max(sy0 + 1, ty0 + Math.floor(((gy + 1) * bh) / 7));
+            for (let gx = 0; gx < 5; gx++) {
+              const sx0 = x0 + Math.floor((gx * bw) / 5);
+              const sx1 = Math.max(sx0 + 1, x0 + Math.floor(((gx + 1) * bw) / 5));
+              let hits = 0;
+              let cnt = 0;
+              for (let y = sy0; y < sy1; y++) {
+                const rowOff = y * imgW;
+                for (let x = sx0; x < sx1; x++) {
+                  cnt++;
+                  if (binary[rowOff + x]) hits++;
+                }
+              }
+              sample[gy * 5 + gx] = (hits * 2 >= cnt) ? 1 : 0;
+            }
+          }
+
+          let bestCh = '';
+          let bestScore = -1e9;
+          for (const [ch, tpl] of Object.entries(this._GLYPHS)) {
+            let score = 0;
+            for (let i = 0; i < 35; i++) {
+              const tBit = tpl.charCodeAt(i) === 49 ? 1 : 0;
+              score += (sample[i] === tBit) ? 1 : -1.25;
+            }
+            if (score > bestScore) {
+              bestScore = score;
+              bestCh = ch;
+            }
+          }
+          return bestScore >= 11 ? bestCh.toUpperCase() : '';
+        },
+
+        cleanRecognizedLine(rawLine) {
+          const clean = String(rawLine || '').replace(/\s+/g, ' ').trim();
+          if (clean.length < 3) return '';
+          const tokens = clean.split(' ');
+          let alphaCount = 0;
+          const snapped = tokens.map(tok => {
+            if (/[A-Z0-9]/.test(tok)) alphaCount++;
+            if (tok.length >= 3) {
+              for (const dw of this._DOMAIN_WORDS) {
+                if (dw.includes(' ')) continue;
+                if (Math.abs(tok.length - dw.length) <= 1) {
+                  let diff = 0;
+                  const len = Math.min(tok.length, dw.length);
+                  for (let i = 0; i < len; i++) if (tok[i] !== dw[i]) diff++;
+                  diff += Math.abs(tok.length - dw.length);
+                  if (diff <= 1) return dw;
+                }
+              }
+            }
+            return tok;
           });
-
-          window.addEventListener('offline', () => {
-            this._nativeOnline = false;
-            this.notify();
-          });
-
-          if (window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.isNetworkOnline === 'function') {
-            try { this._nativeOnline = !!window.FxFineAndroidBridge.isNetworkOnline(); } catch (_) {}
-          }
+          if (alphaCount < 2) return '';
+          return snapped.join(' ');
         },
 
-        isOnline() {
-          if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
-          if (window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.isNetworkOnline === 'function') {
-            try {
-              const live = !!window.FxFineAndroidBridge.isNetworkOnline();
-              this._nativeOnline = live;
-              return live;
-            } catch (_) {}
-          }
-          if (this._nativeOnline !== null) return this._nativeOnline;
-          return typeof navigator === 'undefined' ? true : navigator.onLine !== false;
-        },
+        analyzeCanvasLocally(canvas, width, height) {
+          try {
+            const ctx = canvas.getContext('2d');
+            if (!ctx || typeof ctx.getImageData !== 'function') {
+              return { contrastDataUrl: '', extractedText: '', detectedLines: 0, modeLabel: 'Image attached · verify or edit extracted rules below' };
+            }
+            const imgData = ctx.getImageData(0, 0, width, height);
+            const data = imgData.data;
+            const total = width * height;
+            const lums = new Uint8Array(total);
+            let minL = 255;
+            let maxL = 0;
 
-        subscribe(fn) {
-          if (typeof fn === 'function' && !this._listeners.includes(fn)) {
-            this._listeners.push(fn);
-          }
-        },
+            for (let i = 0, p = 0; i < total; i++, p += 4) {
+              const lum = Math.round(0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]);
+              lums[i] = lum;
+              if (lum < minL) minL = lum;
+              if (lum > maxL) maxL = lum;
+            }
 
-        notify() {
-          const online = this.isOnline();
-          for (const fn of this._listeners) {
-            try { fn(online); } catch (_) {}
+            const range = Math.max(1, maxL - minL);
+            for (let i = 0; i < total; i++) {
+              lums[i] = Math.min(255, Math.max(0, Math.round(((lums[i] - minL) * 255) / range)));
+            }
+
+            const thresh = this.computeOtsuThreshold(lums);
+            let darkCount = 0;
+            for (let i = 0; i < total; i++) if (lums[i] < thresh) darkCount++;
+            // Normalize polarity so ink pixels = 1 on light paper = 0 (supports dark-mode chart/Notion screenshots too)
+            const darkOnLight = darkCount <= total * 0.52;
+            const binary = new Uint8Array(total);
+            for (let i = 0, p = 0; i < total; i++, p += 4) {
+              const isInk = darkOnLight ? (lums[i] < thresh) : (lums[i] > thresh);
+              binary[i] = isInk ? 1 : 0;
+              const shade = isInk ? 16 : 248;
+              data[p] = shade;
+              data[p + 1] = shade;
+              data[p + 2] = shade;
+              data[p + 3] = 255;
+            }
+
+            const cCanvas = document.createElement('canvas');
+            cCanvas.width = width;
+            cCanvas.height = height;
+            const cCtx = cCanvas.getContext('2d');
+            if (cCtx && typeof cCtx.putImageData === 'function') {
+              cCtx.putImageData(imgData, 0, 0);
+            }
+            const contrastDataUrl = typeof cCanvas.toDataURL === 'function' ? cCanvas.toDataURL('image/png') : '';
+
+            // Segment horizontal text bands
+            const rowInk = new Uint32Array(height);
+            for (let y = 0; y < height; y++) {
+              let cnt = 0;
+              const off = y * width;
+              for (let x = 0; x < width; x++) if (binary[off + x]) cnt++;
+              rowInk[y] = cnt;
+            }
+            const minRowInk = Math.max(2, Math.floor(width * 0.008));
+            const bands = [];
+            let inBand = false;
+            let startY = 0;
+            for (let y = 0; y < height; y++) {
+              if (!inBand && rowInk[y] >= minRowInk) {
+                inBand = true;
+                startY = y;
+              } else if (inBand && rowInk[y] < minRowInk) {
+                if (y - startY >= 5 && y - startY <= Math.max(48, Math.round(height * 0.14))) {
+                  bands.push([startY, y - 1]);
+                }
+                inBand = false;
+              }
+            }
+            if (inBand && height - startY >= 5 && height - startY <= Math.max(48, Math.round(height * 0.14))) {
+              bands.push([startY, height - 1]);
+            }
+
+            const lines = [];
+            for (const [y0, y1] of bands.slice(0, 32)) {
+              const bh = y1 - y0 + 1;
+              const colInk = new Uint16Array(width);
+              for (let x = 0; x < width; x++) {
+                let c = 0;
+                for (let y = y0; y <= y1; y++) if (binary[y * width + x]) c++;
+                colInk[x] = c;
+              }
+              let rawChars = '';
+              let inGlyph = false;
+              let gx0 = 0;
+              let lastGlyphEnd = -1;
+              const spaceGap = Math.max(3, Math.round(bh * 0.48));
+              for (let x = 0; x < width; x++) {
+                if (!inGlyph && colInk[x] > 0) {
+                  if (lastGlyphEnd >= 0 && (x - lastGlyphEnd) >= spaceGap) rawChars += ' ';
+                  inGlyph = true;
+                  gx0 = x;
+                } else if (inGlyph && colInk[x] === 0) {
+                  const ch = this.matchGlyph(binary, width, gx0, y0, x - 1, y1);
+                  if (ch) rawChars += ch;
+                  lastGlyphEnd = x - 1;
+                  inGlyph = false;
+                }
+              }
+              if (inGlyph) {
+                const ch = this.matchGlyph(binary, width, gx0, y0, width - 1, y1);
+                if (ch) rawChars += ch;
+              }
+              const cleaned = this.cleanRecognizedLine(rawChars);
+              if (cleaned) lines.push(cleaned);
+            }
+
+            const extractedText = lines.join('\n');
+            const modeLabel = lines.length
+              ? `Offline OCR scanned contrast-enhanced image · ${lines.length} text line${lines.length === 1 ? '' : 's'} extracted`
+              : `Contrast-enhanced locally · handwritten or stylized chart layout (${bands.length} text band${bands.length === 1 ? '' : 's'}). Review or tap quick rules below.`;
+
+            return {
+              contrastDataUrl,
+              extractedText,
+              detectedLines: lines.length,
+              bandCount: bands.length,
+              modeLabel
+            };
+          } catch (_) {
+            return { contrastDataUrl: '', extractedText: '', detectedLines: 0, bandCount: 0, modeLabel: 'Image attached · verify or tap quick rules below' };
           }
         }
       };
 
-      const StrategyTestEngine = {
+      const OfflineRuleParser = {
+        splitClauses(rawText) {
+          const text = String(rawText || '').trim();
+          if (!text) return [];
+          const normalized = text
+            .replace(/\r\n/g, '\n')
+            .replace(/^\s*[-*•‣▪◦✓✔☐☑\d]+[.)]?\s+/gm, '\n');
+          const chunks = normalized.split(/\n+|(?<=[.!?])\s+|;\s+/);
+          return chunks
+            .map(s => s.replace(/\s+/g, ' ').trim())
+            .filter(s => s.length >= 3);
+        },
+
+        detectBias(fullLower) {
+          const explicitShort = /\b(only sell|sell only|short only|only short|sirf sell|sirf short|bearish bias|downtrend only|only shorts)\b/i.test(fullLower);
+          const explicitLong = /\b(only buy|buy only|long only|only long|sirf buy|sirf long|bullish bias|uptrend only|only longs)\b/i.test(fullLower);
+          if (explicitShort && !explicitLong) return 'SHORT';
+          if (explicitLong && !explicitShort) return 'LONG';
+          return 'BOTH';
+        },
+
+        detectTrendAlignment(fullLower) {
+          return /(against\s+(?:the\s+)?(?:bias|trend|\d+[mh]|htf|ema)|(?:bias|trend)\s+ke\s+against|with\s+(?:the\s+)?(?:bias|trend)|trend\s+align|htf\s+bias|15m\s+bias|1h\s+bias|4h\s+bias|higher\s+timeframe)/i.test(fullLower);
+        },
+
+        detectSessions(fullLower) {
+          const sessions = new Set();
+          if (/overlap|london\s*\/\s*ny|ldn\s*\/\s*ny|london\s*(?:and|&|-)\s*(?:new\s*york|ny)/i.test(fullLower)) {
+            sessions.add('London/NY Overlap');
+          }
+          if (/london|ldn/i.test(fullLower)) {
+            sessions.add('London');
+            if (/overlap|ny|new\s*york/i.test(fullLower)) sessions.add('London/NY Overlap');
+          }
+          if (/new\s*york|\bny\b/i.test(fullLower)) {
+            sessions.add('New York');
+            sessions.add('London/NY Overlap');
+          }
+          if (/\basia\b|\basian\b/i.test(fullLower) && !/(?:sweep|asian?\s+high|asian?\s+low|avoid\s+asia|no\s+asia|skip\s+asia|not\s+asia)/i.test(fullLower)) {
+            sessions.add('Asia');
+          }
+          return Array.from(sessions);
+        },
+
+        detectMinRR(fullLower) {
+          const ratioMatch = fullLower.match(/1\s*[:/]\s*(\d+(?:\.\d+)?)/);
+          if (ratioMatch) {
+            const val = parseFloat(ratioMatch[1]);
+            if (Number.isFinite(val) && val >= 0.5 && val <= 20) return Number(val.toFixed(2));
+          }
+          const rMatch = fullLower.match(/(?:min(?:imum)?|at\s+least|rr|r:r)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*r\b/i);
+          if (rMatch) {
+            const val = parseFloat(rMatch[1]);
+            if (Number.isFinite(val) && val >= 0.5 && val <= 20) return Number(val.toFixed(2));
+          }
+          return 2.0;
+        },
+
+        detectMaxDailyTrades(fullLower) {
+          const patterns = [
+            /(?:max(?:imum)?|limit|cap|sirf|only|jyada\s+se\s+jyada|up\s*to)\s*[:=]?\s*(\d+)\s*(?:trades?|entries?|positions?)(?:\s*(?:per|a|in\s+a|\/|roz|daily|par)?\s*(?:day|din|daily|session)?)?/i,
+            /(\d+)\s*(?:trades?|entries?)\s*(?:per\s+day|\/day|a\s+day|daily|din\s+mein)/i
+          ];
+          for (const re of patterns) {
+            const m = fullLower.match(re);
+            if (m) {
+              const n = Math.round(Number(m[1]));
+              if (Number.isFinite(n) && n >= 1) return Math.min(2, n);
+            }
+          }
+          return 2;
+        },
+
+        detectStopLossRequired(fullLower) {
+          if (/\b(no\s+sl|no\s+stop\s*loss|without\s+sl|without\s+stop\s*loss|sl\s+optional)\b/i.test(fullLower)) {
+            return false;
+          }
+          return true;
+        },
+
+        inferConfirmDetector(clauseLower) {
+          if (/(sweep|liq|liquidity|stop\s*hunt|asian\s*high|asian\s*low|pdh|pdl|eqh|eql|high\s*\/\s*low)/i.test(clauseLower)) return 'SWEEP';
+          if (/(bos|choch|mss|structure\s*break|break\s+of\s+structure|change\s+of\s+character|displacement|imbalance)/i.test(clauseLower)) return 'BOS';
+          if (/(fvg|fair\s+value\s+gap|order\s*block|\bob\b|retest|pullback|mitigat|zone|discount|premium)/i.test(clauseLower)) return 'RETEST_FVG';
+          if (/(wick|reject|pin\s*bar|engulf|hammer|shooting\s*star)/i.test(clauseLower)) return 'REJECTION_WICK';
+          if (/(candle\s*close|close\s+(?:above|below)|1m\s*close|5m\s*close|confirm)/i.test(clauseLower)) return 'CANDLE_CLOSE';
+          return 'GENERAL';
+        },
+
+        parse(rawText, titleHint = '', imageInfo = null) {
+          const cleanedText = String(rawText || '').trim();
+          const lower = cleanedText.toLowerCase();
+          const clauses = this.splitClauses(cleanedText);
+
+          const preferredBias = this.detectBias(lower);
+          const requireTrendAlignment = this.detectTrendAlignment(lower);
+          const allowedSessions = this.detectSessions(lower);
+          const minRiskReward = this.detectMinRR(lower);
+          const maxDailyTrades = this.detectMaxDailyTrades(lower);
+          const requireStopLoss = this.detectStopLossRequired(lower);
+
+          const categories = {
+            biasRules: [],
+            confirmationChecklist: [],
+            entryRules: [],
+            riskRules: [],
+            dailyLimitRules: [],
+            invalidationRules: []
+          };
+
+          const pushUnique = (cat, text, extra = {}) => {
+            const clean = String(text || '').trim();
+            if (!clean) return;
+            const norm = clean.toLowerCase();
+            if (!categories[cat].some(r => r.text.toLowerCase() === norm)) {
+              categories[cat].push({
+                id: `${cat}_${categories[cat].length + 1}`,
+                text: clean,
+                required: true,
+                ...extra
+              });
+            }
+          };
+
+          for (const clause of clauses) {
+            const cl = clause.toLowerCase();
+
+            if (/(max|limit|per\s+day|\/day|daily\s+trade|trades\s+a\s+day|din\s+mein|overtrad)/i.test(cl)) {
+              pushUnique('dailyLimitRules', clause);
+              continue;
+            }
+            if (/(no\s+trade|avoid|skip|mat\s+lo|nahi\s+lena|don'?t\s+trade|choppy|news|high\s+spread|invalidat|stop\s+trading)/i.test(cl)) {
+              pushUnique('invalidationRules', clause);
+              continue;
+            }
+            if (/(\bsl\b|\btp\b|stop\s*loss|take\s*profit|\brr\b|r:r|risk|1\s*[:/]\s*\d|jaruri|bina\s+sl|lot)/i.test(cl)) {
+              pushUnique('riskRules', clause);
+              continue;
+            }
+            if (/(against\s+(?:the\s+)?(?:bias|trend|\d+[mh]|htf)|bias|trend\s+align|only\s+(?:buy|sell|long|short)|sirf\s+(?:buy|sell|long|short)|bullish\s+only|bearish\s+only|htf)/i.test(cl)) {
+              pushUnique('biasRules', clause);
+              continue;
+            }
+            if (/(wait|before|sweep|bos|choch|mss|fvg|retest|confirm|wick|rejection|displacement|candle\s*close|order\s*block|\bob\b)/i.test(cl)) {
+              // If clause combines sweep + BOS etc., split compound steps connected by '+' or 'then'
+              const subParts = clause.split(/\s*(?:\+|then|and then|ke baad)\s*/i).map(s => s.trim()).filter(s => s.length >= 3);
+              if (subParts.length >= 2 && subParts.length <= 4) {
+                for (const sp of subParts) {
+                  pushUnique('confirmationChecklist', sp, { detector: this.inferConfirmDetector(sp.toLowerCase()) });
+                }
+              } else {
+                pushUnique('confirmationChecklist', clause, { detector: this.inferConfirmDetector(cl) });
+              }
+              continue;
+            }
+            if (/(london|new\s*york|\bny\b|overlap|asia|session|killzone|enter|entry|trigger|breakout|execute)/i.test(cl)) {
+              pushUnique('entryRules', clause);
+              continue;
+            }
+            pushUnique('confirmationChecklist', clause, { detector: this.inferConfirmDetector(cl) });
+          }
+
+          // Guarantee complete, enforceable 6-category structure
+          if (!categories.biasRules.length) {
+            pushUnique(
+              'biasRules',
+              preferredBias === 'BOTH'
+                ? 'Align entries with higher-timeframe EMA20/EMA50 structure bias (no impulsive counter-trend trades).'
+                : `Execute ${preferredBias} bias trades only — opposite direction triggers violation.`
+            );
+          }
+          if (!categories.confirmationChecklist.length) {
+            pushUnique('confirmationChecklist', 'Confirm key swing sweep / market structure break (BOS) before entry.', { detector: 'BOS' });
+            pushUnique('confirmationChecklist', 'Verify directional candle close or rejection confirmation prior to Buy/Sell.', { detector: 'CANDLE_CLOSE' });
+          }
+          if (!categories.entryRules.length) {
+            pushUnique(
+              'entryRules',
+              allowedSessions.length
+                ? `Trade strictly inside allowed sessions: ${allowedSessions.join(', ')}.`
+                : 'Execute clean setup triggers on pullback/retest without chasing extended spikes.'
+            );
+          }
+          if (!categories.riskRules.length) {
+            pushUnique(
+              'riskRules',
+              `${requireStopLoss ? 'Mandatory Stop Loss on every trade' : 'Optional Stop Loss'} · Minimum ${minRiskReward}R Risk-to-Reward target.`
+            );
+          } else if (requireStopLoss && !categories.riskRules.some(r => /\bsl\b|stop\s*loss/i.test(r.text))) {
+            pushUnique('riskRules', `Mandatory Stop Loss & minimum 1:${minRiskReward} Risk-to-Reward enforced.`);
+          }
+          if (!categories.dailyLimitRules.length) {
+            pushUnique(
+              'dailyLimitRules',
+              `Maximum ${maxDailyTrades} trade${maxDailyTrades === 1 ? '' : 's'} per simulated UTC trading day — 3rd+ trade breaches daily cap.`
+            );
+          }
+          if (!categories.invalidationRules.length) {
+            pushUnique('invalidationRules', 'Stand aside during choppy low-volatility ranges or when HTF bias invalidates setup.');
+          }
+
+          const resolvedName = String(titleHint || '').trim() || (
+            allowedSessions.length
+              ? `XAUUSD ${allowedSessions[0]} ${preferredBias !== 'BOTH' ? preferredBias + ' ' : ''}Playbook`
+              : (preferredBias !== 'BOTH' ? `${preferredBias} Rulebook Playbook` : 'fxFine Offline Playbook')
+          );
+
+          const summaryParts = [
+            `Bias: ${preferredBias}`,
+            allowedSessions.length ? `Sessions: ${allowedSessions.join('/')}` : 'All Sessions',
+            `Min ${minRiskReward}R`,
+            requireStopLoss ? 'SL Mandatory' : 'SL Optional',
+            `Max ${maxDailyTrades} trade${maxDailyTrades === 1 ? '' : 's'}/day`
+          ];
+
+          return {
+            name: resolvedName,
+            summary: summaryParts.join(' · '),
+            preferredBias,
+            requireTrendAlignment: requireTrendAlignment || preferredBias !== 'BOTH',
+            allowedSessions,
+            minRiskReward,
+            requireStopLoss,
+            maxDailyTrades,
+            sourceType: (imageInfo && imageInfo.hasImage && cleanedText)
+              ? 'both'
+              : (imageInfo && imageInfo.hasImage ? 'image' : 'text'),
+            rawText: cleanedText,
+            imageThumbDataUrl: (imageInfo && imageInfo.previewUrl) ? imageInfo.previewUrl : '',
+            categories
+          };
+        }
+      };
+
+      const StrategyAuditorEngine = {
         STORAGE_PREFIX: 'fxFine_strategy_test_v1_',
         CATEGORY_META: [
-          { key: 'biasRules',             title: '1. Market Bias & Direction Rules',            hint: 'Valid Long vs. Short bias conditions' },
+          { key: 'biasRules',             title: '1. Market Bias & Direction Rules',            hint: 'Valid Long vs. Short & HTF bias conditions' },
           { key: 'confirmationChecklist', title: '2. Mandatory Pre-Entry Confirmations',        hint: 'Ordered confirmations required before clicking Buy/Sell' },
-          { key: 'entryRules',            title: '3. Entry Trigger & Execution Rules',          hint: 'Candle close, retest, zone & session triggers' },
+          { key: 'entryRules',            title: '3. Session, Timing & Execution Rules',        hint: 'Allowed sessions, killzones & execution triggers' },
           { key: 'riskRules',             title: '4. Risk Management & SL / TP Rules',          hint: 'Mandatory Stop Loss, minimum R:R & sizing' },
           { key: 'dailyLimitRules',       title: '5. Daily Trade Frequency Cap',                hint: 'Max 2 Trades Per Day limit (or stricter)' },
           { key: 'invalidationRules',     title: '6. Invalidation / No-Trade Conditions',       hint: 'When trader must stand aside' }
@@ -21620,40 +22120,34 @@ timestamp,open,high,low,close,volume
           activeSheetId: null,
           auditingEnabled: true,
           audits: [],
-          pendingQueue: [],
-          editingSheetId: null,
-          expandedAuditIds: {}
+          expandedAuditIds: {},
+          lifecycleActive: false
         },
 
         draft: {
           title: '',
           text: '',
+          ocrText: '',
+          ocrStatusNote: '',
           imageBase64: '',
           imageMimeType: '',
           imagePreviewUrl: '',
+          imageContrastUrl: '',
+          showContrastPreview: false,
           imageName: '',
           isAnalyzing: false,
           errorMsg: ''
         },
 
-        _pendingCallbacks: new Map(),
-        _reqSeq: 1,
         _alertTimer: null,
         _lastEmail: '__init__',
-        _flushInFlight: false,
+        _isShutDown: false,
+        _boundHandlers: null,
 
         init() {
-          ConnectivityGate.init();
-          window.__fxFineStrategyAiCallback = (reqId, resultJson) => {
-            const resolver = this._pendingCallbacks.get(reqId);
-            if (!resolver) return;
-            this._pendingCallbacks.delete(reqId);
-            try {
-              resolver(typeof resultJson === 'string' ? JSON.parse(resultJson) : resultJson);
-            } catch (_) {
-              resolver({ ok: false, error: 'Malformed AI response payload.' });
-            }
-          };
+          if (this.state.lifecycleActive) return;
+          this.state.lifecycleActive = true;
+          this._isShutDown = false;
 
           const backBtn = document.getElementById('strategyBackBtn');
           if (backBtn) backBtn.addEventListener('click', () => this.closeWorkspace());
@@ -21674,20 +22168,28 @@ timestamp,open,high,low,close,volume
             this.openWorkspace();
           });
 
-          ConnectivityGate.subscribe((online) => {
-            this.syncConnectivityBadge();
-            this.syncQuickMenuPill();
-            if (this.isWorkspaceOpen()) {
-              this.renderWorkspace();
-            }
-            if (online) {
-              this.resumePendingAudits();
-            }
-          });
+          const onAppClose = () => this.flushAndShutdown();
+          this._boundHandlers = { onAppClose };
+          window.addEventListener('pagehide', onAppClose);
+          window.addEventListener('beforeunload', onAppClose);
 
           this.loadForEmail(PersistenceEngine.activeEmail || '');
-          this.syncConnectivityBadge();
+          this.syncEngineBadge();
           this.syncQuickMenuPill();
+        },
+
+        flushAndShutdown() {
+          if (this._isShutDown) return;
+          this._isShutDown = true;
+          this.state.lifecycleActive = false;
+          clearTimeout(this._alertTimer);
+          this._alertTimer = null;
+          this.saveState();
+          if (this._boundHandlers) {
+            window.removeEventListener('pagehide', this._boundHandlers.onAppClose);
+            window.removeEventListener('beforeunload', this._boundHandlers.onAppClose);
+            this._boundHandlers = null;
+          }
         },
 
         escapeHtml(str) {
@@ -21721,32 +22223,28 @@ timestamp,open,high,low,close,volume
             this.state.activeSheetId = parsed.activeSheetId || (this.state.sheets[0]?.id || null);
             this.state.auditingEnabled = parsed.auditingEnabled !== false;
             this.state.audits = Array.isArray(parsed.audits) ? parsed.audits : [];
-            this.state.pendingQueue = Array.isArray(parsed.pendingQueue) ? parsed.pendingQueue : [];
             this.state.activeTab = this.state.sheets.length ? 'audit' : 'build';
           } else {
             this.state.sheets = [];
             this.state.activeSheetId = null;
             this.state.auditingEnabled = true;
             this.state.audits = [];
-            this.state.pendingQueue = [];
             this.state.activeTab = 'build';
           }
           this.state.editingSheetId = null;
-          this.syncConnectivityBadge();
+          this.syncEngineBadge();
           this.syncQuickMenuPill();
           if (this.isWorkspaceOpen()) this.renderWorkspace();
-          if (ConnectivityGate.isOnline()) this.resumePendingAudits();
         },
 
         saveState() {
           const key = this.getStorageKey();
           const payload = {
-            version: 1,
+            version: 2,
             sheets: this.state.sheets,
             activeSheetId: this.state.activeSheetId,
             auditingEnabled: this.state.auditingEnabled,
-            audits: this.state.audits.slice(0, 120),
-            pendingQueue: this.state.pendingQueue.slice(0, 40),
+            audits: this.state.audits.slice(0, 150),
             savedAt: Date.now()
           };
           const raw = JSON.stringify(payload);
@@ -21767,18 +22265,26 @@ timestamp,open,high,low,close,volume
         normalizeSheet(raw) {
           const s = raw && typeof raw === 'object' ? raw : {};
           const cats = s.categories && typeof s.categories === 'object' ? s.categories : s;
-          const normalizeArr = (arr, prefix) => {
+          const normalizeArr = (arr, prefix, isConfirm = false) => {
             if (!Array.isArray(arr)) return [];
             return arr
               .map((item, idx) => {
-                if (typeof item === 'string') {
-                  return { id: `${prefix}_${idx + 1}`, text: item.trim(), required: true };
+                if (typeof item === 'string' && item.trim()) {
+                  const text = item.trim();
+                  return {
+                    id: `${prefix}_${idx + 1}`,
+                    text,
+                    required: true,
+                    ...(isConfirm ? { detector: OfflineRuleParser.inferConfirmDetector(text.toLowerCase()) } : {})
+                  };
                 }
                 if (item && typeof item === 'object' && String(item.text || '').trim()) {
+                  const text = String(item.text).trim();
                   return {
                     id: String(item.id || `${prefix}_${idx + 1}`),
-                    text: String(item.text).trim(),
-                    required: item.required !== false
+                    text,
+                    required: item.required !== false,
+                    ...(isConfirm ? { detector: item.detector || OfflineRuleParser.inferConfirmDetector(text.toLowerCase()) } : {})
                   };
                 }
                 return null;
@@ -21793,7 +22299,7 @@ timestamp,open,high,low,close,volume
 
           const categories = {
             biasRules: normalizeArr(cats.biasRules, 'bias'),
-            confirmationChecklist: normalizeArr(cats.confirmationChecklist, 'conf'),
+            confirmationChecklist: normalizeArr(cats.confirmationChecklist, 'conf', true),
             entryRules: normalizeArr(cats.entryRules, 'entry'),
             riskRules: normalizeArr(cats.riskRules, 'risk'),
             dailyLimitRules: normalizeArr(cats.dailyLimitRules, 'daily'),
@@ -21803,14 +22309,14 @@ timestamp,open,high,low,close,volume
           if (!categories.dailyLimitRules.length) {
             categories.dailyLimitRules.push({
               id: 'daily_cap_1',
-              text: `Maximum ${maxDailyTrades} trade${maxDailyTrades === 1 ? '' : 's'} per trading day — 3rd+ trade triggers overtrading violation.`,
+              text: `Maximum ${maxDailyTrades} trade${maxDailyTrades === 1 ? '' : 's'} per trading day — 3rd+ trade breaches daily cap.`,
               required: true
             });
           }
 
           return {
             id: String(s.id || ('strat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
-            name: String(s.name || 'Institutional Rulebook').trim(),
+            name: String(s.name || 'Offline Rulebook Playbook').trim(),
             summary: String(s.summary || 'Structured rule compliance playbook.').trim(),
             sourceType: s.sourceType || 'text',
             rawText: String(s.rawText || ''),
@@ -21818,6 +22324,8 @@ timestamp,open,high,low,close,volume
             preferredBias: ['LONG', 'SHORT', 'BOTH'].includes(String(s.preferredBias || '').toUpperCase())
               ? String(s.preferredBias).toUpperCase()
               : 'BOTH',
+            requireTrendAlignment: s.requireTrendAlignment !== false,
+            allowedSessions: Array.isArray(s.allowedSessions) ? s.allowedSessions : [],
             minRiskReward,
             requireStopLoss: s.requireStopLoss !== false,
             maxDailyTrades,
@@ -21835,7 +22343,7 @@ timestamp,open,high,low,close,volume
         openWorkspace(tab = null) {
           if (tab) this.state.activeTab = tab;
           else if (!this.state.sheets.length) this.state.activeTab = 'build';
-          this.syncConnectivityBadge();
+          this.syncEngineBadge();
           this.renderWorkspace();
           const el = document.getElementById('strategyTestPage');
           if (el) {
@@ -21849,15 +22357,15 @@ timestamp,open,high,low,close,volume
           if (el) el.classList.remove('open');
         },
 
-        syncConnectivityBadge() {
-          const online = ConnectivityGate.isOnline();
+        syncEngineBadge() {
           const badge = document.getElementById('strategyNetBadge');
           const txt = document.getElementById('strategyNetBadgeText');
-          if (badge) badge.classList.toggle('offline', !online);
+          const paused = this.state.sheets.length > 0 && !this.state.auditingEnabled;
+          if (badge) badge.classList.toggle('offline', paused);
           if (txt) {
-            txt.textContent = online
-              ? 'Online · AI Auditor Active'
-              : 'Offline — Connect Internet to Activate AI Strategy Auditor';
+            txt.textContent = paused
+              ? 'Offline AI Engine · Paused'
+              : 'Offline AI Engine · Active';
           }
         },
 
@@ -21865,18 +22373,15 @@ timestamp,open,high,low,close,volume
           const btn = document.getElementById('qmStrategyTestBtn');
           const pill = document.getElementById('qmStrategyTestPill');
           if (!btn || !pill) return;
-          const online = ConnectivityGate.isOnline();
           const activeSheet = this.getActiveSheet();
           const metrics = this.computeDisciplineMetrics();
-          const hasRecentBreach = this.state.audits.some(a => a.status === 'RULE VIOLATION');
+          const hasRecentBreach = this.state.audits.some(a => a.status === 'RULE BREACH' || a.status === 'RULE VIOLATION');
 
-          btn.classList.toggle('is-offline', !online);
-          btn.classList.toggle('has-breach', online && hasRecentBreach && metrics.auditedCount > 0);
-          btn.classList.toggle('active', online && !!(activeSheet && this.state.auditingEnabled));
+          btn.classList.remove('is-offline');
+          btn.classList.toggle('has-breach', hasRecentBreach && metrics.auditedCount > 0);
+          btn.classList.toggle('active', !!(activeSheet && this.state.auditingEnabled));
 
-          if (!online) {
-            pill.textContent = 'OFFLINE';
-          } else if (activeSheet && this.state.auditingEnabled) {
+          if (activeSheet && this.state.auditingEnabled) {
             pill.textContent = metrics.auditedCount > 0 ? `${metrics.disciplineScore}%` : 'ON';
           } else if (this.state.sheets.length > 0) {
             pill.textContent = 'PAUSED';
@@ -21885,337 +22390,16 @@ timestamp,open,high,low,close,volume
           }
         },
 
-        _PLACEHOLDER_KEYS: new Set([
-          'MY_GEMINI_API_KEY',
-          'YOUR_API_KEY',
-          'YOUR_GEMINI_API_KEY',
-          'REPLACE_ME',
-          'PLACEHOLDER',
-          'UNDEFINED',
-          'NULL'
-        ]),
-
-        cleanUsableApiKey(val) {
-          if (typeof val !== 'string') return '';
-          const trimmed = val.trim();
-          if (!trimmed) return '';
-          if (this._PLACEHOLDER_KEYS.has(trimmed.toUpperCase())) return '';
-          return trimmed;
-        },
-
-        resolveGeminiApiKey() {
-          const importMetaEnv = (typeof globalThis !== 'undefined' && globalThis.__fxFineImportMetaEnv)
-            ? globalThis.__fxFineImportMetaEnv
-            : null;
-          const procEnv = (typeof process !== 'undefined' && process && process.env)
-            ? process.env
-            : null;
-          const g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : null);
-
-          const candidates = [
-            importMetaEnv?.VITE_GEMINI_API_KEY,
-            importMetaEnv?.GEMINI_API_KEY,
-            procEnv?.GEMINI_API_KEY,
-            procEnv?.VITE_GEMINI_API_KEY,
-            procEnv?.API_KEY,
-            g?.GEMINI_API_KEY,
-            g?.VITE_GEMINI_API_KEY,
-            g?.API_KEY
-          ];
-
-          for (const candidate of candidates) {
-            const cleaned = this.cleanUsableApiKey(candidate);
-            if (cleaned) return cleaned;
-          }
-          return '';
-        },
-
-        isAnyApiKeyAvailable() {
-          if (this.resolveGeminiApiKey()) return true;
-          const bridge = typeof window !== 'undefined' ? window.FxFineAndroidBridge : null;
-          if (bridge && typeof bridge.isAiKeyConfigured === 'function') {
-            try {
-              if (bridge.isAiKeyConfigured()) return true;
-            } catch (_) {}
-          }
-          return false;
-        },
-
-        buildDirectSheetRequest(payload) {
-          const strategyText = String(payload?.strategyText || '').trim();
-          const sheetNameHint = String(payload?.sheetNameHint || '').trim();
-          const rawImg = String(payload?.imageBase64 || '').trim();
-          const imageMime = String(payload?.imageMimeType || 'image/jpeg').trim() || 'image/jpeg';
-          const cleanImgB64 = rawImg.includes(',') ? rawImg.split(',').pop().trim() : rawImg;
-
-          const lines = [
-            'You are an institutional quantitative trading risk manager for fxFine (primarily XAUUSD & FX backtesting).',
-            "Analyze the trader's written strategy rules and/or attached strategy image (notes, handwritten playbook, annotated chart rules, or Notion/Doc rules).",
-            'Support English, Hinglish, or bullet-point shorthand accurately. Produce a crystal-clear, structured, enforceable Strategy Rulebook Sheet in JSON matching the exact schema.',
-            '',
-            'CRITICAL REQUIREMENTS:',
-            '1. Organize rules cleanly into all 6 categories: biasRules, confirmationChecklist, entryRules, riskRules, dailyLimitRules, invalidationRules.',
-            '2. In confirmationChecklist, provide ordered step-by-step confirmations required BEFORE pressing Buy/Sell.',
-            '3. For maxDailyTrades: enforce 2 trades per trading day by default (maxDailyTrades = 2). ONLY set maxDailyTrades = 1 if the strategy explicitly states max 1 trade per day. Keep maxDailyTrades <= 2 and include an explicit rule in dailyLimitRules capping trades per trading day.',
-            '4. Set requireStopLoss = true unless the strategy explicitly rejects stop losses. Extract minRiskReward as a number (default 2.0 if unspecified).',
-            '5. Keep each rule concise, measurable, and actionable so an automated trade compliance auditor can score FOLLOWED / SKIPPED / VIOLATED objectively.'
-          ];
-          if (sheetNameHint) lines.push(`Suggested Strategy Name: ${sheetNameHint}`);
-          if (strategyText) {
-            lines.push('', '=== TRADER STRATEGY INPUT ===', strategyText);
-          } else {
-            lines.push('', 'Read all text, arrows, annotations, and checklist items visible in the attached image thoroughly.');
-          }
-
-          const parts = [{ text: lines.join('\n') }];
-          if (cleanImgB64) {
-            parts.push({
-              inline_data: {
-                mime_type: imageMime,
-                data: cleanImgB64
-              }
-            });
-          }
-
-          const ruleArraySchema = {
-            type: 'ARRAY',
-            items: {
-              type: 'OBJECT',
-              properties: {
-                id: { type: 'STRING' },
-                text: { type: 'STRING' },
-                required: { type: 'BOOLEAN' }
-              },
-              required: ['id', 'text', 'required']
-            }
-          };
-
-          const responseSchema = {
-            type: 'OBJECT',
-            properties: {
-              name: { type: 'STRING' },
-              summary: { type: 'STRING' },
-              preferredBias: { type: 'STRING', enum: ['LONG', 'SHORT', 'BOTH'] },
-              minRiskReward: { type: 'NUMBER' },
-              requireStopLoss: { type: 'BOOLEAN' },
-              maxDailyTrades: { type: 'INTEGER' },
-              biasRules: ruleArraySchema,
-              confirmationChecklist: ruleArraySchema,
-              entryRules: ruleArraySchema,
-              riskRules: ruleArraySchema,
-              dailyLimitRules: ruleArraySchema,
-              invalidationRules: ruleArraySchema
-            },
-            required: [
-              'name', 'summary', 'preferredBias', 'minRiskReward', 'requireStopLoss', 'maxDailyTrades',
-              'biasRules', 'confirmationChecklist', 'entryRules', 'riskRules', 'dailyLimitRules', 'invalidationRules'
-            ]
-          };
-
-          return { parts, responseSchema, temperature: 0.2 };
-        },
-
-        buildDirectAuditRequest(payload) {
-          const sheet = payload?.sheet || {};
-          const trade = payload?.trade || {};
-          const market = payload?.marketContext || {};
-          const eventType = String(payload?.event || 'OPEN');
-          const dailyTradeNum = Number(trade.dailyTradeNumber) || 1;
-          const rawMax = Number(sheet.maxDailyTrades) || 2;
-          const maxDaily = Math.max(1, Math.min(2, Math.round(rawMax)));
-
-          const prompt = [
-            'You are a strict, calm, high-precision Institutional Trading Discipline Auditor running silently in the background.',
-            `Evaluate this executed trade (${eventType}) strictly against the trader's active Strategy Rulebook Sheet and captured market price-structure context.`,
-            '',
-            'MANDATORY AUDIT CHECKS:',
-            `1. Daily Overtrading Cap: Compare dailyTradeNumber (${dailyTradeNum}) against maxDailyTrades (${maxDaily}). If dailyTradeNumber > maxDailyTrades, set overtradingBreach = true and mark violation clearly (e.g., 'Rule Break: Trade ${dailyTradeNum}/${maxDaily} — exceeds ${maxDaily} trades/day limit').`,
-            "2. Opposite-to-Strategy Direction Check: Check trade side ('long'/'short') vs Strategy preferredBias, biasRules, and recent trend/EMA structure. If trade direction conflicts with strategy bias or trend rules, set oppositeDirection = true.",
-            '3. Skipped / Missed Confirmation Steps: Inspect recent candle structure (swing sweep, displacement, close vs EMA20/50, wick rejection, session timing) and evaluate whether mandatory confirmationChecklist and entryRules appear present or skipped. If confirmations look missing/premature/chased without structure confirmation, set missedConfirmation = true.',
-            '4. Risk / SL / TP Discipline: Check whether Stop Loss is missing when requireStopLoss is true, or whether Risk-to-Reward ratio violates minRiskReward. Set riskSlBreach = true if breached.',
-            "5. Step-by-Step Verdict: Evaluate the strategy's key rules into ruleChecks array where each entry has status 'FOLLOWED', 'SKIPPED', or 'VIOLATED'.",
-            "6. Overall status: 'RULE VIOLATION' if overtradingBreach || oppositeDirection || riskSlBreach || any VIOLATED rule; 'STEP SKIPPED' if missedConfirmation or any SKIPPED rule without hard violation; otherwise 'CLEAN EXECUTION'.",
-            '',
-            '=== ACTIVE STRATEGY SHEET ===',
-            JSON.stringify(sheet),
-            '',
-            '=== EXECUTED TRADE CONTEXT ===',
-            JSON.stringify(trade),
-            '',
-            '=== MARKET STRUCTURE CONTEXT ===',
-            JSON.stringify(market)
-          ].join('\n');
-
-          const responseSchema = {
-            type: 'OBJECT',
-            properties: {
-              status: { type: 'STRING', enum: ['CLEAN EXECUTION', 'STEP SKIPPED', 'RULE VIOLATION'] },
-              tradeScore: { type: 'INTEGER' },
-              summaryHeadline: { type: 'STRING' },
-              diagnosis: { type: 'STRING' },
-              missedConfirmation: { type: 'BOOLEAN' },
-              oppositeDirection: { type: 'BOOLEAN' },
-              overtradingBreach: { type: 'BOOLEAN' },
-              riskSlBreach: { type: 'BOOLEAN' },
-              ruleChecks: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    category: { type: 'STRING' },
-                    ruleText: { type: 'STRING' },
-                    status: { type: 'STRING', enum: ['FOLLOWED', 'SKIPPED', 'VIOLATED'] },
-                    reason: { type: 'STRING' }
-                  },
-                  required: ['category', 'ruleText', 'status', 'reason']
-                }
-              }
-            },
-            required: [
-              'status', 'tradeScore', 'summaryHeadline', 'diagnosis',
-              'missedConfirmation', 'oppositeDirection', 'overtradingBreach', 'riskSlBreach', 'ruleChecks'
-            ]
-          };
-
-          return { parts: [{ text: prompt }], responseSchema, temperature: 0.15, dailyTradeNum, maxDaily };
-        },
-
-        async callDirectGeminiRest(methodName, payloadObj, apiKey) {
-          if (typeof fetch !== 'function') {
-            return { ok: false, error: 'Fetch runtime unavailable for direct Gemini REST call.' };
-          }
-          const isSheet = methodName === 'requestStrategySheetAi';
-          const reqSpec = isSheet
-            ? this.buildDirectSheetRequest(payloadObj)
-            : this.buildDirectAuditRequest(payloadObj);
-
-          const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
-          let lastErr = null;
-
-          for (const model of models) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            try {
-              const resp = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: [{ role: 'user', parts: reqSpec.parts }],
-                  generationConfig: {
-                    temperature: reqSpec.temperature,
-                    responseMimeType: 'application/json',
-                    responseSchema: reqSpec.responseSchema
-                  }
-                })
-              });
-
-              const rawBody = await resp.text();
-              if (!resp.ok) {
-                let msg = `Gemini API error (HTTP ${resp.status})`;
-                try {
-                  const errParsed = JSON.parse(rawBody);
-                  if (errParsed?.error?.message) msg = errParsed.error.message;
-                } catch (_) {}
-                if (resp.status === 404 || resp.status === 503) {
-                  lastErr = new Error(msg);
-                  continue;
-                }
-                return { ok: false, error: msg };
-              }
-
-              const parsed = JSON.parse(rawBody);
-              const text = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (!text || !String(text).trim()) {
-                return { ok: false, error: 'AI returned an empty response.' };
-              }
-              const obj = JSON.parse(String(text).trim());
-
-              if (isSheet) {
-                const rawCap = Number(obj.maxDailyTrades);
-                obj.maxDailyTrades = (Number.isFinite(rawCap) && rawCap >= 1) ? Math.min(2, Math.round(rawCap)) : 2;
-                return { ok: true, sheet: obj };
-              } else {
-                if (reqSpec.dailyTradeNum > reqSpec.maxDaily) {
-                  obj.overtradingBreach = true;
-                  obj.status = 'RULE VIOLATION';
-                }
-                return { ok: true, audit: obj };
-              }
-            } catch (err) {
-              if (!ConnectivityGate.isOnline()) {
-                return {
-                  ok: false,
-                  offline: true,
-                  error: 'Offline — Connect Internet to Activate AI Strategy Auditor'
-                };
-              }
-              lastErr = err;
-            }
-          }
-
-          return { ok: false, error: lastErr?.message || 'Gemini AI request failed.' };
-        },
-
-        callNativeAi(methodName, payloadObj, timeoutMs = 55000) {
-          if (!ConnectivityGate.isOnline()) {
-            return Promise.resolve({
-              ok: false,
-              offline: true,
-              error: 'Offline — Connect Internet to Activate AI Strategy Auditor'
-            });
-          }
-
-          if (typeof window !== 'undefined' && typeof window.__fxFineStrategyAiMock === 'function') {
-            return Promise.resolve().then(() => window.__fxFineStrategyAiMock(methodName, payloadObj));
-          }
-
-          const jsResolvedKey = this.resolveGeminiApiKey();
-          const bridge = typeof window !== 'undefined' ? window.FxFineAndroidBridge : null;
-          const bridgeHasMethod = !!(bridge && typeof bridge[methodName] === 'function');
-          const bridgeHasKey = !!(bridge && typeof bridge.isAiKeyConfigured === 'function' && bridge.isAiKeyConfigured());
-
-          if (bridgeHasMethod && bridgeHasKey) {
-            return new Promise((resolve) => {
-              const reqId = 'strat_ai_' + (this._reqSeq++) + '_' + Date.now();
-              const timer = setTimeout(() => {
-                this._pendingCallbacks.delete(reqId);
-                resolve({ ok: false, error: 'AI request timed out. Please retry.' });
-              }, timeoutMs);
-
-              this._pendingCallbacks.set(reqId, (res) => {
-                clearTimeout(timer);
-                resolve(res);
-              });
-
-              try {
-                bridge[methodName](reqId, JSON.stringify(payloadObj));
-              } catch (err) {
-                clearTimeout(timer);
-                this._pendingCallbacks.delete(reqId);
-                resolve({ ok: false, error: err?.message || 'Unable to invoke AI bridge.' });
-              }
-            });
-          }
-
-          if (jsResolvedKey) {
-            return this.callDirectGeminiRest(methodName, payloadObj, jsResolvedKey);
-          }
-
-          return Promise.resolve({
-            ok: false,
-            errorCode: 'NO_API_KEY',
-            error: 'Gemini API key is not configured yet. Please check GEMINI_API_KEY or VITE_GEMINI_API_KEY in the AI Studio Secrets panel and rebuild the app.'
-          });
-        },
-
         handleImageFileSelected(file) {
           if (!file) return;
           const allowed = /\.(png|jpe?g|webp)$/i.test(file.name || '') ||
             ['image/png', 'image/jpeg', 'image/webp'].includes(String(file.type || '').toLowerCase());
           if (!allowed) {
-            this.draft.errorMsg = 'Please select a PNG, JPG, JPEG, or WEBP strategy screenshot/photo.';
+            this.draft.errorMsg = 'Please select a PNG, JPG, JPEG, or WEBP strategy screenshot or photo.';
             this.renderWorkspace();
             return;
           }
+
           const lowerType = String(file.type || '').toLowerCase();
           const preferredMime = lowerType === 'image/png' || /\.png$/i.test(file.name || '')
             ? 'image/png'
@@ -22227,9 +22411,9 @@ timestamp,open,high,low,close,volume
             const img = new Image();
             img.onload = () => {
               try {
-                const maxSide = 1440;
-                let w = img.naturalWidth || img.width;
-                let h = img.naturalHeight || img.height;
+                const maxSide = 1280;
+                let w = img.naturalWidth || img.width || 800;
+                let h = img.naturalHeight || img.height || 600;
                 if (w > maxSide || h > maxSide) {
                   const ratio = Math.min(maxSide / w, maxSide / h);
                   w = Math.max(1, Math.round(w * ratio));
@@ -22240,20 +22424,20 @@ timestamp,open,high,low,close,volume
                 c.height = h;
                 const ctx = c.getContext('2d');
                 ctx.drawImage(img, 0, 0, w, h);
-                let outMime = preferredMime;
-                let normalized = outMime === 'image/png'
-                  ? c.toDataURL('image/png')
-                  : c.toDataURL(outMime, 0.90);
-                // Keep payload efficient for inline multimodal transport if PNG is oversized (> 2.2 MB)
-                if (normalized.length > 3000000 && outMime === 'image/png') {
-                  outMime = 'image/jpeg';
-                  normalized = c.toDataURL('image/jpeg', 0.90);
-                }
+                const outMime = preferredMime;
+                const normalized = outMime === 'image/png' ? c.toDataURL('image/png') : c.toDataURL(outMime, 0.90);
                 const comma = normalized.indexOf(',');
+
+                const ocrRes = OfflineImageReader.analyzeCanvasLocally(c, w, h);
+
                 this.draft.imageBase64 = comma >= 0 ? normalized.slice(comma + 1) : normalized;
                 this.draft.imageMimeType = outMime;
                 this.draft.imagePreviewUrl = normalized;
+                this.draft.imageContrastUrl = ocrRes.contrastDataUrl || '';
+                this.draft.showContrastPreview = false;
                 this.draft.imageName = file.name || 'strategy_image';
+                this.draft.ocrText = ocrRes.extractedText || '';
+                this.draft.ocrStatusNote = ocrRes.modeLabel || 'Image processed locally offline';
                 this.draft.errorMsg = '';
                 this.renderWorkspace();
               } catch (_) {
@@ -22261,7 +22445,9 @@ timestamp,open,high,low,close,volume
                 this.draft.imageBase64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
                 this.draft.imageMimeType = preferredMime;
                 this.draft.imagePreviewUrl = dataUrl;
+                this.draft.imageContrastUrl = '';
                 this.draft.imageName = file.name || 'strategy_image';
+                this.draft.ocrStatusNote = 'Image attached locally — verify or add rule notes below.';
                 this.draft.errorMsg = '';
                 this.renderWorkspace();
               }
@@ -22271,7 +22457,9 @@ timestamp,open,high,low,close,volume
               this.draft.imageBase64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
               this.draft.imageMimeType = preferredMime;
               this.draft.imagePreviewUrl = dataUrl;
+              this.draft.imageContrastUrl = '';
               this.draft.imageName = file.name || 'strategy_image';
+              this.draft.ocrStatusNote = 'Image attached locally — review rule notes below before building sheet.';
               this.draft.errorMsg = '';
               this.renderWorkspace();
             };
@@ -22280,56 +22468,32 @@ timestamp,open,high,low,close,volume
           reader.readAsDataURL(file);
         },
 
-        async analyzeAndBuildSheet() {
-          if (this.draft.isAnalyzing) return;
-          if (!ConnectivityGate.isOnline()) {
-            this.draft.errorMsg = 'Offline — Connect Internet to Activate AI Strategy Auditor';
-            this.renderWorkspace();
-            UIController.showToast('Offline — Connect Internet to Activate AI Strategy Auditor');
-            return;
-          }
-
+        analyzeAndBuildSheet() {
           const titleEl = document.getElementById('stratDraftTitleInput');
           const textEl = document.getElementById('stratDraftTextInput');
+          const ocrEl = document.getElementById('stratOcrReviewInput');
           if (titleEl) this.draft.title = titleEl.value.trim();
           if (textEl) this.draft.text = textEl.value.trim();
+          if (ocrEl) this.draft.ocrText = ocrEl.value.trim();
 
-          if (!this.draft.text && !this.draft.imageBase64) {
+          const combinedText = [this.draft.text, this.draft.ocrText].filter(Boolean).join('\n');
+          if (!combinedText && !this.draft.imageBase64) {
             this.draft.errorMsg = 'Enter your strategy rules or upload a strategy screenshot/photo.';
             this.renderWorkspace();
-            return;
+            return null;
           }
 
-          this.draft.isAnalyzing = true;
-          this.draft.errorMsg = '';
-          this.renderWorkspace();
+          const seedText = combinedText || (
+            'Follow uploaded playbook rules cleanly. Confirm structure BOS + retest before entry. Mandatory SL, min 1:2 RR, max 2 trades per day.'
+          );
 
-          const res = await this.callNativeAi('requestStrategySheetAi', {
-            strategyText: this.draft.text,
-            imageBase64: this.draft.imageBase64,
-            imageMimeType: this.draft.imageMimeType || 'image/jpeg',
-            sheetNameHint: this.draft.title
+          const parsedSheet = OfflineRuleParser.parse(seedText, this.draft.title, {
+            hasImage: !!this.draft.imageBase64,
+            previewUrl: this.draft.imagePreviewUrl || ''
           });
 
-          this.draft.isAnalyzing = false;
-
-          if (!res || !res.ok || !res.sheet) {
-            if (res && res.offline) {
-              this.draft.errorMsg = 'Offline — Connect Internet to Activate AI Strategy Auditor';
-            } else {
-              this.draft.errorMsg = (res && res.error) ? res.error : 'Failed to generate Strategy Sheet.';
-            }
-            this.renderWorkspace();
-            return;
-          }
-
           const normalized = this.normalizeSheet({
-            ...res.sheet,
-            sourceType: (this.draft.text && this.draft.imageBase64)
-              ? 'both'
-              : (this.draft.imageBase64 ? 'image' : 'text'),
-            rawText: this.draft.text,
-            imageThumbDataUrl: this.draft.imagePreviewUrl || '',
+            ...parsedSheet,
             createdAt: Date.now(),
             updatedAt: Date.now()
           });
@@ -22342,15 +22506,21 @@ timestamp,open,high,low,close,volume
 
           this.draft.title = '';
           this.draft.text = '';
+          this.draft.ocrText = '';
+          this.draft.ocrStatusNote = '';
           this.draft.imageBase64 = '';
           this.draft.imageMimeType = '';
           this.draft.imagePreviewUrl = '';
+          this.draft.imageContrastUrl = '';
+          this.draft.showContrastPreview = false;
           this.draft.imageName = '';
           this.draft.errorMsg = '';
 
           this.saveState();
+          this.syncEngineBadge();
           this.renderWorkspace();
-          UIController.showToast(`Strategy Sheet "${normalized.name}" Active!`);
+          UIController.showToast(`Offline Strategy Sheet "${normalized.name}" Active!`);
+          return normalized;
         },
 
         getUtcDayKey(sec) {
@@ -22376,7 +22546,7 @@ timestamp,open,high,low,close,volume
         captureMarketContext(bar) {
           const candles = Array.isArray(AppState.candles) ? AppState.candles : [];
           const n = candles.length;
-          const tail = candles.slice(Math.max(0, n - 40));
+          const tail = candles.slice(Math.max(0, n - 45));
           const last = bar || tail[tail.length - 1] || null;
           if (!last) {
             return { session: 'Unknown', trendDirection: 'NEUTRAL', recentBars: [] };
@@ -22403,37 +22573,39 @@ timestamp,open,high,low,close,volume
           }
           const atr14 = atrSlice.length > 1 ? Number((trSum / (atrSlice.length - 1)).toFixed(4)) : 0;
 
+          const winPrior = tail.slice(Math.max(0, tail.length - 26), Math.max(0, tail.length - 6));
           const win20 = tail.slice(Math.max(0, tail.length - 21), Math.max(0, tail.length - 1));
           const swingHigh20 = win20.length ? Math.max(...win20.map(c => c.high)) : last.high;
           const swingLow20 = win20.length ? Math.min(...win20.map(c => c.low)) : last.low;
+          const priorSwingHigh = winPrior.length ? Math.max(...winPrior.map(c => c.high)) : swingHigh20;
+          const priorSwingLow = winPrior.length ? Math.min(...winPrior.map(c => c.low)) : swingLow20;
+
+          const recent6 = tail.slice(-6);
+          const sweptRecentHigh = recent6.some(c => c.high > priorSwingHigh && c.close < c.high) || (last.high > swingHigh20 && last.close < swingHigh20);
+          const sweptRecentLow = recent6.some(c => c.low < priorSwingLow && c.close > c.low) || (last.low < swingLow20 && last.close > swingLow20);
+
+          const brokeRecentHighClose = recent6.some(c => c.close > priorSwingHigh && (c.close - c.open) > Math.max(1e-6, (c.high - c.low) * 0.42)) || (last.close > swingHigh20);
+          const brokeRecentLowClose = recent6.some(c => c.close < priorSwingLow && (c.open - c.close) > Math.max(1e-6, (c.high - c.low) * 0.42)) || (last.close < swingLow20);
 
           const lastRange = Math.max(1e-9, last.high - last.low);
           const bodySize = Math.abs(last.close - last.open);
           const upperWick = Math.max(0, last.high - Math.max(last.open, last.close));
           const lowerWick = Math.max(0, Math.min(last.open, last.close) - last.low);
 
-          const sweptRecentHigh = last.high > swingHigh20 && last.close < swingHigh20;
-          const sweptRecentLow = last.low < swingLow20 && last.close > swingLow20;
-          const brokeRecentHighClose = last.close > swingHigh20;
-          const brokeRecentLowClose = last.close < swingLow20;
+          const distFromEma = atr14 > 0 ? Math.abs(last.close - ema20) / atr14 : 0;
+          const hasPullbackRetest = distFromEma <= 1.65 && (
+            recent6.some(c => c.close < c.open) && recent6.some(c => c.close >= c.open)
+          );
 
           let trendDirection = 'NEUTRAL';
-          if (last.close > ema20 && ema20 >= ema50) trendDirection = 'BULLISH';
-          else if (last.close < ema20 && ema20 <= ema50) trendDirection = 'BEARISH';
+          if (last.close > ema20 && ema20 > ema50) trendDirection = 'BULLISH';
+          else if (last.close < ema20 && ema20 < ema50) trendDirection = 'BEARISH';
 
           const utcHour = new Date((Number(last.time) || 0) * 1000).getUTCHours();
           let session = 'Asia';
           if (utcHour >= 7 && utcHour < 12) session = 'London';
           else if (utcHour >= 12 && utcHour < 16) session = 'London/NY Overlap';
           else if (utcHour >= 16 && utcHour < 21) session = 'New York';
-
-          const recentBars = tail.slice(-6).map(c => ({
-            t: c.time,
-            o: c.open,
-            h: c.high,
-            l: c.low,
-            c: c.close
-          }));
 
           return {
             timeframe: AppState.activeTf,
@@ -22450,6 +22622,8 @@ timestamp,open,high,low,close,volume
             sweptRecentLow,
             brokeRecentHighClose,
             brokeRecentLowClose,
+            hasPullbackRetest,
+            distFromEma: Number(distFromEma.toFixed(2)),
             currentCandle: {
               open: last.open,
               high: last.high,
@@ -22459,9 +22633,199 @@ timestamp,open,high,low,close,volume
               bodyRatio: Number((bodySize / lastRange).toFixed(2)),
               upperWickRatio: Number((upperWick / lastRange).toFixed(2)),
               lowerWickRatio: Number((lowerWick / lastRange).toFixed(2))
-            },
-            blindChartActive: !!(AppState.specialTools && AppState.specialTools.blind && AppState.specialTools.blind.enabled),
-            recentBars
+            }
+          };
+        },
+
+        evaluateTradeDeterministic(sheet, record, market, eventType = 'OPEN') {
+          const isLong = String(record.side || '').toLowerCase() === 'long';
+          const isShort = !isLong;
+          const hasSl = record.slPrice !== null && record.slPrice !== undefined && Number.isFinite(record.slPrice) && record.slPrice > 0;
+          const rr = record.riskRewardRatio;
+          const ruleChecks = [];
+
+          let overtradingBreach = false;
+          let oppositeDirection = false;
+          let riskSlBreach = false;
+          let sessionBreach = false;
+          let missedConfirmation = false;
+          const skippedSteps = [];
+          const violatedReasons = [];
+
+          // 1. Daily Overtrading Cap (> maxDailyTrades)
+          const overDay = record.dailyTradeNumber > sheet.maxDailyTrades;
+          if (overDay) {
+            overtradingBreach = true;
+            violatedReasons.push(`Rule Break: Trade ${record.dailyTradeNumber}/${sheet.maxDailyTrades} exceeds daily max limit`);
+          }
+          ruleChecks.push({
+            category: 'Daily Cap',
+            ruleText: `Max ${sheet.maxDailyTrades} trade${sheet.maxDailyTrades === 1 ? '' : 's'} per day`,
+            status: overDay ? 'VIOLATED' : 'FOLLOWED',
+            reason: overDay
+              ? `Executed trade ${record.dailyTradeNumber}/${sheet.maxDailyTrades} on ${record.dailyDayKey} UTC`
+              : `Within daily limit (${record.dailyTradeNumber}/${sheet.maxDailyTrades})`
+          });
+
+          // 2. Opposite-to-Strategy Direction Check
+          let biasFailReason = '';
+          if (sheet.preferredBias === 'LONG' && isShort) {
+            biasFailReason = `Entered SELL against LONG-only strategy bias`;
+          } else if (sheet.preferredBias === 'SHORT' && isLong) {
+            biasFailReason = `Entered BUY against SHORT-only strategy bias`;
+          } else if (sheet.requireTrendAlignment && market.trendDirection !== 'NEUTRAL') {
+            if (isLong && market.trendDirection === 'BEARISH') {
+              biasFailReason = `BUY entered against Bearish EMA20 (${market.ema20}) < EMA50 (${market.ema50}) bias`;
+            } else if (isShort && market.trendDirection === 'BULLISH') {
+              biasFailReason = `SELL entered against Bullish EMA20 (${market.ema20}) > EMA50 (${market.ema50}) bias`;
+            }
+          }
+          if (biasFailReason) {
+            oppositeDirection = true;
+            violatedReasons.push(`Direction Conflict: ${biasFailReason}`);
+          }
+          const primaryBiasRule = (sheet.categories.biasRules && sheet.categories.biasRules[0]?.text) || 'Direction & HTF Bias Alignment';
+          ruleChecks.push({
+            category: 'Market Bias',
+            ruleText: primaryBiasRule,
+            status: biasFailReason ? 'VIOLATED' : 'FOLLOWED',
+            reason: biasFailReason || `${isLong ? 'BUY' : 'SELL'} aligned with ${market.trendDirection} structure & ${sheet.preferredBias} bias`
+          });
+
+          // 3. Mandatory Stop Loss & Minimum R:R Check
+          let riskFailReason = '';
+          if (sheet.requireStopLoss && !hasSl) {
+            riskFailReason = `Mandatory Stop Loss missing`;
+          } else if (hasSl && ((isLong && record.slPrice >= record.entryPrice) || (isShort && record.slPrice <= record.entryPrice))) {
+            riskFailReason = `Invalid Stop Loss side relative to entry price`;
+          } else if (rr !== null && rr < sheet.minRiskReward) {
+            riskFailReason = `Planned R:R ${rr}R is below strategy minimum ${sheet.minRiskReward}R`;
+          }
+          if (riskFailReason) {
+            riskSlBreach = true;
+            violatedReasons.push(riskFailReason);
+          }
+          ruleChecks.push({
+            category: 'Risk & SL/TP',
+            ruleText: `${sheet.requireStopLoss ? 'Mandatory SL' : 'SL check'} · Min ${sheet.minRiskReward}R`,
+            status: riskFailReason ? 'VIOLATED' : 'FOLLOWED',
+            reason: riskFailReason || `SL active${rr !== null ? ` · ${rr}R target meets >= ${sheet.minRiskReward}R` : ''}`
+          });
+
+          // 4. Session / Timing Window Check
+          if (Array.isArray(sheet.allowedSessions) && sheet.allowedSessions.length > 0 && market.session !== 'Unknown') {
+            const okSess = sheet.allowedSessions.includes(market.session) ||
+              (market.session === 'London/NY Overlap' && (sheet.allowedSessions.includes('London') || sheet.allowedSessions.includes('New York')));
+            if (!okSess) {
+              sessionBreach = true;
+              const sReason = `Executed in ${market.session} (${String(market.utcHour).padStart(2, '0')}:00 UTC) outside ${sheet.allowedSessions.join('/')} window`;
+              violatedReasons.push(sReason);
+              ruleChecks.push({
+                category: 'Session Timing',
+                ruleText: `Allowed Session: ${sheet.allowedSessions.join(', ')}`,
+                status: 'VIOLATED',
+                reason: sReason
+              });
+            } else {
+              ruleChecks.push({
+                category: 'Session Timing',
+                ruleText: `Allowed Session: ${sheet.allowedSessions.join(', ')}`,
+                status: 'FOLLOWED',
+                reason: `Executed during valid ${market.session} window`
+              });
+            }
+          }
+
+          // 5. Mandatory Pre-Entry Confirmation Checklist Steps
+          const c = market.currentCandle || {};
+          const confirmSteps = (sheet.categories && Array.isArray(sheet.categories.confirmationChecklist))
+            ? sheet.categories.confirmationChecklist
+            : (Array.isArray(sheet.confirmationChecklist) ? sheet.confirmationChecklist : []);
+          for (const step of confirmSteps) {
+            const det = step.detector || OfflineRuleParser.inferConfirmDetector(step.text.toLowerCase());
+            let passed = true;
+            let note = 'Confirmed on entry candle & recent structure';
+
+            if (det === 'SWEEP') {
+              passed = isShort ? market.sweptRecentHigh : market.sweptRecentLow;
+              note = passed
+                ? `Liquidity sweep detected past recent 20-bar ${isShort ? 'High' : 'Low'}`
+                : `No recent ${isShort ? 'Buy-side High' : 'Sell-side Low'} liquidity sweep before entry`;
+            } else if (det === 'BOS') {
+              passed = isLong ? market.brokeRecentHighClose : market.brokeRecentLowClose;
+              note = passed
+                ? `Structure break (BOS) displacement confirmed toward ${isLong ? 'upside' : 'downside'}`
+                : `No clean ${isLong ? 'bullish' : 'bearish'} BOS displacement candle prior to entry`;
+            } else if (det === 'RETEST_FVG') {
+              passed = !!market.hasPullbackRetest;
+              note = passed
+                ? `Pullback/retest within ${market.distFromEma}x ATR of EMA20`
+                : `Entry chased ${market.distFromEma}x ATR away without healthy pullback/FVG retest`;
+            } else if (det === 'REJECTION_WICK') {
+              passed = isLong ? (c.lowerWickRatio >= 0.25 || c.bullish) : (c.upperWickRatio >= 0.25 || !c.bullish);
+              note = passed
+                ? `Rejection / directional wick structure present`
+                : `Weak wick rejection against trade direction`;
+            } else {
+              passed = isLong ? (c.bullish || c.lowerWickRatio >= 0.30) : (!c.bullish || c.upperWickRatio >= 0.30);
+              note = passed
+                ? `Directional close / price action confirmation met`
+                : `Impulsive entry without matching ${isLong ? 'bullish' : 'bearish'} close confirmation`;
+            }
+
+            if (!passed) {
+              missedConfirmation = true;
+              skippedSteps.push(step.text);
+            }
+            ruleChecks.push({
+              category: 'Confirmation',
+              ruleText: step.text,
+              status: passed ? 'FOLLOWED' : 'SKIPPED',
+              reason: note
+            });
+          }
+
+          let status = 'CLEAN EXECUTION';
+          if (overtradingBreach || oppositeDirection || riskSlBreach || sessionBreach) {
+            status = 'RULE BREACH';
+          } else if (missedConfirmation) {
+            status = 'STEP SKIPPED';
+          }
+
+          let tradeScore = 100;
+          if (overtradingBreach) tradeScore -= 35;
+          if (oppositeDirection) tradeScore -= 35;
+          if (riskSlBreach) tradeScore -= 28;
+          if (sessionBreach) tradeScore -= 18;
+          tradeScore -= skippedSteps.length * 14;
+          tradeScore = Math.max(10, Math.min(100, Math.round(tradeScore)));
+
+          let summaryHeadline = 'Clean Execution — All Playbook Rules Followed';
+          if (violatedReasons.length) {
+            summaryHeadline = violatedReasons[0];
+          } else if (skippedSteps.length) {
+            summaryHeadline = `Step Skipped: ${skippedSteps[0]}`;
+          }
+
+          const diagParts = [];
+          if (eventType === 'MODIFY') diagParts.push('Re-audited after mid-trade level modification.');
+          if (violatedReasons.length) diagParts.push(`Violations: ${violatedReasons.join('; ')}.`);
+          if (skippedSteps.length) diagParts.push(`Skipped confirmations: ${skippedSteps.join('; ')}.`);
+          if (!diagParts.length || (diagParts.length === 1 && eventType === 'MODIFY' && status === 'CLEAN EXECUTION')) {
+            diagParts.push(`Executed during ${market.session} with ${market.trendDirection} structure (${record.dailyTradeNumber}/${sheet.maxDailyTrades} daily trades).`);
+          }
+
+          return {
+            status,
+            tradeScore,
+            summaryHeadline,
+            diagnosis: diagParts.join(' '),
+            missedConfirmation,
+            oppositeDirection,
+            overtradingBreach,
+            riskSlBreach,
+            sessionBreach,
+            ruleChecks
           };
         },
 
@@ -22471,8 +22835,8 @@ timestamp,open,high,low,close,volume
 
           const dayKey = this.getUtcDayKey(pos.entryTime);
           const dailyTradeNumber = this.getTradesCountOnDay(dayKey);
-          const hasSl = pos.slPrice !== null && pos.slPrice !== undefined && Number.isFinite(pos.slPrice);
-          const hasTp = pos.tpPrice !== null && pos.tpPrice !== undefined && Number.isFinite(pos.tpPrice);
+          const hasSl = pos.slPrice !== null && pos.slPrice !== undefined && Number.isFinite(pos.slPrice) && pos.slPrice > 0;
+          const hasTp = pos.tpPrice !== null && pos.tpPrice !== undefined && Number.isFinite(pos.tpPrice) && pos.tpPrice > 0;
           let rr = null;
           if (hasSl && hasTp && Math.abs(pos.entryPrice - pos.slPrice) > 1e-9) {
             rr = Number((Math.abs(pos.tpPrice - pos.entryPrice) / Math.abs(pos.entryPrice - pos.slPrice)).toFixed(2));
@@ -22498,37 +22862,60 @@ timestamp,open,high,low,close,volume
             dailyDayKey: dayKey,
             dailyTradeNumber,
             maxDailyTrades: sheet.maxDailyTrades,
-            auditState: ConnectivityGate.isOnline() ? 'PENDING' : 'PAUSED_OFFLINE',
-            status: dailyTradeNumber > sheet.maxDailyTrades ? 'RULE VIOLATION' : 'CLEAN EXECUTION',
-            tradeScore: null,
-            summaryHeadline: ConnectivityGate.isOnline()
-              ? 'Background AI Compliance Audit running...'
-              : 'Offline — Connect Internet to Activate AI Strategy Auditor',
+            auditState: 'DONE',
+            status: 'CLEAN EXECUTION',
+            tradeScore: 100,
+            summaryHeadline: '',
             diagnosis: '',
             missedConfirmation: false,
             oppositeDirection: false,
-            overtradingBreach: dailyTradeNumber > sheet.maxDailyTrades,
-            riskSlBreach: (sheet.requireStopLoss && !hasSl) || (rr !== null && rr < sheet.minRiskReward),
+            overtradingBreach: false,
+            riskSlBreach: false,
+            sessionBreach: false,
             ruleChecks: [],
             marketSnapshot,
-            auditedAt: 0
+            auditedAt: Date.now()
           };
 
+          const evalRes = this.evaluateTradeDeterministic(sheet, entry, marketSnapshot, 'OPEN');
+          Object.assign(entry, evalRes);
+
           this.state.audits.unshift(entry);
-          if (!ConnectivityGate.isOnline()) {
-            if (!this.state.pendingQueue.includes(pos.id)) {
-              this.state.pendingQueue.push(pos.id);
-            }
-            this.saveState();
-            if (this.isWorkspaceOpen()) this.renderWorkspace();
-            return;
+          this.saveState();
+          if (this.isWorkspaceOpen()) this.renderWorkspace();
+
+          if (entry.status !== 'CLEAN EXECUTION') {
+            this.showAlertBanner(entry);
           }
+        },
+
+        onTradeModified(pos, field, bar) {
+          if (!pos || !this.state.auditingEnabled) return;
+          const record = this.state.audits.find(a => a.tradeId === pos.id);
+          const sheet = record
+            ? (this.state.sheets.find(s => s.id === record.sheetId) || this.getActiveSheet())
+            : this.getActiveSheet();
+          if (!sheet || !record) return;
+
+          const hasSl = pos.slPrice !== null && pos.slPrice !== undefined && Number.isFinite(pos.slPrice) && pos.slPrice > 0;
+          const hasTp = pos.tpPrice !== null && pos.tpPrice !== undefined && Number.isFinite(pos.tpPrice) && pos.tpPrice > 0;
+          record.entryPrice = pos.entryPrice;
+          record.slPrice = hasSl ? pos.slPrice : null;
+          record.tpPrice = hasTp ? pos.tpPrice : null;
+          record.riskRewardRatio = (hasSl && hasTp && Math.abs(pos.entryPrice - pos.slPrice) > 1e-9)
+            ? Number((Math.abs(pos.tpPrice - pos.entryPrice) / Math.abs(pos.entryPrice - pos.slPrice)).toFixed(2))
+            : null;
+
+          const marketSnapshot = record.marketSnapshot || this.captureMarketContext(bar);
+          const evalRes = this.evaluateTradeDeterministic(sheet, record, marketSnapshot, 'MODIFY');
+          Object.assign(record, evalRes);
+          record.auditedAt = Date.now();
 
           this.saveState();
           if (this.isWorkspaceOpen()) this.renderWorkspace();
-          setTimeout(() => {
-            this.runTradeAudit(entry.tradeId, 'OPEN');
-          }, 0);
+          if (record.status === 'RULE BREACH') {
+            this.showAlertBanner(record);
+          }
         },
 
         onTradeClosed(record, bar) {
@@ -22543,16 +22930,20 @@ timestamp,open,high,low,close,volume
             if (this.isWorkspaceOpen()) this.renderWorkspace();
             return;
           }
+
           const sheet = this.getActiveSheet();
           if (!sheet || !this.state.auditingEnabled) return;
+
           const dayKey = this.getUtcDayKey(record.entryTime || record.exitTime);
           const dailyTradeNumber = this.getTradesCountOnDay(dayKey);
-          const hasSl = record.slPrice !== null && record.slPrice !== undefined && Number.isFinite(record.slPrice);
-          const hasTp = record.tpPrice !== null && record.tpPrice !== undefined && Number.isFinite(record.tpPrice);
+          const hasSl = record.slPrice !== null && record.slPrice !== undefined && Number.isFinite(record.slPrice) && record.slPrice > 0;
+          const hasTp = record.tpPrice !== null && record.tpPrice !== undefined && Number.isFinite(record.tpPrice) && record.tpPrice > 0;
           let rr = null;
           if (hasSl && hasTp && Math.abs(record.entryPrice - record.slPrice) > 1e-9) {
             rr = Number((Math.abs(record.tpPrice - record.entryPrice) / Math.abs(record.entryPrice - record.slPrice)).toFixed(2));
           }
+
+          const marketSnapshot = this.captureMarketContext(bar);
           const entry = {
             tradeId: record.id,
             sheetId: sheet.id,
@@ -22573,154 +22964,25 @@ timestamp,open,high,low,close,volume
             dailyDayKey: dayKey,
             dailyTradeNumber,
             maxDailyTrades: sheet.maxDailyTrades,
-            auditState: ConnectivityGate.isOnline() ? 'PENDING' : 'PAUSED_OFFLINE',
-            status: dailyTradeNumber > sheet.maxDailyTrades ? 'RULE VIOLATION' : 'CLEAN EXECUTION',
-            tradeScore: null,
-            summaryHeadline: ConnectivityGate.isOnline()
-              ? 'Background AI Compliance Audit running...'
-              : 'Offline — Connect Internet to Activate AI Strategy Auditor',
-            diagnosis: '',
-            missedConfirmation: false,
-            oppositeDirection: false,
-            overtradingBreach: dailyTradeNumber > sheet.maxDailyTrades,
-            riskSlBreach: (sheet.requireStopLoss && !hasSl) || (rr !== null && rr < sheet.minRiskReward),
-            ruleChecks: [],
-            marketSnapshot: this.captureMarketContext(bar),
-            auditedAt: 0
+            auditState: 'DONE',
+            marketSnapshot,
+            auditedAt: Date.now()
           };
+
+          const evalRes = this.evaluateTradeDeterministic(sheet, entry, marketSnapshot, 'CLOSE');
+          Object.assign(entry, evalRes);
           this.state.audits.unshift(entry);
-          if (!ConnectivityGate.isOnline()) {
-            if (!this.state.pendingQueue.includes(record.id)) this.state.pendingQueue.push(record.id);
-            this.saveState();
-            if (this.isWorkspaceOpen()) this.renderWorkspace();
-            return;
-          }
           this.saveState();
           if (this.isWorkspaceOpen()) this.renderWorkspace();
-          setTimeout(() => {
-            this.runTradeAudit(entry.tradeId, 'CLOSE');
-          }, 0);
-        },
-
-        async runTradeAudit(tradeId, eventType = 'OPEN') {
-          const record = this.state.audits.find(a => a.tradeId === tradeId);
-          if (!record) return;
-          const sheet = this.state.sheets.find(s => s.id === record.sheetId) || this.getActiveSheet();
-          if (!sheet) return;
-
-          if (!ConnectivityGate.isOnline()) {
-            record.auditState = 'PAUSED_OFFLINE';
-            record.summaryHeadline = 'Offline — Connect Internet to Activate AI Strategy Auditor';
-            if (!this.state.pendingQueue.includes(tradeId)) this.state.pendingQueue.push(tradeId);
-            this.saveState();
-            if (this.isWorkspaceOpen()) this.renderWorkspace();
-            return;
-          }
-
-          record.auditState = 'PENDING';
-          if (this.isWorkspaceOpen()) this.renderWorkspace();
-
-          const payload = {
-            event: eventType,
-            sheet: {
-              id: sheet.id,
-              name: sheet.name,
-              preferredBias: sheet.preferredBias,
-              minRiskReward: sheet.minRiskReward,
-              requireStopLoss: sheet.requireStopLoss,
-              maxDailyTrades: sheet.maxDailyTrades,
-              categories: sheet.categories
-            },
-            trade: {
-              tradeId: record.tradeId,
-              symbol: record.symbol,
-              timeframe: record.timeframe,
-              side: record.side,
-              size: record.size,
-              entryPrice: record.entryPrice,
-              slPrice: record.slPrice,
-              tpPrice: record.tpPrice,
-              riskRewardRatio: record.riskRewardRatio,
-              entryTime: record.entryTime,
-              dailyDayKey: record.dailyDayKey,
-              dailyTradeNumber: record.dailyTradeNumber,
-              maxDailyTrades: sheet.maxDailyTrades
-            },
-            marketContext: record.marketSnapshot || {}
-          };
-
-          const res = await this.callNativeAi('requestTradeAuditAi', payload);
-          if (!res || !res.ok || !res.audit) {
-            if (res && res.offline) {
-              record.auditState = 'PAUSED_OFFLINE';
-              record.summaryHeadline = 'Offline — Connect Internet to Activate AI Strategy Auditor';
-              if (!this.state.pendingQueue.includes(tradeId)) this.state.pendingQueue.push(tradeId);
-            } else {
-              record.auditState = 'ERROR';
-              record.summaryHeadline = (res && res.error) ? res.error : 'AI Audit failed.';
-            }
-            this.saveState();
-            if (this.isWorkspaceOpen()) this.renderWorkspace();
-            return;
-          }
-
-          const a = res.audit;
-          const overtrading = !!a.overtradingBreach || (record.dailyTradeNumber > sheet.maxDailyTrades);
-          const opposite = !!a.oppositeDirection;
-          const riskBreach = !!a.riskSlBreach;
-          const missedConf = !!a.missedConfirmation;
-          let status = ['CLEAN EXECUTION', 'STEP SKIPPED', 'RULE VIOLATION'].includes(a.status)
-            ? a.status
-            : 'CLEAN EXECUTION';
-          if (overtrading || opposite || riskBreach) {
-            status = 'RULE VIOLATION';
-          } else if (missedConf && status === 'CLEAN EXECUTION') {
-            status = 'STEP SKIPPED';
-          }
-
-          const rawScore = Number(a.tradeScore);
-          const tradeScore = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.round(rawScore))) : (status === 'CLEAN EXECUTION' ? 95 : (status === 'STEP SKIPPED' ? 68 : 35));
-
-          record.auditState = 'DONE';
-          record.status = status;
-          record.tradeScore = tradeScore;
-          record.overtradingBreach = overtrading;
-          record.oppositeDirection = opposite;
-          record.riskSlBreach = riskBreach;
-          record.missedConfirmation = missedConf;
-          record.summaryHeadline = String(a.summaryHeadline || status);
-          record.diagnosis = String(a.diagnosis || '');
-          record.ruleChecks = Array.isArray(a.ruleChecks) ? a.ruleChecks : [];
-          record.auditedAt = Date.now();
-          this.state.pendingQueue = this.state.pendingQueue.filter(id => id !== tradeId);
-
-          this.saveState();
-          if (this.isWorkspaceOpen()) this.renderWorkspace();
-
-          if (status !== 'CLEAN EXECUTION' || overtrading || opposite || riskBreach || missedConf) {
-            this.showAlertBanner(record);
-          }
-        },
-
-        async resumePendingAudits() {
-          if (this._flushInFlight || !ConnectivityGate.isOnline()) return;
-          if (!this.state.pendingQueue.length) return;
-          this._flushInFlight = true;
-          try {
-            const copy = [...this.state.pendingQueue];
-            for (const tradeId of copy) {
-              if (!ConnectivityGate.isOnline()) break;
-              await this.runTradeAudit(tradeId, 'OPEN');
-            }
-          } finally {
-            this._flushInFlight = false;
+          if (entry.status !== 'CLEAN EXECUTION') {
+            this.showAlertBanner(entry);
           }
         },
 
         showAlertBanner(audit) {
           const banner = document.getElementById('strategyAlertBanner');
           if (!banner || !audit) return;
-          const isWarn = audit.status === 'STEP SKIPPED' && !audit.overtradingBreach && !audit.oppositeDirection && !audit.riskSlBreach;
+          const isWarn = audit.status === 'STEP SKIPPED' && !audit.overtradingBreach && !audit.oppositeDirection && !audit.riskSlBreach && !audit.sessionBreach;
           banner.classList.toggle('is-warn', isWarn);
 
           const icon = document.getElementById('strategyAlertIcon');
@@ -22729,7 +22991,7 @@ timestamp,open,high,low,close,volume
           const meta = document.getElementById('strategyAlertMeta');
 
           if (icon) icon.textContent = isWarn ? '⚠' : '✕';
-          if (kicker) kicker.textContent = isWarn ? 'STEP SKIPPED · WARNING' : 'STRATEGY RULE VIOLATION';
+          if (kicker) kicker.textContent = isWarn ? 'STEP SKIPPED · WARNING' : 'STRATEGY RULE BREACH';
           if (title) title.textContent = audit.summaryHeadline || audit.status;
           if (meta) {
             const sideLbl = String(audit.side || '').toUpperCase() === 'LONG' ? 'BUY' : 'SELL';
@@ -22749,11 +23011,11 @@ timestamp,open,high,low,close,volume
         },
 
         computeDisciplineMetrics() {
-          const done = this.state.audits.filter(a => a.auditState === 'DONE');
+          const done = this.state.audits.filter(a => a.auditState === 'DONE' || !a.auditState);
           const auditedCount = done.length;
           const cleanCount = done.filter(a => a.status === 'CLEAN EXECUTION').length;
           const warnCount = done.filter(a => a.status === 'STEP SKIPPED').length;
-          const breachCount = done.filter(a => a.status === 'RULE VIOLATION').length;
+          const breachCount = done.filter(a => a.status === 'RULE BREACH' || a.status === 'RULE VIOLATION').length;
           const disciplineScore = auditedCount > 0
             ? Math.round(done.reduce((s, a) => s + (Number(a.tradeScore) || 0), 0) / auditedCount)
             : 100;
@@ -22787,24 +23049,10 @@ timestamp,open,high,low,close,volume
         renderWorkspace() {
           const body = document.getElementById('strategyTestBody');
           if (!body) return;
-          this.syncConnectivityBadge();
+          this.syncEngineBadge();
 
-          const online = ConnectivityGate.isOnline();
-          const hasApiKey = this.isAnyApiKeyAvailable();
           const activeSheet = this.getActiveSheet();
           const metrics = this.computeDisciplineMetrics();
-
-          const offlineBannerHtml = !online ? `
-            <div class="strat-offline-notice" id="stratOfflineBanner">
-              <span>⚠</span>
-              <div>Offline — Connect Internet to Activate AI Strategy Auditor. Chart replay and local tools remain 100% usable.</div>
-            </div>
-          ` : (!hasApiKey ? `
-            <div class="strat-offline-notice" id="stratNoKeyBanner">
-              <span>🔑</span>
-              <div>Gemini API key is not configured yet. Please add <b>GEMINI_API_KEY</b> or <b>VITE_GEMINI_API_KEY</b> in the AI Studio Secrets panel and rebuild to enable AI Strategy Sheet creation &amp; background trade auditing.</div>
-            </div>
-          ` : '');
 
           const tabsHtml = `
             <div class="strat-tabs" role="tablist">
@@ -22816,27 +23064,28 @@ timestamp,open,high,low,close,volume
 
           let contentHtml = '';
           if (this.state.activeTab === 'build') {
-            contentHtml = this.renderBuildTab(online);
+            contentHtml = this.renderBuildTab();
           } else if (this.state.activeTab === 'sheets') {
             contentHtml = this.renderSheetsTab();
           } else {
-            contentHtml = this.renderAuditTab(activeSheet, metrics, online);
+            contentHtml = this.renderAuditTab(activeSheet, metrics);
           }
 
-          body.innerHTML = `${offlineBannerHtml}${tabsHtml}${contentHtml}`;
+          body.innerHTML = `${tabsHtml}${contentHtml}`;
           this.bindWorkspaceEvents(body);
         },
 
-        renderBuildTab(online) {
+        renderBuildTab() {
           const d = this.draft;
+          const activePreview = (d.showContrastPreview && d.imageContrastUrl) ? d.imageContrastUrl : d.imagePreviewUrl;
           return `
             <div class="strat-card">
               <div class="strat-card-head">
-                <div class="strat-card-title">Create AI Strategy Rulebook Sheet</div>
-                <span class="strat-badge ${online ? 'clean' : 'warn'}">${online ? 'AI Ready' : 'Offline Paused'}</span>
+                <div class="strat-card-title">Build Offline Strategy Rulebook Sheet</div>
+                <span class="strat-badge clean">100% Local · Zero API Key</span>
               </div>
               <div style="font-size:12.5px;line-height:1.5;color:var(--tv-muted);">
-                Write or paste your rules in plain English, Hinglish, or bullet points — or upload a screenshot/photo of your strategy notes. AI builds an active 6-category compliance rulebook capped at <b>2 trades/day</b> by default.
+                Enter your trading playbook in English, Hinglish, or bullet points — or upload a strategy screenshot/photo for offline OCR extraction. Rules are structured into 6 enforceable categories with a strict <b>Max 2 Trades/Day</b> default.
               </div>
 
               <div>
@@ -22850,15 +23099,27 @@ timestamp,open,high,low,close,volume
               </div>
 
               <div>
-                <label class="strat-kpi-lbl" style="display:block;">Option B — Upload Strategy Screenshot / Photo (Vision Mode)</label>
+                <label class="strat-kpi-lbl" style="display:block;">Option B — Offline Screenshot / Photo Analyzer</label>
                 ${d.imagePreviewUrl ? `
-                  <div class="strat-cat-block" style="align-items:center;">
-                    <img src="${d.imagePreviewUrl}" alt="Strategy Preview" class="strat-img-preview" />
-                    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
-                      <span style="font-size:11.5px;color:var(--tv-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this.escapeHtml(d.imageName)}</span>
+                  <div class="strat-cat-block">
+                    <img src="${activePreview}" alt="Strategy Preview" class="strat-img-preview" style="align-self:center;" />
+                    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;flex-wrap:wrap;">
+                      <span style="font-size:11px;color:var(--tv-muted);">${this.escapeHtml(d.ocrStatusNote || d.imageName)}</span>
                       <div style="display:flex;gap:6px;">
+                        ${d.imageContrastUrl ? `<button type="button" class="strat-mini-btn" id="stratToggleContrastBtn">${d.showContrastPreview ? 'Original' : 'Contrast Scan'}</button>` : ''}
                         <button type="button" class="strat-mini-btn" id="stratUploadImgBtn">Replace</button>
                         <button type="button" class="strat-mini-btn" id="stratClearImgBtn" style="color:#DC3545;">Remove</button>
+                      </div>
+                    </div>
+                    <div style="width:100%;margin-top:4px;">
+                      <label class="strat-kpi-lbl" for="stratOcrReviewInput" style="display:block;">Extracted Text Review (Editable — confirm or tweak)</label>
+                      <textarea class="strat-textarea" id="stratOcrReviewInput" style="min-height:84px;font-family:var(--font-mono);font-size:12px;" placeholder="Add or refine rules visible in your screenshot/handwritten note...">${this.escapeHtml(d.ocrText)}</textarea>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                        <button type="button" class="strat-mini-btn" data-ocr-chip="Trade only London/NY overlap.">+ London/NY</button>
+                        <button type="button" class="strat-mini-btn" data-ocr-chip="Wait for liquidity sweep + BOS confirmation.">+ Sweep + BOS</button>
+                        <button type="button" class="strat-mini-btn" data-ocr-chip="Never enter against 15m bias.">+ Trend Bias</button>
+                        <button type="button" class="strat-mini-btn" data-ocr-chip="Mandatory SL, min 1:2 RR.">+ Mandatory SL &amp; 1:2 RR</button>
+                        <button type="button" class="strat-mini-btn" data-ocr-chip="Max 2 trades per day.">+ Max 2/Day</button>
                       </div>
                     </div>
                   </div>
@@ -22869,22 +23130,22 @@ timestamp,open,high,low,close,volume
                       <circle cx="8.5" cy="8.5" r="1.5"></circle>
                       <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
-                    <span style="font-size:12.5px;font-weight:700;">Tap to Upload Strategy Screenshot or Photo</span>
-                    <span style="font-size:11px;color:var(--tv-muted);">Supports PNG, JPG, JPEG, WEBP (handwritten notes, Notion/Docs, chart markups)</span>
+                    <span style="font-size:12.5px;font-weight:700;">Tap to Scan Strategy Screenshot or Photo Offline</span>
+                    <span style="font-size:11px;color:var(--tv-muted);">Supports PNG, JPG, JPEG, WEBP — local contrast preprocessing &amp; rule extraction</span>
                   </button>
                 `}
               </div>
 
               ${d.errorMsg ? `<div style="font-size:12px;font-weight:600;color:#DC3545;">${this.escapeHtml(d.errorMsg)}</div>` : ''}
 
-              <button type="button" class="strat-primary-btn" id="stratAnalyzeBtn" ${(!online || d.isAnalyzing) ? 'disabled' : ''}>
-                ${d.isAnalyzing ? 'Analyzing Strategy with Gemini AI...' : (!online ? 'Offline — Connect Internet to Analyze' : 'Analyze &amp; Build Strategy Sheet')}
+              <button type="button" class="strat-primary-btn" id="stratAnalyzeBtn">
+                Analyze &amp; Build Strategy Sheet
               </button>
             </div>
           `;
         },
 
-        renderAuditTab(activeSheet, metrics, online) {
+        renderAuditTab(activeSheet, metrics) {
           const scoreColor = metrics.disciplineScore >= 80 ? '#0F9D68' : (metrics.disciplineScore >= 55 ? '#D97706' : '#DC3545');
           const radius = 32;
           const circ = Number((2 * Math.PI * radius).toFixed(2));
@@ -22916,7 +23177,7 @@ timestamp,open,high,low,close,volume
                     ${activeSheet ? this.escapeHtml(activeSheet.name) : 'No Active Strategy Sheet'}
                   </div>
                   <div style="font-size:12px;color:var(--tv-muted);margin-top:3px;line-height:1.45;">
-                    ${activeSheet ? this.escapeHtml(activeSheet.summary) : 'Build or select a Strategy Sheet so the AI Auditor checks every trade silently in the background.'}
+                    ${activeSheet ? this.escapeHtml(activeSheet.summary) : 'Build or activate a Strategy Sheet so the Offline Auditor checks every open, modify, and close trade silently in the background.'}
                   </div>
                 </div>
               </div>
@@ -22931,7 +23192,7 @@ timestamp,open,high,low,close,volume
                   <div class="strat-kpi-val" style="color:${metrics.todayTradesCount > maxCap ? '#DC3545' : 'inherit'};">${metrics.todayTradesCount} / ${maxCap}</div>
                 </div>
                 <div class="strat-kpi-box">
-                  <div class="strat-kpi-lbl">Clean Trades</div>
+                  <div class="strat-kpi-lbl">Clean Executions</div>
                   <div class="strat-kpi-val" style="color:#0F9D68;">${metrics.cleanCount}</div>
                 </div>
                 <div class="strat-kpi-box">
@@ -22944,18 +23205,19 @@ timestamp,open,high,low,close,volume
 
           const activeChecklistCard = activeSheet ? this.renderActiveRuleStatsCard(activeSheet) : '';
 
-          const pendingPaused = this.state.audits.filter(a => a.auditState === 'PAUSED_OFFLINE').length;
           const timelineHtml = this.state.audits.length ? this.state.audits.map(a => {
-            const cls = a.status === 'RULE VIOLATION' ? 'status-breach' : (a.status === 'STEP SKIPPED' ? 'status-warn' : 'status-clean');
-            const badgeCls = a.auditState === 'PENDING' ? 'neutral' : (a.auditState === 'PAUSED_OFFLINE' ? 'warn' : (a.status === 'RULE VIOLATION' ? 'breach' : (a.status === 'STEP SKIPPED' ? 'warn' : 'clean')));
-            const badgeLabel = a.auditState === 'PENDING' ? 'AUDITING...' : (a.auditState === 'PAUSED_OFFLINE' ? 'OFFLINE PAUSED' : (a.auditState === 'ERROR' ? 'AUDIT ERROR' : a.status));
+            const isBreach = a.status === 'RULE BREACH' || a.status === 'RULE VIOLATION';
+            const cls = isBreach ? 'status-breach' : (a.status === 'STEP SKIPPED' ? 'status-warn' : 'status-clean');
+            const badgeCls = isBreach ? 'breach' : (a.status === 'STEP SKIPPED' ? 'warn' : 'clean');
+            const badgeLabel = isBreach ? 'RULE BREACH' : a.status;
             const sideLabel = String(a.side || '').toUpperCase() === 'LONG' ? 'BUY' : 'SELL';
             const expanded = !!this.state.expandedAuditIds[a.tradeId];
             const flagsHtml = [
               a.overtradingBreach ? `<span class="strat-badge breach">Overtrading ${a.dailyTradeNumber}/${a.maxDailyTrades}</span>` : '',
-              a.oppositeDirection ? `<span class="strat-badge breach">Opposite to Strategy</span>` : '',
-              a.missedConfirmation ? `<span class="strat-badge warn">Step / Confirmation Skipped</span>` : '',
-              a.riskSlBreach ? `<span class="strat-badge breach">SL / Risk Breach</span>` : ''
+              a.oppositeDirection ? `<span class="strat-badge breach">Opposite Direction</span>` : '',
+              a.missedConfirmation ? `<span class="strat-badge warn">Step Skipped</span>` : '',
+              a.riskSlBreach ? `<span class="strat-badge breach">SL / Risk Breach</span>` : '',
+              a.sessionBreach ? `<span class="strat-badge breach">Session Breach</span>` : ''
             ].filter(Boolean).join('');
 
             const checksHtml = (a.ruleChecks || []).map(c => {
@@ -23005,9 +23267,6 @@ timestamp,open,high,low,close,volume
                       ${expanded ? 'Hide Checklist' : `Rule Breakdown (${a.ruleChecks.length})`}
                     </button>
                   ` : '<span></span>'}
-                  ${(a.auditState === 'PAUSED_OFFLINE' || a.auditState === 'ERROR') && online ? `
-                    <button type="button" class="strat-mini-btn" data-retry-audit="${this.escapeHtml(a.tradeId)}" style="border-color:#0F9D68;color:#0F9D68;">Run AI Audit Now</button>
-                  ` : ''}
                 </div>
 
                 ${expanded && checksHtml ? `<div class="strat-check-list">${checksHtml}</div>` : ''}
@@ -23015,7 +23274,7 @@ timestamp,open,high,low,close,volume
             `;
           }).join('') : `
             <div style="font-size:12.5px;color:var(--tv-muted);padding:8px 0;">
-              No trades audited yet. Activate a Strategy Sheet and execute trades on Replay/Chart — the AI Auditor logs every entry automatically in the background.
+              No trades audited yet. Activate a Strategy Sheet and execute trades during backtesting — the Offline Auditor logs every open, modify, and close automatically.
             </div>
           `;
 
@@ -23026,7 +23285,6 @@ timestamp,open,high,low,close,volume
               <div class="strat-card-head">
                 <div class="strat-card-title">Trade-by-Trade Audit Timeline</div>
                 <div style="display:flex;gap:6px;">
-                  ${pendingPaused > 0 && online ? `<button type="button" class="strat-mini-btn" id="stratResumePendingBtn" style="border-color:#0F9D68;color:#0F9D68;">Audit Pending (${pendingPaused})</button>` : ''}
                   ${this.state.audits.length ? `<button type="button" class="strat-mini-btn" id="stratClearAuditsBtn">Clear Log</button>` : ''}
                 </div>
               </div>
@@ -23044,7 +23302,7 @@ timestamp,open,high,low,close,volume
           }
           const stats = new Map();
           for (const a of this.state.audits) {
-            if (a.auditState !== 'DONE' || a.sheetId !== sheet.id) continue;
+            if (a.sheetId !== sheet.id) continue;
             for (const c of (a.ruleChecks || [])) {
               const key = String(c.ruleText || '').trim().toLowerCase();
               if (!key) continue;
@@ -23087,7 +23345,7 @@ timestamp,open,high,low,close,volume
             return `
               <div class="strat-card">
                 <div class="strat-card-title">Saved Strategy Sheets</div>
-                <div style="font-size:12.5px;color:var(--tv-muted);">No saved Strategy Sheets yet. Switch to <b>Build Strategy</b> to analyze written rules or a screenshot.</div>
+                <div style="font-size:12.5px;color:var(--tv-muted);">No saved Strategy Sheets yet. Switch to <b>Build Strategy</b> to analyze written rules or scan a screenshot offline.</div>
                 <button type="button" class="strat-primary-btn" id="stratGoBuildBtn">Build Strategy Sheet</button>
               </div>
             `;
@@ -23187,6 +23445,25 @@ timestamp,open,high,low,close,volume
           if (titleEl) titleEl.addEventListener('input', () => { this.draft.title = titleEl.value; });
           const textEl = document.getElementById('stratDraftTextInput');
           if (textEl) textEl.addEventListener('input', () => { this.draft.text = textEl.value; });
+          const ocrEl = document.getElementById('stratOcrReviewInput');
+          if (ocrEl) ocrEl.addEventListener('input', () => { this.draft.ocrText = ocrEl.value; });
+
+          body.querySelectorAll('[data-ocr-chip]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const snippet = btn.dataset.ocrChip || '';
+              if (!snippet) return;
+              const cur = String(this.draft.ocrText || '').trim();
+              if (!cur.toLowerCase().includes(snippet.toLowerCase())) {
+                this.draft.ocrText = cur ? `${cur}\n${snippet}` : snippet;
+                this.renderWorkspace();
+              }
+            });
+          });
+
+          document.getElementById('stratToggleContrastBtn')?.addEventListener('click', () => {
+            this.draft.showContrastPreview = !this.draft.showContrastPreview;
+            this.renderWorkspace();
+          });
 
           document.getElementById('stratUploadImgBtn')?.addEventListener('click', () => {
             document.getElementById('strategyImageInput')?.click();
@@ -23195,6 +23472,10 @@ timestamp,open,high,low,close,volume
             this.draft.imageBase64 = '';
             this.draft.imageMimeType = '';
             this.draft.imagePreviewUrl = '';
+            this.draft.imageContrastUrl = '';
+            this.draft.showContrastPreview = false;
+            this.draft.ocrText = '';
+            this.draft.ocrStatusNote = '';
             this.draft.imageName = '';
             this.renderWorkspace();
           });
@@ -23211,18 +23492,14 @@ timestamp,open,high,low,close,volume
           document.getElementById('stratToggleAuditBtn')?.addEventListener('click', () => {
             this.state.auditingEnabled = !this.state.auditingEnabled;
             this.saveState();
+            this.syncEngineBadge();
             this.renderWorkspace();
           });
 
           document.getElementById('stratClearAuditsBtn')?.addEventListener('click', () => {
             this.state.audits = [];
-            this.state.pendingQueue = [];
             this.saveState();
             this.renderWorkspace();
-          });
-
-          document.getElementById('stratResumePendingBtn')?.addEventListener('click', () => {
-            this.resumePendingAudits();
           });
 
           body.querySelectorAll('[data-toggle-audit]').forEach(btn => {
@@ -23233,17 +23510,12 @@ timestamp,open,high,low,close,volume
             });
           });
 
-          body.querySelectorAll('[data-retry-audit]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              this.runTradeAudit(btn.dataset.retryAudit, 'OPEN');
-            });
-          });
-
           body.querySelectorAll('[data-activate-sheet]').forEach(btn => {
             btn.addEventListener('click', () => {
               this.state.activeSheetId = btn.dataset.activateSheet;
               this.state.auditingEnabled = true;
               this.saveState();
+              this.syncEngineBadge();
               this.renderWorkspace();
             });
           });
@@ -23265,6 +23537,7 @@ timestamp,open,high,low,close,volume
               }
               if (this.state.editingSheetId === id) this.state.editingSheetId = null;
               this.saveState();
+              this.syncEngineBadge();
               this.renderWorkspace();
             });
           });
@@ -23293,6 +23566,9 @@ timestamp,open,high,low,close,volume
               const idx = Number(el.dataset.ruleIdx);
               if (list && list[idx]) {
                 list[idx].text = el.value.trim() || list[idx].text;
+                if (el.dataset.catKey === 'confirmationChecklist') {
+                  list[idx].detector = OfflineRuleParser.inferConfirmDetector(list[idx].text.toLowerCase());
+                }
                 sheet.updatedAt = Date.now();
                 this.saveState();
               }
@@ -23329,6 +23605,9 @@ timestamp,open,high,low,close,volume
         }
       };
 
+      // Alias preserved for clean lifecycle bindings across existing modules
+      const StrategyTestEngine = StrategyAuditorEngine;
+
       /* ==================== BOOTSTRAP & AUTO-SAVE HOOKS ==================== */
       document.addEventListener('DOMContentLoaded', () => {
         CanvasEngine.init();
@@ -23341,7 +23620,7 @@ timestamp,open,high,low,close,volume
         BlindChartEngine.init();
         LiveCandleEngine.init();
         SpecialToolsEngine.init();
-        StrategyTestEngine.init();
+        StrategyAuditorEngine.init();
         OnboardingAuthEngine.init();
         OnboardingAuthEngine.boot();
 
@@ -23349,9 +23628,10 @@ timestamp,open,high,low,close,volume
           if (PersistenceEngine.activeEmail || AppState.candles.length || AppState.drawings.length || AppState.trading.openPositions.length || AppState.trading.history.length) {
             PersistenceEngine.saveWorkspace(true);
           }
+          StrategyAuditorEngine.flushAndShutdown();
         };
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'hidden') flushSave();
+          if (document.visibilityState === 'hidden') StrategyAuditorEngine.saveState();
         });
         window.addEventListener('pagehide', flushSave);
         window.addEventListener('beforeunload', flushSave);
