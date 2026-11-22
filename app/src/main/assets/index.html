@@ -5,6 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#FFFFFF" />
   <title>fxFine — Backtesting Terminal</title>
+  <script>
+    (function () {
+      try {
+        var root = document.documentElement;
+        var mode = 'light';
+        var email = '';
+        var sessRaw = localStorage.getItem('fxFine_active_session_v1');
+        if (sessRaw) {
+          var sess = JSON.parse(sessRaw);
+          if (sess && sess.email) email = String(sess.email).trim().toLowerCase();
+        }
+        var wsKey = email ? ('fxFine_workspace_' + email) : 'fxfine_workspace_v1';
+        var wsRaw = localStorage.getItem(wsKey);
+        if (!wsRaw && window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.loadLocalVaultEntry === 'function') {
+          wsRaw = window.FxFineAndroidBridge.loadLocalVaultEntry(wsKey);
+        }
+        if (wsRaw) {
+          var ws = JSON.parse(wsRaw);
+          if (ws && ws.settings && ws.settings.themeMode === 'dark') {
+            mode = 'dark';
+          }
+        }
+        var isLight = mode !== 'dark';
+        root.classList.toggle('light-theme', isLight);
+        root.classList.toggle('dark', !isLight);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isLight ? '#FFFFFF' : '#000000');
+        if (window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.setThemeSurfaceColor === 'function') {
+          window.FxFineAndroidBridge.setThemeSurfaceColor(isLight);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -730,6 +763,7 @@
       display: block;
       width: 100%;
       height: 100%;
+      background-color: var(--tv-bg);
       touch-action: none;
     }
 
@@ -1448,14 +1482,16 @@
       background: var(--tv-backdrop);
       z-index: 40;
       display: flex;
+      visibility: hidden;
       align-items: flex-end;
       justify-content: center;
       opacity: 0;
       pointer-events: none;
       will-change: opacity;
-      transition: opacity 0.16s ease;
+      transition: opacity 0.16s ease, visibility 0.16s ease;
     }
     .tv-drawer-backdrop.open {
+      visibility: visible;
       opacity: 1;
       pointer-events: auto;
     }
@@ -2227,12 +2263,21 @@
       inset: 0;
       z-index: 70;
       background: var(--tv-backdrop);
-      display: none;
+      display: flex;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      will-change: opacity;
+      transition: opacity 0.16s ease, visibility 0.16s ease;
     }
-    .tv-palette-backdrop.open { display: flex; }
+    .tv-palette-backdrop.open {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
     .tv-palette-popover {
       width: 100%;
       max-width: 344px;
@@ -2244,6 +2289,8 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      will-change: transform;
+      contain: layout style;
     }
     :root.light-theme .tv-palette-popover {
       background: #FFFFFF;
@@ -4111,16 +4158,20 @@
       inset: 0;
       z-index: 90;
       background: rgba(4, 8, 13, 0.80);
-      display: none;
+      display: flex;
+      visibility: hidden;
       align-items: center;
       justify-content: center;
       padding: 16px;
       opacity: 0;
-      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      will-change: opacity;
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
     }
     .st-modal-backdrop.open {
-      display: flex;
+      visibility: visible;
       opacity: 1;
+      pointer-events: auto;
     }
     .st-modal-card {
       position: relative;
@@ -4139,7 +4190,9 @@
         inset 0 1px 1px rgba(255, 255, 255, 0.14);
       color: #F1F5F9;
       transform: translate3d(0, 12px, 0) scale(0.98);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      contain: layout style;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .st-modal-fluid-bg {
       position: absolute;
@@ -4595,14 +4648,18 @@
         radial-gradient(110% 60% at 20% 0%, rgba(14, 108, 120, 0.16) 0%, rgba(7, 12, 18, 0.99) 50%, #05090E 100%);
       color: #F1F5F9;
       display: flex;
+      visibility: hidden;
       flex-direction: column;
       overflow-y: auto;
       opacity: 0;
       pointer-events: none;
       transform: translate3d(0, 18px, 0);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+      contain: layout style;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
     }
     .pf-setup-page.open {
+      visibility: visible;
       opacity: 1;
       pointer-events: auto;
       transform: translate3d(0, 0, 0);
@@ -6195,6 +6252,10 @@
           const serializedDrawings = AppState.drawings
             .map(d => this.serializeDrawing(d))
             .filter(Boolean);
+          const st = AppState.specialTools || {};
+          const pf = st.propFirm || {};
+          const bl = st.blind || {};
+          const lc = st.liveCandle || {};
           return {
             version: 2,
             email: this.activeEmail || AppState.auth.email || '',
@@ -6234,6 +6295,36 @@
               nextPosSeq: AppState.trading.nextPosSeq,
               activeDrawerTab: AppState.trading.activeDrawerTab,
               ticket: { ...AppState.trading.ticket }
+            },
+            specialTools: {
+              blind: {
+                enabled: !!bl.enabled,
+                priceOffset: Number(bl.priceOffset) || 0,
+                cutoffIdx: Number.isFinite(Number(bl.cutoffIdx)) ? Number(bl.cutoffIdx) : null
+              },
+              propFirm: {
+                enabled: !!pf.enabled,
+                phase: pf.phase || 'idle',
+                accountSize: Number(pf.accountSize) || 100000,
+                profitTargetPct: Number(pf.profitTargetPct) || 8,
+                dailyDdPct: Number(pf.dailyDdPct) || 5,
+                maxDdPct: Number(pf.maxDdPct) || 10,
+                ddType: pf.ddType === 'static' ? 'static' : 'trailing',
+                hiddenRules: { ...(pf.hiddenRules || {}) },
+                peakEquity: Number.isFinite(Number(pf.peakEquity)) ? Number(pf.peakEquity) : (Number(pf.accountSize) || 100000),
+                dayStartEquity: Number.isFinite(Number(pf.dayStartEquity)) ? Number(pf.dayStartEquity) : (Number(pf.accountSize) || 100000),
+                currentDayKey: String(pf.currentDayKey || ''),
+                tradingDays: Array.isArray(pf.tradingDays) ? [...pf.tradingDays] : [],
+                dailyTradesCount: Number(pf.dailyTradesCount) || 0,
+                dailyTradesDayKey: String(pf.dailyTradesDayKey || ''),
+                dailyRealizedPnlMap: (pf.dailyRealizedPnlMap && typeof pf.dailyRealizedPnlMap === 'object') ? { ...pf.dailyRealizedPnlMap } : {},
+                breachReason: String(pf.breachReason || ''),
+                startedAt: Number(pf.startedAt) || 0,
+                endedAt: Number(pf.endedAt) || 0
+              },
+              liveCandle: {
+                enabled: !!lc.enabled
+              }
             }
           };
         },
@@ -6393,6 +6484,7 @@
           }
 
           const ws = await this.loadWorkspaceForEmail(norm);
+          let pendingBlindSpec = null;
           if (ws) {
             if (ws.settings && typeof ws.settings === 'object') {
               Object.assign(AppState.settings, ws.settings);
@@ -6417,6 +6509,45 @@
             UIController.syncMt5QuickTradeUI();
             if (ws.trading && typeof ws.trading === 'object') {
               TradingEngine.applySavedTradingState(ws.trading);
+            }
+            if (ws.specialTools && typeof ws.specialTools === 'object') {
+              const savedSt = ws.specialTools;
+              if (savedSt.propFirm && typeof savedSt.propFirm === 'object') {
+                const spf = savedSt.propFirm;
+                const dst = AppState.specialTools.propFirm;
+                dst.enabled = !!spf.enabled;
+                dst.phase = (spf.phase === 'running' || spf.phase === 'passed' || spf.phase === 'failed')
+                  ? spf.phase
+                  : (dst.enabled ? 'running' : 'idle');
+                if (Number.isFinite(Number(spf.accountSize)) && Number(spf.accountSize) > 0) dst.accountSize = Number(spf.accountSize);
+                if (Number.isFinite(Number(spf.profitTargetPct)) && Number(spf.profitTargetPct) > 0) dst.profitTargetPct = Number(spf.profitTargetPct);
+                if (Number.isFinite(Number(spf.dailyDdPct)) && Number(spf.dailyDdPct) > 0) dst.dailyDdPct = Number(spf.dailyDdPct);
+                if (Number.isFinite(Number(spf.maxDdPct)) && Number(spf.maxDdPct) > 0) dst.maxDdPct = Number(spf.maxDdPct);
+                dst.ddType = spf.ddType === 'static' ? 'static' : 'trailing';
+                if (spf.hiddenRules && typeof spf.hiddenRules === 'object') {
+                  Object.assign(dst.hiddenRules, spf.hiddenRules);
+                }
+                if (Number.isFinite(Number(spf.peakEquity)) && Number(spf.peakEquity) > 0) dst.peakEquity = Number(spf.peakEquity);
+                if (Number.isFinite(Number(spf.dayStartEquity)) && Number(spf.dayStartEquity) > 0) dst.dayStartEquity = Number(spf.dayStartEquity);
+                dst.currentDayKey = String(spf.currentDayKey || '');
+                dst.tradingDays = Array.isArray(spf.tradingDays) ? [...spf.tradingDays] : [];
+                dst.dailyTradesCount = Number.isFinite(Number(spf.dailyTradesCount)) ? Number(spf.dailyTradesCount) : 0;
+                dst.dailyTradesDayKey = String(spf.dailyTradesDayKey || '');
+                dst.dailyRealizedPnlMap = (spf.dailyRealizedPnlMap && typeof spf.dailyRealizedPnlMap === 'object') ? { ...spf.dailyRealizedPnlMap } : {};
+                dst.breachReason = String(spf.breachReason || '');
+                dst.startedAt = Number(spf.startedAt) || 0;
+                dst.endedAt = Number(spf.endedAt) || 0;
+              }
+              if (savedSt.liveCandle && typeof savedSt.liveCandle === 'object') {
+                AppState.specialTools.liveCandle.enabled = !!savedSt.liveCandle.enabled;
+              }
+              if (savedSt.blind && typeof savedSt.blind === 'object' && savedSt.blind.enabled) {
+                pendingBlindSpec = {
+                  enabled: true,
+                  priceOffset: Number(savedSt.blind.priceOffset) || 0,
+                  cutoffIdx: Number.isFinite(Number(savedSt.blind.cutoffIdx)) ? Number(savedSt.blind.cutoffIdx) : null
+                };
+              }
             }
             if (ws.toolDefaults && typeof ws.toolDefaults === 'object') {
               for (const k of Object.keys(AppState.toolDefaults)) {
@@ -6485,6 +6616,24 @@
               AppState.candles = series;
             }
 
+            if (pendingBlindSpec && pendingBlindSpec.enabled && series.length > 0) {
+              const blindIdx = pendingBlindSpec.cutoffIdx !== null
+                ? Math.max(0, Math.min(series.length - 1, pendingBlindSpec.cutoffIdx))
+                : Math.max(0, Math.min(series.length - 1, AppState.replay.cutoffIdx || Math.floor(series.length * 0.5)));
+              AppState.specialTools.blind.enabled = true;
+              AppState.specialTools.blind.priceOffset = pendingBlindSpec.priceOffset;
+              AppState.specialTools.blind.cutoffIdx = blindIdx;
+              if (!AppState.replay.active || AppState.replay.awaitingCut) {
+                AppState.replay.active = true;
+                AppState.replay.awaitingCut = false;
+                AppState.replay.cutoffIdx = blindIdx;
+                AppState.replay.cutoffTime = series[blindIdx].time;
+                AppState.candles = series.slice(0, blindIdx + 1);
+              }
+            } else if (!AppState.candles.length && series.length) {
+              AppState.candles = series;
+            }
+
             const appRoot = document.getElementById('appRoot');
             if (appRoot) appRoot.classList.remove('pre-csv');
             UIController.closeCsvGuide();
@@ -6532,7 +6681,14 @@
             UIController.updateHUD(null);
             UIController.syncDrawingUI();
             ReplayEngine.syncUI();
+            if (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.syncPlaybackState) {
+              LiveCandleEngine.syncPlaybackState();
+            }
+            if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.renderHud) {
+              PropFirmEngine.renderHud();
+            }
             TradingEngine.syncUI();
+            UIController.syncQuickMenuUI();
             CanvasEngine.renderNow();
             restored = true;
           }
@@ -6546,7 +6702,14 @@
             document.getElementById('ohlcvHud').style.display = 'none';
             document.getElementById('floatingControls').style.display = 'none';
             document.getElementById('quickMenuWrap').classList.remove('visible');
+            if (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.haltTickLoop) {
+              LiveCandleEngine.haltTickLoop();
+            }
+            if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.renderHud) {
+              PropFirmEngine.renderHud();
+            }
             TradingEngine.syncUI();
+            UIController.syncQuickMenuUI();
             CanvasEngine.renderNow();
           }
 
@@ -7742,15 +7905,19 @@
 
         resize() {
           const viewport = document.getElementById('chartViewport');
+          if (!viewport || !this.canvas) return;
           const rect = viewport.getBoundingClientRect();
           const dpr = Math.min(window.devicePixelRatio || 1, 3);
           const w = Math.max(1, Math.floor(rect.width));
           const h = Math.max(1, Math.floor(rect.height));
+          const targetW = Math.max(1, Math.round(w * dpr));
+          const targetH = Math.max(1, Math.round(h * dpr));
 
-          this.canvas.width = Math.max(1, Math.round(w * dpr));
-          this.canvas.height = Math.max(1, Math.round(h * dpr));
-          this.canvas.style.width = w + 'px';
-          this.canvas.style.height = h + 'px';
+          const dimsChanged = (
+            this.canvas.width !== targetW ||
+            this.canvas.height !== targetH ||
+            AppState.layout.dpr !== dpr
+          );
 
           AppState.layout.width = w;
           AppState.layout.height = h;
@@ -7759,9 +7926,18 @@
           AppState.layout.timeAxisHeight = 26;
           AppState.layout.plotWidth = Math.max(40, w - AppState.layout.priceAxisWidth);
           AppState.layout.plotHeight = Math.max(40, h - AppState.layout.timeAxisHeight);
-          if (this.ctx) this.ctx.imageSmoothingEnabled = false;
           AppState.barSpacing = this.clampSnapBarSpacing(AppState.barSpacing);
-          AppState.needsRender = true;
+
+          if (!dimsChanged) {
+            return;
+          }
+
+          this.canvas.width = targetW;
+          this.canvas.height = targetH;
+          this.canvas.style.width = w + 'px';
+          this.canvas.style.height = h + 'px';
+          if (this.ctx) this.ctx.imageSmoothingEnabled = false;
+          this.renderNow();
         },
 
         requestRender() {
@@ -12675,6 +12851,7 @@
         confirmHitRects: null,
         previewHits: null,
         unlockSnapshots: {},
+        saveTimer: null,
 
         init() {
           this.loadState();
@@ -12753,6 +12930,10 @@
         },
 
         saveState() {
+          if (this.saveTimer !== null) {
+            clearTimeout(this.saveTimer);
+            this.saveTimer = null;
+          }
           try {
             const payload = {
               initialBalance: AppState.trading.initialBalance,
@@ -12768,7 +12949,15 @@
           } catch (_) {
             // Ignore quota errors
           }
-          PersistenceEngine.scheduleWorkspaceSave(500);
+          PersistenceEngine.scheduleWorkspaceSave(450);
+        },
+
+        scheduleSaveState(delayMs = 200) {
+          if (this.saveTimer !== null) clearTimeout(this.saveTimer);
+          this.saveTimer = setTimeout(() => {
+            this.saveTimer = null;
+            this.saveState();
+          }, delayMs);
         },
 
         getDefaultPipSize(price) {
@@ -14447,6 +14636,11 @@
           if (metaTheme) {
             metaTheme.setAttribute('content', isLight ? '#FFFFFF' : '#000000');
           }
+          if (window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.setThemeSurfaceColor === 'function') {
+            try {
+              window.FxFineAndroidBridge.setThemeSurfaceColor(isLight);
+            } catch (_) {}
+          }
           CanvasEngine.requestRender();
         },
 
@@ -14841,7 +15035,7 @@
               AppState.mt5QuickTradeActive = !AppState.mt5QuickTradeActive;
               this.syncMt5QuickTradeUI();
               TradingEngine.syncUI();
-              PersistenceEngine.scheduleWorkspaceSave(500);
+              PersistenceEngine.saveWorkspace(true);
             });
           }
 
@@ -14862,16 +15056,38 @@
             });
           }
 
+          const syncOpenTradingDrawerLotUI = () => {
+            if (this.currentDrawer !== 'trading') return;
+            const trdLotEl = document.getElementById('trdLotInput');
+            if (trdLotEl && document.activeElement !== trdLotEl) {
+              trdLotEl.value = AppState.trading.ticket.size;
+            }
+            const drawerBody = document.getElementById('drawerBody');
+            if (drawerBody) {
+              drawerBody.querySelectorAll('.tv-lot-chip[data-lot]').forEach(chip => {
+                const lv = parseFloat(chip.dataset.lot);
+                chip.classList.toggle('active', Number.isFinite(lv) && Math.abs(lv - AppState.trading.ticket.size) < 1e-6);
+              });
+              const prevEl = document.getElementById('trdOrderPreview');
+              if (prevEl && AppState.candles.length > 0) {
+                const lastBar = AppState.candles[AppState.candles.length - 1];
+                const curPx = Number(lastBar?.close) || 0;
+                const cSize = TradingEngine.resolveContractSize(curPx);
+                const reqM = TradingEngine.calculateRequiredMargin(AppState.trading.ticket.size, curPx, cSize, AppState.symbol);
+                const b = prevEl.querySelectorAll('b')[1];
+                if (b) b.textContent = TradingEngine.formatCurrency(reqM);
+              }
+            }
+          };
+
           const stepMt5Lot = (dir) => {
             const cur = Number(AppState.trading.ticket.size) || 0.3;
             const step = (cur > 1 || (cur === 1 && dir > 0)) ? 0.1 : 0.01;
             const next = Math.max(0.01, Math.min(500, Number((cur + dir * step).toFixed(2))));
             AppState.trading.ticket.size = next;
             if (mt5LotInput) mt5LotInput.value = next.toFixed(2);
-            TradingEngine.saveState();
-            if (this.currentDrawer === 'trading') {
-              this.renderTradingDrawer();
-            }
+            TradingEngine.scheduleSaveState(150);
+            syncOpenTradingDrawerLotUI();
           };
 
           if (mt5LotDecBtn) mt5LotDecBtn.addEventListener('click', () => stepMt5Lot(-1));
@@ -14881,21 +15097,25 @@
               const v = parseFloat(mt5LotInput.value);
               if (Number.isFinite(v) && v > 0) {
                 AppState.trading.ticket.size = Math.max(0.01, Math.min(500, Number(v.toFixed(2))));
-                TradingEngine.saveState();
-                if (this.currentDrawer === 'trading') {
-                  const trdLotEl = document.getElementById('trdLotInput');
-                  if (trdLotEl && document.activeElement !== trdLotEl) {
-                    trdLotEl.value = AppState.trading.ticket.size;
-                  }
-                }
+                TradingEngine.scheduleSaveState(200);
+                syncOpenTradingDrawerLotUI();
               }
             });
-            mt5LotInput.addEventListener('blur', () => {
+            const commitMt5Lot = () => {
               const v = parseFloat(mt5LotInput.value);
               const clamped = (Number.isFinite(v) && v >= 0.01) ? Math.min(500, Number(v.toFixed(2))) : 0.3;
               AppState.trading.ticket.size = clamped;
               mt5LotInput.value = clamped.toFixed(2);
               TradingEngine.saveState();
+              syncOpenTradingDrawerLotUI();
+            };
+            mt5LotInput.addEventListener('blur', commitMt5Lot);
+            mt5LotInput.addEventListener('change', commitMt5Lot);
+            mt5LotInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                commitMt5Lot();
+                mt5LotInput.blur();
+              }
             });
           }
           this.syncMt5QuickTradeUI();
@@ -16740,13 +16960,38 @@ timestamp,open,high,low,close,volume
                 this.renderTradingDrawer();
               });
             });
+            const lotInput = document.getElementById('trdLotInput');
+            const updatePreview = () => {
+              const prevEl = document.getElementById('trdOrderPreview');
+              if (!prevEl || !hasData) return;
+              const reqM = TradingEngine.calculateRequiredMargin(tkt.size, curPrice, contractSize, AppState.symbol);
+              const b = prevEl.querySelectorAll('b')[1];
+              if (b) b.textContent = TradingEngine.formatCurrency(reqM);
+            };
+            const syncLotUiInPlace = (commitImmediate = false) => {
+              if (lotInput && document.activeElement !== lotInput) {
+                lotInput.value = tkt.size;
+              }
+              const mt5El = document.getElementById('mt5LotInput');
+              if (mt5El && document.activeElement !== mt5El) {
+                mt5El.value = Number(tkt.size).toFixed(2);
+              }
+              body.querySelectorAll('.tv-lot-chip[data-lot]').forEach(chip => {
+                const lv = parseFloat(chip.dataset.lot);
+                chip.classList.toggle('active', Number.isFinite(lv) && Math.abs(lv - tkt.size) < 1e-6);
+              });
+              updatePreview();
+              if (commitImmediate) {
+                TradingEngine.saveState();
+              } else {
+                TradingEngine.scheduleSaveState(200);
+              }
+            };
             body.querySelectorAll('[data-lot]').forEach(btn => {
               btn.addEventListener('click', () => {
                 tkt.size = parseFloat(btn.dataset.lot);
-                TradingEngine.saveState();
-                TradingEngine.syncUI();
-                syncOrderPreviewIfReady();
-                this.renderTradingDrawer();
+                syncLotUiInPlace(true);
+                if (AppState.trading.orderPreview) syncOrderPreviewIfReady();
               });
             });
             body.querySelectorAll('[data-sltp-mode]').forEach(btn => {
@@ -16760,37 +17005,40 @@ timestamp,open,high,low,close,volume
               });
             });
 
-            const lotInput = document.getElementById('trdLotInput');
-            const updatePreview = () => {
-              const prevEl = document.getElementById('trdOrderPreview');
-              if (!prevEl || !hasData) return;
-              const reqM = TradingEngine.calculateRequiredMargin(tkt.size, curPrice, contractSize, AppState.symbol);
-              const b = prevEl.querySelectorAll('b')[1];
-              if (b) b.textContent = TradingEngine.formatCurrency(reqM);
-            };
             lotInput.addEventListener('input', () => {
               const v = parseFloat(lotInput.value);
               if (Number.isFinite(v) && v > 0) {
                 tkt.size = v;
-                TradingEngine.saveState();
-                TradingEngine.syncUI();
-                updatePreview();
-                syncOrderPreviewIfReady();
+                syncLotUiInPlace(false);
+              }
+            });
+            const commitTrdLot = () => {
+              const v = parseFloat(lotInput.value);
+              const clamped = (Number.isFinite(v) && v >= 0.001) ? Math.min(500, Number(v.toFixed(3))) : 0.3;
+              tkt.size = clamped;
+              lotInput.value = clamped;
+              syncLotUiInPlace(true);
+              if (AppState.trading.orderPreview) syncOrderPreviewIfReady();
+            };
+            lotInput.addEventListener('blur', commitTrdLot);
+            lotInput.addEventListener('change', commitTrdLot);
+            lotInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                commitTrdLot();
+                lotInput.blur();
               }
             });
             document.getElementById('trdLotDecBtn').addEventListener('click', () => {
               tkt.size = Math.max(0.01, Number((tkt.size - (tkt.size >= 1 ? 0.5 : 0.05)).toFixed(2)));
-              TradingEngine.saveState();
-              TradingEngine.syncUI();
-              syncOrderPreviewIfReady();
-              this.renderTradingDrawer();
+              if (lotInput) lotInput.value = tkt.size;
+              syncLotUiInPlace(true);
+              if (AppState.trading.orderPreview) syncOrderPreviewIfReady();
             });
             document.getElementById('trdLotIncBtn').addEventListener('click', () => {
-              tkt.size = Number((tkt.size + (tkt.size >= 1 ? 0.5 : 0.05)).toFixed(2));
-              TradingEngine.saveState();
-              TradingEngine.syncUI();
-              syncOrderPreviewIfReady();
-              this.renderTradingDrawer();
+              tkt.size = Math.min(500, Number((tkt.size + (tkt.size >= 1 ? 0.5 : 0.05)).toFixed(2)));
+              if (lotInput) lotInput.value = tkt.size;
+              syncLotUiInPlace(true);
+              if (AppState.trading.orderPreview) syncOrderPreviewIfReady();
             });
 
             const slInput = document.getElementById('trdSlInput');
@@ -19957,7 +20205,7 @@ timestamp,open,high,low,close,volume
           ReplayEngine.syncUI();
           TradingEngine.syncUI();
           UIController.syncQuickMenuUI();
-          PersistenceEngine.scheduleWorkspaceSave(500);
+          PersistenceEngine.saveWorkspace(true);
         },
 
         startCutTransition() {
@@ -20150,7 +20398,7 @@ timestamp,open,high,low,close,volume
             TradingEngine.syncUI();
             UIController.syncQuickMenuUI();
             if (!silent) {
-              PersistenceEngine.scheduleWorkspaceSave(500);
+              PersistenceEngine.saveWorkspace(true);
               UIController.showToast('Blind Chart Disabled · Real Dates & Prices Restored');
             }
           }
@@ -20315,12 +20563,14 @@ timestamp,open,high,low,close,volume
           body.querySelectorAll('[data-pf-size]').forEach(btn => {
             btn.addEventListener('click', () => {
               pf.accountSize = Number(btn.dataset.pfSize);
+              PersistenceEngine.scheduleWorkspaceSave(200);
               this.renderSetupPage();
             });
           });
           body.querySelectorAll('[data-pf-dd]').forEach(btn => {
             btn.addEventListener('click', () => {
               pf.ddType = btn.dataset.pfDd;
+              PersistenceEngine.scheduleWorkspaceSave(200);
               this.renderSetupPage();
             });
           });
@@ -20328,6 +20578,7 @@ timestamp,open,high,low,close,volume
             btn.addEventListener('click', () => {
               const k = btn.dataset.pfHidden;
               hr[k] = !hr[k];
+              PersistenceEngine.scheduleWorkspaceSave(200);
               this.renderSetupPage();
             });
           });
@@ -20393,7 +20644,7 @@ timestamp,open,high,low,close,volume
           TradingEngine.syncUI();
           UIController.syncQuickMenuUI();
           CanvasEngine.renderNow();
-          PersistenceEngine.scheduleWorkspaceSave(400);
+          PersistenceEngine.saveWorkspace(true);
           UIController.showToast(`Prop-Firm $${(cap / 1000).toFixed(0)}k Challenge Started!`);
         },
 
@@ -20466,6 +20717,7 @@ timestamp,open,high,low,close,volume
           if (!pf.tradingDays.includes(dayKey)) pf.tradingDays.push(dayKey);
           pf.dailyTradesCount += 1;
           this.evaluate(bar);
+          PersistenceEngine.saveWorkspace(true);
         },
 
         onTradeClosed(tradeRecord, bar) {
@@ -20475,6 +20727,7 @@ timestamp,open,high,low,close,volume
           pf.dailyRealizedPnlMap[dayKey] = (pf.dailyRealizedPnlMap[dayKey] || 0) + (Number(tradeRecord.pnl) || 0);
           if (!pf.tradingDays.includes(dayKey)) pf.tradingDays.push(dayKey);
           this.evaluate(bar);
+          PersistenceEngine.saveWorkspace(true);
         },
 
         evaluate(bar) {
@@ -20572,7 +20825,7 @@ timestamp,open,high,low,close,volume
           CanvasEngine.renderNow();
           this.renderHud();
           this.openResultModal();
-          PersistenceEngine.scheduleWorkspaceSave(300);
+          PersistenceEngine.saveWorkspace(true);
         },
 
         openResultModal() {
@@ -20669,7 +20922,7 @@ timestamp,open,high,low,close,volume
           TradingEngine.syncUI();
           UIController.syncQuickMenuUI();
           if (wasEnabled && !silent) {
-            PersistenceEngine.scheduleWorkspaceSave(400);
+            PersistenceEngine.saveWorkspace(true);
             UIController.showToast('Prop-Firm Challenge Mode Disabled');
           }
         }
@@ -20717,7 +20970,7 @@ timestamp,open,high,low,close,volume
           this.syncPlaybackState();
           CanvasEngine.requestRender();
           UIController.syncQuickMenuUI();
-          PersistenceEngine.scheduleWorkspaceSave(400);
+          PersistenceEngine.saveWorkspace(true);
           if (!this.isReplayPlaying()) {
             UIController.showToast('Live Candle Enabled · Frozen until Replay ▶ Play');
           }
@@ -20747,7 +21000,7 @@ timestamp,open,high,low,close,volume
             TradingEngine.syncUI();
             UIController.syncQuickMenuUI();
             if (!silent) {
-              PersistenceEngine.scheduleWorkspaceSave(400);
+              PersistenceEngine.saveWorkspace(true);
               UIController.showToast('Live Candle Disabled');
             }
           }
@@ -21080,10 +21333,19 @@ timestamp,open,high,low,close,volume
         OnboardingAuthEngine.boot();
 
         const flushSave = () => {
-          if (PersistenceEngine.activeEmail || AppState.candles.length || AppState.drawings.length || AppState.trading.openPositions.length || AppState.trading.history.length) {
+          const st = AppState.specialTools || {};
+          const hasSpecialActive = !!(st.propFirm?.enabled || st.liveCandle?.enabled || st.blind?.enabled || AppState.mt5QuickTradeActive);
+          if (TradingEngine.saveTimer !== null) {
+            TradingEngine.saveState();
+          }
+          if (PersistenceEngine.activeEmail || AppState.candles.length || AppState.drawings.length || AppState.trading.openPositions.length || AppState.trading.history.length || hasSpecialActive) {
             PersistenceEngine.saveWorkspace(true);
           }
         };
+        window.__fxFineFlushSave = flushSave;
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') flushSave();
+        });
         window.addEventListener('pagehide', flushSave);
         window.addEventListener('beforeunload', flushSave);
       });

@@ -27,10 +27,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color as ComposeColor
@@ -44,6 +49,7 @@ class MainActivity : ComponentActivity() {
   private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
   private var pendingExportContent: String? = null
   private var activeWebView: WebView? = null
+  private val isLightSurfaceState = mutableStateOf(true)
 
   private val vaultPrefs by lazy {
     applicationContext.getSharedPreferences(VAULT_PREFS_NAME, Context.MODE_PRIVATE)
@@ -172,6 +178,14 @@ class MainActivity : ComponentActivity() {
         false
       }
     }
+
+    @JavascriptInterface
+    fun setThemeSurfaceColor(isLight: Boolean) {
+      runOnUiThread {
+        isLightSurfaceState.value = isLight
+        activeWebView?.setBackgroundColor(if (isLight) Color.WHITE else Color.BLACK)
+      }
+    }
   }
 
   @SuppressLint("SetJavaScriptEnabled")
@@ -179,6 +193,7 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
 
     val pureBlack = Color.parseColor("#000000")
+    val pureWhite = Color.parseColor("#FFFFFF")
 
     enableEdgeToEdge(
       statusBarStyle = SystemBarStyle.dark(pureBlack),
@@ -187,6 +202,7 @@ class MainActivity : ComponentActivity() {
 
     setContent {
       val webViewHolder = remember { arrayOfNulls<WebView>(1) }
+      val isLightSurface by isLightSurfaceState
 
       DisposableEffect(Unit) {
         onDispose {
@@ -215,19 +231,25 @@ class MainActivity : ComponentActivity() {
         modifier =
           Modifier.fillMaxSize()
             .background(ComposeColor(0xFF000000))
-            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
       ) {
-        AndroidView(
-          modifier = Modifier.fillMaxSize().testTag("chart_webview"),
-          factory = { context ->
-            WebView(context).apply {
-              layoutParams =
-                ViewGroup.LayoutParams(
-                  ViewGroup.LayoutParams.MATCH_PARENT,
-                  ViewGroup.LayoutParams.MATCH_PARENT,
-                )
-              setBackgroundColor(pureBlack)
-              setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        Box(
+          modifier =
+            Modifier.fillMaxSize()
+              .background(if (isLightSurface) ComposeColor(0xFFFFFFFF) else ComposeColor(0xFF000000))
+              .imePadding()
+        ) {
+          AndroidView(
+            modifier = Modifier.fillMaxSize().testTag("chart_webview"),
+            factory = { context ->
+              WebView(context).apply {
+                layoutParams =
+                  ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                  )
+                setBackgroundColor(if (isLightSurfaceState.value) pureWhite else pureBlack)
+                setLayerType(View.LAYER_TYPE_HARDWARE, null)
               overScrollMode = WebView.OVER_SCROLL_NEVER
               isFocusable = true
               isFocusableInTouchMode = true
@@ -273,8 +295,25 @@ class MainActivity : ComponentActivity() {
             }
           },
         )
+        }
       }
     }
+  }
+
+  override fun onPause() {
+    activeWebView?.evaluateJavascript(
+      "if(window.__fxFineFlushSave){window.__fxFineFlushSave();}",
+      null,
+    )
+    super.onPause()
+  }
+
+  override fun onStop() {
+    activeWebView?.evaluateJavascript(
+      "if(window.__fxFineFlushSave){window.__fxFineFlushSave();}",
+      null,
+    )
+    super.onStop()
   }
 
   override fun onDestroy() {
