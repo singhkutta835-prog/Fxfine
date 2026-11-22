@@ -6228,7 +6228,7 @@
             trading: {
               initialBalance: AppState.trading.initialBalance,
               balance: AppState.trading.balance,
-              leverage: AppState.trading.leverage,
+              leverage: TradingEngine.getActiveLeverage(),
               openPositions: AppState.trading.openPositions,
               history: AppState.trading.history,
               nextPosSeq: AppState.trading.nextPosSeq,
@@ -11954,7 +11954,8 @@
           if (pos && AppState.trading.pendingEdit && AppState.trading.pendingEdit.posId === pos.id && AppState.trading.pendingEdit.field === field) {
             pos[field] = AppState.trading.pendingEdit.draftPrice;
             if (field === 'entryPrice') {
-              pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
+              const cSize = pos.contractSize || TradingEngine.resolveContractSize(pos.entryPrice, pos.symbol);
+              pos.marginUsed = TradingEngine.calculateRequiredMargin(pos.size, pos.entryPrice, cSize, pos.symbol);
             }
           }
           this.tradeEditSession = null;
@@ -12680,6 +12681,19 @@
           this.syncUI();
         },
 
+        getActiveLeverage(overrideLev = null) {
+          if (overrideLev !== null && overrideLev !== undefined) {
+            const o = Number(overrideLev);
+            if (Number.isFinite(o) && o > 0) return o;
+          }
+          const raw = Number(AppState.trading.leverage);
+          const lev = (Number.isFinite(raw) && raw > 0) ? raw : 100;
+          if (AppState.trading.leverage !== lev) {
+            AppState.trading.leverage = lev;
+          }
+          return lev;
+        },
+
         applySavedTradingState(parsed) {
           if (!parsed || typeof parsed !== 'object') return;
           if (typeof parsed.initialBalance === 'number' && Number.isFinite(parsed.initialBalance) && parsed.initialBalance > 0) {
@@ -12688,15 +12702,25 @@
           if (typeof parsed.balance === 'number' && Number.isFinite(parsed.balance)) {
             AppState.trading.balance = parsed.balance;
           }
-          if (typeof parsed.leverage === 'number' && parsed.leverage >= 1) {
-            AppState.trading.leverage = parsed.leverage;
+          const savedLev = Number(parsed.leverage);
+          if (Number.isFinite(savedLev) && savedLev > 0) {
+            AppState.trading.leverage = savedLev;
+          } else {
+            this.getActiveLeverage();
           }
           if (Array.isArray(parsed.openPositions)) {
-            AppState.trading.openPositions = parsed.openPositions.map(p => ({
-              ...p,
-              isLocked: true,      // Always boot active trade SL/TP lines in strict locked state
-              isEntryLocked: true  // Always boot active trade Entry line in strict locked state
-            }));
+            AppState.trading.openPositions = parsed.openPositions.map(p => {
+              const cSize = (Number.isFinite(Number(p.contractSize)) && Number(p.contractSize) > 0)
+                ? Number(p.contractSize)
+                : this.resolveContractSize(p.entryPrice, p.symbol);
+              return {
+                ...p,
+                contractSize: cSize,
+                marginUsed: this.calculateRequiredMargin(p.size, p.entryPrice, cSize, p.symbol),
+                isLocked: true,      // Always boot active trade SL/TP lines in strict locked state
+                isEntryLocked: true  // Always boot active trade Entry line in strict locked state
+              };
+            });
           }
           if (Array.isArray(parsed.history)) {
             AppState.trading.history = parsed.history;
@@ -12733,7 +12757,7 @@
             const payload = {
               initialBalance: AppState.trading.initialBalance,
               balance: AppState.trading.balance,
-              leverage: AppState.trading.leverage,
+              leverage: this.getActiveLeverage(),
               openPositions: AppState.trading.openPositions,
               history: AppState.trading.history,
               nextPosSeq: AppState.trading.nextPosSeq,
@@ -12759,16 +12783,76 @@
           return 1.0;
         },
 
-        resolveContractSize(price) {
-          const sym = String(AppState.symbol || '').trim().toUpperCase();
+        parseInstrumentCurrencies(symbol = AppState.symbol) {
+          const raw = String(symbol || '').trim().toUpperCase().replace(/^.*:/, '');
+          const fxCcy = '(EUR|GBP|AUD|NZD|USD|CAD|CHF|JPY|SGD|HKD|NOK|SEK|TRY|MXN|ZAR|CNH|CNY|PLN|CZK|HUF|DKK)';
+          const allCcy = '(EUR|GBP|AUD|NZD|USD|CAD|CHF|JPY|SGD|HKD|NOK|SEK|TRY|MXN|ZAR|CNH|CNY|PLN|CZK|HUF|DKK|XAU|XAG|XPT|XPD)';
+
+          const delimRe = new RegExp(`(?:^|[^A-Z])${allCcy}[\\/\\_\\-\\s]?${allCcy}(?=$|[^A-Z]|M|PRO|RAW|ECN)`);
+          const alphaOnly = raw.replace(/[^A-Z]/g, '');
+          const alphaRe = new RegExp(`${allCcy}${allCcy}`);
+          const match = raw.match(delimRe) || alphaOnly.match(alphaRe);
+
+          if (match) {
+            const base = match[1];
+            const quote = match[2];
+            const isMetal = /^(XAU|XAG|XPT|XPD)$/.test(base);
+            const isFxPair = !isMetal && new RegExp(`^${fxCcy}$`).test(base) && new RegExp(`^${fxCcy}$`).test(quote);
+            return { base, quote, isMetal, isFxPair };
+          }
+          if (/(^|[^A-Z])(XAU|GOLD)([^A-Z]|$)/.test(raw) || /^XAU/.test(raw)) {
+            return { base: 'XAU', quote: 'USD', isMetal: true, isFxPair: false };
+          }
+          if (/(^|[^A-Z])(XAG|SILVER)([^A-Z]|$)/.test(raw) || /^XAG/.test(raw)) {
+            return { base: 'XAG', quote: 'USD', isMetal: true, isFxPair: false };
+          }
+          if (/USD(T|C)?$/i.test(alphaOnly)) {
+            return { base: alphaOnly.replace(/USD(T|C)?$/i, '') || raw, quote: 'USD', isMetal: false, isFxPair: false };
+          }
+          return null;
+        },
+
+        resolveContractSize(price, symbol = AppState.symbol) {
           const mode = AppState.trading.ticket.contractMode;
           if (mode === 'fx') return 100000;
           if (mode === 'units') return 1;
-          if (/^(EUR|GBP|AUD|NZD|USD|CAD|CHF|JPY){2}/i.test(sym)) return 100000;
-          if (/^XAU/i.test(sym)) return 100;
-          if (/^XAG/i.test(sym)) return 5000;
+          const sym = String(symbol || AppState.symbol || '').trim().toUpperCase();
+          const fx = this.parseInstrumentCurrencies(sym);
+          if (fx && fx.isMetal) {
+            return fx.base === 'XAG' ? 5000 : 100;
+          }
+          if (/^XAU/i.test(sym) || /(^|[^A-Z])(XAU|GOLD)([^A-Z]|$)/i.test(sym)) return 100;
+          if (/^XAG/i.test(sym) || /(^|[^A-Z])(XAG|SILVER)([^A-Z]|$)/i.test(sym)) return 5000;
+          if (fx && fx.isFxPair) return 100000;
           if (price > 0 && price < 20) return 100000;
           return 1;
+        },
+
+        calculateNotionalUsd(size, entryPrice, contractSize, symbol = AppState.symbol) {
+          const lots = Number(size);
+          const price = Number(entryPrice);
+          const cSize = Number(contractSize);
+          if (!Number.isFinite(lots) || lots <= 0) return 0;
+          const effContract = (Number.isFinite(cSize) && cSize > 0) ? cSize : this.resolveContractSize(price, symbol);
+          const fx = this.parseInstrumentCurrencies(symbol);
+
+          if (fx && fx.base === 'USD') {
+            return lots * effContract;
+          }
+          if (fx && fx.quote === 'USD') {
+            return (Number.isFinite(price) && price > 0) ? (lots * effContract * price) : (lots * effContract);
+          }
+          if (fx && fx.isFxPair) {
+            return lots * effContract;
+          }
+          return (Number.isFinite(price) && price > 0) ? (lots * effContract * price) : (lots * effContract);
+        },
+
+        calculateRequiredMargin(size, entryPrice, contractSize, symbol = AppState.symbol, leverageOverride = null) {
+          const lev = this.getActiveLeverage(leverageOverride);
+          const notionalUsd = this.calculateNotionalUsd(size, entryPrice, contractSize, symbol);
+          const margin = notionalUsd / lev;
+          return (Number.isFinite(margin) && margin >= 0) ? margin : 0;
         },
 
         calcPnL(pos, targetPrice) {
@@ -13092,11 +13176,12 @@
             }
           }
 
-          const contractSize = this.resolveContractSize(entryPrice);
-          const marginRequired = (size * contractSize * entryPrice) / AppState.trading.leverage;
+          const contractSize = this.resolveContractSize(entryPrice, AppState.symbol);
+          const lev = this.getActiveLeverage();
+          const marginRequired = this.calculateRequiredMargin(size, entryPrice, contractSize, AppState.symbol, lev);
           const metrics = this.getAccountMetrics();
 
-          if (marginRequired > metrics.freeMargin) {
+          if (marginRequired > metrics.freeMargin + 1e-6) {
             UIController.showToast('Insufficient Free Margin — lower lot size or increase leverage in Settings');
             return false;
           }
@@ -13167,7 +13252,8 @@
           if (pending && pending.posId === posId) {
             pos[pending.field] = pending.draftPrice;
             if (pending.field === 'entryPrice') {
-              pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
+              const cSize = pos.contractSize || this.resolveContractSize(pos.entryPrice, pos.symbol);
+              pos.marginUsed = this.calculateRequiredMargin(pos.size, pos.entryPrice, cSize, pos.symbol);
             }
             AppState.trading.pendingEdit = null;
             this.confirmHitRects = null;
@@ -13342,7 +13428,8 @@
             if (pos) {
               pos[modField] = pending.draftPrice;
               if (modField === 'entryPrice') {
-                pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
+                const cSize = pos.contractSize || this.resolveContractSize(pos.entryPrice, pos.symbol);
+                pos.marginUsed = this.calculateRequiredMargin(pos.size, pos.entryPrice, cSize, pos.symbol);
               }
             }
             AppState.trading.pendingEdit = null;
@@ -13373,7 +13460,8 @@
             // Apply active field draft before switching handle on same unlocked trade
             pos[existing.field] = existing.draftPrice;
             if (existing.field === 'entryPrice') {
-              pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
+              const cSize = pos.contractSize || this.resolveContractSize(pos.entryPrice, pos.symbol);
+              pos.marginUsed = this.calculateRequiredMargin(pos.size, pos.entryPrice, cSize, pos.symbol);
             }
           }
           if (!this.unlockSnapshots[pos.id]) {
@@ -13405,7 +13493,8 @@
           if (pos) {
             pos[editedField] = editedPrice;
             if (editedField === 'entryPrice') {
-              pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / AppState.trading.leverage;
+              const cSize = pos.contractSize || this.resolveContractSize(pos.entryPrice, pos.symbol);
+              pos.marginUsed = this.calculateRequiredMargin(pos.size, pos.entryPrice, cSize, pos.symbol);
             }
             if (shouldLock) {
               if (editedField === 'entryPrice') {
@@ -13450,13 +13539,15 @@
             const snap = this.unlockSnapshots[unlocked.id];
             if (pending && pending.field === 'entryPrice') {
               unlocked.entryPrice = snap ? snap.entryPrice : pending.originalPrice;
-              unlocked.marginUsed = (unlocked.size * (unlocked.contractSize || 1) * unlocked.entryPrice) / AppState.trading.leverage;
+              const cSize = unlocked.contractSize || this.resolveContractSize(unlocked.entryPrice, unlocked.symbol);
+              unlocked.marginUsed = this.calculateRequiredMargin(unlocked.size, unlocked.entryPrice, cSize, unlocked.symbol);
               unlocked.isEntryLocked = true;
             } else if (snap) {
               unlocked.slPrice = snap.slPrice;
               unlocked.tpPrice = snap.tpPrice;
               unlocked.entryPrice = snap.entryPrice;
-              unlocked.marginUsed = (unlocked.size * (unlocked.contractSize || 1) * unlocked.entryPrice) / AppState.trading.leverage;
+              const cSize = unlocked.contractSize || this.resolveContractSize(unlocked.entryPrice, unlocked.symbol);
+              unlocked.marginUsed = this.calculateRequiredMargin(unlocked.size, unlocked.entryPrice, cSize, unlocked.symbol);
               unlocked.isLocked = true;
               unlocked.isEntryLocked = true;
             } else if (pending) {
@@ -14013,13 +14104,14 @@
 
         setLeverage(val) {
           const parsed = Math.round(Number(val));
-          if (!Number.isFinite(parsed) || parsed < 10 || parsed > 2000) {
-            UIController.showToast('Leverage must be between 1:10 and 1:2000');
+          if (!Number.isFinite(parsed) || parsed < 1 || parsed > 2000) {
+            UIController.showToast('Leverage must be between 1:1 and 1:2000');
             return false;
           }
           AppState.trading.leverage = parsed;
           for (const pos of AppState.trading.openPositions) {
-            pos.marginUsed = (pos.size * (pos.contractSize || 1) * pos.entryPrice) / parsed;
+            const cSize = pos.contractSize || this.resolveContractSize(pos.entryPrice, pos.symbol);
+            pos.marginUsed = this.calculateRequiredMargin(pos.size, pos.entryPrice, cSize, pos.symbol, parsed);
           }
           this.saveState();
           this.syncUI();
@@ -15686,8 +15778,8 @@ timestamp,open,high,low,close,volume
           if (type === 'settings') {
             const balPresets = [1000, 5000, 10000, 25000, 50000, 100000];
             const levChips = [10, 30, 50, 100, 200, 500, 1000, 2000];
-            const levOptions = [10, 20, 30, 50, 100, 150, 200, 300, 400, 500, 1000, 2000];
-            const curLev = Math.round(Number(AppState.trading.leverage) || 100);
+            const levOptions = [1, 10, 20, 30, 50, 100, 150, 200, 300, 400, 500, 1000, 2000];
+            const curLev = Math.round(TradingEngine.getActiveLeverage());
             if (!levOptions.includes(curLev)) {
               levOptions.push(curLev);
               levOptions.sort((a, b) => a - b);
@@ -16336,7 +16428,8 @@ timestamp,open,high,low,close,volume
           const activeBar = hasData ? candles[candles.length - 1] : null;
           const curPrice = activeBar ? activeBar.close : 0;
           const tkt = AppState.trading.ticket;
-          const contractSize = TradingEngine.resolveContractSize(curPrice);
+          const contractSize = TradingEngine.resolveContractSize(curPrice, AppState.symbol);
+          const activeLev = TradingEngine.getActiveLeverage();
           const { slPips: autoSlPips, tpPips: autoTpPips, pipSize } = TradingEngine.getSensibleDefaultSlTpPips(curPrice);
           const resetBtnLbl = `Reset ${TradingEngine.formatCompactCurrency(AppState.trading.initialBalance)}`;
 
@@ -16359,7 +16452,7 @@ timestamp,open,high,low,close,volume
                 <div class="tv-acc-card-val ${metrics.floatingPnL >= 0 ? 'profit-text' : 'loss-text'}">${TradingEngine.formatCurrency(metrics.floatingPnL, true)}</div>
               </div>
               <div class="tv-acc-card">
-                <div class="tv-acc-card-lbl">Free Margin (${AppState.trading.leverage}x)</div>
+                <div class="tv-acc-card-lbl">Free Margin (${activeLev}x)</div>
                 <div class="tv-acc-card-val">${TradingEngine.formatCurrency(metrics.freeMargin)}</div>
               </div>
             </div>
@@ -16375,7 +16468,7 @@ timestamp,open,high,low,close,volume
           let analyticsSnapshot = null;
           if (tab === 'trade') {
             const presets = [0.01, 0.05, 0.1, 0.25, 0.5, 1, 10];
-            const reqMargin = hasData ? (tkt.size * contractSize * curPrice) / AppState.trading.leverage : 0;
+            const reqMargin = hasData ? TradingEngine.calculateRequiredMargin(tkt.size, curPrice, contractSize, AppState.symbol, activeLev) : 0;
             const unitLabel = contractSize === 100000 ? '100k Lot' : (contractSize === 100 ? '100 oz Lot' : (contractSize === 1 ? '1x Units' : `${contractSize}x Lot`));
             const hasStaged = !!AppState.trading.orderPreview;
 
@@ -16671,7 +16764,7 @@ timestamp,open,high,low,close,volume
             const updatePreview = () => {
               const prevEl = document.getElementById('trdOrderPreview');
               if (!prevEl || !hasData) return;
-              const reqM = (tkt.size * contractSize * curPrice) / AppState.trading.leverage;
+              const reqM = TradingEngine.calculateRequiredMargin(tkt.size, curPrice, contractSize, AppState.symbol);
               const b = prevEl.querySelectorAll('b')[1];
               if (b) b.textContent = TradingEngine.formatCurrency(reqM);
             };
