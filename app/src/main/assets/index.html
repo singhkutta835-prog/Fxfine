@@ -4871,7 +4871,7 @@
       z-index: 84;
       display: flex;
       flex-direction: column;
-      background: #060A10;
+      background: #090E17;
       color: #E2E8F0;
       padding-top: var(--safe-top);
       padding-bottom: var(--safe-bottom);
@@ -4904,13 +4904,13 @@
       gap: 8px;
       padding: 6px 10px;
       min-height: 52px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      background: rgba(10, 15, 24, 0.94);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(12, 18, 30, 0.96);
       flex-shrink: 0;
     }
     html.light-theme .hm-topbar {
       background: #F8FAFC;
-      border-bottom-color: rgba(15, 23, 42, 0.10);
+      border-bottom-color: rgba(15, 23, 42, 0.08);
     }
     .hm-back-btn,
     .hm-fit-btn {
@@ -4922,8 +4922,8 @@
       min-width: 44px;
       padding: 0 12px;
       border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.62);
       color: #F1F5F9;
       font-family: var(--font-ui);
       font-size: 12.5px;
@@ -4935,7 +4935,7 @@
     html.light-theme .hm-back-btn,
     html.light-theme .hm-fit-btn {
       background: #FFFFFF;
-      border-color: rgba(15, 23, 42, 0.14);
+      border-color: rgba(15, 23, 42, 0.12);
       color: #0F172A;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
     }
@@ -4966,8 +4966,8 @@
       flex-shrink: 0;
     }
     html.light-theme .hm-sym-badge {
-      background: rgba(41, 98, 255, 0.10);
-      border-color: rgba(41, 98, 255, 0.25);
+      background: rgba(41, 98, 255, 0.09);
+      border-color: rgba(41, 98, 255, 0.22);
       color: #1D4ED8;
     }
     .hm-cut-badge {
@@ -4987,49 +4987,54 @@
     }
     html.light-theme .hm-cut-badge {
       background: rgba(16, 185, 129, 0.10);
-      border-color: rgba(16, 185, 129, 0.28);
+      border-color: rgba(16, 185, 129, 0.26);
       color: #047857;
     }
     .hm-cut-badge.is-cut {
-      background: rgba(244, 63, 94, 0.14);
-      border-color: rgba(244, 63, 94, 0.36);
-      color: #FDA4AF;
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.38);
+      color: #FDBA74;
     }
     html.light-theme .hm-cut-badge.is-cut {
-      background: rgba(225, 29, 72, 0.10);
-      border-color: rgba(225, 29, 72, 0.28);
-      color: #BE123C;
+      background: rgba(234, 88, 12, 0.10);
+      border-color: rgba(234, 88, 12, 0.28);
+      color: #C2410C;
     }
     .hm-cut-badge.is-blind {
-      background: rgba(217, 119, 6, 0.16);
-      border-color: rgba(217, 119, 6, 0.40);
-      color: #FCD34D;
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #FDE68A;
     }
     html.light-theme .hm-cut-badge.is-blind {
-      background: rgba(217, 119, 6, 0.12);
-      border-color: rgba(217, 119, 6, 0.32);
+      background: rgba(217, 119, 6, 0.11);
+      border-color: rgba(217, 119, 6, 0.30);
       color: #B45309;
     }
     .hm-legend-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-      background: rgba(15, 23, 42, 0.65);
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+      background: rgba(12, 18, 30, 0.88);
       font-size: 11px;
       flex-shrink: 0;
-      flex-wrap: wrap;
     }
     html.light-theme .hm-legend-bar {
       background: #FFFFFF;
-      border-bottom-color: rgba(15, 23, 42, 0.08);
+      border-bottom-color: rgba(15, 23, 42, 0.07);
+    }
+    .hm-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .hm-legend-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
     .hm-legend-pill {
@@ -5043,23 +5048,23 @@
       letter-spacing: 0.01em;
     }
     .hm-legend-pill.high {
-      background: rgba(225, 29, 72, 0.16);
-      border: 1px solid rgba(244, 63, 94, 0.45);
-      color: #FDA4AF;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.22), rgba(249, 115, 22, 0.20));
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      color: #FDBA74;
     }
     html.light-theme .hm-legend-pill.high {
-      background: rgba(225, 29, 72, 0.10);
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.12), rgba(249, 115, 22, 0.12));
       border-color: rgba(225, 29, 72, 0.32);
       color: #BE123C;
     }
     .hm-legend-pill.med {
-      background: rgba(234, 179, 8, 0.15);
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.16), rgba(245, 158, 11, 0.16));
       border: 1px solid rgba(234, 179, 8, 0.42);
       color: #FDE047;
     }
     html.light-theme .hm-legend-pill.med {
-      background: rgba(217, 119, 6, 0.11);
-      border-color: rgba(217, 119, 6, 0.34);
+      background: rgba(234, 179, 8, 0.13);
+      border-color: rgba(217, 119, 6, 0.32);
       color: #92400E;
     }
     .hm-swatch {
@@ -5068,8 +5073,8 @@
       border-radius: 3px;
       display: inline-block;
     }
-    .hm-swatch.high { background: #E11D48; }
-    .hm-swatch.med { background: #EAB308; }
+    .hm-swatch.high { background: linear-gradient(135deg, #E11D48, #F97316); }
+    .hm-swatch.med { background: linear-gradient(135deg, #EAB308, #F59E0B); }
     .hm-stats-pill {
       font-family: var(--font-mono);
       font-size: 10.5px;
@@ -5079,6 +5084,49 @@
     html.light-theme .hm-stats-pill {
       color: #475569;
     }
+    .hm-tf-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .hm-tf-bar::-webkit-scrollbar { display: none; }
+    .hm-tf-chip {
+      min-height: 28px;
+      min-width: 34px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(30, 41, 59, 0.45);
+      color: #94A3B8;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hm-tf-chip.active {
+      background: #2962FF;
+      border-color: #2962FF;
+      color: #FFFFFF;
+    }
+    .hm-tf-chip.disabled {
+      opacity: 0.32;
+      pointer-events: none;
+    }
+    html.light-theme .hm-tf-chip {
+      background: #F1F5F9;
+      border-color: rgba(15, 23, 42, 0.09);
+      color: #475569;
+    }
+    html.light-theme .hm-tf-chip.active {
+      background: #2962FF;
+      border-color: #2962FF;
+      color: #FFFFFF;
+    }
     .hm-viewport {
       position: relative;
       flex: 1;
@@ -5086,6 +5134,10 @@
       width: 100%;
       overflow: hidden;
       touch-action: none;
+      background: #090E17;
+    }
+    html.light-theme .hm-viewport {
+      background: #FFFFFF;
     }
     #heatmapCanvas {
       display: block;
@@ -5100,8 +5152,8 @@
       max-width: calc(100% - 84px);
       padding: 7px 10px;
       border-radius: 10px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.90);
+      border: 1px solid rgba(249, 115, 22, 0.32);
       color: #F8FAFC;
       font-size: 11px;
       line-height: 1.35;
@@ -5112,8 +5164,8 @@
       z-index: 4;
     }
     html.light-theme .hm-probe-card {
-      background: rgba(255, 255, 255, 0.94);
-      border-color: rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(15, 23, 42, 0.14);
       color: #0F172A;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
     }
@@ -5145,7 +5197,7 @@
       padding: 24px;
       text-align: center;
       z-index: 5;
-      background: rgba(6, 10, 16, 0.92);
+      background: rgba(9, 14, 23, 0.94);
     }
     html.light-theme .hm-empty-overlay {
       background: rgba(255, 255, 255, 0.96);
@@ -5838,11 +5890,14 @@
       <button type="button" class="hm-fit-btn" id="hmFitBtn" aria-label="Auto Fit Price and Latest Bar">Fit</button>
     </header>
     <div class="hm-legend-bar">
-      <div class="hm-legend-group">
-        <span class="hm-legend-pill high"><span class="hm-swatch high"></span>90% Reddish (High Liq)</span>
-        <span class="hm-legend-pill med"><span class="hm-swatch med"></span>50%–80% Yellow (Mod Liq)</span>
+      <div class="hm-legend-row">
+        <div class="hm-legend-group">
+          <span class="hm-legend-pill high"><span class="hm-swatch high"></span>90% Lava (High Liq)</span>
+          <span class="hm-legend-pill med"><span class="hm-swatch med"></span>50%–80% Gold (S/D)</span>
+        </div>
+        <span class="hm-stats-pill" id="hmStatsPill">0 High · 0 Mod</span>
       </div>
-      <span class="hm-stats-pill" id="hmStatsPill">0 High · 0 Mod</span>
+      <div class="hm-tf-bar" id="hmTfBar" role="group" aria-label="Heatmap Timeframe Selector"></div>
     </div>
     <div class="hm-viewport" id="heatmapViewport">
       <canvas id="heatmapCanvas" aria-label="Estimated Liquidity Heatmap Canvas"></canvas>
@@ -5852,7 +5907,7 @@
       </div>
       <div class="hm-empty-overlay" id="hmEmptyNotice">
         <div style="font-size:15px;font-weight:700;">Import a CSV or ZIP dataset first</div>
-        <div style="font-size:12.5px;opacity:0.78;max-width:290px;">Heatmap automatically computes 90% and 50%–80% estimated liquidity zones from your loaded chart and cuts.</div>
+        <div style="font-size:12.5px;opacity:0.78;max-width:290px;">Heatmap automatically computes high-conviction 90% Lava and 50%–80% Gold Supply/Demand zones from raw CSV truth and cuts.</div>
         <button type="button" class="hm-empty-btn" id="hmImportBtn">Import CSV / ZIP</button>
       </div>
     </div>
@@ -12819,6 +12874,9 @@
             const idx = this.findCutoffIndex(full, rpl.cutoffTime);
             rpl.cutoffIdx = idx;
             AppState.candles = full.slice(0, idx + 1);
+            if (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive() && AppState.specialTools?.blind) {
+              AppState.specialTools.blind.cutoffIdx = idx;
+            }
 
             if (recenter) {
               const visibleBars = Math.max(10, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
@@ -21702,16 +21760,25 @@ timestamp,open,high,low,close,volume
 
       /* ==================== MODULE 16: ESTIMATED LIQUIDITY HEATMAP ENGINE ==================== */
       const HeatmapEngine = {
-        MAX_CACHE_ENTRIES: 24,
+        MAX_CACHE_ENTRIES: 32,
         isOpen: false,
         datasetVersion: 1,
         zoneCache: new Map(),
         activeZones: [],
         lastSliceMeta: null,
+        lastRenderedTf: null,
         canvas: null,
         ctx: null,
-        rafId: null,
         needsRender: false,
+        animStartTs: 0,
+
+        // Pre-allocated ember particle table (zero per-frame allocations)
+        EMBER_SEEDS: Array.from({ length: 12 }, (_, idx) => ({
+          x: ((idx * 37) % 97) / 97,
+          vx: 0.045 + (idx % 5) * 0.018,
+          phase: idx * 1.17,
+          radius: 1.15 + (idx % 3) * 0.55
+        })),
 
         view: {
           width: 360,
@@ -21762,6 +21829,7 @@ timestamp,open,high,low,close,volume
           const backBtn = document.getElementById('hmBackBtn');
           const fitBtn = document.getElementById('hmFitBtn');
           const importBtn = document.getElementById('hmImportBtn');
+          const tfBar = document.getElementById('hmTfBar');
 
           if (backBtn) backBtn.addEventListener('click', () => this.close());
           if (fitBtn) {
@@ -21774,6 +21842,16 @@ timestamp,open,high,low,close,volume
             importBtn.addEventListener('click', () => {
               this.close();
               document.getElementById('btnUploadCsv')?.click();
+            });
+          }
+          if (tfBar) {
+            tfBar.addEventListener('click', (e) => {
+              const chip = e.target.closest('[data-hm-tf]');
+              if (!chip || chip.classList.contains('disabled')) return;
+              const tfId = chip.dataset.hmTf;
+              if (tfId && typeof UIController !== 'undefined' && UIController.switchTimeframe) {
+                UIController.switchTimeframe(tfId);
+              }
             });
           }
 
@@ -21790,24 +21868,43 @@ timestamp,open,high,low,close,volume
             }
           }
 
+          this.renderTfChips();
+
           const loop = (now) => {
             requestAnimationFrame(loop);
-            if (!this.isOpen) return;
+            if (!this.isOpen || document.hidden) return;
+            if (!this.animStartTs) this.animStartTs = now;
             this.tickInertia(now);
-            if (this.needsRender) {
+            const hasZones = this.activeZones && this.activeZones.length > 0;
+            if (this.needsRender || hasZones) {
               this.needsRender = false;
               try {
-                this.render();
+                this.render(now);
               } catch (_) {}
             }
           };
           requestAnimationFrame(loop);
         },
 
+        renderTfChips() {
+          const bar = document.getElementById('hmTfBar');
+          if (!bar) return;
+          const minSec = (Array.isArray(AppState.rawCandles) && AppState.rawCandles.length)
+            ? (AppState.sourceIntervalSec || 60)
+            : 0;
+          const activeTf = AppState.activeTf || '1m';
+          bar.innerHTML = TIMEFRAMES.map(t => {
+            const disabled = !!(minSec && t.sec < minSec);
+            const cls = `hm-tf-chip${t.id === activeTf ? ' active' : ''}${disabled ? ' disabled' : ''}`;
+            return `<button type="button" class="${cls}" data-hm-tf="${t.id}" ${disabled ? 'disabled' : ''}>${t.label}</button>`;
+          }).join('');
+        },
+
         open() {
           const page = document.getElementById('heatmapPage');
           if (!page) return false;
           this.isOpen = true;
+          this.animStartTs = performance.now();
           page.classList.add('open');
           this.resize();
           this.syncFromChart(true);
@@ -21844,13 +21941,34 @@ timestamp,open,high,low,close,volume
         },
 
         /**
-         * Strictly returns candles UP TO AND INCLUDING the active cut boundary (0..activeEndIndex).
-         * Future candles (> activeEndIndex) are never included or read.
+         * PURE RAW CSV GROUND TRUTH + EXACT CUT POINT ALIGNMENT (ZERO LOOKAHEAD, ZERO BLIND OBFUSCATION).
+         * Always builds/reads un-obfuscated timeframe candles directly from AppState.rawCandles,
+         * and maps active replay/blind cut timestamp onto that timeframe series strictly [0..activeEndIndex].
          */
-        getSyncedSliceInfo() {
-          const full = (Array.isArray(AppState.fullCandles) && AppState.fullCandles.length)
-            ? AppState.fullCandles
-            : (Array.isArray(AppState.candles) ? AppState.candles : []);
+        getSyncedSliceInfo(overrideTf = null) {
+          const tf = (overrideTf && TF_MAP[overrideTf])
+            ? overrideTf
+            : ((AppState.activeTf && TF_MAP[AppState.activeTf]) ? AppState.activeTf : '1m');
+          const tfSec = TF_MAP[tf].sec;
+          const raw = Array.isArray(AppState.rawCandles) ? AppState.rawCandles : [];
+          let full = [];
+
+          if (raw.length > 0) {
+            const cached = AppState.resampledCache instanceof Map ? AppState.resampledCache.get(tf) : null;
+            if (Array.isArray(cached) && cached.length > 0) {
+              full = cached;
+            } else {
+              full = CSVEngine.buildSeriesForTimeframe(raw, AppState.sourceIntervalSec || 60, tfSec);
+              if (AppState.resampledCache instanceof Map && full.length > 0) {
+                AppState.resampledCache.set(tf, full);
+              }
+            }
+          } else {
+            full = (Array.isArray(AppState.fullCandles) && AppState.fullCandles.length)
+              ? AppState.fullCandles
+              : (Array.isArray(AppState.candles) ? AppState.candles : []);
+          }
+
           const total = full.length;
           const blindActive = (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive());
 
@@ -21862,9 +21980,9 @@ timestamp,open,high,low,close,volume
               mode: 'empty',
               blindActive,
               symbol: AppState.symbol || 'NO CSV',
-              tf: AppState.activeTf || '1m',
-              precision: AppState.pricePrecision || 2,
-              datasetKey: 'empty'
+              tf,
+              precision: Number.isFinite(AppState.pricePrecision) ? AppState.pricePrecision : 2,
+              datasetKey: `empty|${tf}`
             };
           }
 
@@ -21874,24 +21992,38 @@ timestamp,open,high,low,close,volume
 
           if (rpl && rpl.active) {
             if (rpl.awaitingCut) {
-              activeEndIndex = Math.max(0, Math.min(total - 1, Math.round(rpl.hoverCutIdx ?? (total - 1))));
+              const chartSeries = AppState.fullCandles;
+              const hIdx = Math.max(0, Math.min((chartSeries?.length || total) - 1, Math.round(rpl.hoverCutIdx ?? (total - 1))));
+              const cutTime = chartSeries && chartSeries[hIdx] ? chartSeries[hIdx].time : null;
+              activeEndIndex = cutTime !== null ? ReplayEngine.findCutoffIndex(full, cutTime) : Math.min(total - 1, hIdx);
               mode = blindActive ? 'blind' : 'awaitingCut';
             } else {
-              const slicedLen = Array.isArray(AppState.candles) && AppState.candles.length ? AppState.candles.length : (Number.isFinite(rpl.cutoffIdx) ? rpl.cutoffIdx + 1 : total);
-              activeEndIndex = Math.max(0, Math.min(total - 1, slicedLen - 1));
+              if (rpl.cutoffTime !== null && rpl.cutoffTime !== undefined && Number.isFinite(Number(rpl.cutoffTime))) {
+                activeEndIndex = ReplayEngine.findCutoffIndex(full, Number(rpl.cutoffTime));
+              } else {
+                const slicedLen = Array.isArray(AppState.candles) && AppState.candles.length ? AppState.candles.length : (Number.isFinite(rpl.cutoffIdx) ? rpl.cutoffIdx + 1 : total);
+                activeEndIndex = Math.max(0, Math.min(total - 1, slicedLen - 1));
+              }
               mode = blindActive ? 'blind' : 'replayCut';
             }
           } else if (blindActive) {
+            const chartSeries = AppState.fullCandles;
             const blindIdx = AppState.specialTools?.blind?.cutoffIdx;
-            const slicedLen = Array.isArray(AppState.candles) && AppState.candles.length ? AppState.candles.length : (Number.isFinite(blindIdx) ? blindIdx + 1 : total);
-            activeEndIndex = Math.max(0, Math.min(total - 1, slicedLen - 1));
+            const cutTime = (Number.isFinite(blindIdx) && chartSeries && chartSeries[blindIdx]) ? chartSeries[blindIdx].time : null;
+            if (cutTime !== null) {
+              activeEndIndex = ReplayEngine.findCutoffIndex(full, cutTime);
+            } else {
+              const slicedLen = Array.isArray(AppState.candles) && AppState.candles.length ? AppState.candles.length : total;
+              activeEndIndex = Math.max(0, Math.min(total - 1, slicedLen - 1));
+            }
             mode = 'blind';
           }
 
+          activeEndIndex = Math.max(0, Math.min(total - 1, activeEndIndex));
           const sliced = full.slice(0, activeEndIndex + 1);
           const firstT = sliced[0] ? sliced[0].time : 0;
           const lastT = sliced[sliced.length - 1] ? sliced[sliced.length - 1].time : 0;
-          const datasetKey = `${this.datasetVersion}|${AppState.symbol}|${AppState.activeTf}|${AppState.fileName}|${total}|${firstT}|${lastT}`;
+          const datasetKey = `${this.datasetVersion}|${AppState.symbol}|${tf}|${AppState.fileName}|${total}|${firstT}`;
 
           return {
             candles: sliced,
@@ -21900,15 +22032,16 @@ timestamp,open,high,low,close,volume
             mode,
             blindActive,
             symbol: AppState.symbol || 'XAUUSD',
-            tf: AppState.activeTf || '1m',
+            tf,
             precision: Number.isFinite(AppState.pricePrecision) ? AppState.pricePrecision : 2,
-            datasetKey
+            datasetKey,
+            lastTime: lastT
           };
         },
 
         computeCleanBucketStep(atr, span, precision) {
           const minTick = Math.pow(10, -Math.max(0, Math.min(6, precision)));
-          const rough = Math.max(minTick * 2, (atr > 0 ? atr * 0.28 : 0), (span > 0 ? span * 0.014 : 0));
+          const rough = Math.max(minTick * 2, (atr > 0 ? atr * 0.34 : 0), (span > 0 ? span * 0.015 : 0));
           if (!Number.isFinite(rough) || rough <= 0) return minTick * 5;
           const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
           const frac = rough / pow10;
@@ -21923,23 +22056,26 @@ timestamp,open,high,low,close,volume
         },
 
         /**
-         * High-signal liquidity pool estimation strictly on slicedCandles[0..effectiveEnd].
-         * Emits ONLY 90% Reddish (tier='high') and 50%-80% Yellow (tier='med') bands.
+         * High-Conviction Market Structure, Supply/Demand & Liquidity Pool Engine.
+         * Strictly operates on slicedCandles[0..endIdx] (zero future lookahead).
+         * Rejects weak single-wick clutter & invalidated/mitigated zones.
          */
         computeLiquidityZones(slicedCandles, cutoffIdx = null, meta = {}) {
-          if (!Array.isArray(slicedCandles) || slicedCandles.length < 3) return [];
+          if (!Array.isArray(slicedCandles) || slicedCandles.length < 6) return [];
           const maxAllowedIdx = slicedCandles.length - 1;
           const endIdx = (cutoffIdx !== null && cutoffIdx !== undefined && Number.isFinite(Number(cutoffIdx)))
             ? Math.max(0, Math.min(maxAllowedIdx, Math.floor(Number(cutoffIdx))))
             : maxAllowedIdx;
-          if (endIdx < 2) return [];
+          if (endIdx < 5) return [];
 
           const bars = slicedCandles.slice(0, endIdx + 1);
           const n = bars.length;
           const precision = Number.isFinite(meta.precision) ? meta.precision : (AppState.pricePrecision || 2);
-          const datasetKey = String(meta.datasetKey || `${n}|${bars[0].time}|${bars[n - 1].time}`);
+          const tf = meta.tf || AppState.activeTf || '1m';
+          const lastTime = bars[n - 1] ? bars[n - 1].time : 0;
+          const datasetKey = String(meta.datasetKey || `${n}|${tf}|${bars[0].time}`);
 
-          const lookback = Math.min(n, 640);
+          const lookback = Math.min(n, 720);
           const winStart = n - lookback;
 
           let trSum = 0;
@@ -21959,7 +22095,7 @@ timestamp,open,high,low,close,volume
             const tr = Math.max(c.high - c.low, Math.abs(c.high - prevClose), Math.abs(c.low - prevClose));
             if (Number.isFinite(tr) && tr >= 0) {
               ranges.push(tr);
-              if (i >= n - 24) {
+              if (i >= n - 30) {
                 trSum += tr;
                 trCount++;
               }
@@ -21975,12 +22111,12 @@ timestamp,open,high,low,close,volume
           }
 
           ranges.sort((a, b) => a - b);
-          const medianTr = ranges.length ? ranges[Math.floor(ranges.length * 0.5)] : (winHigh - winLow) * 0.05;
-          const atr = trCount > 0 ? (trSum / trCount) : medianTr;
+          const medianTr = ranges.length ? ranges[Math.floor(ranges.length * 0.5)] : (winHigh - winLow) * 0.04;
+          const atr = Math.max(medianTr * 0.65, trCount > 0 ? (trSum / trCount) : medianTr);
           const hasVolume = volBars >= Math.max(4, Math.floor(lookback * 0.25)) && volSum > 0;
           const avgVol = hasVolume ? (volSum / volBars) : 0;
           const bucketStep = this.computeCleanBucketStep(atr, winHigh - winLow, precision);
-          const cacheKey = `${datasetKey}|end:${endIdx}|step:${bucketStep.toFixed(Math.min(6, precision + 2))}`;
+          const cacheKey = `${datasetKey}|tf:${tf}|end:${endIdx}|t:${lastTime}|step:${bucketStep.toFixed(Math.min(6, precision + 2))}`;
 
           if (this.zoneCache.has(cacheKey)) {
             const cached = this.zoneCache.get(cacheKey);
@@ -21989,8 +22125,9 @@ timestamp,open,high,low,close,volume
             return cached;
           }
 
+          const currentClose = bars[n - 1].close;
           const buckets = new Map();
-          const addSignal = (price, weight, reason, originIdx, touchIdx, side) => {
+          const addSignal = (price, bandLow, bandHigh, weight, reason, originIdx, touchIdx, side, structuralFlag = false, freshnessTag = false) => {
             if (!Number.isFinite(price) || weight <= 0) return;
             const bKey = Math.round(price / bucketStep);
             let entry = buckets.get(bKey);
@@ -21999,33 +22136,43 @@ timestamp,open,high,low,close,volume
                 bKey,
                 centerSum: 0,
                 weightSum: 0,
+                bandLowSum: 0,
+                bandHighSum: 0,
                 score: 0,
                 originIdx,
                 lastTouchIdx: touchIdx,
                 reasons: new Set(),
-                hits: 0,
+                pillars: new Set(),
                 buySideScore: 0,
                 sellSideScore: 0,
-                unsweptScore: 0
+                structuralHits: 0,
+                freshHits: 0
               };
               buckets.set(bKey, entry);
             }
             entry.centerSum += price * weight;
             entry.weightSum += weight;
+            entry.bandLowSum += (Number.isFinite(bandLow) ? bandLow : price - bucketStep * 0.6) * weight;
+            entry.bandHighSum += (Number.isFinite(bandHigh) ? bandHigh : price + bucketStep * 0.6) * weight;
             entry.score += weight;
-            entry.hits += 1;
             if (originIdx < entry.originIdx) entry.originIdx = originIdx;
             if (touchIdx > entry.lastTouchIdx) entry.lastTouchIdx = touchIdx;
             if (reason) entry.reasons.add(reason);
-            if (side === 'high') entry.buySideScore += weight;
-            else if (side === 'low') entry.sellSideScore += weight;
+            if (structuralFlag) entry.structuralHits += 1;
+            if (freshnessTag) entry.freshHits += 1;
+            if (side === 'supply') entry.buySideScore += weight;
+            else if (side === 'demand') entry.sellSideScore += weight;
           };
 
-          const collectSwings = (L, R, baseWeight, labelPrefix) => {
-            const swingsH = [];
-            const swingsL = [];
+          // 1. Structural Swings with Verified Displacement Away from Pivot (reject weak sideways swings)
+          const extractStructuralPivots = (L, R, baseWeight, labelPrefix) => {
+            const highs = [];
+            const lows = [];
+            if (n < L + R + 4) return { highs, lows };
             const start = Math.max(L, winStart + L);
             const stop = (n - 1) - R;
+            const minDispAtr = L >= 7 ? 2.1 : 1.5;
+
             for (let i = start; i <= stop; i++) {
               const bar = bars[i];
               let isHigh = true;
@@ -22036,131 +22183,236 @@ timestamp,open,high,low,close,volume
                 if (bars[j].low <= bar.low) isLow = false;
                 if (!isHigh && !isLow) break;
               }
+
               if (isHigh) {
-                let broken = false;
-                for (let k = i + R + 1; k < n; k++) {
-                  if (bars[k].close > bar.high + bucketStep * 0.35 || bars[k].high > bar.high + bucketStep * 0.9) {
-                    broken = true;
-                    break;
+                let minAfter = bar.high;
+                const dispLook = Math.min(n - 1, i + R + 10);
+                for (let k = i + 1; k <= dispLook; k++) {
+                  if (bars[k].low < minAfter) minAfter = bars[k].low;
+                }
+                const dispAtr = (bar.high - minAfter) / Math.max(1e-8, atr);
+                if (dispAtr >= minDispAtr) {
+                  let closeThroughCount = 0;
+                  let wickedThrough = false;
+                  for (let k = i + R + 1; k < n; k++) {
+                    if (bars[k].close > bar.high + atr * 0.25) closeThroughCount++;
+                    if (bars[k].high > bar.high) wickedThrough = true;
+                    if (closeThroughCount >= 2) break;
+                  }
+                  if (closeThroughCount < 2) {
+                    const freshBonus = !wickedThrough ? 1.25 : 0.72;
+                    const dispBonus = Math.min(1.4, 0.85 + dispAtr * 0.12);
+                    const recency = 0.75 + 0.25 * ((i - winStart) / Math.max(1, lookback));
+                    const w = baseWeight * freshBonus * dispBonus * recency;
+                    const halfZ = Math.max(bucketStep * 0.6, atr * 0.22);
+                    addSignal(
+                      bar.high, bar.high - halfZ, bar.high + halfZ * 0.7, w,
+                      wickedThrough ? `Swept ${labelPrefix} Liq` : `Unswept ${labelPrefix} Liq`,
+                      i, i, 'supply', true, !wickedThrough
+                    );
+                    highs.push({ idx: i, price: bar.high, unswept: !wickedThrough });
                   }
                 }
-                const recency = 0.68 + 0.32 * ((i - winStart) / Math.max(1, lookback));
-                const w = (broken ? baseWeight * 0.42 : baseWeight) * recency;
-                addSignal(bar.high, w, broken ? `${labelPrefix} High` : `Unswept ${labelPrefix} High`, i, i, 'high');
-                if (!broken) {
-                  const bKey = Math.round(bar.high / bucketStep);
-                  const bk = buckets.get(bKey);
-                  if (bk) bk.unsweptScore += w;
-                }
-                swingsH.push({ idx: i, price: bar.high, broken });
               }
+
               if (isLow) {
-                let broken = false;
-                for (let k = i + R + 1; k < n; k++) {
-                  if (bars[k].close < bar.low - bucketStep * 0.35 || bars[k].low < bar.low - bucketStep * 0.9) {
-                    broken = true;
-                    break;
+                let maxAfter = bar.low;
+                const dispLook = Math.min(n - 1, i + R + 10);
+                for (let k = i + 1; k <= dispLook; k++) {
+                  if (bars[k].high > maxAfter) maxAfter = bars[k].high;
+                }
+                const dispAtr = (maxAfter - bar.low) / Math.max(1e-8, atr);
+                if (dispAtr >= minDispAtr) {
+                  let closeThroughCount = 0;
+                  let wickedThrough = false;
+                  for (let k = i + R + 1; k < n; k++) {
+                    if (bars[k].close < bar.low - atr * 0.25) closeThroughCount++;
+                    if (bars[k].low < bar.low) wickedThrough = true;
+                    if (closeThroughCount >= 2) break;
+                  }
+                  if (closeThroughCount < 2) {
+                    const freshBonus = !wickedThrough ? 1.25 : 0.72;
+                    const dispBonus = Math.min(1.4, 0.85 + dispAtr * 0.12);
+                    const recency = 0.75 + 0.25 * ((i - winStart) / Math.max(1, lookback));
+                    const w = baseWeight * freshBonus * dispBonus * recency;
+                    const halfZ = Math.max(bucketStep * 0.6, atr * 0.22);
+                    addSignal(
+                      bar.low, bar.low - halfZ * 0.7, bar.low + halfZ, w,
+                      wickedThrough ? `Swept ${labelPrefix} Liq` : `Unswept ${labelPrefix} Liq`,
+                      i, i, 'demand', true, !wickedThrough
+                    );
+                    lows.push({ idx: i, price: bar.low, unswept: !wickedThrough });
                   }
                 }
-                const recency = 0.68 + 0.32 * ((i - winStart) / Math.max(1, lookback));
-                const w = (broken ? baseWeight * 0.42 : baseWeight) * recency;
-                addSignal(bar.low, w, broken ? `${labelPrefix} Low` : `Unswept ${labelPrefix} Low`, i, i, 'low');
-                if (!broken) {
-                  const bKey = Math.round(bar.low / bucketStep);
-                  const bk = buckets.get(bKey);
-                  if (bk) bk.unsweptScore += w;
-                }
-                swingsL.push({ idx: i, price: bar.low, broken });
               }
             }
-            return { swingsH, swingsL };
+            return { highs, lows };
           };
 
-          const minor = collectSwings(3, 3, 22, 'Swing');
-          const major = collectSwings(8, 8, 38, 'Major');
+          const minorPivots = extractStructuralPivots(n >= 40 ? 4 : 2, n >= 40 ? 4 : 2, 22, 'Structure');
+          const majorPivots = n >= 36 ? extractStructuralPivots(8, 8, 38, 'Major Swing') : { highs: [], lows: [] };
 
-          // Factor 2: Equal Highs (EQH) & Equal Lows (EQL) clustering
-          const tol = bucketStep * 0.9;
-          const clusterEqualLevels = (swings, side, tag) => {
-            if (swings.length < 2) return;
-            for (let a = 0; a < swings.length; a++) {
-              let mates = 0;
-              let minIdx = swings[a].idx;
-              let maxIdx = swings[a].idx;
-              let avgP = swings[a].price;
-              for (let b = a + 1; b < swings.length; b++) {
-                if (swings[b].idx - swings[a].idx >= 4 && Math.abs(swings[b].price - swings[a].price) <= tol) {
-                  mates++;
-                  avgP = (avgP * mates + swings[b].price) / (mates + 1);
-                  if (swings[b].idx > maxIdx) maxIdx = swings[b].idx;
+          // 2. Institutional Supply & Demand Displacement Origins (BOS Order Blocks with Strict Mitigation Filter)
+          const sdLookStart = Math.max(winStart + 2, n - 320);
+          for (let i = sdLookStart; i < n - 3; i++) {
+            const base = bars[i];
+            const leg1 = bars[i + 1];
+            const leg2 = bars[i + 2];
+            if (!base || !leg1 || !leg2) continue;
+
+            // Bullish impulsive departure from last down/indecision candle -> Demand Zone
+            const bullMove = Math.max(leg1.close - base.low, leg2.close - base.low);
+            const leg1Body = Math.abs(leg1.close - leg1.open);
+            const leg2Body = Math.abs(leg2.close - leg2.open);
+            if (bullMove >= atr * 2.25 && (leg1.close > leg1.open || leg2.close > leg2.open) && Math.max(leg1Body, leg2Body) >= atr * 0.95) {
+              const zLow = base.low;
+              const zHigh = Math.min(base.high, Math.max(base.open, base.close, base.low + (base.high - base.low) * 0.55));
+              // Verify Break of prior local high within next 5 bars
+              let priorLocalHigh = -Infinity;
+              for (let p = Math.max(0, i - 10); p < i; p++) {
+                if (bars[p].high > priorLocalHigh) priorLocalHigh = bars[p].high;
+              }
+              let maxReach = leg2.high;
+              for (let p = i + 1; p <= Math.min(n - 1, i + 5); p++) {
+                if (bars[p].high > maxReach) maxReach = bars[p].high;
+              }
+              const didBos = maxReach > priorLocalHigh;
+
+              // Check strict mitigation from i + 3 .. n - 1
+              let invalidated = false;
+              let touchedAndHeld = false;
+              for (let k = i + 3; k < n; k++) {
+                if (bars[k].close < zLow - atr * 0.25) {
+                  invalidated = true;
+                  break;
+                }
+                if (bars[k].low <= zHigh && bars[k].close >= zLow) {
+                  touchedAndHeld = true;
                 }
               }
-              if (mates >= 1) {
-                const unbrok = !swings[a].broken ? 1.18 : 0.72;
-                addSignal(avgP, Math.min(44, 24 + mates * 10) * unbrok, tag, minIdx, maxIdx, side);
+              if (!invalidated && (didBos || bullMove >= atr * 2.8)) {
+                const volMult = hasVolume && avgVol > 0 && leg1.volume > avgVol * 1.4 ? 1.18 : 1;
+                const bosMult = didBos ? 1.24 : 0.9;
+                const weight = (touchedAndHeld ? 30 : 38) * volMult * bosMult;
+                const mid = (zLow + zHigh) * 0.5;
+                addSignal(
+                  mid, zLow, Math.max(zHigh, zLow + atr * 0.3), weight,
+                  touchedAndHeld ? 'Tested Demand (BOS)' : 'Fresh Demand (BOS)',
+                  i, i, 'demand', true, !touchedAndHeld
+                );
               }
             }
-          };
-          clusterEqualLevels(minor.swingsH, 'high', 'EQH Cluster');
-          clusterEqualLevels(minor.swingsL, 'low', 'EQL Cluster');
-          clusterEqualLevels(major.swingsH, 'high', 'Major EQH');
-          clusterEqualLevels(major.swingsL, 'low', 'Major EQL');
 
-          // Factor 3: Liquidity sweeps / stop-hunt wick rejections & volume/range concentration
-          const recentStart = Math.max(winStart, n - 260);
-          for (let i = recentStart; i < n; i++) {
-            const c = bars[i];
-            const range = c.high - c.low;
-            if (range <= 0) continue;
-            const body = Math.abs(c.close - c.open);
-            const upperWick = c.high - Math.max(c.open, c.close);
-            const lowerWick = Math.min(c.open, c.close) - c.low;
-            const volBoost = hasVolume && avgVol > 0 ? Math.min(1.45, Math.max(0.85, c.volume / avgVol)) : 1;
-            const recency = 0.72 + 0.28 * ((i - recentStart) / Math.max(1, n - recentStart));
+            // Bearish impulsive departure from last up/indecision candle -> Supply Zone
+            const bearMove = Math.max(base.high - leg1.close, base.high - leg2.close);
+            if (bearMove >= atr * 2.25 && (leg1.close < leg1.open || leg2.close < leg2.open) && Math.max(leg1Body, leg2Body) >= atr * 0.95) {
+              const zHigh = base.high;
+              const zLow = Math.max(base.low, Math.min(base.open, base.close, base.high - (base.high - base.low) * 0.55));
+              let priorLocalLow = Infinity;
+              for (let p = Math.max(0, i - 10); p < i; p++) {
+                if (bars[p].low < priorLocalLow) priorLocalLow = bars[p].low;
+              }
+              let minReach = leg2.low;
+              for (let p = i + 1; p <= Math.min(n - 1, i + 5); p++) {
+                if (bars[p].low < minReach) minReach = bars[p].low;
+              }
+              const didBos = minReach < priorLocalLow;
 
-            if (upperWick > Math.max(body * 1.45, atr * 0.55)) {
-              const sweptPrior = i > 2 && bars[i - 1] && c.high > bars[i - 1].high && c.close < bars[i - 1].high;
-              const w = (sweptPrior ? 24 : 13) * volBoost * recency;
-              addSignal(c.high, w, sweptPrior ? 'Buy-Side Sweep' : 'Upper Wick Rejection', i, i, 'high');
-            }
-            if (lowerWick > Math.max(body * 1.45, atr * 0.55)) {
-              const sweptPrior = i > 2 && bars[i - 1] && c.low < bars[i - 1].low && c.close > bars[i - 1].low;
-              const w = (sweptPrior ? 24 : 13) * volBoost * recency;
-              addSignal(c.low, w, sweptPrior ? 'Sell-Side Sweep' : 'Lower Wick Rejection', i, i, 'low');
-            }
-            if (hasVolume && c.volume >= avgVol * 1.85 && range >= atr * 1.1) {
-              const midHigh = (c.high + Math.max(c.open, c.close)) * 0.5;
-              const midLow = (c.low + Math.min(c.open, c.close)) * 0.5;
-              addSignal(c.close >= c.open ? midLow : midHigh, 12 * recency, 'Volume Node', i, i, c.close >= c.open ? 'low' : 'high');
+              let invalidated = false;
+              let touchedAndHeld = false;
+              for (let k = i + 3; k < n; k++) {
+                if (bars[k].close > zHigh + atr * 0.25) {
+                  invalidated = true;
+                  break;
+                }
+                if (bars[k].high >= zLow && bars[k].close <= zHigh) {
+                  touchedAndHeld = true;
+                }
+              }
+              if (!invalidated && (didBos || bearMove >= atr * 2.8)) {
+                const volMult = hasVolume && avgVol > 0 && leg1.volume > avgVol * 1.4 ? 1.18 : 1;
+                const bosMult = didBos ? 1.24 : 0.9;
+                const weight = (touchedAndHeld ? 30 : 38) * volMult * bosMult;
+                const mid = (zLow + zHigh) * 0.5;
+                addSignal(
+                  mid, Math.min(zLow, zHigh - atr * 0.3), zHigh, weight,
+                  touchedAndHeld ? 'Tested Supply (BOS)' : 'Fresh Supply (BOS)',
+                  i, i, 'supply', true, !touchedAndHeld
+                );
+              }
             }
           }
 
-          // Factor 4: UTC Daily / Session Extremes (PDH / PDL) & Macro Window Extremes
+          // 3. Validated Unswept Equal Highs / Equal Lows on Structural Pivots ONLY
+          const tol = Math.max(bucketStep * 0.9, atr * 0.35);
+          const clusterStructuralEqual = (list, side, label) => {
+            for (let a = 0; a < list.length; a++) {
+              if (!list[a].unswept) continue;
+              let count = 0;
+              let minIdx = list[a].idx;
+              let avgP = list[a].price;
+              for (let b = a + 1; b < list.length; b++) {
+                if (!list[b].unswept) continue;
+                if (list[b].idx - list[a].idx >= 6 && Math.abs(list[b].price - list[a].price) <= tol) {
+                  count++;
+                  avgP = (avgP * count + list[b].price) / (count + 1);
+                }
+              }
+              if (count >= 1) {
+                const half = Math.max(bucketStep * 0.55, atr * 0.2);
+                addSignal(avgP, avgP - half, avgP + half, Math.min(34, 22 + count * 8), label, minIdx, list[a].idx, side, true, true);
+              }
+            }
+          };
+          clusterStructuralEqual([...minorPivots.highs, ...majorPivots.highs], 'supply', 'Equal Highs Pool');
+          clusterStructuralEqual([...minorPivots.lows, ...majorPivots.lows], 'demand', 'Equal Lows Pool');
+
+          // 4. Liquidity Sweep Stop-Hunts with Clean Rejection & Follow-Through
+          const sweepStart = Math.max(winStart + 6, n - 240);
+          for (let i = sweepStart; i < n - 1; i++) {
+            const c = bars[i];
+            const range = c.high - c.low;
+            if (range < atr * 0.8) continue;
+            const body = Math.abs(c.close - c.open);
+            const uw = c.high - Math.max(c.open, c.close);
+            const lw = Math.min(c.open, c.close) - c.low;
+            const nextBar = bars[i + 1];
+
+            if (uw > Math.max(body * 1.4, atr * 0.65) && nextBar && nextBar.close < c.close) {
+              // Confirm c.high pierced recent 8-bar high and closed below it
+              let prevHigh = -Infinity;
+              for (let k = Math.max(0, i - 12); k < i; k++) if (bars[k].high > prevHigh) prevHigh = bars[k].high;
+              if (c.high > prevHigh && c.close < prevHigh) {
+                addSignal(c.high, Math.max(c.open, c.close), c.high, 26, 'Buy-Side Liquidity Sweep', i, i, 'supply', true, true);
+              }
+            }
+            if (lw > Math.max(body * 1.4, atr * 0.65) && nextBar && nextBar.close > c.close) {
+              let prevLow = Infinity;
+              for (let k = Math.max(0, i - 12); k < i; k++) if (bars[k].low < prevLow) prevLow = bars[k].low;
+              if (c.low < prevLow && c.close > prevLow) {
+                addSignal(c.low, c.low, Math.min(c.open, c.close), 26, 'Sell-Side Liquidity Sweep', i, i, 'demand', true, true);
+              }
+            }
+          }
+
+          // 5. Key Macro / Session Anchor Confluence (prev completed UTC day & range extremes)
           const days = [];
           let curDay = null;
           for (let i = Math.max(winStart, n - 450); i < n; i++) {
             const c = bars[i];
             const dKey = Math.floor(c.time / 86400);
             if (!curDay || curDay.dKey !== dKey) {
-              curDay = { dKey, high: c.high, low: c.low, hIdx: i, lIdx: i, count: 1 };
+              curDay = { dKey, high: c.high, low: c.low, hIdx: i, lIdx: i };
               days.push(curDay);
             } else {
-              curDay.count++;
               if (c.high > curDay.high) { curDay.high = c.high; curDay.hIdx = i; }
               if (c.low < curDay.low) { curDay.low = c.low; curDay.lIdx = i; }
             }
           }
           if (days.length >= 2) {
             const pd = days[days.length - 2];
-            addSignal(pd.high, 24, 'Prev Day High', pd.hIdx, pd.hIdx, 'high');
-            addSignal(pd.low, 24, 'Prev Day Low', pd.lIdx, pd.lIdx, 'low');
-          }
-          if (days.length >= 1) {
-            const cd = days[days.length - 1];
-            if (cd.count >= 4) {
-              addSignal(cd.high, 16, 'Session High', cd.hIdx, cd.hIdx, 'high');
-              addSignal(cd.low, 16, 'Session Low', cd.lIdx, cd.lIdx, 'low');
-            }
+            addSignal(pd.high, pd.high - atr * 0.25, pd.high + atr * 0.25, 22, 'PDH Liquidity', pd.hIdx, pd.hIdx, 'supply', false, true);
+            addSignal(pd.low, pd.low - atr * 0.25, pd.low + atr * 0.25, 22, 'PDL Liquidity', pd.lIdx, pd.lIdx, 'demand', false, true);
           }
 
           let macroHighIdx = winStart;
@@ -22169,74 +22421,75 @@ timestamp,open,high,low,close,volume
             if (bars[i].high >= bars[macroHighIdx].high) macroHighIdx = i;
             if (bars[i].low <= bars[macroLowIdx].low) macroLowIdx = i;
           }
-          addSignal(bars[macroHighIdx].high, 24, 'Range Extreme High', macroHighIdx, macroHighIdx, 'high');
-          addSignal(bars[macroLowIdx].low, 24, 'Range Extreme Low', macroLowIdx, macroLowIdx, 'low');
+          addSignal(bars[macroHighIdx].high, bars[macroHighIdx].high - atr * 0.28, bars[macroHighIdx].high + atr * 0.22, 24, 'Key Range High', macroHighIdx, macroHighIdx, 'supply', true, true);
+          addSignal(bars[macroLowIdx].low, bars[macroLowIdx].low - atr * 0.22, bars[macroLowIdx].low + atr * 0.28, 24, 'Key Range Low', macroLowIdx, macroLowIdx, 'demand', true, true);
 
-          // Factor 5: Psychological / Round Levels (confluence bonus ONLY where real structure already sits)
-          const roundStep = bucketStep * 5;
-          for (const entry of buckets.values()) {
-            const centerP = entry.weightSum > 0 ? (entry.centerSum / entry.weightSum) : (entry.bKey * bucketStep);
-            const nearestRound = Math.round(centerP / roundStep) * roundStep;
-            if (Math.abs(centerP - nearestRound) <= bucketStep * 0.72 && entry.score >= 18) {
-              entry.score += 14;
-              entry.reasons.add('Round Level');
-            }
-          }
+          // Strict Structural Filter & Non-Maximum Suppression (eliminate weak singletons and overlapping walls)
+          const candList = Array.from(buckets.values()).filter(b => b.structuralHits >= 1 && b.score >= 22);
+          if (!candList.length) return [];
 
-          // Merge neighboring adjacent buckets (±1 step) before NMS to capture thick institutional zones
-          const rawList = Array.from(buckets.values()).filter(b => b.score >= 16);
-          if (!rawList.length) return [];
+          // Distance relevance weighting so active levels near current price rank accurately without discarding major range boundaries
+          candList.forEach(c => {
+            const price = c.weightSum > 0 ? (c.centerSum / c.weightSum) : (c.bKey * bucketStep);
+            const distAtr = Math.abs(price - currentClose) / Math.max(1e-8, atr);
+            const proxMult = distAtr <= 10 ? 1.08 : (distAtr <= 22 ? 0.94 : 0.78);
+            c.centerPrice = price;
+            c.effScore = c.score * proxMult + (c.reasons.size >= 2 ? 12 : 0) + (c.freshHits >= 1 ? 8 : 0);
+          });
 
-          rawList.sort((a, b) => b.score - a.score);
-          const maxRaw = rawList[0].score || 1;
-          const minZoneGap = bucketStep * 1.45;
-          const halfBand = Math.max(bucketStep * 0.55, atr * 0.14);
+          candList.sort((a, b) => b.effScore - a.effScore);
+          const topScore = candList[0].effScore || 1;
+          const minZoneGap = Math.max(bucketStep * 2.5, atr * 1.15);
           const accepted = [];
 
-          for (let i = 0; i < rawList.length; i++) {
-            const cand = rawList[i];
-            const centerPrice = cand.weightSum > 0 ? (cand.centerSum / cand.weightSum) : (cand.bKey * bucketStep);
-            let overlaps = false;
+          for (let i = 0; i < candList.length; i++) {
+            const cand = candList[i];
+            let tooClose = false;
             for (let k = 0; k < accepted.length; k++) {
-              if (Math.abs(centerPrice - accepted[k].price) < minZoneGap) {
-                overlaps = true;
+              if (Math.abs(cand.centerPrice - accepted[k].price) < minZoneGap) {
+                tooClose = true;
                 break;
               }
             }
-            if (overlaps) continue;
+            if (tooClose) continue;
 
-            // Combine structural score floor + relative prominence so strongest pools hit 90% and solid pools hit 50-80%
-            const relNorm = (cand.score / maxRaw) * 100;
-            const absNorm = Math.min(100, (cand.score / 56) * 100);
-            const blended = relNorm * 0.58 + absNorm * 0.42 + (cand.reasons.size >= 2 ? 6 : 0) + (cand.unsweptScore >= 25 ? 5 : 0);
+            // Strict multi-factor calibration -> only high-conviction zones survive >= 56%
+            const relPct = (cand.effScore / topScore) * 100;
+            const absPct = Math.min(100, (cand.effScore / 72) * 100);
+            const confidence = relPct * 0.48 + absPct * 0.52;
+            if (confidence < 56) continue;
 
-            if (blended < 50) continue;
+            const isHigh = confidence >= 82 && (cand.reasons.size >= 2 || cand.effScore >= 58);
+            if (!isHigh && confidence < 56) continue;
 
-            const isHigh = blended >= 81;
             const tier = isHigh ? 'high' : 'med';
-            const prob = isHigh ? 90 : Math.max(50, Math.min(80, Math.round(50 + ((blended - 50) / 30.999) * 30)));
-            const side = cand.buySideScore >= cand.sellSideScore ? 'buy-side' : 'sell-side';
-            const reasonList = Array.from(cand.reasons).slice(0, 3);
+            const prob = isHigh ? 90 : Math.max(55, Math.min(80, Math.round(55 + ((confidence - 56) / 25.999) * 25)));
+            const bandLowRaw = cand.bandLowSum / Math.max(1e-8, cand.weightSum);
+            const bandHighRaw = cand.bandHighSum / Math.max(1e-8, cand.weightSum);
+            const minHalf = Math.max(bucketStep * 0.6, atr * 0.22);
+            const bandLow = Math.min(bandLowRaw, cand.centerPrice - minHalf);
+            const bandHigh = Math.max(bandHighRaw, cand.centerPrice + minHalf);
 
             accepted.push({
-              id: `hm_${cand.bKey}`,
-              price: centerPrice,
-              priceLow: centerPrice - halfBand,
-              priceHigh: centerPrice + halfBand,
+              id: `hm_${tf}_${cand.bKey}`,
+              price: cand.centerPrice,
+              priceLow: bandLow,
+              priceHigh: bandHigh,
               prob,
               tier,
-              side,
-              rawScore: Number(cand.score.toFixed(1)),
+              side: cand.buySideScore >= cand.sellSideScore ? 'supply' : 'demand',
+              rawScore: Number(cand.effScore.toFixed(1)),
               originIdx: cand.originIdx,
               lastTouchIdx: cand.lastTouchIdx,
-              reasons: reasonList,
-              label: isHigh ? '90%' : `${prob}%`
+              reasons: Array.from(cand.reasons).slice(0, 3),
+              label: isHigh ? '90%' : `${prob}%`,
+              seedPhase: (cand.bKey * 0.73) % (Math.PI * 2)
             });
           }
 
-          // Strict clutter cap: <= 5 Reddish (90%) and <= 9 Yellow (50%-80%), <= 14 total
-          const highZones = accepted.filter(z => z.tier === 'high').slice(0, 5);
-          const medZones = accepted.filter(z => z.tier === 'med').slice(0, 9);
+          // Clean selectivity cap: max 3 Reddish (90%) and max 4 Yellow (50-80%), <= 6 total
+          const highZones = accepted.filter(z => z.tier === 'high').slice(0, 3);
+          const medZones = accepted.filter(z => z.tier === 'med').slice(0, Math.max(0, 6 - highZones.length)).slice(0, 4);
           const finalZones = [...highZones, ...medZones].sort((a, b) => b.price - a.price);
 
           if (this.zoneCache.size >= this.MAX_CACHE_ENTRIES) {
@@ -22249,18 +22502,25 @@ timestamp,open,high,low,close,volume
 
         syncFromChart(resetView = false) {
           const info = this.getSyncedSliceInfo();
+          const tfChanged = (this.lastRenderedTf !== null && this.lastRenderedTf !== info.tf);
+          this.lastRenderedTf = info.tf;
           this.lastSliceMeta = info;
-          this.activeZones = (info.candles.length >= 3)
+          this.activeZones = (info.candles.length >= 6)
             ? this.computeLiquidityZones(info.candles, info.activeEndIndex, info)
             : [];
 
+          this.renderTfChips();
           this.syncHeaderAndLegend(info, this.activeZones);
 
           const emptyEl = document.getElementById('hmEmptyNotice');
           if (emptyEl) emptyEl.classList.toggle('visible', info.candles.length === 0);
 
+          if (this.view.crosshair.active && this.view.crosshair.barIndex >= info.candles.length) {
+            this.hideProbe();
+          }
+
           if (info.candles.length > 0) {
-            if (resetView || !Number.isFinite(this.view.rightBarIndex) || this.view.rightBarIndex > info.candles.length + 14) {
+            if (resetView || tfChanged || !Number.isFinite(this.view.rightBarIndex) || this.view.rightBarIndex > info.candles.length + 14) {
               this.resetViewportToLatest();
             } else {
               this.clampPan(info.candles.length);
@@ -22278,7 +22538,7 @@ timestamp,open,high,low,close,volume
           if (cutEl) {
             cutEl.classList.remove('is-cut', 'is-blind');
             if (info.mode === 'blind') {
-              cutEl.textContent = `BLIND CUT · ${info.candles.length}/${info.totalCount}`;
+              cutEl.textContent = `RAW CUT · ${info.candles.length}/${info.totalCount}`;
               cutEl.classList.add('is-blind');
             } else if (info.mode === 'replayCut' || info.mode === 'awaitingCut') {
               cutEl.textContent = `CUT · ${info.candles.length}/${info.totalCount}`;
@@ -22292,7 +22552,7 @@ timestamp,open,high,low,close,volume
           if (statsEl) {
             const hiCount = zones.filter(z => z.tier === 'high').length;
             const mdCount = zones.filter(z => z.tier === 'med').length;
-            statsEl.textContent = `${hiCount} High (90%) · ${mdCount} Mod`;
+            statsEl.textContent = `${hiCount} Lava (90%) · ${mdCount} Gold`;
           }
         },
 
@@ -22375,11 +22635,10 @@ timestamp,open,high,low,close,volume
             if (c.low < minP) minP = c.low;
             if (c.high > maxP) maxP = c.high;
           }
-          // Expand gently to include nearby active liquidity zones so bands aren't clipped off just above/below visible swing
           const rawSpan = Math.max(1e-6, maxP - minP);
           for (let z = 0; z < this.activeZones.length; z++) {
             const zn = this.activeZones[z];
-            if (zn.priceHigh >= minP - rawSpan * 0.28 && zn.priceLow <= maxP + rawSpan * 0.28) {
+            if (zn.priceHigh >= minP - rawSpan * 0.30 && zn.priceLow <= maxP + rawSpan * 0.30) {
               if (zn.priceLow < minP) minP = zn.priceLow;
               if (zn.priceHigh > maxP) maxP = zn.priceHigh;
             }
@@ -22422,13 +22681,13 @@ timestamp,open,high,low,close,volume
           return (bar0Px + idx * stepPx) / dpr;
         },
 
+        /**
+         * PURE RAW CSV PRICE FORMATTER: Never applies BlindChartEngine offset or obfuscation!
+         */
         formatHeatmapPrice(price) {
           const prec = this.lastSliceMeta ? this.lastSliceMeta.precision : (AppState.pricePrecision || 2);
           if (!Number.isFinite(price)) return '--';
-          const adj = (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive())
-            ? BlindChartEngine.toDisplayPrice(price)
-            : price;
-          return adj.toFixed(prec);
+          return price.toFixed(prec);
         },
 
         showProbeForPoint(xCss, yCss) {
@@ -22462,14 +22721,15 @@ timestamp,open,high,low,close,volume
           if (card && topEl && subEl) {
             const c = info.candles[idx];
             const tfSec = TF_MAP[info.tf]?.sec || 60;
-            const timeTxt = CanvasEngine.formatDisplayTimeLabel(c.time, tfSec, true, idx);
+            // Pure true CSV UTC timestamp (never masked by Blind Chart!)
+            const timeTxt = CanvasEngine.formatTimeLabel(c.time, tfSec, true);
             if (matchedZone) {
-              const tierTag = matchedZone.tier === 'high' ? '90% Reddish · High Liq' : `${matchedZone.prob}% Yellow · Mod Liq`;
+              const tierTag = matchedZone.tier === 'high' ? '90% Lava · High Liq' : `${matchedZone.prob}% Gold · S/D Liq`;
               topEl.textContent = `${this.formatHeatmapPrice(matchedZone.price)} · ${tierTag}`;
-              subEl.textContent = `${matchedZone.reasons.join(' · ')} (${timeTxt})`;
+              subEl.textContent = `${matchedZone.reasons.join(' · ')} (${timeTxt} UTC)`;
             } else {
               topEl.textContent = `${this.formatHeatmapPrice(price)} · C ${this.formatHeatmapPrice(c.close)}`;
-              subEl.textContent = `Bar #${idx + 1} · ${timeTxt}`;
+              subEl.textContent = `${info.tf} · ${timeTxt} UTC`;
             }
             card.classList.add('visible');
           }
@@ -22719,7 +22979,137 @@ timestamp,open,high,low,close,volume
           this.requestRender();
         },
 
-        render() {
+        drawFireLavaZone(ctx, zn, leftX, plotW, topY, bandH, tSec, isLightBg, tagPlacements, plotH) {
+          const bandW = Math.max(24, plotW - leftX);
+          const midY = topY + bandH * 0.5;
+          const seed = zn.seedPhase || 0;
+          const isHigh = zn.tier === 'high';
+          const waveAmp = Math.max(1.8, Math.min(bandH * 0.24, isHigh ? 4.4 : 2.8));
+          const speed = isHigh ? 2.4 : 1.55;
+          const steps = Math.max(10, Math.min(28, Math.ceil(bandW / 14)));
+          const dx = bandW / steps;
+
+          // 1. Soft molten outer heat glow halo
+          const haloPad = isHigh ? Math.max(4, bandH * 0.28) : Math.max(2.5, bandH * 0.16);
+          const haloGrad = ctx.createLinearGradient(0, topY - haloPad, 0, topY + bandH + haloPad);
+          if (isHigh) {
+            haloGrad.addColorStop(0, 'rgba(225, 29, 72, 0)');
+            haloGrad.addColorStop(0.5, isLightBg ? 'rgba(249, 115, 22, 0.16)' : 'rgba(249, 115, 22, 0.22)');
+            haloGrad.addColorStop(1, 'rgba(225, 29, 72, 0)');
+          } else {
+            haloGrad.addColorStop(0, 'rgba(234, 179, 8, 0)');
+            haloGrad.addColorStop(0.5, isLightBg ? 'rgba(245, 158, 11, 0.12)' : 'rgba(250, 204, 21, 0.15)');
+            haloGrad.addColorStop(1, 'rgba(234, 179, 8, 0)');
+          }
+          ctx.fillStyle = haloGrad;
+          ctx.fillRect(leftX, topY - haloPad, bandW, bandH + haloPad * 2);
+
+          // 2. Organic undulating Fire & Lava plasma ribbon body
+          ctx.beginPath();
+          for (let s = 0; s <= steps; s++) {
+            const x = leftX + s * dx;
+            const w1 = Math.sin(x * 0.036 - tSec * speed + seed) * waveAmp;
+            const w2 = Math.cos(x * 0.072 + tSec * 1.4 + seed) * waveAmp * 0.35;
+            const y = topY + w1 + w2;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          for (let s = steps; s >= 0; s--) {
+            const x = leftX + s * dx;
+            const w1 = Math.cos(x * 0.041 - tSec * (speed * 0.85) + seed * 1.6) * waveAmp;
+            const w2 = Math.sin(x * 0.068 - tSec * 1.2 + seed) * waveAmp * 0.3;
+            const y = topY + bandH + w1 + w2;
+            ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+
+          const pulse = 0.06 * Math.sin(tSec * (isHigh ? 3.1 : 1.9) + seed);
+          const lavaGrad = ctx.createLinearGradient(leftX, midY, plotW, midY);
+          if (isHigh) {
+            if (isLightBg) {
+              lavaGrad.addColorStop(0, `rgba(225, 29, 72, ${(0.22 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(0.55, `rgba(239, 68, 68, ${(0.36 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(1, `rgba(249, 115, 22, ${(0.52 + pulse).toFixed(3)})`);
+            } else {
+              lavaGrad.addColorStop(0, `rgba(225, 29, 72, ${(0.24 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(0.55, `rgba(239, 68, 68, ${(0.40 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(1, `rgba(251, 146, 60, ${(0.56 + pulse).toFixed(3)})`);
+            }
+          } else {
+            if (isLightBg) {
+              lavaGrad.addColorStop(0, `rgba(234, 179, 8, ${(0.15 + pulse * 0.7).toFixed(3)})`);
+              lavaGrad.addColorStop(0.6, `rgba(245, 158, 11, ${(0.26 + pulse * 0.7).toFixed(3)})`);
+              lavaGrad.addColorStop(1, `rgba(251, 191, 36, ${(0.36 + pulse * 0.7).toFixed(3)})`);
+            } else {
+              lavaGrad.addColorStop(0, `rgba(234, 179, 8, ${(0.14 + pulse * 0.7).toFixed(3)})`);
+              lavaGrad.addColorStop(0.6, `rgba(245, 158, 11, ${(0.25 + pulse * 0.7).toFixed(3)})`);
+              lavaGrad.addColorStop(1, `rgba(253, 224, 71, ${(0.35 + pulse * 0.7).toFixed(3)})`);
+            }
+          }
+          ctx.fillStyle = lavaGrad;
+          ctx.fill();
+
+          // 3. Incandescent molten magma vein surging along the core
+          ctx.strokeStyle = isHigh
+            ? `rgba(253, 186, 116, ${(0.55 + pulse * 1.4).toFixed(3)})`
+            : `rgba(254, 240, 138, ${(0.42 + pulse).toFixed(3)})`;
+          ctx.lineWidth = isHigh ? 1.5 : 1.05;
+          ctx.beginPath();
+          for (let s = 0; s <= steps; s++) {
+            const x = leftX + s * dx;
+            const cy = midY + Math.sin(x * 0.052 - tSec * (speed * 1.15) + seed) * (waveAmp * 0.55);
+            if (s === 0) ctx.moveTo(x, cy);
+            else ctx.lineTo(x, cy);
+          }
+          ctx.stroke();
+
+          // 4. Rising / flowing glowing ember sparks (strictly pre-allocated seeds, zero heap alloc)
+          const emberCount = isHigh ? this.EMBER_SEEDS.length : 5;
+          for (let e = 0; e < emberCount; e++) {
+            const es = this.EMBER_SEEDS[e];
+            const prog = (es.x + tSec * es.vx + seed * 0.13) % 1;
+            const px = leftX + prog * bandW;
+            const lift = ((tSec * (isHigh ? 14 : 9) + es.phase * 5) % Math.max(6, bandH));
+            const py = (topY + bandH - 1) - lift + Math.sin(tSec * 3.1 + es.phase) * 1.8;
+            const alpha = Math.max(0.15, Math.min(0.9, (0.4 + prog * 0.5) * Math.sin((lift / Math.max(6, bandH)) * Math.PI)));
+            ctx.fillStyle = isHigh
+              ? `rgba(254, 215, 170, ${alpha.toFixed(2)})`
+              : `rgba(254, 249, 195, ${(alpha * 0.85).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, isHigh ? es.radius : es.radius * 0.82, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 5. Crisp non-overlapping probability badge on right edge
+          const pillH = 17;
+          const pillY = Math.max(10, Math.min(plotH - 10, midY));
+          const collides = tagPlacements.some(py => Math.abs(py - pillY) < pillH + 3);
+          if (!collides) {
+            tagPlacements.push(pillY);
+            const pillW = isHigh ? 36 : 33;
+            const pillX = plotW - pillW - 5;
+            if (isHigh) {
+              const pGrad = ctx.createLinearGradient(pillX, pillY - 8, pillX + pillW, pillY + 8);
+              pGrad.addColorStop(0, '#E11D48');
+              pGrad.addColorStop(1, '#EA580C');
+              ctx.fillStyle = pGrad;
+            } else {
+              ctx.fillStyle = '#EAB308';
+            }
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') ctx.roundRect(pillX, pillY - pillH * 0.5, pillW, pillH, 5);
+            else ctx.rect(pillX, pillY - pillH * 0.5, pillW, pillH);
+            ctx.fill();
+
+            ctx.fillStyle = isHigh ? '#FFFFFF' : '#111827';
+            ctx.font = `700 9.5px ${CanvasEngine.MONO_FONT}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(zn.label, pillX + pillW * 0.5, pillY + 0.5);
+          }
+        },
+
+        render(nowMs = null) {
           if (!this.canvas || !this.ctx || !this.isOpen) return;
           const ctx = this.ctx;
           const dpr = this.view.dpr || 1;
@@ -22729,43 +23119,28 @@ timestamp,open,high,low,close,volume
           const plotH = this.view.plotHeight;
           const priceAxisW = this.view.priceAxisWidth;
           const timeAxisH = this.view.timeAxisHeight;
-          const pal = CanvasEngine.getThemePalette();
           const s = AppState.settings;
+          const isLightBg = (s.themeMode === 'light');
+          const bgFill = isLightBg ? '#FFFFFF' : '#090E17';
+          const borderCol = isLightBg ? 'rgba(15, 23, 42, 0.10)' : 'rgba(148, 163, 184, 0.15)';
+          const axisTextCol = isLightBg ? '#475569' : '#94A3B8';
+          const crosshairCol = isLightBg ? '#64748B' : '#94A3B8';
+          const crosshairPillCol = isLightBg ? '#1E293B' : '#334155';
 
           const info = this.lastSliceMeta || this.getSyncedSliceInfo();
           const candles = info.candles;
           const zones = this.activeZones || [];
+          const tSec = ((nowMs || performance.now()) - (this.animStartTs || 0)) * 0.001;
 
+          // Clean surface — ZERO harsh dark/black grid lines behind candles or heatmap!
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.fillStyle = pal.bg;
+          ctx.fillStyle = bgFill;
           ctx.fillRect(0, 0, wCss, hCss);
 
           const span = Math.max(1e-8, this.view.priceMax - this.view.priceMin);
           const priceStep = CanvasEngine.computeLockedPriceStep(span, plotH);
           const firstMult = Math.floor(this.view.priceMin / priceStep);
           const lastMult = Math.ceil(this.view.priceMax / priceStep);
-
-          // Clip plot area for grid, thermal bands, candles & crosshair
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(0, 0, plotW, plotH);
-          ctx.clip();
-
-          // Horizontal & vertical subtle gridlines
-          ctx.lineWidth = 1;
-          if (s.horzGridEnabled !== false) {
-            ctx.strokeStyle = pal.horzGrid;
-            ctx.beginPath();
-            for (let m = firstMult; m <= lastMult; m++) {
-              const p = m * priceStep;
-              const y = Math.round(this.priceToYCss(p)) + 0.5;
-              if (y >= 0 && y <= plotH) {
-                ctx.moveTo(0, y);
-                ctx.lineTo(plotW, y);
-              }
-            }
-            ctx.stroke();
-          }
 
           let startIdx = 0;
           let endIdx = -1;
@@ -22775,23 +23150,14 @@ timestamp,open,high,low,close,volume
             startIdx = vr.startIdx;
             endIdx = vr.endIdx;
             barStep = CanvasEngine.computeLockedBarStep(this.view.barSpacing);
-            if (s.vertGridEnabled !== false) {
-              ctx.strokeStyle = pal.vertGrid;
-              ctx.beginPath();
-              const firstBarGrid = Math.floor(startIdx / barStep) * barStep;
-              for (let i = firstBarGrid; i <= endIdx; i += barStep) {
-                if (i < 0 || i >= candles.length) continue;
-                const x = Math.round(this.barIndexToXCss(i)) + 0.5;
-                if (x >= 0 && x <= plotW) {
-                  ctx.moveTo(x, 0);
-                  ctx.lineTo(x, plotH);
-                }
-              }
-              ctx.stroke();
-            }
           }
 
-          // Render Estimated Liquidity Heatmap Zones ONLY for 90% Reddish and 50%-80% Yellow
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, plotW, plotH);
+          ctx.clip();
+
+          // Render Fire & Lava Liquidity Zones (Yellow 50-80% first, then Reddish 90% Lava on top)
           const tagPlacements = [];
           const drawZonePass = (targetTier) => {
             for (let z = 0; z < zones.length; z++) {
@@ -22801,80 +23167,22 @@ timestamp,open,high,low,close,volume
               const yBotRaw = this.priceToYCss(zn.priceLow);
               const rawH = Math.abs(yBotRaw - yTopRaw);
               const midY = (yTopRaw + yBotRaw) * 0.5;
-              const bandH = Math.max(zn.tier === 'high' ? 8 : 6, Math.min(44, rawH));
+              const bandH = Math.max(zn.tier === 'high' ? 14 : 10, Math.min(54, rawH));
               const topY = midY - bandH * 0.5;
 
-              if (topY > plotH + 8 || topY + bandH < -8) continue;
+              if (topY > plotH + 14 || topY + bandH < -14) continue;
 
               const startBarX = this.barIndexToXCss(zn.originIdx);
-              const leftX = Math.max(0, Math.min(plotW - 24, startBarX - this.view.barSpacing * 0.6));
-              const bandW = Math.max(24, plotW - leftX);
-
-              const grad = ctx.createLinearGradient(leftX, 0, plotW, 0);
-              if (zn.tier === 'high') {
-                if (pal.isLightBg) {
-                  grad.addColorStop(0, 'rgba(225, 29, 72, 0.14)');
-                  grad.addColorStop(0.65, 'rgba(225, 29, 72, 0.28)');
-                  grad.addColorStop(1, 'rgba(244, 63, 94, 0.42)');
-                } else {
-                  grad.addColorStop(0, 'rgba(244, 63, 94, 0.16)');
-                  grad.addColorStop(0.65, 'rgba(225, 29, 72, 0.30)');
-                  grad.addColorStop(1, 'rgba(251, 113, 133, 0.44)');
-                }
-              } else {
-                if (pal.isLightBg) {
-                  grad.addColorStop(0, 'rgba(234, 179, 8, 0.12)');
-                  grad.addColorStop(0.65, 'rgba(234, 179, 8, 0.24)');
-                  grad.addColorStop(1, 'rgba(217, 119, 6, 0.34)');
-                } else {
-                  grad.addColorStop(0, 'rgba(250, 204, 21, 0.11)');
-                  grad.addColorStop(0.65, 'rgba(234, 179, 8, 0.22)');
-                  grad.addColorStop(1, 'rgba(250, 204, 21, 0.32)');
-                }
-              }
-
-              ctx.fillStyle = grad;
-              ctx.fillRect(leftX, topY, bandW, bandH);
-
-              // Crisp center concentration line
-              ctx.strokeStyle = zn.tier === 'high'
-                ? (pal.isLightBg ? 'rgba(190, 18, 60, 0.85)' : 'rgba(251, 113, 133, 0.85)')
-                : (pal.isLightBg ? 'rgba(180, 83, 9, 0.72)' : 'rgba(250, 204, 21, 0.72)');
-              ctx.lineWidth = zn.tier === 'high' ? 1.4 : 1.0;
-              ctx.setLineDash(zn.tier === 'high' ? [] : [4, 3]);
-              ctx.beginPath();
-              ctx.moveTo(leftX, Math.round(midY) + 0.5);
-              ctx.lineTo(plotW, Math.round(midY) + 0.5);
-              ctx.stroke();
-              ctx.setLineDash([]);
-
-              // Right-edge % probability pill with anti-overlap check
-              const pillH = 16;
-              let pillY = Math.max(10, Math.min(plotH - 10, midY));
-              const collides = tagPlacements.some(py => Math.abs(py - pillY) < pillH + 3);
-              if (!collides) {
-                tagPlacements.push(pillY);
-                const pillW = zn.tier === 'high' ? 34 : 32;
-                const pillX = plotW - pillW - 4;
-                ctx.fillStyle = zn.tier === 'high' ? '#E11D48' : '#EAB308';
-                ctx.beginPath();
-                if (typeof ctx.roundRect === 'function') ctx.roundRect(pillX, pillY - pillH * 0.5, pillW, pillH, 4);
-                else ctx.rect(pillX, pillY - pillH * 0.5, pillW, pillH);
-                ctx.fill();
-
-                ctx.fillStyle = zn.tier === 'high' ? '#FFFFFF' : '#111827';
-                ctx.font = `700 9.5px ${CanvasEngine.MONO_FONT}`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(zn.label, pillX + pillW * 0.5, pillY + 0.5);
-              }
+              if (startBarX > plotW + 4) continue;
+              const leftX = Math.max(0, Math.min(plotW - 10, startBarX - this.view.barSpacing * 0.5));
+              this.drawFireLavaZone(ctx, zn, leftX, plotW, topY, bandH, tSec, isLightBg, tagPlacements, plotH);
             }
           };
 
           drawZonePass('med');
           drawZonePass('high');
 
-          // Render sliced candlesticks (strictly 0..activeEndIndex)
+          // Render pure raw CSV candlesticks on top
           if (candles.length > 0 && endIdx >= startIdx) {
             const stepPx = Math.max(2, Math.round(this.view.barSpacing * dpr));
             const m = CanvasEngine.getCandleMetricsPx(stepPx, dpr);
@@ -22905,11 +23213,11 @@ timestamp,open,high,low,close,volume
               ctx.fillRect(cx - bodyWCss * 0.5, topB, bodyWCss, bH);
             }
 
-            // Cut boundary marker if in Replay / Blind cut mode
+            // Cut boundary marker when synced to Replay or Blind cut point
             if (info.mode !== 'live' && info.activeEndIndex >= startIdx && info.activeEndIndex <= endIdx + 1) {
               const cutX = Math.round(this.barIndexToXCss(info.activeEndIndex) + this.view.barSpacing * 0.5) + 0.5;
               if (cutX >= 0 && cutX <= plotW) {
-                ctx.strokeStyle = info.blindActive ? '#D97706' : '#F23645';
+                ctx.strokeStyle = info.blindActive ? '#F59E0B' : '#F97316';
                 ctx.lineWidth = 1.4;
                 ctx.setLineDash([4, 4]);
                 ctx.beginPath();
@@ -22936,11 +23244,10 @@ timestamp,open,high,low,close,volume
             }
           }
 
-          // Crosshair lines inside plot
           if (this.view.crosshair.active && candles.length > 0) {
             const chX = Math.round(this.barIndexToXCss(this.view.crosshair.barIndex)) + 0.5;
             const chY = Math.round(this.priceToYCss(this.view.crosshair.price)) + 0.5;
-            ctx.strokeStyle = pal.crosshair;
+            ctx.strokeStyle = crosshairCol;
             ctx.lineWidth = 1;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
@@ -22954,20 +23261,20 @@ timestamp,open,high,low,close,volume
 
           ctx.restore();
 
-          // Axis dividers & backgrounds
-          ctx.fillStyle = pal.bg;
+          // Clean axis backgrounds & crisp muted dividers (zero black lines!)
+          ctx.fillStyle = bgFill;
           ctx.fillRect(plotW + 1, 0, priceAxisW - 1, plotH);
           ctx.fillRect(0, plotH + 1, wCss, timeAxisH - 1);
-          ctx.fillStyle = pal.border;
+          ctx.fillStyle = borderCol;
           ctx.fillRect(plotW, 0, 1, hCss);
           ctx.fillRect(0, plotH, wCss, 1);
 
-          // Right-side price scale labels (Blind price offset respected automatically)
+          // Pure true CSV right-side price scale labels (ZERO Blind offset!)
           if (candles.length > 0 && priceStep > 0) {
             ctx.font = `500 10.5px ${CanvasEngine.MONO_FONT}`;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = pal.axisText;
+            ctx.fillStyle = axisTextCol;
             for (let m = firstMult; m <= lastMult; m++) {
               const p = m * priceStep;
               const y = this.priceToYCss(p);
@@ -22989,7 +23296,7 @@ timestamp,open,high,low,close,volume
 
             if (this.view.crosshair.active) {
               const cy = Math.max(10, Math.min(plotH - 10, this.priceToYCss(this.view.crosshair.price)));
-              ctx.fillStyle = pal.crosshairPillBg;
+              ctx.fillStyle = crosshairPillCol;
               ctx.fillRect(plotW + 1, cy - 10, priceAxisW - 1, 20);
               ctx.fillStyle = '#FFFFFF';
               ctx.font = `600 10.5px ${CanvasEngine.MONO_FONT}`;
@@ -22997,7 +23304,7 @@ timestamp,open,high,low,close,volume
             }
           }
 
-          // Bottom time axis labels (Blind date masking respected automatically)
+          // Pure true CSV bottom time axis labels (ZERO Blind masking!)
           if (candles.length > 0 && endIdx >= startIdx) {
             const tfSec = TF_MAP[info.tf]?.sec || 60;
             const firstTimeIdx = Math.floor(startIdx / barStep) * barStep;
@@ -23005,13 +23312,13 @@ timestamp,open,high,low,close,volume
             ctx.font = `500 10px ${CanvasEngine.MONO_FONT}`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = pal.axisText;
+            ctx.fillStyle = axisTextCol;
 
             for (let i = firstTimeIdx; i <= endIdx; i += barStep) {
               if (i < 0 || i >= candles.length) continue;
               const x = this.barIndexToXCss(i);
               if (x > 26 && x < plotW - 26) {
-                const label = CanvasEngine.formatDisplayTimeLabel(candles[i].time, tfSec, false, i);
+                const label = CanvasEngine.formatTimeLabel(candles[i].time, tfSec, false);
                 ctx.fillText(label, x, ty);
               }
             }
