@@ -4863,6 +4863,308 @@
       line-height: 1.15;
       color: #F5E6C4;
     }
+
+    /* ==================== ESTIMATED LIQUIDITY HEATMAP VIEW ==================== */
+    .hm-page {
+      position: fixed;
+      inset: 0;
+      z-index: 84;
+      display: flex;
+      flex-direction: column;
+      background: #060A10;
+      color: #E2E8F0;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, 14px, 0);
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0s linear 0.22s;
+      contain: layout style paint;
+      overscroll-behavior: none;
+    }
+    html.light-theme .hm-page {
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+    .hm-page.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0s linear 0s;
+    }
+    .hm-topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      min-height: 52px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(10, 15, 24, 0.94);
+      flex-shrink: 0;
+    }
+    html.light-theme .hm-topbar {
+      background: #F8FAFC;
+      border-bottom-color: rgba(15, 23, 42, 0.10);
+    }
+    .hm-back-btn,
+    .hm-fit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(30, 41, 59, 0.55);
+      color: #F1F5F9;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+    html.light-theme .hm-back-btn,
+    html.light-theme .hm-fit-btn {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #0F172A;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .hm-back-btn:active,
+    .hm-fit-btn:active {
+      transform: scale(0.97);
+    }
+    .hm-title-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .hm-sym-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(41, 98, 255, 0.16);
+      border: 1px solid rgba(41, 98, 255, 0.34);
+      color: #93C5FD;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    html.light-theme .hm-sym-badge {
+      background: rgba(41, 98, 255, 0.10);
+      border-color: rgba(41, 98, 255, 0.25);
+      color: #1D4ED8;
+    }
+    .hm-cut-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #6EE7B7;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    html.light-theme .hm-cut-badge {
+      background: rgba(16, 185, 129, 0.10);
+      border-color: rgba(16, 185, 129, 0.28);
+      color: #047857;
+    }
+    .hm-cut-badge.is-cut {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.36);
+      color: #FDA4AF;
+    }
+    html.light-theme .hm-cut-badge.is-cut {
+      background: rgba(225, 29, 72, 0.10);
+      border-color: rgba(225, 29, 72, 0.28);
+      color: #BE123C;
+    }
+    .hm-cut-badge.is-blind {
+      background: rgba(217, 119, 6, 0.16);
+      border-color: rgba(217, 119, 6, 0.40);
+      color: #FCD34D;
+    }
+    html.light-theme .hm-cut-badge.is-blind {
+      background: rgba(217, 119, 6, 0.12);
+      border-color: rgba(217, 119, 6, 0.32);
+      color: #B45309;
+    }
+    .hm-legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(15, 23, 42, 0.65);
+      font-size: 11px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    html.light-theme .hm-legend-bar {
+      background: #FFFFFF;
+      border-bottom-color: rgba(15, 23, 42, 0.08);
+    }
+    .hm-legend-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hm-legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 10.5px;
+      letter-spacing: 0.01em;
+    }
+    .hm-legend-pill.high {
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #FDA4AF;
+    }
+    html.light-theme .hm-legend-pill.high {
+      background: rgba(225, 29, 72, 0.10);
+      border-color: rgba(225, 29, 72, 0.32);
+      color: #BE123C;
+    }
+    .hm-legend-pill.med {
+      background: rgba(234, 179, 8, 0.15);
+      border: 1px solid rgba(234, 179, 8, 0.42);
+      color: #FDE047;
+    }
+    html.light-theme .hm-legend-pill.med {
+      background: rgba(217, 119, 6, 0.11);
+      border-color: rgba(217, 119, 6, 0.34);
+      color: #92400E;
+    }
+    .hm-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .hm-swatch.high { background: #E11D48; }
+    .hm-swatch.med { background: #EAB308; }
+    .hm-stats-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #94A3B8;
+    }
+    html.light-theme .hm-stats-pill {
+      color: #475569;
+    }
+    .hm-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #heatmapCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .hm-probe-card {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      max-width: calc(100% - 84px);
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #F8FAFC;
+      font-size: 11px;
+      line-height: 1.35;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, -4px, 0);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 4;
+    }
+    html.light-theme .hm-probe-card {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(15, 23, 42, 0.16);
+      color: #0F172A;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+    }
+    .hm-probe-card.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    .hm-probe-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+    .hm-probe-sub {
+      margin-top: 2px;
+      font-size: 10.5px;
+      opacity: 0.84;
+    }
+    .hm-empty-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+      z-index: 5;
+      background: rgba(6, 10, 16, 0.92);
+    }
+    html.light-theme .hm-empty-overlay {
+      background: rgba(255, 255, 255, 0.96);
+    }
+    .hm-empty-overlay.visible {
+      display: flex;
+    }
+    .hm-empty-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 0;
+      background: #2962FF;
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -5065,6 +5367,18 @@
               <span>Replay toggle</span>
             </span>
             <span class="tv-quick-pill" id="qmReplayPill">Off</span>
+          </button>
+
+          <button type="button" class="tv-quick-item" id="qmHeatmapBtn" data-quick-action="heatmap" role="menuitem">
+            <span class="tv-quick-item-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="4" rx="1.5"></rect>
+                <rect x="3" y="10" width="18" height="4" rx="1.5"></rect>
+                <rect x="3" y="16" width="18" height="4" rx="1.5"></rect>
+              </svg>
+              <span>Heatmap</span>
+            </span>
+            <span class="tv-quick-pill" id="qmHeatmapPill">LIQ</span>
           </button>
 
           <button type="button" class="tv-quick-item st-gold-menu" id="qmSpecialToolsBtn" data-quick-action="specialTools" role="menuitem">
@@ -5507,6 +5821,42 @@
   <div class="st-modal-backdrop" id="propFirmResultBackdrop" role="dialog" aria-modal="true" aria-label="Prop-Firm Challenge Result">
     <div class="st-modal-card" id="propFirmResultCard"></div>
   </div>
+
+  <!-- Full-Screen Estimated Liquidity Heatmap View -->
+  <section class="hm-page" id="heatmapPage" role="dialog" aria-modal="true" aria-label="Estimated Liquidity Heatmap">
+    <header class="hm-topbar">
+      <button type="button" class="hm-back-btn" id="hmBackBtn" aria-label="Back to Chart">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Chart</span>
+      </button>
+      <div class="hm-title-cluster">
+        <span class="hm-sym-badge" id="hmSymTfBadge">NO CSV · 1m</span>
+        <span class="hm-cut-badge" id="hmCutBadge">LIVE · 0 bars</span>
+      </div>
+      <button type="button" class="hm-fit-btn" id="hmFitBtn" aria-label="Auto Fit Price and Latest Bar">Fit</button>
+    </header>
+    <div class="hm-legend-bar">
+      <div class="hm-legend-group">
+        <span class="hm-legend-pill high"><span class="hm-swatch high"></span>90% Reddish (High Liq)</span>
+        <span class="hm-legend-pill med"><span class="hm-swatch med"></span>50%–80% Yellow (Mod Liq)</span>
+      </div>
+      <span class="hm-stats-pill" id="hmStatsPill">0 High · 0 Mod</span>
+    </div>
+    <div class="hm-viewport" id="heatmapViewport">
+      <canvas id="heatmapCanvas" aria-label="Estimated Liquidity Heatmap Canvas"></canvas>
+      <div class="hm-probe-card" id="hmProbeCard" aria-live="polite">
+        <div class="hm-probe-top" id="hmProbeTop"></div>
+        <div class="hm-probe-sub" id="hmProbeSub"></div>
+      </div>
+      <div class="hm-empty-overlay" id="hmEmptyNotice">
+        <div style="font-size:15px;font-weight:700;">Import a CSV or ZIP dataset first</div>
+        <div style="font-size:12.5px;opacity:0.78;max-width:290px;">Heatmap automatically computes 90% and 50%–80% estimated liquidity zones from your loaded chart and cuts.</div>
+        <button type="button" class="hm-empty-btn" id="hmImportBtn">Import CSV / ZIP</button>
+      </div>
+    </div>
+  </section>
 
   <script>
     (function () {
@@ -6470,6 +6820,10 @@
           if (typeof ReplayEngine !== 'undefined' && typeof ReplayEngine.syncUI === 'function') ReplayEngine.syncUI();
           if (typeof TradingEngine !== 'undefined' && typeof TradingEngine.syncUI === 'function') TradingEngine.syncUI();
           if (typeof CanvasEngine !== 'undefined' && typeof CanvasEngine.renderNow === 'function') CanvasEngine.renderNow();
+          if (typeof HeatmapEngine !== 'undefined' && typeof HeatmapEngine.invalidateCache === 'function') {
+            HeatmapEngine.invalidateCache();
+            HeatmapEngine.syncFromChart(true);
+          }
         },
 
         async restoreSessionForEmail(email) {
@@ -6711,6 +7065,10 @@
             TradingEngine.syncUI();
             UIController.syncQuickMenuUI();
             CanvasEngine.renderNow();
+            if (typeof HeatmapEngine !== 'undefined' && typeof HeatmapEngine.syncFromChart === 'function') {
+              HeatmapEngine.invalidateCache();
+              HeatmapEngine.syncFromChart(true);
+            }
           }
 
           if (statusEl) {
@@ -12349,6 +12707,7 @@
           UIController?.syncDrawingUI?.();
           this.syncUI();
           CanvasEngine?.requestRender?.();
+          if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.syncFromChart) HeatmapEngine.syncFromChart(false);
           UIController?.showToast?.('Drag red cut line or tap candle · tap ✓ Cut Here');
         },
 
@@ -12364,6 +12723,7 @@
           UIController?.updateHUD?.(null);
           this.syncUI();
           CanvasEngine?.requestRender?.();
+          if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.syncFromChart) HeatmapEngine.syncFromChart(false);
           UIController?.showToast?.('Drag red cut line · tap ✓ Cut Here to slice');
         },
 
@@ -12398,6 +12758,7 @@
             AppState.replay.hoverCutIdx = idx;
             this.updateCounterDisplay();
             CanvasEngine.requestRender();
+            if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.syncFromChart) HeatmapEngine.syncFromChart(false);
           }
           return idx;
         },
@@ -12488,6 +12849,7 @@
           TradingEngine?.syncUI?.();
           this.syncUI();
           CanvasEngine?.requestRender?.();
+          if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.syncFromChart) HeatmapEngine.syncFromChart(recenter);
         },
 
         stepBackward() {
@@ -12545,6 +12907,7 @@
           UIController.syncDrawingUI();
           this.updateCounterDisplay();
           CanvasEngine.requestRender();
+          if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.syncFromChart) HeatmapEngine.syncFromChart(false);
           PersistenceEngine.scheduleWorkspaceSave(500);
         },
 
@@ -12598,6 +12961,7 @@
           UIController.updateHUD(null);
           this.updateCounterDisplay();
           CanvasEngine.requestRender();
+          if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.syncFromChart) HeatmapEngine.syncFromChart(false);
           if (rpl.playing) {
             PersistenceEngine.saveDuringReplayTick();
           } else {
@@ -12763,6 +13127,7 @@
           TradingEngine?.syncUI?.();
           this.syncUI();
           CanvasEngine?.requestRender?.();
+          if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.syncFromChart) HeatmapEngine.syncFromChart(true);
           PersistenceEngine?.scheduleWorkspaceSave?.(500);
           UIController?.showToast?.('Exited Replay Mode — full chart restored');
         },
@@ -14642,6 +15007,7 @@
             } catch (_) {}
           }
           CanvasEngine.requestRender();
+          if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.requestRender) HeatmapEngine.requestRender();
         },
 
         syncMt5QuickTradeUI() {
@@ -14992,6 +15358,8 @@
                 this.openDrawer('trading');
               } else if (act === 'replay') {
                 ReplayEngine.toggle();
+              } else if (act === 'heatmap') {
+                if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.open) HeatmapEngine.open();
               } else if (act === 'specialTools') {
                 SpecialToolsLiveEngine.handleEntryClick();
               } else if (act === 'settings') {
@@ -15391,6 +15759,10 @@ timestamp,open,high,low,close,volume
               sourceIntervalSec,
               rawCandles: parsed
             });
+            if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.invalidateCache) {
+              HeatmapEngine.invalidateCache();
+              HeatmapEngine.syncFromChart(true);
+            }
             PersistenceEngine.saveWorkspace(true);
             this.showToast(`Loaded ${parsed.length.toLocaleString()} bars (${sym})`);
           } catch (err) {
@@ -15546,6 +15918,9 @@ timestamp,open,high,low,close,volume
 
           document.getElementById('headerSymbol').textContent = AppState.symbol;
           document.getElementById('headerTfLabel').textContent = tfId;
+          if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.syncFromChart) {
+            HeatmapEngine.syncFromChart(isInitialLoad);
+          }
         },
 
         resetViewToLatest() {
@@ -17612,6 +17987,20 @@ timestamp,open,high,low,close,volume
           if (rplBtn && rplPill) {
             rplBtn.classList.toggle('active', !!AppState.replay.active);
             rplPill.textContent = AppState.replay.active ? 'On' : 'Off';
+          }
+
+          const hmBtn = document.getElementById('qmHeatmapBtn');
+          const hmPill = document.getElementById('qmHeatmapPill');
+          if (hmBtn && hmPill) {
+            const hmOpen = (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.isOpen);
+            hmBtn.classList.toggle('active', hmOpen);
+            if (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive()) {
+              hmPill.textContent = 'BLIND';
+            } else if (AppState.replay.active) {
+              hmPill.textContent = 'CUT';
+            } else {
+              hmPill.textContent = AppState.candles.length ? 'LIQ' : '--';
+            }
           }
 
           const stBtn = document.getElementById('qmSpecialToolsBtn');
@@ -20205,6 +20594,9 @@ timestamp,open,high,low,close,volume
           ReplayEngine.syncUI();
           TradingEngine.syncUI();
           UIController.syncQuickMenuUI();
+          if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.syncFromChart) {
+            HeatmapEngine.syncFromChart(true);
+          }
           PersistenceEngine.saveWorkspace(true);
         },
 
@@ -20397,6 +20789,9 @@ timestamp,open,high,low,close,volume
             UIController.updateHUD();
             TradingEngine.syncUI();
             UIController.syncQuickMenuUI();
+            if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.syncFromChart) {
+              HeatmapEngine.syncFromChart(true);
+            }
             if (!silent) {
               PersistenceEngine.saveWorkspace(true);
               UIController.showToast('Blind Chart Disabled · Real Dates & Prices Restored');
@@ -21305,6 +21700,1325 @@ timestamp,open,high,low,close,volume
         }
       };
 
+      /* ==================== MODULE 16: ESTIMATED LIQUIDITY HEATMAP ENGINE ==================== */
+      const HeatmapEngine = {
+        MAX_CACHE_ENTRIES: 24,
+        isOpen: false,
+        datasetVersion: 1,
+        zoneCache: new Map(),
+        activeZones: [],
+        lastSliceMeta: null,
+        canvas: null,
+        ctx: null,
+        rafId: null,
+        needsRender: false,
+
+        view: {
+          width: 360,
+          height: 520,
+          dpr: 1,
+          priceAxisWidth: 66,
+          timeAxisHeight: 26,
+          plotWidth: 294,
+          plotHeight: 494,
+          barSpacing: 9,
+          rightBarIndex: 20,
+          priceMin: 0,
+          priceMax: 100,
+          autoScale: true,
+          crosshair: { active: false, barIndex: 0, price: 0, zone: null }
+        },
+
+        gesture: {
+          pointers: new Map(),
+          mode: 'none',
+          startX: 0,
+          startY: 0,
+          lastX: 0,
+          lastY: 0,
+          moved: false,
+          panStartRightIdx: 0,
+          panStartPriceMin: 0,
+          panStartPriceMax: 100,
+          pinchStartDist: 0,
+          pinchStartSpacing: 9,
+          pinchCenterBarFloat: 0,
+          pinchCenterRatioX: 0.5,
+          scaleStartY: 0,
+          scaleStartMin: 0,
+          scaleStartMax: 100,
+          lastTapTime: 0,
+          lastTapZoneArea: '',
+          velSamples: [],
+          inertiaActive: false,
+          inertiaVxBars: 0,
+          inertiaLastTs: 0,
+          longPressTimer: null
+        },
+
+        init() {
+          this.canvas = document.getElementById('heatmapCanvas');
+          const viewport = document.getElementById('heatmapViewport');
+          const backBtn = document.getElementById('hmBackBtn');
+          const fitBtn = document.getElementById('hmFitBtn');
+          const importBtn = document.getElementById('hmImportBtn');
+
+          if (backBtn) backBtn.addEventListener('click', () => this.close());
+          if (fitBtn) {
+            fitBtn.addEventListener('click', () => {
+              this.resetViewportToLatest();
+              this.requestRender();
+            });
+          }
+          if (importBtn) {
+            importBtn.addEventListener('click', () => {
+              this.close();
+              document.getElementById('btnUploadCsv')?.click();
+            });
+          }
+
+          window.__fxFineCloseHeatmap = () => this.close();
+
+          if (this.canvas && viewport) {
+            this.canvas.style.touchAction = 'none';
+            this.ctx = this.canvas.getContext('2d', { alpha: false });
+            this.bindGestures();
+            if (window.ResizeObserver) {
+              new ResizeObserver(() => this.resize()).observe(viewport);
+            } else {
+              window.addEventListener('resize', () => this.resize());
+            }
+          }
+
+          const loop = (now) => {
+            requestAnimationFrame(loop);
+            if (!this.isOpen) return;
+            this.tickInertia(now);
+            if (this.needsRender) {
+              this.needsRender = false;
+              try {
+                this.render();
+              } catch (_) {}
+            }
+          };
+          requestAnimationFrame(loop);
+        },
+
+        open() {
+          const page = document.getElementById('heatmapPage');
+          if (!page) return false;
+          this.isOpen = true;
+          page.classList.add('open');
+          this.resize();
+          this.syncFromChart(true);
+          UIController?.syncQuickMenuUI?.();
+          this.requestRender();
+          return true;
+        },
+
+        close() {
+          if (!this.isOpen) {
+            const page = document.getElementById('heatmapPage');
+            if (page && page.classList.contains('open')) page.classList.remove('open');
+            return false;
+          }
+          this.isOpen = false;
+          this.gesture.pointers.clear();
+          this.gesture.mode = 'none';
+          this.gesture.inertiaActive = false;
+          if (this.gesture.longPressTimer) {
+            clearTimeout(this.gesture.longPressTimer);
+            this.gesture.longPressTimer = null;
+          }
+          this.hideProbe();
+          const page = document.getElementById('heatmapPage');
+          if (page) page.classList.remove('open');
+          UIController?.syncQuickMenuUI?.();
+          CanvasEngine?.requestRender?.();
+          return true;
+        },
+
+        invalidateCache() {
+          this.datasetVersion += 1;
+          this.zoneCache.clear();
+        },
+
+        /**
+         * Strictly returns candles UP TO AND INCLUDING the active cut boundary (0..activeEndIndex).
+         * Future candles (> activeEndIndex) are never included or read.
+         */
+        getSyncedSliceInfo() {
+          const full = (Array.isArray(AppState.fullCandles) && AppState.fullCandles.length)
+            ? AppState.fullCandles
+            : (Array.isArray(AppState.candles) ? AppState.candles : []);
+          const total = full.length;
+          const blindActive = (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive());
+
+          if (!total) {
+            return {
+              candles: [],
+              activeEndIndex: -1,
+              totalCount: 0,
+              mode: 'empty',
+              blindActive,
+              symbol: AppState.symbol || 'NO CSV',
+              tf: AppState.activeTf || '1m',
+              precision: AppState.pricePrecision || 2,
+              datasetKey: 'empty'
+            };
+          }
+
+          let activeEndIndex = total - 1;
+          let mode = 'live';
+          const rpl = AppState.replay;
+
+          if (rpl && rpl.active) {
+            if (rpl.awaitingCut) {
+              activeEndIndex = Math.max(0, Math.min(total - 1, Math.round(rpl.hoverCutIdx ?? (total - 1))));
+              mode = blindActive ? 'blind' : 'awaitingCut';
+            } else {
+              const slicedLen = Array.isArray(AppState.candles) && AppState.candles.length ? AppState.candles.length : (Number.isFinite(rpl.cutoffIdx) ? rpl.cutoffIdx + 1 : total);
+              activeEndIndex = Math.max(0, Math.min(total - 1, slicedLen - 1));
+              mode = blindActive ? 'blind' : 'replayCut';
+            }
+          } else if (blindActive) {
+            const blindIdx = AppState.specialTools?.blind?.cutoffIdx;
+            const slicedLen = Array.isArray(AppState.candles) && AppState.candles.length ? AppState.candles.length : (Number.isFinite(blindIdx) ? blindIdx + 1 : total);
+            activeEndIndex = Math.max(0, Math.min(total - 1, slicedLen - 1));
+            mode = 'blind';
+          }
+
+          const sliced = full.slice(0, activeEndIndex + 1);
+          const firstT = sliced[0] ? sliced[0].time : 0;
+          const lastT = sliced[sliced.length - 1] ? sliced[sliced.length - 1].time : 0;
+          const datasetKey = `${this.datasetVersion}|${AppState.symbol}|${AppState.activeTf}|${AppState.fileName}|${total}|${firstT}|${lastT}`;
+
+          return {
+            candles: sliced,
+            activeEndIndex,
+            totalCount: total,
+            mode,
+            blindActive,
+            symbol: AppState.symbol || 'XAUUSD',
+            tf: AppState.activeTf || '1m',
+            precision: Number.isFinite(AppState.pricePrecision) ? AppState.pricePrecision : 2,
+            datasetKey
+          };
+        },
+
+        computeCleanBucketStep(atr, span, precision) {
+          const minTick = Math.pow(10, -Math.max(0, Math.min(6, precision)));
+          const rough = Math.max(minTick * 2, (atr > 0 ? atr * 0.28 : 0), (span > 0 ? span * 0.014 : 0));
+          if (!Number.isFinite(rough) || rough <= 0) return minTick * 5;
+          const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+          const frac = rough / pow10;
+          let nice = 1;
+          if (frac <= 1.2) nice = 1;
+          else if (frac <= 1.75) nice = 1.5;
+          else if (frac <= 2.3) nice = 2;
+          else if (frac <= 3.5) nice = 2.5;
+          else if (frac <= 7) nice = 5;
+          else nice = 10;
+          return Math.max(minTick, nice * pow10);
+        },
+
+        /**
+         * High-signal liquidity pool estimation strictly on slicedCandles[0..effectiveEnd].
+         * Emits ONLY 90% Reddish (tier='high') and 50%-80% Yellow (tier='med') bands.
+         */
+        computeLiquidityZones(slicedCandles, cutoffIdx = null, meta = {}) {
+          if (!Array.isArray(slicedCandles) || slicedCandles.length < 3) return [];
+          const maxAllowedIdx = slicedCandles.length - 1;
+          const endIdx = (cutoffIdx !== null && cutoffIdx !== undefined && Number.isFinite(Number(cutoffIdx)))
+            ? Math.max(0, Math.min(maxAllowedIdx, Math.floor(Number(cutoffIdx))))
+            : maxAllowedIdx;
+          if (endIdx < 2) return [];
+
+          const bars = slicedCandles.slice(0, endIdx + 1);
+          const n = bars.length;
+          const precision = Number.isFinite(meta.precision) ? meta.precision : (AppState.pricePrecision || 2);
+          const datasetKey = String(meta.datasetKey || `${n}|${bars[0].time}|${bars[n - 1].time}`);
+
+          const lookback = Math.min(n, 640);
+          const winStart = n - lookback;
+
+          let trSum = 0;
+          let trCount = 0;
+          let winHigh = -Infinity;
+          let winLow = Infinity;
+          let volSum = 0;
+          let volBars = 0;
+          const ranges = [];
+
+          for (let i = winStart; i < n; i++) {
+            const c = bars[i];
+            if (!c) continue;
+            if (c.high > winHigh) winHigh = c.high;
+            if (c.low < winLow) winLow = c.low;
+            const prevClose = i > 0 ? bars[i - 1].close : c.open;
+            const tr = Math.max(c.high - c.low, Math.abs(c.high - prevClose), Math.abs(c.low - prevClose));
+            if (Number.isFinite(tr) && tr >= 0) {
+              ranges.push(tr);
+              if (i >= n - 24) {
+                trSum += tr;
+                trCount++;
+              }
+            }
+            if (Number.isFinite(c.volume) && c.volume > 0) {
+              volSum += c.volume;
+              volBars++;
+            }
+          }
+
+          if (!Number.isFinite(winHigh) || !Number.isFinite(winLow) || winHigh <= winLow) {
+            return [];
+          }
+
+          ranges.sort((a, b) => a - b);
+          const medianTr = ranges.length ? ranges[Math.floor(ranges.length * 0.5)] : (winHigh - winLow) * 0.05;
+          const atr = trCount > 0 ? (trSum / trCount) : medianTr;
+          const hasVolume = volBars >= Math.max(4, Math.floor(lookback * 0.25)) && volSum > 0;
+          const avgVol = hasVolume ? (volSum / volBars) : 0;
+          const bucketStep = this.computeCleanBucketStep(atr, winHigh - winLow, precision);
+          const cacheKey = `${datasetKey}|end:${endIdx}|step:${bucketStep.toFixed(Math.min(6, precision + 2))}`;
+
+          if (this.zoneCache.has(cacheKey)) {
+            const cached = this.zoneCache.get(cacheKey);
+            this.zoneCache.delete(cacheKey);
+            this.zoneCache.set(cacheKey, cached);
+            return cached;
+          }
+
+          const buckets = new Map();
+          const addSignal = (price, weight, reason, originIdx, touchIdx, side) => {
+            if (!Number.isFinite(price) || weight <= 0) return;
+            const bKey = Math.round(price / bucketStep);
+            let entry = buckets.get(bKey);
+            if (!entry) {
+              entry = {
+                bKey,
+                centerSum: 0,
+                weightSum: 0,
+                score: 0,
+                originIdx,
+                lastTouchIdx: touchIdx,
+                reasons: new Set(),
+                hits: 0,
+                buySideScore: 0,
+                sellSideScore: 0,
+                unsweptScore: 0
+              };
+              buckets.set(bKey, entry);
+            }
+            entry.centerSum += price * weight;
+            entry.weightSum += weight;
+            entry.score += weight;
+            entry.hits += 1;
+            if (originIdx < entry.originIdx) entry.originIdx = originIdx;
+            if (touchIdx > entry.lastTouchIdx) entry.lastTouchIdx = touchIdx;
+            if (reason) entry.reasons.add(reason);
+            if (side === 'high') entry.buySideScore += weight;
+            else if (side === 'low') entry.sellSideScore += weight;
+          };
+
+          const collectSwings = (L, R, baseWeight, labelPrefix) => {
+            const swingsH = [];
+            const swingsL = [];
+            const start = Math.max(L, winStart + L);
+            const stop = (n - 1) - R;
+            for (let i = start; i <= stop; i++) {
+              const bar = bars[i];
+              let isHigh = true;
+              let isLow = true;
+              for (let j = i - L; j <= i + R; j++) {
+                if (j === i) continue;
+                if (bars[j].high >= bar.high) isHigh = false;
+                if (bars[j].low <= bar.low) isLow = false;
+                if (!isHigh && !isLow) break;
+              }
+              if (isHigh) {
+                let broken = false;
+                for (let k = i + R + 1; k < n; k++) {
+                  if (bars[k].close > bar.high + bucketStep * 0.35 || bars[k].high > bar.high + bucketStep * 0.9) {
+                    broken = true;
+                    break;
+                  }
+                }
+                const recency = 0.68 + 0.32 * ((i - winStart) / Math.max(1, lookback));
+                const w = (broken ? baseWeight * 0.42 : baseWeight) * recency;
+                addSignal(bar.high, w, broken ? `${labelPrefix} High` : `Unswept ${labelPrefix} High`, i, i, 'high');
+                if (!broken) {
+                  const bKey = Math.round(bar.high / bucketStep);
+                  const bk = buckets.get(bKey);
+                  if (bk) bk.unsweptScore += w;
+                }
+                swingsH.push({ idx: i, price: bar.high, broken });
+              }
+              if (isLow) {
+                let broken = false;
+                for (let k = i + R + 1; k < n; k++) {
+                  if (bars[k].close < bar.low - bucketStep * 0.35 || bars[k].low < bar.low - bucketStep * 0.9) {
+                    broken = true;
+                    break;
+                  }
+                }
+                const recency = 0.68 + 0.32 * ((i - winStart) / Math.max(1, lookback));
+                const w = (broken ? baseWeight * 0.42 : baseWeight) * recency;
+                addSignal(bar.low, w, broken ? `${labelPrefix} Low` : `Unswept ${labelPrefix} Low`, i, i, 'low');
+                if (!broken) {
+                  const bKey = Math.round(bar.low / bucketStep);
+                  const bk = buckets.get(bKey);
+                  if (bk) bk.unsweptScore += w;
+                }
+                swingsL.push({ idx: i, price: bar.low, broken });
+              }
+            }
+            return { swingsH, swingsL };
+          };
+
+          const minor = collectSwings(3, 3, 22, 'Swing');
+          const major = collectSwings(8, 8, 38, 'Major');
+
+          // Factor 2: Equal Highs (EQH) & Equal Lows (EQL) clustering
+          const tol = bucketStep * 0.9;
+          const clusterEqualLevels = (swings, side, tag) => {
+            if (swings.length < 2) return;
+            for (let a = 0; a < swings.length; a++) {
+              let mates = 0;
+              let minIdx = swings[a].idx;
+              let maxIdx = swings[a].idx;
+              let avgP = swings[a].price;
+              for (let b = a + 1; b < swings.length; b++) {
+                if (swings[b].idx - swings[a].idx >= 4 && Math.abs(swings[b].price - swings[a].price) <= tol) {
+                  mates++;
+                  avgP = (avgP * mates + swings[b].price) / (mates + 1);
+                  if (swings[b].idx > maxIdx) maxIdx = swings[b].idx;
+                }
+              }
+              if (mates >= 1) {
+                const unbrok = !swings[a].broken ? 1.18 : 0.72;
+                addSignal(avgP, Math.min(44, 24 + mates * 10) * unbrok, tag, minIdx, maxIdx, side);
+              }
+            }
+          };
+          clusterEqualLevels(minor.swingsH, 'high', 'EQH Cluster');
+          clusterEqualLevels(minor.swingsL, 'low', 'EQL Cluster');
+          clusterEqualLevels(major.swingsH, 'high', 'Major EQH');
+          clusterEqualLevels(major.swingsL, 'low', 'Major EQL');
+
+          // Factor 3: Liquidity sweeps / stop-hunt wick rejections & volume/range concentration
+          const recentStart = Math.max(winStart, n - 260);
+          for (let i = recentStart; i < n; i++) {
+            const c = bars[i];
+            const range = c.high - c.low;
+            if (range <= 0) continue;
+            const body = Math.abs(c.close - c.open);
+            const upperWick = c.high - Math.max(c.open, c.close);
+            const lowerWick = Math.min(c.open, c.close) - c.low;
+            const volBoost = hasVolume && avgVol > 0 ? Math.min(1.45, Math.max(0.85, c.volume / avgVol)) : 1;
+            const recency = 0.72 + 0.28 * ((i - recentStart) / Math.max(1, n - recentStart));
+
+            if (upperWick > Math.max(body * 1.45, atr * 0.55)) {
+              const sweptPrior = i > 2 && bars[i - 1] && c.high > bars[i - 1].high && c.close < bars[i - 1].high;
+              const w = (sweptPrior ? 24 : 13) * volBoost * recency;
+              addSignal(c.high, w, sweptPrior ? 'Buy-Side Sweep' : 'Upper Wick Rejection', i, i, 'high');
+            }
+            if (lowerWick > Math.max(body * 1.45, atr * 0.55)) {
+              const sweptPrior = i > 2 && bars[i - 1] && c.low < bars[i - 1].low && c.close > bars[i - 1].low;
+              const w = (sweptPrior ? 24 : 13) * volBoost * recency;
+              addSignal(c.low, w, sweptPrior ? 'Sell-Side Sweep' : 'Lower Wick Rejection', i, i, 'low');
+            }
+            if (hasVolume && c.volume >= avgVol * 1.85 && range >= atr * 1.1) {
+              const midHigh = (c.high + Math.max(c.open, c.close)) * 0.5;
+              const midLow = (c.low + Math.min(c.open, c.close)) * 0.5;
+              addSignal(c.close >= c.open ? midLow : midHigh, 12 * recency, 'Volume Node', i, i, c.close >= c.open ? 'low' : 'high');
+            }
+          }
+
+          // Factor 4: UTC Daily / Session Extremes (PDH / PDL) & Macro Window Extremes
+          const days = [];
+          let curDay = null;
+          for (let i = Math.max(winStart, n - 450); i < n; i++) {
+            const c = bars[i];
+            const dKey = Math.floor(c.time / 86400);
+            if (!curDay || curDay.dKey !== dKey) {
+              curDay = { dKey, high: c.high, low: c.low, hIdx: i, lIdx: i, count: 1 };
+              days.push(curDay);
+            } else {
+              curDay.count++;
+              if (c.high > curDay.high) { curDay.high = c.high; curDay.hIdx = i; }
+              if (c.low < curDay.low) { curDay.low = c.low; curDay.lIdx = i; }
+            }
+          }
+          if (days.length >= 2) {
+            const pd = days[days.length - 2];
+            addSignal(pd.high, 24, 'Prev Day High', pd.hIdx, pd.hIdx, 'high');
+            addSignal(pd.low, 24, 'Prev Day Low', pd.lIdx, pd.lIdx, 'low');
+          }
+          if (days.length >= 1) {
+            const cd = days[days.length - 1];
+            if (cd.count >= 4) {
+              addSignal(cd.high, 16, 'Session High', cd.hIdx, cd.hIdx, 'high');
+              addSignal(cd.low, 16, 'Session Low', cd.lIdx, cd.lIdx, 'low');
+            }
+          }
+
+          let macroHighIdx = winStart;
+          let macroLowIdx = winStart;
+          for (let i = winStart; i < n; i++) {
+            if (bars[i].high >= bars[macroHighIdx].high) macroHighIdx = i;
+            if (bars[i].low <= bars[macroLowIdx].low) macroLowIdx = i;
+          }
+          addSignal(bars[macroHighIdx].high, 24, 'Range Extreme High', macroHighIdx, macroHighIdx, 'high');
+          addSignal(bars[macroLowIdx].low, 24, 'Range Extreme Low', macroLowIdx, macroLowIdx, 'low');
+
+          // Factor 5: Psychological / Round Levels (confluence bonus ONLY where real structure already sits)
+          const roundStep = bucketStep * 5;
+          for (const entry of buckets.values()) {
+            const centerP = entry.weightSum > 0 ? (entry.centerSum / entry.weightSum) : (entry.bKey * bucketStep);
+            const nearestRound = Math.round(centerP / roundStep) * roundStep;
+            if (Math.abs(centerP - nearestRound) <= bucketStep * 0.72 && entry.score >= 18) {
+              entry.score += 14;
+              entry.reasons.add('Round Level');
+            }
+          }
+
+          // Merge neighboring adjacent buckets (±1 step) before NMS to capture thick institutional zones
+          const rawList = Array.from(buckets.values()).filter(b => b.score >= 16);
+          if (!rawList.length) return [];
+
+          rawList.sort((a, b) => b.score - a.score);
+          const maxRaw = rawList[0].score || 1;
+          const minZoneGap = bucketStep * 1.45;
+          const halfBand = Math.max(bucketStep * 0.55, atr * 0.14);
+          const accepted = [];
+
+          for (let i = 0; i < rawList.length; i++) {
+            const cand = rawList[i];
+            const centerPrice = cand.weightSum > 0 ? (cand.centerSum / cand.weightSum) : (cand.bKey * bucketStep);
+            let overlaps = false;
+            for (let k = 0; k < accepted.length; k++) {
+              if (Math.abs(centerPrice - accepted[k].price) < minZoneGap) {
+                overlaps = true;
+                break;
+              }
+            }
+            if (overlaps) continue;
+
+            // Combine structural score floor + relative prominence so strongest pools hit 90% and solid pools hit 50-80%
+            const relNorm = (cand.score / maxRaw) * 100;
+            const absNorm = Math.min(100, (cand.score / 56) * 100);
+            const blended = relNorm * 0.58 + absNorm * 0.42 + (cand.reasons.size >= 2 ? 6 : 0) + (cand.unsweptScore >= 25 ? 5 : 0);
+
+            if (blended < 50) continue;
+
+            const isHigh = blended >= 81;
+            const tier = isHigh ? 'high' : 'med';
+            const prob = isHigh ? 90 : Math.max(50, Math.min(80, Math.round(50 + ((blended - 50) / 30.999) * 30)));
+            const side = cand.buySideScore >= cand.sellSideScore ? 'buy-side' : 'sell-side';
+            const reasonList = Array.from(cand.reasons).slice(0, 3);
+
+            accepted.push({
+              id: `hm_${cand.bKey}`,
+              price: centerPrice,
+              priceLow: centerPrice - halfBand,
+              priceHigh: centerPrice + halfBand,
+              prob,
+              tier,
+              side,
+              rawScore: Number(cand.score.toFixed(1)),
+              originIdx: cand.originIdx,
+              lastTouchIdx: cand.lastTouchIdx,
+              reasons: reasonList,
+              label: isHigh ? '90%' : `${prob}%`
+            });
+          }
+
+          // Strict clutter cap: <= 5 Reddish (90%) and <= 9 Yellow (50%-80%), <= 14 total
+          const highZones = accepted.filter(z => z.tier === 'high').slice(0, 5);
+          const medZones = accepted.filter(z => z.tier === 'med').slice(0, 9);
+          const finalZones = [...highZones, ...medZones].sort((a, b) => b.price - a.price);
+
+          if (this.zoneCache.size >= this.MAX_CACHE_ENTRIES) {
+            const oldestKey = this.zoneCache.keys().next().value;
+            this.zoneCache.delete(oldestKey);
+          }
+          this.zoneCache.set(cacheKey, finalZones);
+          return finalZones;
+        },
+
+        syncFromChart(resetView = false) {
+          const info = this.getSyncedSliceInfo();
+          this.lastSliceMeta = info;
+          this.activeZones = (info.candles.length >= 3)
+            ? this.computeLiquidityZones(info.candles, info.activeEndIndex, info)
+            : [];
+
+          this.syncHeaderAndLegend(info, this.activeZones);
+
+          const emptyEl = document.getElementById('hmEmptyNotice');
+          if (emptyEl) emptyEl.classList.toggle('visible', info.candles.length === 0);
+
+          if (info.candles.length > 0) {
+            if (resetView || !Number.isFinite(this.view.rightBarIndex) || this.view.rightBarIndex > info.candles.length + 14) {
+              this.resetViewportToLatest();
+            } else {
+              this.clampPan(info.candles.length);
+              if (this.view.autoScale) this.fitPriceRange(info.candles);
+            }
+          }
+          if (this.isOpen) this.requestRender();
+        },
+
+        syncHeaderAndLegend(info, zones) {
+          const symEl = document.getElementById('hmSymTfBadge');
+          const cutEl = document.getElementById('hmCutBadge');
+          const statsEl = document.getElementById('hmStatsPill');
+          if (symEl) symEl.textContent = `${info.symbol} · ${info.tf}`;
+          if (cutEl) {
+            cutEl.classList.remove('is-cut', 'is-blind');
+            if (info.mode === 'blind') {
+              cutEl.textContent = `BLIND CUT · ${info.candles.length}/${info.totalCount}`;
+              cutEl.classList.add('is-blind');
+            } else if (info.mode === 'replayCut' || info.mode === 'awaitingCut') {
+              cutEl.textContent = `CUT · ${info.candles.length}/${info.totalCount}`;
+              cutEl.classList.add('is-cut');
+            } else if (info.mode === 'live') {
+              cutEl.textContent = `LIVE · ${info.candles.length.toLocaleString()} bars`;
+            } else {
+              cutEl.textContent = 'NO DATA';
+            }
+          }
+          if (statsEl) {
+            const hiCount = zones.filter(z => z.tier === 'high').length;
+            const mdCount = zones.filter(z => z.tier === 'med').length;
+            statsEl.textContent = `${hiCount} High (90%) · ${mdCount} Mod`;
+          }
+        },
+
+        resize() {
+          const viewport = document.getElementById('heatmapViewport');
+          if (!viewport || !this.canvas) return;
+          const rect = viewport.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          const w = Math.max(1, Math.floor(rect.width));
+          const h = Math.max(1, Math.floor(rect.height));
+          const targetW = Math.max(1, Math.round(w * dpr));
+          const targetH = Math.max(1, Math.round(h * dpr));
+
+          const changed = (this.canvas.width !== targetW || this.canvas.height !== targetH || this.view.dpr !== dpr);
+          this.view.width = w;
+          this.view.height = h;
+          this.view.dpr = dpr;
+          this.view.priceAxisWidth = w < 380 ? 60 : 66;
+          this.view.timeAxisHeight = 26;
+          this.view.plotWidth = Math.max(40, w - this.view.priceAxisWidth);
+          this.view.plotHeight = Math.max(40, h - this.view.timeAxisHeight);
+          this.view.barSpacing = CanvasEngine.clampBarSpacing(this.view.barSpacing || AppState.barSpacing || 9);
+
+          if (!changed) return;
+          this.canvas.width = targetW;
+          this.canvas.height = targetH;
+          this.canvas.style.width = w + 'px';
+          this.canvas.style.height = h + 'px';
+          if (this.ctx) this.ctx.imageSmoothingEnabled = false;
+          if (this.isOpen) this.requestRender();
+        },
+
+        resetViewportToLatest() {
+          const info = this.lastSliceMeta || this.getSyncedSliceInfo();
+          const len = info.candles.length;
+          if (!len) return;
+          this.view.barSpacing = CanvasEngine.clampBarSpacing(AppState.barSpacing || 9);
+          this.view.rightBarIndex = len - 1 + 4;
+          this.view.autoScale = true;
+          this.clampPan(len);
+          this.fitPriceRange(info.candles);
+          this.hideProbe();
+        },
+
+        clampPan(barCount) {
+          const len = barCount ?? (this.lastSliceMeta ? this.lastSliceMeta.candles.length : 0);
+          if (!len) return;
+          const spacing = Math.max(1.5, this.view.barSpacing || 9);
+          const minRight = Math.max(1, Math.min(len - 1, Math.floor(20 / spacing)));
+          const maxRight = len - 1 + Math.max(6, Math.round((this.view.plotWidth * 0.45) / spacing));
+          this.view.rightBarIndex = Math.max(minRight, Math.min(maxRight, this.view.rightBarIndex));
+        },
+
+        getVisibleRange(barCount) {
+          const len = barCount;
+          if (!len) return { startIdx: 0, endIdx: -1 };
+          const dpr = this.view.dpr || 1;
+          const stepPx = Math.max(2, this.view.barSpacing * dpr);
+          const plotWPx = this.view.plotWidth * dpr;
+          const bar0Px = plotWPx - this.view.rightBarIndex * stepPx;
+          const leftFloat = (0 - bar0Px) / stepPx;
+          const rightFloat = (plotWPx - bar0Px) / stepPx;
+          const startIdx = Math.max(0, Math.floor(leftFloat));
+          const endIdx = Math.min(len - 1, Math.floor(rightFloat));
+          if (endIdx < startIdx) {
+            const c = Math.max(0, Math.min(len - 1, Math.round(this.view.rightBarIndex)));
+            return { startIdx: c, endIdx: c };
+          }
+          return { startIdx, endIdx };
+        },
+
+        fitPriceRange(candles) {
+          if (!candles || !candles.length) return;
+          const { startIdx, endIdx } = this.getVisibleRange(candles.length);
+          let minP = Infinity;
+          let maxP = -Infinity;
+          const useLive = typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.getAnimatedBar === 'function';
+          for (let i = startIdx; i <= endIdx; i++) {
+            const c = (i === candles.length - 1 && useLive) ? LiveCandleEngine.getAnimatedBar(candles[i], i) : candles[i];
+            if (c.low < minP) minP = c.low;
+            if (c.high > maxP) maxP = c.high;
+          }
+          // Expand gently to include nearby active liquidity zones so bands aren't clipped off just above/below visible swing
+          const rawSpan = Math.max(1e-6, maxP - minP);
+          for (let z = 0; z < this.activeZones.length; z++) {
+            const zn = this.activeZones[z];
+            if (zn.priceHigh >= minP - rawSpan * 0.28 && zn.priceLow <= maxP + rawSpan * 0.28) {
+              if (zn.priceLow < minP) minP = zn.priceLow;
+              if (zn.priceHigh > maxP) maxP = zn.priceHigh;
+            }
+          }
+          if (!Number.isFinite(minP) || !Number.isFinite(maxP)) return;
+          let span = maxP - minP;
+          if (span <= 0) span = Math.max(maxP * 0.01, 0.0001);
+          this.view.priceMin = minP - span * 0.12;
+          this.view.priceMax = maxP + span * 0.12;
+        },
+
+        requestRender() {
+          this.needsRender = true;
+        },
+
+        priceToYCss(price) {
+          const span = this.view.priceMax - this.view.priceMin;
+          if (span <= 0) return this.view.plotHeight * 0.5;
+          return ((this.view.priceMax - price) / span) * this.view.plotHeight;
+        },
+
+        yCssToPrice(y) {
+          const span = this.view.priceMax - this.view.priceMin;
+          return this.view.priceMax - (y / Math.max(1, this.view.plotHeight)) * span;
+        },
+
+        xCssToBarIndex(x) {
+          const dpr = this.view.dpr || 1;
+          const stepPx = Math.max(2, this.view.barSpacing * dpr);
+          const plotWPx = this.view.plotWidth * dpr;
+          const bar0Px = plotWPx - this.view.rightBarIndex * stepPx;
+          return (x * dpr - bar0Px) / stepPx;
+        },
+
+        barIndexToXCss(idx) {
+          const dpr = this.view.dpr || 1;
+          const stepPx = Math.max(2, this.view.barSpacing * dpr);
+          const plotWPx = this.view.plotWidth * dpr;
+          const bar0Px = plotWPx - this.view.rightBarIndex * stepPx;
+          return (bar0Px + idx * stepPx) / dpr;
+        },
+
+        formatHeatmapPrice(price) {
+          const prec = this.lastSliceMeta ? this.lastSliceMeta.precision : (AppState.pricePrecision || 2);
+          if (!Number.isFinite(price)) return '--';
+          const adj = (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive())
+            ? BlindChartEngine.toDisplayPrice(price)
+            : price;
+          return adj.toFixed(prec);
+        },
+
+        showProbeForPoint(xCss, yCss) {
+          const info = this.lastSliceMeta || this.getSyncedSliceInfo();
+          if (!info.candles.length) return;
+          const idx = Math.max(0, Math.min(info.candles.length - 1, Math.round(this.xCssToBarIndex(xCss))));
+          const price = this.yCssToPrice(yCss);
+
+          let matchedZone = null;
+          let bestDist = Infinity;
+          const tolPrice = Math.abs(this.yCssToPrice(yCss - 16) - this.yCssToPrice(yCss + 16)) * 0.5;
+          for (let i = 0; i < this.activeZones.length; i++) {
+            const z = this.activeZones[i];
+            const dist = (price >= z.priceLow && price <= z.priceHigh)
+              ? 0
+              : Math.min(Math.abs(price - z.priceLow), Math.abs(price - z.priceHigh));
+            if (dist <= tolPrice && dist < bestDist) {
+              bestDist = dist;
+              matchedZone = z;
+            }
+          }
+
+          this.view.crosshair.active = true;
+          this.view.crosshair.barIndex = idx;
+          this.view.crosshair.price = matchedZone ? matchedZone.price : price;
+          this.view.crosshair.zone = matchedZone;
+
+          const card = document.getElementById('hmProbeCard');
+          const topEl = document.getElementById('hmProbeTop');
+          const subEl = document.getElementById('hmProbeSub');
+          if (card && topEl && subEl) {
+            const c = info.candles[idx];
+            const tfSec = TF_MAP[info.tf]?.sec || 60;
+            const timeTxt = CanvasEngine.formatDisplayTimeLabel(c.time, tfSec, true, idx);
+            if (matchedZone) {
+              const tierTag = matchedZone.tier === 'high' ? '90% Reddish · High Liq' : `${matchedZone.prob}% Yellow · Mod Liq`;
+              topEl.textContent = `${this.formatHeatmapPrice(matchedZone.price)} · ${tierTag}`;
+              subEl.textContent = `${matchedZone.reasons.join(' · ')} (${timeTxt})`;
+            } else {
+              topEl.textContent = `${this.formatHeatmapPrice(price)} · C ${this.formatHeatmapPrice(c.close)}`;
+              subEl.textContent = `Bar #${idx + 1} · ${timeTxt}`;
+            }
+            card.classList.add('visible');
+          }
+          this.requestRender();
+        },
+
+        hideProbe() {
+          this.view.crosshair.active = false;
+          this.view.crosshair.zone = null;
+          document.getElementById('hmProbeCard')?.classList.remove('visible');
+        },
+
+        bindGestures() {
+          const canvas = this.canvas;
+          if (!canvas) return;
+
+          canvas.addEventListener('pointerdown', (e) => {
+            if (!this.isOpen) return;
+            e.preventDefault();
+            try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const g = this.gesture;
+            g.pointers.set(e.pointerId, { x, y });
+            g.inertiaActive = false;
+
+            if (g.pointers.size === 2) {
+              if (g.longPressTimer) { clearTimeout(g.longPressTimer); g.longPressTimer = null; }
+              const pts = Array.from(g.pointers.values());
+              const dx = pts[1].x - pts[0].x;
+              const dy = pts[1].y - pts[0].y;
+              g.mode = 'pinch';
+              g.pinchStartDist = Math.max(12, Math.hypot(dx, dy));
+              g.pinchStartSpacing = this.view.barSpacing;
+              const midX = Math.max(0, Math.min(this.view.plotWidth, (pts[0].x + pts[1].x) * 0.5));
+              g.pinchCenterRatioX = midX / Math.max(1, this.view.plotWidth);
+              g.pinchCenterBarFloat = this.xCssToBarIndex(midX);
+              g.panStartPriceMin = this.view.priceMin;
+              g.panStartPriceMax = this.view.priceMax;
+              return;
+            }
+
+            if (g.pointers.size === 1) {
+              g.startX = x;
+              g.startY = y;
+              g.lastX = x;
+              g.lastY = y;
+              g.moved = false;
+              g.velSamples = [{ x, y, t: performance.now() }];
+
+              const now = performance.now();
+              if (x > this.view.plotWidth) {
+                if (now - g.lastTapTime < 280 && g.lastTapZoneArea === 'axis') {
+                  this.view.autoScale = true;
+                  const info = this.lastSliceMeta || this.getSyncedSliceInfo();
+                  this.fitPriceRange(info.candles);
+                  this.requestRender();
+                  g.lastTapTime = 0;
+                  g.mode = 'none';
+                  return;
+                }
+                g.lastTapTime = now;
+                g.lastTapZoneArea = 'axis';
+                g.mode = 'priceScale';
+                g.scaleStartY = y;
+                g.scaleStartMin = this.view.priceMin;
+                g.scaleStartMax = this.view.priceMax;
+                return;
+              }
+
+              g.lastTapTime = now;
+              g.lastTapZoneArea = 'plot';
+              g.mode = 'pan';
+              g.panStartRightIdx = this.view.rightBarIndex;
+              g.panStartPriceMin = this.view.priceMin;
+              g.panStartPriceMax = this.view.priceMax;
+
+              if (g.longPressTimer) clearTimeout(g.longPressTimer);
+              g.longPressTimer = setTimeout(() => {
+                if (!g.moved && g.pointers.size === 1 && g.mode === 'pan') {
+                  g.mode = 'crosshair';
+                  this.showProbeForPoint(g.lastX, g.lastY);
+                }
+              }, 240);
+            }
+          });
+
+          canvas.addEventListener('pointermove', (e) => {
+            if (!this.isOpen) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const g = this.gesture;
+            if (!g.pointers.has(e.pointerId)) return;
+            g.pointers.set(e.pointerId, { x, y });
+
+            if (g.pointers.size === 2 && g.mode === 'pinch') {
+              const pts = Array.from(g.pointers.values());
+              const dist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+              const ratio = dist / Math.max(12, g.pinchStartDist);
+              const nextSpacing = CanvasEngine.clampBarSpacing(g.pinchStartSpacing * ratio);
+              this.view.barSpacing = nextSpacing;
+              const dpr = this.view.dpr || 1;
+              const stepPx = Math.max(2, nextSpacing * dpr);
+              const midX = Math.max(0, Math.min(this.view.plotWidth, (pts[0].x + pts[1].x) * 0.5));
+              this.view.rightBarIndex = g.pinchCenterBarFloat + ((this.view.plotWidth - midX) * dpr) / stepPx;
+              const info = this.lastSliceMeta || this.getSyncedSliceInfo();
+              this.clampPan(info.candles.length);
+              if (this.view.autoScale) this.fitPriceRange(info.candles);
+              this.requestRender();
+              return;
+            }
+
+            if (g.mode === 'priceScale') {
+              const dy = y - g.scaleStartY;
+              const factor = Math.max(0.25, Math.min(4.0, Math.exp(dy * 0.0065)));
+              const mid = (g.scaleStartMin + g.scaleStartMax) * 0.5;
+              const half = Math.max(1e-6, (g.scaleStartMax - g.scaleStartMin) * 0.5 * factor);
+              this.view.autoScale = false;
+              this.view.priceMin = mid - half;
+              this.view.priceMax = mid + half;
+              this.requestRender();
+              return;
+            }
+
+            if (Math.hypot(x - g.startX, y - g.startY) > 6) {
+              g.moved = true;
+              if (g.longPressTimer) { clearTimeout(g.longPressTimer); g.longPressTimer = null; }
+            }
+
+            if (g.mode === 'crosshair') {
+              g.lastX = x;
+              g.lastY = y;
+              this.showProbeForPoint(x, y);
+              return;
+            }
+
+            if (g.mode === 'pan') {
+              const dx = x - g.lastX;
+              const dy = y - g.lastY;
+              g.lastX = x;
+              g.lastY = y;
+
+              const spacing = Math.max(1.5, this.view.barSpacing);
+              this.view.rightBarIndex -= dx / spacing;
+              const info = this.lastSliceMeta || this.getSyncedSliceInfo();
+              this.clampPan(info.candles.length);
+
+              if (!this.view.autoScale && Math.abs(dy) > 0) {
+                const span = this.view.priceMax - this.view.priceMin;
+                const dPrice = (dy / Math.max(1, this.view.plotHeight)) * span;
+                this.view.priceMin += dPrice;
+                this.view.priceMax += dPrice;
+              } else if (this.view.autoScale) {
+                this.fitPriceRange(info.candles);
+              }
+
+              const now = performance.now();
+              g.velSamples.push({ x, y, t: now });
+              if (g.velSamples.length > 6) g.velSamples.shift();
+              this.requestRender();
+            }
+          });
+
+          const endPointer = (e) => {
+            const g = this.gesture;
+            if (g.longPressTimer) { clearTimeout(g.longPressTimer); g.longPressTimer = null; }
+            const wasCrosshair = g.mode === 'crosshair';
+            const wasPan = g.mode === 'pan';
+            const wasMoved = g.moved;
+            g.pointers.delete(e.pointerId);
+
+            if (g.pointers.size === 0) {
+              if (!wasMoved && !wasCrosshair) {
+                const rect = canvas.getBoundingClientRect();
+                const tx = e.clientX - rect.left;
+                const ty = e.clientY - rect.top;
+                if (tx <= this.view.plotWidth && ty <= this.view.plotHeight) {
+                  this.showProbeForPoint(tx, ty);
+                } else {
+                  this.hideProbe();
+                  this.requestRender();
+                }
+              } else if (wasPan && wasMoved && g.velSamples.length >= 2) {
+                const first = g.velSamples[0];
+                const last = g.velSamples[g.velSamples.length - 1];
+                const dt = last.t - first.t;
+                if (dt > 8 && dt < 220) {
+                  const vxPxMs = (last.x - first.x) / dt;
+                  const barsPerMs = -vxPxMs / Math.max(1.5, this.view.barSpacing);
+                  if (Math.abs(barsPerMs) > 0.002) {
+                    g.inertiaActive = true;
+                    g.inertiaVxBars = barsPerMs;
+                    g.inertiaLastTs = performance.now();
+                  }
+                }
+              }
+              g.mode = 'none';
+            } else if (g.pointers.size === 1) {
+              const rem = Array.from(g.pointers.values())[0];
+              g.mode = 'pan';
+              g.lastX = rem.x;
+              g.lastY = rem.y;
+              g.startX = rem.x;
+              g.startY = rem.y;
+            }
+          };
+
+          canvas.addEventListener('pointerup', endPointer);
+          canvas.addEventListener('pointercancel', endPointer);
+
+          canvas.addEventListener('wheel', (e) => {
+            if (!this.isOpen) return;
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const mx = Math.max(0, Math.min(this.view.plotWidth, e.clientX - rect.left));
+            const anchorBar = this.xCssToBarIndex(mx);
+            const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
+            const nextSpacing = CanvasEngine.clampBarSpacing(this.view.barSpacing * zoomFactor);
+            this.view.barSpacing = nextSpacing;
+            const dpr = this.view.dpr || 1;
+            const stepPx = Math.max(2, nextSpacing * dpr);
+            this.view.rightBarIndex = anchorBar + ((this.view.plotWidth - mx) * dpr) / stepPx;
+            const info = this.lastSliceMeta || this.getSyncedSliceInfo();
+            this.clampPan(info.candles.length);
+            if (this.view.autoScale) this.fitPriceRange(info.candles);
+            this.requestRender();
+          }, { passive: false });
+        },
+
+        tickInertia(now) {
+          const g = this.gesture;
+          if (!g.inertiaActive) return;
+          const dt = Math.min(48, Math.max(1, now - g.inertiaLastTs));
+          g.inertiaLastTs = now;
+          this.view.rightBarIndex += g.inertiaVxBars * dt;
+          const info = this.lastSliceMeta || this.getSyncedSliceInfo();
+          this.clampPan(info.candles.length);
+          if (this.view.autoScale) this.fitPriceRange(info.candles);
+          const decay = Math.pow(0.92, dt / 16.67);
+          g.inertiaVxBars *= decay;
+          if (Math.abs(g.inertiaVxBars) < 0.0005) {
+            g.inertiaActive = false;
+          }
+          this.requestRender();
+        },
+
+        render() {
+          if (!this.canvas || !this.ctx || !this.isOpen) return;
+          const ctx = this.ctx;
+          const dpr = this.view.dpr || 1;
+          const wCss = this.view.width;
+          const hCss = this.view.height;
+          const plotW = this.view.plotWidth;
+          const plotH = this.view.plotHeight;
+          const priceAxisW = this.view.priceAxisWidth;
+          const timeAxisH = this.view.timeAxisHeight;
+          const pal = CanvasEngine.getThemePalette();
+          const s = AppState.settings;
+
+          const info = this.lastSliceMeta || this.getSyncedSliceInfo();
+          const candles = info.candles;
+          const zones = this.activeZones || [];
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = pal.bg;
+          ctx.fillRect(0, 0, wCss, hCss);
+
+          const span = Math.max(1e-8, this.view.priceMax - this.view.priceMin);
+          const priceStep = CanvasEngine.computeLockedPriceStep(span, plotH);
+          const firstMult = Math.floor(this.view.priceMin / priceStep);
+          const lastMult = Math.ceil(this.view.priceMax / priceStep);
+
+          // Clip plot area for grid, thermal bands, candles & crosshair
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, plotW, plotH);
+          ctx.clip();
+
+          // Horizontal & vertical subtle gridlines
+          ctx.lineWidth = 1;
+          if (s.horzGridEnabled !== false) {
+            ctx.strokeStyle = pal.horzGrid;
+            ctx.beginPath();
+            for (let m = firstMult; m <= lastMult; m++) {
+              const p = m * priceStep;
+              const y = Math.round(this.priceToYCss(p)) + 0.5;
+              if (y >= 0 && y <= plotH) {
+                ctx.moveTo(0, y);
+                ctx.lineTo(plotW, y);
+              }
+            }
+            ctx.stroke();
+          }
+
+          let startIdx = 0;
+          let endIdx = -1;
+          let barStep = 10;
+          if (candles.length > 0) {
+            const vr = this.getVisibleRange(candles.length);
+            startIdx = vr.startIdx;
+            endIdx = vr.endIdx;
+            barStep = CanvasEngine.computeLockedBarStep(this.view.barSpacing);
+            if (s.vertGridEnabled !== false) {
+              ctx.strokeStyle = pal.vertGrid;
+              ctx.beginPath();
+              const firstBarGrid = Math.floor(startIdx / barStep) * barStep;
+              for (let i = firstBarGrid; i <= endIdx; i += barStep) {
+                if (i < 0 || i >= candles.length) continue;
+                const x = Math.round(this.barIndexToXCss(i)) + 0.5;
+                if (x >= 0 && x <= plotW) {
+                  ctx.moveTo(x, 0);
+                  ctx.lineTo(x, plotH);
+                }
+              }
+              ctx.stroke();
+            }
+          }
+
+          // Render Estimated Liquidity Heatmap Zones ONLY for 90% Reddish and 50%-80% Yellow
+          const tagPlacements = [];
+          const drawZonePass = (targetTier) => {
+            for (let z = 0; z < zones.length; z++) {
+              const zn = zones[z];
+              if (zn.tier !== targetTier) continue;
+              const yTopRaw = this.priceToYCss(zn.priceHigh);
+              const yBotRaw = this.priceToYCss(zn.priceLow);
+              const rawH = Math.abs(yBotRaw - yTopRaw);
+              const midY = (yTopRaw + yBotRaw) * 0.5;
+              const bandH = Math.max(zn.tier === 'high' ? 8 : 6, Math.min(44, rawH));
+              const topY = midY - bandH * 0.5;
+
+              if (topY > plotH + 8 || topY + bandH < -8) continue;
+
+              const startBarX = this.barIndexToXCss(zn.originIdx);
+              const leftX = Math.max(0, Math.min(plotW - 24, startBarX - this.view.barSpacing * 0.6));
+              const bandW = Math.max(24, plotW - leftX);
+
+              const grad = ctx.createLinearGradient(leftX, 0, plotW, 0);
+              if (zn.tier === 'high') {
+                if (pal.isLightBg) {
+                  grad.addColorStop(0, 'rgba(225, 29, 72, 0.14)');
+                  grad.addColorStop(0.65, 'rgba(225, 29, 72, 0.28)');
+                  grad.addColorStop(1, 'rgba(244, 63, 94, 0.42)');
+                } else {
+                  grad.addColorStop(0, 'rgba(244, 63, 94, 0.16)');
+                  grad.addColorStop(0.65, 'rgba(225, 29, 72, 0.30)');
+                  grad.addColorStop(1, 'rgba(251, 113, 133, 0.44)');
+                }
+              } else {
+                if (pal.isLightBg) {
+                  grad.addColorStop(0, 'rgba(234, 179, 8, 0.12)');
+                  grad.addColorStop(0.65, 'rgba(234, 179, 8, 0.24)');
+                  grad.addColorStop(1, 'rgba(217, 119, 6, 0.34)');
+                } else {
+                  grad.addColorStop(0, 'rgba(250, 204, 21, 0.11)');
+                  grad.addColorStop(0.65, 'rgba(234, 179, 8, 0.22)');
+                  grad.addColorStop(1, 'rgba(250, 204, 21, 0.32)');
+                }
+              }
+
+              ctx.fillStyle = grad;
+              ctx.fillRect(leftX, topY, bandW, bandH);
+
+              // Crisp center concentration line
+              ctx.strokeStyle = zn.tier === 'high'
+                ? (pal.isLightBg ? 'rgba(190, 18, 60, 0.85)' : 'rgba(251, 113, 133, 0.85)')
+                : (pal.isLightBg ? 'rgba(180, 83, 9, 0.72)' : 'rgba(250, 204, 21, 0.72)');
+              ctx.lineWidth = zn.tier === 'high' ? 1.4 : 1.0;
+              ctx.setLineDash(zn.tier === 'high' ? [] : [4, 3]);
+              ctx.beginPath();
+              ctx.moveTo(leftX, Math.round(midY) + 0.5);
+              ctx.lineTo(plotW, Math.round(midY) + 0.5);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Right-edge % probability pill with anti-overlap check
+              const pillH = 16;
+              let pillY = Math.max(10, Math.min(plotH - 10, midY));
+              const collides = tagPlacements.some(py => Math.abs(py - pillY) < pillH + 3);
+              if (!collides) {
+                tagPlacements.push(pillY);
+                const pillW = zn.tier === 'high' ? 34 : 32;
+                const pillX = plotW - pillW - 4;
+                ctx.fillStyle = zn.tier === 'high' ? '#E11D48' : '#EAB308';
+                ctx.beginPath();
+                if (typeof ctx.roundRect === 'function') ctx.roundRect(pillX, pillY - pillH * 0.5, pillW, pillH, 4);
+                else ctx.rect(pillX, pillY - pillH * 0.5, pillW, pillH);
+                ctx.fill();
+
+                ctx.fillStyle = zn.tier === 'high' ? '#FFFFFF' : '#111827';
+                ctx.font = `700 9.5px ${CanvasEngine.MONO_FONT}`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(zn.label, pillX + pillW * 0.5, pillY + 0.5);
+              }
+            }
+          };
+
+          drawZonePass('med');
+          drawZonePass('high');
+
+          // Render sliced candlesticks (strictly 0..activeEndIndex)
+          if (candles.length > 0 && endIdx >= startIdx) {
+            const stepPx = Math.max(2, Math.round(this.view.barSpacing * dpr));
+            const m = CanvasEngine.getCandleMetricsPx(stepPx, dpr);
+            const bodyWCss = m.bodyWPx / dpr;
+            const wickWCss = m.wickWPx / dpr;
+            const bodyUp = s.candleUpColor || '#089981';
+            const bodyDown = s.candleDownColor || '#FF3B30';
+            const wickUp = s.wickUpColor || bodyUp;
+            const wickDown = s.wickDownColor || bodyDown;
+            const useLive = typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.getAnimatedBar === 'function';
+
+            for (let i = startIdx; i <= endIdx; i++) {
+              const bar = (i === candles.length - 1 && useLive) ? LiveCandleEngine.getAnimatedBar(candles[i], i) : candles[i];
+              const cx = this.barIndexToXCss(i);
+              const prevBar = i > 0 ? candles[i - 1] : bar;
+              const isUp = s.colorBasedOnPrevClose ? (bar.close >= prevBar.close) : (bar.close >= bar.open);
+              const yH = this.priceToYCss(bar.high);
+              const yL = this.priceToYCss(bar.low);
+              const yO = this.priceToYCss(bar.open);
+              const yC = this.priceToYCss(bar.close);
+              const topB = Math.min(yO, yC);
+              const botB = Math.max(yO, yC);
+              const bH = Math.max(1.2, botB - topB);
+
+              ctx.fillStyle = isUp ? wickUp : wickDown;
+              ctx.fillRect(cx - wickWCss * 0.5, yH, wickWCss, Math.max(1, yL - yH));
+              ctx.fillStyle = isUp ? bodyUp : bodyDown;
+              ctx.fillRect(cx - bodyWCss * 0.5, topB, bodyWCss, bH);
+            }
+
+            // Cut boundary marker if in Replay / Blind cut mode
+            if (info.mode !== 'live' && info.activeEndIndex >= startIdx && info.activeEndIndex <= endIdx + 1) {
+              const cutX = Math.round(this.barIndexToXCss(info.activeEndIndex) + this.view.barSpacing * 0.5) + 0.5;
+              if (cutX >= 0 && cutX <= plotW) {
+                ctx.strokeStyle = info.blindActive ? '#D97706' : '#F23645';
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cutX, 0);
+                ctx.lineTo(cutX, plotH);
+                ctx.stroke();
+                ctx.setLineDash([]);
+              }
+            }
+
+            // Last price dashed line
+            const lastBar = useLive ? LiveCandleEngine.getAnimatedBar(candles[candles.length - 1], candles.length - 1) : candles[candles.length - 1];
+            const lastY = Math.round(this.priceToYCss(lastBar.close)) + 0.5;
+            if (lastY >= 0 && lastY <= plotH) {
+              const lastUp = lastBar.close >= lastBar.open;
+              ctx.strokeStyle = lastUp ? (s.candleUpColor || '#089981') : (s.candleDownColor || '#FF3B30');
+              ctx.lineWidth = 1;
+              ctx.setLineDash([3, 3]);
+              ctx.beginPath();
+              ctx.moveTo(0, lastY);
+              ctx.lineTo(plotW, lastY);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          }
+
+          // Crosshair lines inside plot
+          if (this.view.crosshair.active && candles.length > 0) {
+            const chX = Math.round(this.barIndexToXCss(this.view.crosshair.barIndex)) + 0.5;
+            const chY = Math.round(this.priceToYCss(this.view.crosshair.price)) + 0.5;
+            ctx.strokeStyle = pal.crosshair;
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(chX, 0);
+            ctx.lineTo(chX, plotH);
+            ctx.moveTo(0, chY);
+            ctx.lineTo(plotW, chY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          ctx.restore();
+
+          // Axis dividers & backgrounds
+          ctx.fillStyle = pal.bg;
+          ctx.fillRect(plotW + 1, 0, priceAxisW - 1, plotH);
+          ctx.fillRect(0, plotH + 1, wCss, timeAxisH - 1);
+          ctx.fillStyle = pal.border;
+          ctx.fillRect(plotW, 0, 1, hCss);
+          ctx.fillRect(0, plotH, wCss, 1);
+
+          // Right-side price scale labels (Blind price offset respected automatically)
+          if (candles.length > 0 && priceStep > 0) {
+            ctx.font = `500 10.5px ${CanvasEngine.MONO_FONT}`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = pal.axisText;
+            for (let m = firstMult; m <= lastMult; m++) {
+              const p = m * priceStep;
+              const y = this.priceToYCss(p);
+              if (y >= 10 && y <= plotH - 10) {
+                ctx.fillText(this.formatHeatmapPrice(p), plotW + 6, y);
+              }
+            }
+
+            const lastBar = candles[candles.length - 1];
+            const ly = this.priceToYCss(lastBar.close);
+            if (ly >= 8 && ly <= plotH - 8) {
+              const isUp = lastBar.close >= lastBar.open;
+              ctx.fillStyle = isUp ? (s.candleUpColor || '#089981') : (s.candleDownColor || '#FF3B30');
+              ctx.fillRect(plotW + 1, ly - 10, priceAxisW - 1, 20);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = `600 10.5px ${CanvasEngine.MONO_FONT}`;
+              ctx.fillText(this.formatHeatmapPrice(lastBar.close), plotW + 6, ly + 0.5);
+            }
+
+            if (this.view.crosshair.active) {
+              const cy = Math.max(10, Math.min(plotH - 10, this.priceToYCss(this.view.crosshair.price)));
+              ctx.fillStyle = pal.crosshairPillBg;
+              ctx.fillRect(plotW + 1, cy - 10, priceAxisW - 1, 20);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = `600 10.5px ${CanvasEngine.MONO_FONT}`;
+              ctx.fillText(this.formatHeatmapPrice(this.view.crosshair.price), plotW + 6, cy + 0.5);
+            }
+          }
+
+          // Bottom time axis labels (Blind date masking respected automatically)
+          if (candles.length > 0 && endIdx >= startIdx) {
+            const tfSec = TF_MAP[info.tf]?.sec || 60;
+            const firstTimeIdx = Math.floor(startIdx / barStep) * barStep;
+            const ty = plotH + timeAxisH * 0.5 + 1;
+            ctx.font = `500 10px ${CanvasEngine.MONO_FONT}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = pal.axisText;
+
+            for (let i = firstTimeIdx; i <= endIdx; i += barStep) {
+              if (i < 0 || i >= candles.length) continue;
+              const x = this.barIndexToXCss(i);
+              if (x > 26 && x < plotW - 26) {
+                const label = CanvasEngine.formatDisplayTimeLabel(candles[i].time, tfSec, false, i);
+                ctx.fillText(label, x, ty);
+              }
+            }
+          }
+        }
+      };
+
       /* ==================== BOOTSTRAP & AUTO-SAVE HOOKS ==================== */
       document.addEventListener('DOMContentLoaded', () => {
         try {
@@ -21329,6 +23043,7 @@ timestamp,open,high,low,close,volume
         BlindChartEngine.init();
         LiveCandleEngine.init();
         SpecialToolsEngine.init();
+        HeatmapEngine.init();
         OnboardingAuthEngine.init();
         OnboardingAuthEngine.boot();
 
