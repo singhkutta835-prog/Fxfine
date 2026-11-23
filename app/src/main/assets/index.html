@@ -5913,6 +5913,8 @@
     </div>
   </section>
 
+  <!-- Ultra Liquidity Heatmap Engine (Activated exclusively inside HeatmapEngine) -->
+  <script src="ultraLiquidityHeatmapEngine.js"></script>
   <script>
     (function () {
       'use strict';
@@ -21766,18 +21768,21 @@ timestamp,open,high,low,close,volume
         zoneCache: new Map(),
         activeZones: [],
         lastSliceMeta: null,
+        lastAudit: null,
         lastRenderedTf: null,
         canvas: null,
         ctx: null,
         needsRender: false,
         animStartTs: 0,
 
-        // Pre-allocated ember particle table (zero per-frame allocations)
-        EMBER_SEEDS: Array.from({ length: 12 }, (_, idx) => ({
+        // Pre-allocated ember & shimmer spark table (18 particles, zero per-frame allocations)
+        EMBER_SEEDS: Array.from({ length: 18 }, (_, idx) => ({
           x: ((idx * 37) % 97) / 97,
-          vx: 0.045 + (idx % 5) * 0.018,
-          phase: idx * 1.17,
-          radius: 1.15 + (idx % 3) * 0.55
+          vx: 0.032 + (idx % 6) * 0.014,
+          vy: 10 + (idx % 5) * 4.5,
+          phase: idx * 1.31,
+          swayAmp: 1.4 + (idx % 4) * 0.65,
+          radius: 1.05 + (idx % 3) * 0.62
         })),
 
         view: {
@@ -21824,6 +21829,9 @@ timestamp,open,high,low,close,volume
         },
 
         init() {
+          if (typeof window !== 'undefined' && window.ultraLiquidityHeatmapEngine && typeof window.ultraLiquidityHeatmapEngine.setEnabled === 'function') {
+            window.ultraLiquidityHeatmapEngine.setEnabled(true);
+          }
           this.canvas = document.getElementById('heatmapCanvas');
           const viewport = document.getElementById('heatmapViewport');
           const backBtn = document.getElementById('hmBackBtn');
@@ -21938,6 +21946,10 @@ timestamp,open,high,low,close,volume
         invalidateCache() {
           this.datasetVersion += 1;
           this.zoneCache.clear();
+          this.lastAudit = null;
+          if (typeof window !== 'undefined' && window.ultraLiquidityHeatmapEngine && typeof window.ultraLiquidityHeatmapEngine.clearCache === 'function') {
+            window.ultraLiquidityHeatmapEngine.clearCache();
+          }
         },
 
         /**
@@ -22074,6 +22086,55 @@ timestamp,open,high,low,close,volume
           const tf = meta.tf || AppState.activeTf || '1m';
           const lastTime = bars[n - 1] ? bars[n - 1].time : 0;
           const datasetKey = String(meta.datasetKey || `${n}|${tf}|${bars[0].time}`);
+
+          // Primary execution: dedicated multi-factor ultraLiquidityHeatmapEngine
+          const ultra = (typeof window !== 'undefined' && window.ultraLiquidityHeatmapEngine) ? window.ultraLiquidityHeatmapEngine : null;
+          if (ultra && typeof ultra.analyze === 'function') {
+            if (!ultra.enabled && typeof ultra.setEnabled === 'function') ultra.setEnabled(true);
+            const ultraCacheKey = `ultra|${datasetKey}|tf:${tf}|end:${endIdx}|t:${lastTime}|p:${precision}`;
+            if (this.zoneCache.has(ultraCacheKey)) {
+              const cached = this.zoneCache.get(ultraCacheKey);
+              this.zoneCache.delete(ultraCacheKey);
+              this.zoneCache.set(ultraCacheKey, cached);
+              return cached;
+            }
+            const res = ultra.analyze(bars, {
+              symbol: meta.symbol || AppState.symbol || 'XAUUSD',
+              tf,
+              precision,
+              cutoffIndex: n - 1,
+              cutoffTime: lastTime
+            }, { bypassCache: true });
+
+            if (res && res.status === 'computed') {
+              this.lastAudit = res.audit || null;
+              const mapped = (Array.isArray(res.zones) ? res.zones : []).map((z, idx) => ({
+                id: z.id || `hm_u_${tf}_${idx}`,
+                price: z.price,
+                priceLow: z.priceLow,
+                priceHigh: z.priceHigh,
+                prob: z.prob,
+                tier: z.tier,
+                side: z.side,
+                rawScore: z.rawScore,
+                originIdx: Math.max(0, Math.min(n - 1, Number(z.originIdx) || 0)),
+                lastTouchIdx: Math.max(0, Math.min(n - 1, Number(z.lastTouchIdx) || 0)),
+                reasons: Array.isArray(z.reasons) ? z.reasons : [],
+                touchStatus: z.touchStatus || (z.mitigationRatio <= 0.15 ? 'UNTOUCHED' : 'TESTED'),
+                recalcVerdict: z.recalcVerdict || 'CLEAN_PASS',
+                rareGambleFallback: Boolean(z.rareGambleFallback),
+                label: z.label || (z.tier === 'high' ? '90%' : `${z.prob}%`),
+                seedPhase: Number.isFinite(z.seedPhase) ? z.seedPhase : ((idx * 1.37) % (Math.PI * 2))
+              }));
+
+              if (this.zoneCache.size >= this.MAX_CACHE_ENTRIES) {
+                const oldestKey = this.zoneCache.keys().next().value;
+                this.zoneCache.delete(oldestKey);
+              }
+              this.zoneCache.set(ultraCacheKey, mapped);
+              return mapped;
+            }
+          }
 
           const lookback = Math.min(n, 720);
           const winStart = n - lookback;
@@ -22724,9 +22785,12 @@ timestamp,open,high,low,close,volume
             // Pure true CSV UTC timestamp (never masked by Blind Chart!)
             const timeTxt = CanvasEngine.formatTimeLabel(c.time, tfSec, true);
             if (matchedZone) {
-              const tierTag = matchedZone.tier === 'high' ? '90% Lava · High Liq' : `${matchedZone.prob}% Gold · S/D Liq`;
+              const tierTag = matchedZone.tier === 'high' ? '90% Lava · High Liq' : `${matchedZone.prob}% Gold · S/D`;
+              const touchTag = matchedZone.rareGambleFallback
+                ? 'Prob-Gamble Tie-Break'
+                : (matchedZone.touchStatus === 'UNTOUCHED' ? 'Untouched' : 'Tested');
               topEl.textContent = `${this.formatHeatmapPrice(matchedZone.price)} · ${tierTag}`;
-              subEl.textContent = `${matchedZone.reasons.join(' · ')} (${timeTxt} UTC)`;
+              subEl.textContent = `${touchTag} · ${matchedZone.reasons.join(' · ')} (${timeTxt} UTC)`;
             } else {
               topEl.textContent = `${this.formatHeatmapPrice(price)} · C ${this.formatHeatmapPrice(c.close)}`;
               subEl.textContent = `${info.tf} · ${timeTxt} UTC`;
@@ -22984,99 +23048,121 @@ timestamp,open,high,low,close,volume
           const midY = topY + bandH * 0.5;
           const seed = zn.seedPhase || 0;
           const isHigh = zn.tier === 'high';
-          const waveAmp = Math.max(1.8, Math.min(bandH * 0.24, isHigh ? 4.4 : 2.8));
-          const speed = isHigh ? 2.4 : 1.55;
-          const steps = Math.max(10, Math.min(28, Math.ceil(bandW / 14)));
+          const waveAmp = Math.max(2.0, Math.min(bandH * 0.28, isHigh ? 5.2 : 3.0));
+          const speed = isHigh ? 2.55 : 1.45;
+          const steps = Math.max(12, Math.min(32, Math.ceil(bandW / 12)));
           const dx = bandW / steps;
+          const pulse = 0.065 * Math.sin(tSec * (isHigh ? 3.2 : 1.85) + seed);
 
-          // 1. Soft molten outer heat glow halo
-          const haloPad = isHigh ? Math.max(4, bandH * 0.28) : Math.max(2.5, bandH * 0.16);
+          // 1. Soft molten outer thermal heat aura (subtle depth without muddying white canvas)
+          const haloPad = isHigh ? Math.max(5.5, bandH * 0.36) : Math.max(3.0, bandH * 0.20);
           const haloGrad = ctx.createLinearGradient(0, topY - haloPad, 0, topY + bandH + haloPad);
           if (isHigh) {
-            haloGrad.addColorStop(0, 'rgba(225, 29, 72, 0)');
-            haloGrad.addColorStop(0.5, isLightBg ? 'rgba(249, 115, 22, 0.16)' : 'rgba(249, 115, 22, 0.22)');
-            haloGrad.addColorStop(1, 'rgba(225, 29, 72, 0)');
+            haloGrad.addColorStop(0, 'rgba(159, 18, 57, 0)');
+            haloGrad.addColorStop(0.5, isLightBg ? 'rgba(249, 115, 22, 0.17)' : 'rgba(249, 115, 22, 0.25)');
+            haloGrad.addColorStop(1, 'rgba(159, 18, 57, 0)');
           } else {
             haloGrad.addColorStop(0, 'rgba(234, 179, 8, 0)');
-            haloGrad.addColorStop(0.5, isLightBg ? 'rgba(245, 158, 11, 0.12)' : 'rgba(250, 204, 21, 0.15)');
+            haloGrad.addColorStop(0.5, isLightBg ? 'rgba(245, 158, 11, 0.11)' : 'rgba(250, 204, 21, 0.16)');
             haloGrad.addColorStop(1, 'rgba(234, 179, 8, 0)');
           }
           ctx.fillStyle = haloGrad;
           ctx.fillRect(leftX, topY - haloPad, bandW, bandH + haloPad * 2);
 
-          // 2. Organic undulating Fire & Lava plasma ribbon body
+          // 2. Outer fluid turbulence envelope (3-harmonic organic curl wave)
           ctx.beginPath();
           for (let s = 0; s <= steps; s++) {
             const x = leftX + s * dx;
-            const w1 = Math.sin(x * 0.036 - tSec * speed + seed) * waveAmp;
-            const w2 = Math.cos(x * 0.072 + tSec * 1.4 + seed) * waveAmp * 0.35;
-            const y = topY + w1 + w2;
+            const w1 = Math.sin(x * 0.031 - tSec * speed + seed) * waveAmp * 0.62;
+            const w2 = Math.cos(x * 0.067 + tSec * (speed * 0.72) + seed * 1.4) * waveAmp * 0.28;
+            const w3 = Math.sin(x * 0.125 - tSec * (speed * 1.25) + seed * 0.5) * waveAmp * 0.14;
+            const y = topY + w1 + w2 + w3;
             if (s === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
           for (let s = steps; s >= 0; s--) {
             const x = leftX + s * dx;
-            const w1 = Math.cos(x * 0.041 - tSec * (speed * 0.85) + seed * 1.6) * waveAmp;
-            const w2 = Math.sin(x * 0.068 - tSec * 1.2 + seed) * waveAmp * 0.3;
-            const y = topY + bandH + w1 + w2;
+            const w1 = Math.cos(x * 0.036 - tSec * (speed * 0.88) + seed * 1.7) * waveAmp * 0.60;
+            const w2 = Math.sin(x * 0.071 - tSec * (speed * 0.55) + seed) * waveAmp * 0.26;
+            const w3 = Math.cos(x * 0.118 + tSec * (speed * 1.1) + seed * 0.9) * waveAmp * 0.14;
+            const y = topY + bandH + w1 + w2 + w3;
             ctx.lineTo(x, y);
           }
           ctx.closePath();
 
-          const pulse = 0.06 * Math.sin(tSec * (isHigh ? 3.1 : 1.9) + seed);
           const lavaGrad = ctx.createLinearGradient(leftX, midY, plotW, midY);
           if (isHigh) {
             if (isLightBg) {
-              lavaGrad.addColorStop(0, `rgba(225, 29, 72, ${(0.22 + pulse).toFixed(3)})`);
-              lavaGrad.addColorStop(0.55, `rgba(239, 68, 68, ${(0.36 + pulse).toFixed(3)})`);
-              lavaGrad.addColorStop(1, `rgba(249, 115, 22, ${(0.52 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(0, `rgba(159, 18, 57, ${(0.20 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(0.32, `rgba(225, 29, 72, ${(0.34 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(0.72, `rgba(239, 68, 68, ${(0.44 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(1, `rgba(249, 115, 22, ${(0.58 + pulse).toFixed(3)})`);
             } else {
-              lavaGrad.addColorStop(0, `rgba(225, 29, 72, ${(0.24 + pulse).toFixed(3)})`);
-              lavaGrad.addColorStop(0.55, `rgba(239, 68, 68, ${(0.40 + pulse).toFixed(3)})`);
-              lavaGrad.addColorStop(1, `rgba(251, 146, 60, ${(0.56 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(0, `rgba(159, 18, 57, ${(0.24 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(0.35, `rgba(225, 29, 72, ${(0.38 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(0.72, `rgba(249, 115, 22, ${(0.52 + pulse).toFixed(3)})`);
+              lavaGrad.addColorStop(1, `rgba(253, 186, 116, ${(0.64 + pulse).toFixed(3)})`);
             }
           } else {
             if (isLightBg) {
-              lavaGrad.addColorStop(0, `rgba(234, 179, 8, ${(0.15 + pulse * 0.7).toFixed(3)})`);
-              lavaGrad.addColorStop(0.6, `rgba(245, 158, 11, ${(0.26 + pulse * 0.7).toFixed(3)})`);
-              lavaGrad.addColorStop(1, `rgba(251, 191, 36, ${(0.36 + pulse * 0.7).toFixed(3)})`);
+              lavaGrad.addColorStop(0, `rgba(202, 138, 4, ${(0.14 + pulse * 0.6).toFixed(3)})`);
+              lavaGrad.addColorStop(0.55, `rgba(234, 179, 8, ${(0.25 + pulse * 0.6).toFixed(3)})`);
+              lavaGrad.addColorStop(1, `rgba(251, 191, 36, ${(0.38 + pulse * 0.6).toFixed(3)})`);
             } else {
-              lavaGrad.addColorStop(0, `rgba(234, 179, 8, ${(0.14 + pulse * 0.7).toFixed(3)})`);
-              lavaGrad.addColorStop(0.6, `rgba(245, 158, 11, ${(0.25 + pulse * 0.7).toFixed(3)})`);
-              lavaGrad.addColorStop(1, `rgba(253, 224, 71, ${(0.35 + pulse * 0.7).toFixed(3)})`);
+              lavaGrad.addColorStop(0, `rgba(202, 138, 4, ${(0.15 + pulse * 0.6).toFixed(3)})`);
+              lavaGrad.addColorStop(0.55, `rgba(245, 158, 11, ${(0.27 + pulse * 0.6).toFixed(3)})`);
+              lavaGrad.addColorStop(1, `rgba(253, 224, 71, ${(0.40 + pulse * 0.6).toFixed(3)})`);
             }
           }
           ctx.fillStyle = lavaGrad;
           ctx.fill();
 
-          // 3. Incandescent molten magma vein surging along the core
+          // 3. Incandescent inner magma core filament + harmonic thermal shimmer ribbon
           ctx.strokeStyle = isHigh
-            ? `rgba(253, 186, 116, ${(0.55 + pulse * 1.4).toFixed(3)})`
-            : `rgba(254, 240, 138, ${(0.42 + pulse).toFixed(3)})`;
-          ctx.lineWidth = isHigh ? 1.5 : 1.05;
+            ? `rgba(254, 215, 170, ${(0.62 + pulse * 1.4).toFixed(3)})`
+            : `rgba(254, 249, 195, ${(0.46 + pulse).toFixed(3)})`;
+          ctx.lineWidth = isHigh ? 1.65 : 1.05;
           ctx.beginPath();
           for (let s = 0; s <= steps; s++) {
             const x = leftX + s * dx;
-            const cy = midY + Math.sin(x * 0.052 - tSec * (speed * 1.15) + seed) * (waveAmp * 0.55);
+            const cy = midY
+              + Math.sin(x * 0.048 - tSec * (speed * 1.18) + seed) * (waveAmp * 0.45)
+              + Math.cos(x * 0.095 + tSec * 1.8 + seed * 1.2) * (waveAmp * 0.22);
             if (s === 0) ctx.moveTo(x, cy);
             else ctx.lineTo(x, cy);
           }
           ctx.stroke();
 
-          // 4. Rising / flowing glowing ember sparks (strictly pre-allocated seeds, zero heap alloc)
-          const emberCount = isHigh ? this.EMBER_SEEDS.length : 5;
+          if (isHigh) {
+            ctx.strokeStyle = `rgba(255, 237, 213, ${(0.34 + pulse).toFixed(3)})`;
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            for (let s = 0; s <= steps; s++) {
+              const x = leftX + s * dx;
+              const cy2 = midY
+                - Math.cos(x * 0.056 - tSec * (speed * 0.92) + seed * 2.1) * (waveAmp * 0.36);
+              if (s === 0) ctx.moveTo(x, cy2);
+              else ctx.lineTo(x, cy2);
+            }
+            ctx.stroke();
+          }
+
+          // 4. Rising / drifting molten ember sparks (18 seeded particles on Lava, 6 gentle shimmer flecks on Gold)
+          const emberCount = isHigh ? this.EMBER_SEEDS.length : 6;
+          const safeBandH = Math.max(7, bandH);
           for (let e = 0; e < emberCount; e++) {
             const es = this.EMBER_SEEDS[e];
             const prog = (es.x + tSec * es.vx + seed * 0.13) % 1;
-            const px = leftX + prog * bandW;
-            const lift = ((tSec * (isHigh ? 14 : 9) + es.phase * 5) % Math.max(6, bandH));
-            const py = (topY + bandH - 1) - lift + Math.sin(tSec * 3.1 + es.phase) * 1.8;
-            const alpha = Math.max(0.15, Math.min(0.9, (0.4 + prog * 0.5) * Math.sin((lift / Math.max(6, bandH)) * Math.PI)));
+            const lift = ((tSec * (isHigh ? es.vy : es.vy * 0.55) + es.phase * 5) % safeBandH);
+            const px = leftX + prog * bandW + Math.sin(tSec * 2.4 + es.phase) * es.swayAmp;
+            const py = (topY + bandH - 1) - lift;
+            const arcFade = Math.sin((lift / safeBandH) * Math.PI);
+            const alpha = Math.max(0.12, Math.min(0.95, (0.35 + prog * 0.6) * arcFade));
             ctx.fillStyle = isHigh
               ? `rgba(254, 215, 170, ${alpha.toFixed(2)})`
-              : `rgba(254, 249, 195, ${(alpha * 0.85).toFixed(2)})`;
+              : `rgba(254, 249, 195, ${(alpha * 0.78).toFixed(2)})`;
             ctx.beginPath();
-            ctx.arc(px, py, isHigh ? es.radius : es.radius * 0.82, 0, Math.PI * 2);
+            ctx.arc(px, py, isHigh ? es.radius : es.radius * 0.78, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -23090,11 +23176,15 @@ timestamp,open,high,low,close,volume
             const pillX = plotW - pillW - 5;
             if (isHigh) {
               const pGrad = ctx.createLinearGradient(pillX, pillY - 8, pillX + pillW, pillY + 8);
-              pGrad.addColorStop(0, '#E11D48');
+              pGrad.addColorStop(0, '#BE123C');
+              pGrad.addColorStop(0.55, '#E11D48');
               pGrad.addColorStop(1, '#EA580C');
               ctx.fillStyle = pGrad;
             } else {
-              ctx.fillStyle = '#EAB308';
+              const gGrad = ctx.createLinearGradient(pillX, pillY - 8, pillX + pillW, pillY + 8);
+              gGrad.addColorStop(0, '#CA8A04');
+              gGrad.addColorStop(1, '#EAB308');
+              ctx.fillStyle = gGrad;
             }
             ctx.beginPath();
             if (typeof ctx.roundRect === 'function') ctx.roundRect(pillX, pillY - pillH * 0.5, pillW, pillH, 5);
