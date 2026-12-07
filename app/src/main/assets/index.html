@@ -5688,12 +5688,14 @@
       align-items: center;
       justify-content: center;
       padding: calc(20px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
-      background: #02040A;
+      background: transparent;
       color: #F8FAFC;
       overflow: hidden;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+      backdrop-filter: blur(var(--flo-chart-blur, 0px));
+      -webkit-backdrop-filter: blur(var(--flo-chart-blur, 0px));
+      transition: opacity 0.14s linear, visibility 0.14s linear;
     }
     .flo-overlay.open {
       visibility: visible;
@@ -5709,18 +5711,58 @@
       pointer-events: none;
       z-index: 1;
     }
-    .flo-close-btn {
+    .flo-top-controls {
       position: absolute;
       top: calc(14px + var(--safe-top));
+      left: 16px;
       right: 16px;
       z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .flo-skip-btn {
+      min-width: 72px;
+      height: 48px;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      border: 0.85px solid rgba(253, 224, 71, 0.36);
+      background: rgba(10, 14, 24, 0.64);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FEF3C7;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 140ms ease, background 140ms ease, opacity 180ms ease;
+    }
+    .flo-skip-btn:active {
+      transform: scale(0.94);
+      background: rgba(24, 30, 48, 0.84);
+    }
+    .flo-skip-btn.hidden {
+      display: none;
+    }
+    .flo-close-btn {
       width: 48px;
       height: 48px;
       min-width: 48px;
       min-height: 48px;
       border-radius: 9999px;
-      border: 0.8px solid rgba(255, 255, 255, 0.26);
-      background: rgba(8, 12, 22, 0.78);
+      border: 0.85px solid rgba(255, 255, 255, 0.28);
+      background: rgba(10, 14, 24, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #F8FAFC;
       font-size: 22px;
       line-height: 1;
@@ -5728,6 +5770,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      pointer-events: auto;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.18);
       transition: transform 140ms ease, background 140ms ease;
     }
@@ -6587,7 +6630,10 @@
   <!-- First-Time Post-Chart Cinematic Treasure Offer Screen -->
   <section class="flo-overlay" id="firstLaunchOfferScreen" role="dialog" aria-modal="true" aria-label="Special Offer">
     <canvas id="firstLaunchOfferCinemaCanvas" aria-hidden="true"></canvas>
-    <button type="button" class="flo-close-btn" id="firstLaunchOfferCloseBtn" aria-label="Close Special Offer">×</button>
+    <div class="flo-top-controls">
+      <button type="button" class="flo-skip-btn" id="firstLaunchOfferSkipBtn" aria-label="Skip Cinematic Intro">Skip</button>
+      <button type="button" class="flo-close-btn" id="firstLaunchOfferCloseBtn" aria-label="Close Special Offer">×</button>
+    </div>
 
     <div class="flo-box-trigger-wrap" id="floBoxTriggerWrap">
       <div class="flo-box-hint">Royal Vault Awaits</div>
@@ -21082,10 +21128,14 @@ timestamp,open,high,low,close,volume
       };
 
       const SharedSyncAdapter = {
+        // Developer Config: Set ENTITLEMENT_API_URL to your REST endpoint base URL
+        // (e.g. 'https://api.fxfine.app') so email entitlements & approvals persist globally across
+        // app deletes, phone resets, APK updates, and admin logouts. Zero external BaaS SDKs.
+        ENTITLEMENT_API_URL: '',
+        DEFAULT_SYNC_API_BASE_URL: '',
         SYNC_ENDPOINT_LS_KEY: 'fxFine_sync_api_url_v1',
         OUTBOX_LS_KEY: 'fxFine_sync_outbox_v1',
         OUTBOX_VAULT_KEY: 'fxFine_sync_outbox_vault_v1',
-        DEFAULT_SYNC_API_BASE_URL: '',
         REQUEST_TIMEOUT_MS: 6000,
         _flushInFlight: null,
 
@@ -21096,8 +21146,8 @@ timestamp,open,high,low,close,volume
         getEndpoint() {
           let raw = '';
           try {
-            if (typeof window !== 'undefined' && window.FXFINE_SYNC_API_BASE_URL) {
-              raw = String(window.FXFINE_SYNC_API_BASE_URL).trim();
+            if (typeof window !== 'undefined') {
+              raw = String(window.FXFINE_ENTITLEMENT_API_URL || window.FXFINE_SYNC_API_BASE_URL || '').trim();
             }
           } catch (_) {}
           if (!raw) {
@@ -21107,7 +21157,7 @@ timestamp,open,high,low,close,volume
             const v = LocalVaultBridge.loadEntry(this.SYNC_ENDPOINT_LS_KEY);
             if (typeof v === 'string') raw = v.trim();
           }
-          if (!raw) raw = String(this.DEFAULT_SYNC_API_BASE_URL || '').trim();
+          if (!raw) raw = String(this.ENTITLEMENT_API_URL || this.DEFAULT_SYNC_API_BASE_URL || '').trim();
           return raw.replace(/\/+$/, '');
         },
 
@@ -21375,21 +21425,62 @@ timestamp,open,high,low,close,volume
           return Array.from(byId.values()).sort((a, b) => b.submittedAt - a.submittedAt);
         },
 
+        parseEpochMs(val) {
+          if (val === null || val === undefined || val === '') return null;
+          if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+          const num = Number(val);
+          if (Number.isFinite(num) && String(val).trim() !== '') return num;
+          const parsed = Date.parse(String(val));
+          return Number.isFinite(parsed) ? parsed : null;
+        },
+
         normalizeGrant(raw, fallbackKey = '') {
           if (!raw || typeof raw !== 'object') return null;
           const accountKey = this.getAccountKey(raw.accountKey || raw.email || fallbackKey);
           if (!accountKey) return null;
-          const status = raw.status === 'revoked' ? 'revoked' : (raw.status === 'active' ? 'active' : (raw.isPremium ? 'active' : 'revoked'));
+
+          const lifetime = !!raw.lifetime;
+          const rawApprovedMs = this.parseEpochMs(raw.approvedAt ?? raw.grantedAt ?? raw.premiumUnlockedAt);
+          const grantedAt = rawApprovedMs !== null ? rawApprovedMs : Date.now();
+          const rawExpiresMs = lifetime ? null : this.parseEpochMs(raw.premiumExpiresAt ?? raw.expiresAt);
+          const expiresAt = lifetime ? null : (rawExpiresMs !== null ? rawExpiresMs : 0);
+
+          const rawDur = Number(raw.planDurationDays);
+          const planDurationDays = lifetime
+            ? null
+            : (Number.isFinite(rawDur) && rawDur > 0
+              ? rawDur
+              : (expiresAt > grantedAt ? Math.max(1, Math.round((expiresAt - grantedAt) / 86400000)) : 30));
+
+          const explicitlyRevoked = raw.status === 'revoked' || raw.isPremium === false;
+          const expiredNow = !lifetime && (!Number.isFinite(expiresAt) || expiresAt <= 0 || Date.now() >= expiresAt);
+          const status = explicitlyRevoked ? 'revoked' : (expiredNow ? 'expired' : (raw.status === 'active' || raw.isPremium === true ? 'active' : 'revoked'));
+          const isPremium = status === 'active' && (lifetime || Date.now() < expiresAt);
+
+          const approvedBy = raw.approvedBy
+            ? PersistenceEngine.normalizeEmail(raw.approvedBy)
+            : (raw.grantedBy ? PersistenceEngine.normalizeEmail(raw.grantedBy) : null);
+          const utrNumber = String(raw.utrNumber || raw.utr || '');
+          const requestId = String(raw.requestId || raw.approvedRequestId || '');
+
           return {
             email: accountKey,
             accountKey,
+            isPremium,
             plan: String(raw.plan || 'monthly_upi_99'),
-            lifetime: !!raw.lifetime,
-            expiresAt: raw.expiresAt === null ? null : (Number.isFinite(Number(raw.expiresAt)) ? Number(raw.expiresAt) : 0),
-            grantedAt: Number.isFinite(Number(raw.grantedAt || raw.premiumUnlockedAt)) ? Number(raw.grantedAt || raw.premiumUnlockedAt) : Date.now(),
-            grantedBy: raw.grantedBy ? PersistenceEngine.normalizeEmail(raw.grantedBy) : null,
-            utr: raw.utr ? String(raw.utr) : '',
-            approvedRequestId: raw.approvedRequestId ? String(raw.approvedRequestId) : '',
+            planDurationDays,
+            lifetime,
+            approvedAt: new Date(grantedAt).toISOString(),
+            premiumExpiresAt: lifetime ? null : (expiresAt > 0 ? new Date(expiresAt).toISOString() : null),
+            approvedBy,
+            utrNumber,
+            requestId,
+            expiresAt,
+            grantedAt,
+            premiumUnlockedAt: grantedAt,
+            grantedBy: approvedBy,
+            utr: utrNumber,
+            approvedRequestId: requestId,
             auditFlag: !!raw.auditFlag,
             status
           };
@@ -21405,8 +21496,8 @@ timestamp,open,high,low,close,volume
           const tb = Number(b.grantedAt || 0);
           if (tb > ta) return b;
           if (ta > tb) return a;
-          if (b.status === 'revoked' && b.grantedBy === masterAdminEmail) return b;
-          return a.status === 'active' ? a : b;
+          if (b.status === 'revoked' && (b.approvedBy === masterAdminEmail || b.grantedBy === masterAdminEmail)) return b;
+          return a.isPremium ? a : b;
         }
       };
 
@@ -21704,6 +21795,44 @@ timestamp,open,high,low,close,volume
           return target === this.MASTER_ADMIN_EMAIL;
         },
 
+        buildEntitlementRecord(opts) {
+          const email = this.normalizeEmail(opts.email);
+          if (!email) return null;
+          const lifetime = !!opts.lifetime || email === this.MASTER_ADMIN_EMAIL;
+          const approvedMs = Number.isFinite(Number(opts.approvedMs)) ? Number(opts.approvedMs) : Date.now();
+          const planDurationDays = lifetime ? null : Math.max(1, Number(opts.planDurationDays || 30));
+          const expiresMs = lifetime
+            ? null
+            : (Number.isFinite(Number(opts.expiresMs)) ? Number(opts.expiresMs) : (approvedMs + planDurationDays * 86400000));
+          const approvedBy = this.normalizeEmail(opts.approvedBy || this.MASTER_ADMIN_EMAIL);
+          const utrNumber = String(opts.utrNumber || '');
+          const requestId = String(opts.requestId || '');
+          const status = opts.status === 'revoked' ? 'revoked' : ((!lifetime && Date.now() >= expiresMs) ? 'expired' : 'active');
+          const isPremium = status === 'active' && (lifetime || Date.now() < expiresMs);
+
+          return {
+            email,
+            accountKey: email,
+            isPremium,
+            plan: String(opts.plan || 'monthly_upi_99'),
+            planDurationDays,
+            lifetime,
+            approvedAt: new Date(approvedMs).toISOString(),
+            premiumExpiresAt: lifetime ? null : (expiresMs > 0 ? new Date(expiresMs).toISOString() : null),
+            approvedBy,
+            utrNumber,
+            requestId,
+            expiresAt: expiresMs,
+            grantedAt: approvedMs,
+            premiumUnlockedAt: approvedMs,
+            grantedBy: approvedBy,
+            utr: utrNumber,
+            approvedRequestId: requestId,
+            auditFlag: false,
+            status
+          };
+        },
+
         reconcileApprovedRequestsIntoGrants(grantsMap, requestsList) {
           const grants = grantsMap || {};
           const list = Array.isArray(requestsList) ? requestsList : [];
@@ -21717,20 +21846,17 @@ timestamp,open,high,low,close,volume
             // Skip if an explicit newer revocation exists for this account
             if (existing && existing.status === 'revoked' && Number(existing.grantedAt || 0) > revTs) continue;
             if (!existing || existing.status !== 'active' || Number(existing.grantedAt || 0) < revTs) {
-              grants[accountKey] = {
+              grants[accountKey] = this.buildEntitlementRecord({
                 email: accountKey,
-                accountKey,
                 plan: 'monthly_upi_99',
+                planDurationDays: Number(req.planDurationDays) > 0 ? Number(req.planDurationDays) : 30,
                 lifetime: false,
-                expiresAt: revTs + 30 * 86400000,
-                grantedAt: revTs,
-                premiumUnlockedAt: revTs,
-                grantedBy: this.MASTER_ADMIN_EMAIL,
-                utr: req.utrNumber,
-                approvedRequestId: req.requestId,
-                auditFlag: false,
-                status: 'active'
-              };
+                approvedMs: revTs,
+                expiresMs: req.premiumExpiresAt ? Date.parse(req.premiumExpiresAt) : (revTs + 30 * 86400000),
+                approvedBy: this.MASTER_ADMIN_EMAIL,
+                utrNumber: req.utrNumber,
+                requestId: req.requestId
+              });
             }
           }
           return grants;
@@ -21766,10 +21892,11 @@ timestamp,open,high,low,close,volume
             const g = rawGrants[k];
             if (!normK || !g) continue;
             // Anti-bypass sanitization: strip any unverified legacy self-checkout grants
-            if (normK !== this.MASTER_ADMIN_EMAIL && (g.grantedBy === 'upi_self_checkout' || g.auditFlag === true)) {
+            if (normK !== this.MASTER_ADMIN_EMAIL && (g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.auditFlag === true)) {
               continue;
             }
-            grants[normK] = { ...g, email: normK, accountKey: normK };
+            const normalized = SharedSyncAdapter.normalizeGrant(g, normK);
+            if (normalized) grants[normK] = normalized;
           }
 
           const requests = UtrApprovalStorage.loadRequests();
@@ -21817,7 +21944,8 @@ timestamp,open,high,low,close,volume
               changed = true;
             }
             if (remoteGrant && targetEmail && targetEmail !== this.MASTER_ADMIN_EMAIL) {
-              if (remoteGrant.grantedBy !== 'upi_self_checkout' && remoteGrant.auditFlag !== true) {
+              const gSrc = remoteGrant.grantedBy || remoteGrant.approvedBy;
+              if (gSrc !== 'upi_self_checkout' && remoteGrant.auditFlag !== true) {
                 this.store.grants[targetEmail] = SharedSyncAdapter.mergeGrantRecord(
                   this.store.grants[targetEmail],
                   remoteGrant,
@@ -21846,17 +21974,16 @@ timestamp,open,high,low,close,volume
           const admin = this.MASTER_ADMIN_EMAIL;
           const cur = this.store.grants[admin];
           if (!cur || !cur.lifetime || cur.status !== 'active') {
-            this.store.grants[admin] = {
+            this.store.grants[admin] = this.buildEntitlementRecord({
               email: admin,
               plan: 'master_admin_lifetime',
               lifetime: true,
-              expiresAt: null,
-              grantedAt: cur?.grantedAt || Date.now(),
-              grantedBy: 'system',
-              utr: 'MASTER-ADMIN',
-              auditFlag: false,
+              approvedMs: cur?.grantedAt || Date.now(),
+              approvedBy: 'system',
+              utrNumber: 'MASTER-ADMIN',
+              requestId: 'MASTER-ADMIN',
               status: 'active'
-            };
+            });
             this.saveStore();
           }
         },
@@ -21871,6 +21998,15 @@ timestamp,open,high,low,close,volume
           return this.store.grants[norm] || null;
         },
 
+        getGrantExpiryMs(g) {
+          if (!g) return 0;
+          if (g.lifetime) return Infinity;
+          const isoMs = g.premiumExpiresAt ? Date.parse(g.premiumExpiresAt) : NaN;
+          if (Number.isFinite(isoMs) && isoMs > 0) return isoMs;
+          const numMs = Number(g.expiresAt);
+          return Number.isFinite(numMs) ? numMs : 0;
+        },
+
         hasPremiumAccess(email) {
           const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
           if (!norm) return false;
@@ -21878,17 +22014,27 @@ timestamp,open,high,low,close,volume
           const g = this.store.grants[norm];
           if (!g || g.status !== 'active') return false;
           // Strictly forbid self-checkout bypasses; only admin-approved grants unlock premium
-          if (g.grantedBy === 'upi_self_checkout' || g.auditFlag === true) return false;
+          if (g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.auditFlag === true) return false;
           if (g.lifetime) return true;
-          return Number.isFinite(Number(g.expiresAt)) && Number(g.expiresAt) > Date.now();
+          const expMs = this.getGrantExpiryMs(g);
+          if (Number.isFinite(expMs) && Date.now() < expMs) {
+            return true;
+          }
+          // Automatic expiry transition when premiumExpiresAt has elapsed
+          if (g.isPremium || g.status === 'active') {
+            g.isPremium = false;
+            g.status = 'expired';
+          }
+          return false;
         },
 
         getRemainingMs(email) {
           const g = this.getGrant(email);
-          if (!g || g.status !== 'active' || g.grantedBy === 'upi_self_checkout' || g.auditFlag === true) return 0;
+          if (!g || g.status !== 'active' || g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.auditFlag === true) return 0;
           if (g.lifetime || this.isAdmin(email)) return Infinity;
-          if (!Number.isFinite(Number(g.expiresAt))) return 0;
-          return Math.max(0, Number(g.expiresAt) - Date.now());
+          const expMs = this.getGrantExpiryMs(g);
+          if (!Number.isFinite(expMs) || expMs <= 0) return 0;
+          return Math.max(0, expMs - Date.now());
         },
 
         getRemainingLabel(email) {
@@ -22222,20 +22368,20 @@ timestamp,open,high,low,close,volume
             const targetEmail = this.normalizeEmail(req.accountKey || req.userEmail);
             let createdGrant = null;
             if (targetEmail && targetEmail !== this.MASTER_ADMIN_EMAIL) {
-              createdGrant = {
+              createdGrant = this.buildEntitlementRecord({
                 email: targetEmail,
-                accountKey: targetEmail,
                 plan: 'monthly_upi_99',
+                planDurationDays: 30,
                 lifetime: false,
-                expiresAt: now + 30 * 86400000,
-                grantedAt: now,
-                premiumUnlockedAt: now,
-                grantedBy: this.MASTER_ADMIN_EMAIL,
-                utr: req.utrNumber,
-                approvedRequestId: req.requestId,
-                auditFlag: false,
+                approvedMs: now,
+                expiresMs: now + 30 * 86400000,
+                approvedBy: this.MASTER_ADMIN_EMAIL,
+                utrNumber: req.utrNumber,
+                requestId: req.requestId,
                 status: 'active'
-              };
+              });
+              req.planDurationDays = 30;
+              req.premiumExpiresAt = createdGrant.premiumExpiresAt;
               this.store.grants[targetEmail] = createdGrant;
             }
 
@@ -22276,12 +22422,16 @@ timestamp,open,high,low,close,volume
             let updatedGrant = null;
             if (targetEmail && targetEmail !== this.MASTER_ADMIN_EMAIL) {
               const g = this.store.grants[targetEmail];
-              if (g && (g.utr === req.utrNumber || g.approvedRequestId === req.requestId || g.grantedBy === 'upi_self_checkout')) {
+              if (g && (g.utr === req.utrNumber || g.approvedRequestId === req.requestId || g.requestId === req.requestId || g.grantedBy === 'upi_self_checkout')) {
+                g.isPremium = false;
                 g.status = 'revoked';
                 g.lifetime = false;
                 g.expiresAt = 0;
+                g.premiumExpiresAt = null;
                 g.grantedAt = now;
+                g.approvedAt = new Date(now).toISOString();
                 g.grantedBy = this.MASTER_ADMIN_EMAIL;
+                g.approvedBy = this.MASTER_ADMIN_EMAIL;
                 g.auditFlag = false;
                 updatedGrant = g;
               }
@@ -22475,22 +22625,21 @@ timestamp,open,high,low,close,volume
           const now = Date.now();
           const lifetime = !!opts.lifetime || norm === this.MASTER_ADMIN_EMAIL;
           const num = Math.max(1, Number(opts.durationNum || 30));
-          const mult = opts.durationUnit === 'months' ? 30 * 86400000 : 86400000;
-          const expiresAt = lifetime ? null : (now + num * mult);
+          const daysCount = opts.durationUnit === 'months' ? num * 30 : num;
+          const expiresAt = lifetime ? null : (now + daysCount * 86400000);
 
-          const grant = {
+          const grant = this.buildEntitlementRecord({
             email: norm,
-            accountKey: norm,
             plan: lifetime ? 'admin_lifetime' : 'admin_custom',
+            planDurationDays: lifetime ? null : daysCount,
             lifetime,
-            expiresAt,
-            grantedAt: now,
-            premiumUnlockedAt: now,
-            grantedBy: this.MASTER_ADMIN_EMAIL,
-            utr: opts.utr || this.store.grants[norm]?.utr || 'ADMIN-GRANT',
-            auditFlag: false,
+            approvedMs: now,
+            expiresMs: expiresAt,
+            approvedBy: this.MASTER_ADMIN_EMAIL,
+            utrNumber: opts.utr || this.store.grants[norm]?.utr || 'ADMIN-GRANT',
+            requestId: opts.requestId || this.store.grants[norm]?.requestId || `adm_${now}`,
             status: 'active'
-          };
+          });
           this.store.grants[norm] = grant;
           this.saveStore();
           SharedSyncAdapter.pushGrant(grant);
@@ -22504,13 +22653,25 @@ timestamp,open,high,low,close,volume
           const g = this.store.grants[norm];
           if (!g) return false;
           if (g.lifetime || norm === this.MASTER_ADMIN_EMAIL) return true;
-          const base = Math.max(Date.now(), Number(g.expiresAt || Date.now()));
-          g.expiresAt = base + addDays * 86400000;
-          g.grantedAt = Date.now();
-          g.status = 'active';
-          g.auditFlag = false;
+          const now = Date.now();
+          const curExp = this.getGrantExpiryMs(g);
+          const base = Math.max(now, Number.isFinite(curExp) ? curExp : now);
+          const nextExp = base + addDays * 86400000;
+          const updated = this.buildEntitlementRecord({
+            email: norm,
+            plan: g.plan || 'monthly_upi_99',
+            planDurationDays: Math.max(addDays, Math.round((nextExp - now) / 86400000)),
+            lifetime: false,
+            approvedMs: now,
+            expiresMs: nextExp,
+            approvedBy: this.MASTER_ADMIN_EMAIL,
+            utrNumber: g.utrNumber || g.utr || '',
+            requestId: g.requestId || g.approvedRequestId || '',
+            status: 'active'
+          });
+          this.store.grants[norm] = updated;
           this.saveStore();
-          SharedSyncAdapter.pushGrant(g);
+          SharedSyncAdapter.pushGrant(updated);
           this.renderAdminGrantList();
           this.syncUI();
           UIController.showToast(`Extended ${norm} by +${addDays} days`);
@@ -22525,11 +22686,16 @@ timestamp,open,high,low,close,volume
           }
           const g = this.store.grants[norm];
           if (!g) return false;
+          const now = Date.now();
+          g.isPremium = false;
           g.status = 'revoked';
           g.lifetime = false;
           g.expiresAt = 0;
-          g.grantedAt = Date.now();
+          g.premiumExpiresAt = null;
+          g.grantedAt = now;
+          g.approvedAt = new Date(now).toISOString();
           g.grantedBy = this.MASTER_ADMIN_EMAIL;
+          g.approvedBy = this.MASTER_ADMIN_EMAIL;
           g.auditFlag = false;
           this.saveStore();
           SharedSyncAdapter.pushGrant(g);
@@ -25489,7 +25655,7 @@ timestamp,open,high,low,close,volume
         }
       };
 
-      /* ==================== FIRST-TIME POST-CHART 7-STAGE CINEMATIC OFFER ENGINE ==================== */
+      /* ==================== FIRST-TIME POST-CHART AAA CINEMATIC OFFER ENGINE ==================== */
       const FirstLaunchOfferEngine = {
         STORAGE_KEY: 'hasSeenFirstLaunchOffer',
         DISMISSED_KEY: 'hasDismissedSpecialOffer',
@@ -25497,7 +25663,7 @@ timestamp,open,high,low,close,volume
         PHASE_SMOKE_MS: 3000,
         PHASE_ZOOM_OUT_MS: 3000,
         PHASE_CRASH_MS: 3700,
-        PHASE_RISE_MS: 2800,
+        PHASE_RISE_MS: 2500,
         PHASE_APPROACH_MS: 15000,
         PHASE_OPEN_SHAKE_MS: 2700,
         isOpen: false,
@@ -25514,8 +25680,10 @@ timestamp,open,high,low,close,volume
         _seqElapsedMs: 0,
         _openElapsedMs: 0,
         _smokes: null,
+        _tunnelClouds: null,
         _streaks: null,
         _shards: null,
+        _cracks: null,
         _embers: null,
         _dust: null,
         _boundResize: null,
@@ -25523,51 +25691,108 @@ timestamp,open,high,low,close,volume
         init() {
           this.canvas = document.getElementById('firstLaunchOfferCinemaCanvas');
           if (this.canvas) {
-            this.ctx = this.canvas.getContext('2d', { alpha: false });
+            // alpha: true allows live candlesticks to stay visible beneath Stage 1 transparent smoke
+            this.ctx = this.canvas.getContext('2d', { alpha: true });
           }
 
-          // Pre-allocate deterministic particles for zero-GC 60fps mobile playback
-          this._smokes = Array.from({ length: 24 }, (_, i) => ({
-            angle: ((i * 137.5) % 360) * (Math.PI / 180),
-            dist: 0.25 + (i % 6) * 0.14,
-            size: 0.18 + (i % 5) * 0.06,
-            speed: 0.35 + (i % 4) * 0.12,
-            phase: i * 0.85,
-            tone: i % 3
+          // Multi-layer procedural volumetric smoke puffs entering from edges inward
+          this._smokes = Array.from({ length: 44 }, (_, i) => {
+            const edge = i % 4;
+            let ex = 0.5, ey = 0.5;
+            if (edge === 0) { ex = -0.15; ey = ((i * 29) % 100) / 100; }
+            else if (edge === 1) { ex = 1.15; ey = ((i * 43) % 100) / 100; }
+            else if (edge === 2) { ex = ((i * 53) % 100) / 100; ey = -0.15; }
+            else { ex = ((i * 67) % 100) / 100; ey = 1.15; }
+            return {
+              startX: ex,
+              startY: ey,
+              targetX: 0.14 + ((i * 37) % 72) / 100,
+              targetY: 0.12 + ((i * 61) % 76) / 100,
+              size: 0.22 + (i % 6) * 0.055,
+              swirl: (i % 2 === 0 ? 1 : -1) * (0.45 + (i % 4) * 0.18),
+              delay: (i % 8) * 0.055,
+              phase: i * 0.91,
+              tone: i % 3
+            };
+          });
+
+          // 3D depth-projected mist planes for realistic backward FPV corridor rush
+          this._tunnelClouds = Array.from({ length: 28 }, (_, i) => ({
+            angle: ((i * 137.508) % 360) * (Math.PI / 180),
+            ringRadius: 0.55 + (i % 5) * 0.22,
+            zOffset: i / 28,
+            size: 0.26 + (i % 4) * 0.08,
+            hueMix: i % 3
           }));
-          this._streaks = Array.from({ length: 56 }, (_, i) => ({
-            angle: ((i * 6.428 + (i % 3) * 0.21) * Math.PI) / 180,
+
+          this._streaks = Array.from({ length: 64 }, (_, i) => ({
+            angle: ((i * 5.625 + (i % 3) * 0.18) * Math.PI) / 180,
             offset: ((i * 73) % 100) / 100,
             len: 0.14 + (i % 5) * 0.06,
-            width: 0.8 + (i % 3) * 0.75,
+            width: 0.75 + (i % 3) * 0.65,
             goldTint: i % 4 === 0
           }));
-          this._shards = Array.from({ length: 28 }, (_, i) => ({
-            angle: ((i * 12.85) * Math.PI) / 180,
-            vel: 0.45 + (i % 6) * 0.22,
-            rotSpeed: (i % 2 === 0 ? 1 : -1) * (1.8 + (i % 4) * 0.9),
-            w: 14 + (i % 5) * 9,
-            h: 10 + (i % 4) * 7
-          }));
-          this._embers = Array.from({ length: 34 }, (_, i) => ({
-            xSpread: (((i * 37) % 100) / 100 - 0.5) * 1.15,
+
+          // Procedural Voronoi-like polygonal 3D glass shards
+          this._shards = Array.from({ length: 30 }, (_, i) => {
+            const ang = (i / 30) * Math.PI * 2 + (i % 3) * 0.14;
+            const ring = 0.08 + (i % 4) * 0.16;
+            const poly = [
+              [-14 - (i % 7) * 3, -9 - (i % 5) * 2],
+              [12 + (i % 5) * 3, -11 - (i % 3) * 2],
+              [16 + (i % 4) * 2, 10 + (i % 6) * 2],
+              [-7 - (i % 4) * 2, 14 + (i % 5) * 2]
+            ];
+            return {
+              angle: ang,
+              startDist: ring,
+              vel: 0.55 + (i % 6) * 0.24,
+              zVel: 0.4 + (i % 5) * 0.18,
+              spinZ: (i % 2 === 0 ? 1 : -1) * (1.8 + (i % 5) * 0.7),
+              tumble: 2.2 + (i % 4) * 0.85,
+              poly
+            };
+          });
+
+          // Deterministic radial spiderweb crack lines (no strobe!)
+          this._cracks = Array.from({ length: 14 }, (_, i) => {
+            const baseA = (i / 14) * Math.PI * 2 + ((i % 3) - 1) * 0.12;
+            const segs = [];
+            let curA = baseA;
+            for (let s = 0; s < 5; s++) {
+              curA += ((i + s) % 2 === 0 ? 1 : -1) * 0.085;
+              segs.push({ r: (s + 1) * 0.14, a: curA });
+            }
+            return { baseA, segs };
+          });
+
+          this._embers = Array.from({ length: 38 }, (_, i) => ({
+            xSpread: (((i * 37) % 100) / 100 - 0.5) * 1.18,
             vy: 0.28 + (i % 5) * 0.11,
             sway: i * 1.1,
-            size: 1.4 + (i % 4) * 0.85,
+            size: 1.3 + (i % 4) * 0.75,
             delay: ((i * 19) % 100) / 100
           }));
-          this._dust = Array.from({ length: 26 }, (_, i) => ({
+
+          this._dust = Array.from({ length: 30 }, (_, i) => ({
             x: ((i * 41) % 100) / 100,
             y: ((i * 67) % 100) / 100,
-            r: 0.8 + (i % 3) * 0.65,
+            r: 0.8 + (i % 3) * 0.55,
             phase: i * 0.72
           }));
 
+          const skipBtn = document.getElementById('firstLaunchOfferSkipBtn');
           const closeBtn = document.getElementById('firstLaunchOfferCloseBtn');
           const openBoxBtn = document.getElementById('floOpenBoxBtn');
           const cardEl = document.getElementById('firstLaunchOfferCard');
           const ctaBtn = document.getElementById('firstLaunchOfferCtaBtn');
 
+          if (skipBtn) {
+            skipBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this.skipToOffer();
+            });
+          }
           if (closeBtn) {
             closeBtn.addEventListener('click', (e) => {
               e.stopPropagation();
@@ -25677,6 +25902,13 @@ timestamp,open,high,low,close,volume
           this.canvas.height = Math.round(h * dpr);
         },
 
+        setVeilBlur(px) {
+          const el = document.getElementById('firstLaunchOfferScreen');
+          if (el && el.style && typeof el.style.setProperty === 'function') {
+            el.style.setProperty('--flo-chart-blur', `${Math.max(0, px).toFixed(1)}px`);
+          }
+        },
+
         open() {
           const el = document.getElementById('firstLaunchOfferScreen');
           if (!el) return;
@@ -25687,16 +25919,34 @@ timestamp,open,high,low,close,volume
           this._openElapsedMs = 0;
           this._lastTs = performance.now();
 
+          this.setVeilBlur(0);
           document.getElementById('floBoxTriggerWrap')?.classList.remove('visible');
           document.getElementById('floScrollWrap')?.classList.remove('visible');
+          document.getElementById('firstLaunchOfferSkipBtn')?.classList.remove('hidden');
           el.classList.add('open');
           this.resize();
           this.startLoop();
         },
 
+        skipToOffer() {
+          if (!this.isOpen) return;
+          if (this._revealTimerId !== null) {
+            clearTimeout(this._revealTimerId);
+            this._revealTimerId = null;
+          }
+          document.getElementById('floBoxTriggerWrap')?.classList.remove('visible');
+          document.getElementById('firstLaunchOfferSkipBtn')?.classList.add('hidden');
+          this.setVeilBlur(0);
+          this.stage = 'scrollReveal';
+          this._openElapsedMs = this.PHASE_OPEN_SHAKE_MS;
+          document.getElementById('floScrollWrap')?.classList.add('visible');
+          this.renderFrame();
+        },
+
         triggerBoxOpen() {
           if (!this.isOpen || (this.stage !== 'awaitOpen' && this.stage !== 'approach')) return;
           document.getElementById('floBoxTriggerWrap')?.classList.remove('visible');
+          document.getElementById('firstLaunchOfferSkipBtn')?.classList.add('hidden');
           this.stage = 'boxOpening';
           this._openElapsedMs = 0;
           if (this._revealTimerId !== null) clearTimeout(this._revealTimerId);
@@ -25705,15 +25955,17 @@ timestamp,open,high,low,close,volume
             if (!this.isOpen) return;
             this.stage = 'scrollReveal';
             document.getElementById('floScrollWrap')?.classList.add('visible');
-          }, 1450);
+          }, 1500);
         },
 
         close() {
           this.clearSequenceTimersAndRaf();
           const el = document.getElementById('firstLaunchOfferScreen');
           if (el) el.classList.remove('open');
+          this.setVeilBlur(0);
           document.getElementById('floBoxTriggerWrap')?.classList.remove('visible');
           document.getElementById('floScrollWrap')?.classList.remove('visible');
+          document.getElementById('firstLaunchOfferSkipBtn')?.classList.remove('hidden');
           this.isOpen = false;
           this.stage = 'idle';
         },
@@ -25790,56 +26042,66 @@ timestamp,open,high,low,close,volume
           const tCrash = tZoom + this.PHASE_ZOOM_OUT_MS;
           const tRise = tCrash + this.PHASE_CRASH_MS;
           const tApproach = tRise + this.PHASE_RISE_MS;
-          const tAwait = tApproach + this.PHASE_APPROACH_MS;
 
-          // 1. Ambient Smoke Gathering (~3.0s)
+          // 1. Gradual On-Chart Volumetric Smoke Infiltration (0% -> ~95% opacity over 3.0s)
           if (this.stage === 'smoke') {
             const p = Math.min(1, ms / this.PHASE_SMOKE_MS);
+            this.setVeilBlur(p * 10);
             this.drawSmokeScene(ctx, w, h, p, ms * 0.001);
             return;
           }
+          this.setVeilBlur(0);
 
-          // 2. High-Speed Zoom-Out With Motion Blur & Left-Right FPV Shake (~3.0s)
+          // 2. 3D Depth Volumetric Mist Tunnel Zoom-Out + Motion Blur + FPV Banking (~3.0s)
           if (this.stage === 'zoomOut') {
             const p = Math.min(1, (ms - tZoom) / this.PHASE_ZOOM_OUT_MS);
             this.drawZoomOutFpvScene(ctx, w, h, p, ms * 0.001);
             return;
           }
 
-          // 3. Glass Shatter, Room Entry & FPV Crash Drop (~3.7s)
+          // 3. Genuine Glass Shatter & Cushioned Eye-Comfortable FPV Crash (~3.7s)
           if (this.stage === 'crash') {
             const p = Math.min(1, (ms - tCrash) / this.PHASE_CRASH_MS);
-            const dropEase = Math.min(1, p / 0.65);
-            const impact = Math.max(0, p - 0.62) / 0.38;
-            const impactJolt = impact > 0 ? Math.sin(impact * Math.PI * 5) * Math.exp(-impact * 4.5) * 18 : 0;
-            const camY = -0.35 + dropEase * 1.15; // drops down to marble floor level
-            const roll = -0.05 + dropEase * 0.32 + impactJolt * 0.006;
-            const shakeX = impactJolt * 0.9;
-            const shakeY = impactJolt;
+            const dropEase = 1 - Math.pow(1 - Math.min(1, p / 0.64), 2.3);
+            const impact = Math.max(0, p - 0.60) / 0.40;
+            const impactThud = impact > 0 ? Math.sin(impact * Math.PI * 2.2) * Math.exp(-impact * 5.2) * 14 : 0;
+            const camY = -0.32 + dropEase * 1.18;
+            const camPitch = -0.14 + dropEase * 0.26;
+            const roll = -0.06 + dropEase * 0.28 + impactThud * 0.004;
+            const shakeX = impactThud * 0.6;
+            const shakeY = impactThud;
+
             this.drawChamberScene(ctx, w, h, {
-              progressZ: 0.04 + p * 0.04,
+              progressZ: 0.03 + p * 0.05,
               camY,
+              camPitch,
+              camYaw: 0,
               roll,
               shakeX,
               shakeY,
               openFrac: 0,
-              quakeAmt: impact > 0 ? Math.exp(-impact * 4) * 0.35 : 0,
+              quakeAmt: impact > 0 ? Math.exp(-impact * 4.8) * 0.22 : 0,
+              dofDarken: impact > 0 ? Math.sin(Math.min(1, impact * 1.6) * Math.PI) * 0.28 : 0,
               timeSec: ms * 0.001
             });
             this.drawGlassShatterOverlay(ctx, w, h, p);
             return;
           }
 
-          // 4. Human-Like POV Rise Revealing Opulent Chamber & Golden Statues (~2.8s)
+          // 4. Natural Human POV Push-Up Rise Revealing Royal Hall (~2.5s)
           if (this.stage === 'rise') {
             const p = Math.min(1, (ms - tRise) / this.PHASE_RISE_MS);
             const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-            const breathBob = Math.sin(p * Math.PI * 2.5) * 0.018;
-            const camY = (0.80 * (1 - ease)) + breathBob;
-            const roll = 0.27 * (1 - ease) + Math.sin(p * Math.PI * 1.4) * 0.02 * (1 - ease);
+            const breathBob = Math.sin(p * Math.PI * 2.2) * 0.015;
+            const camY = (0.86 * (1 - ease)) + breathBob;
+            const camPitch = 0.12 * (1 - ease);
+            const roll = 0.22 * (1 - ease) + Math.sin(p * Math.PI * 1.3) * 0.018 * (1 - ease);
+            const cautiousYaw = Math.sin(p * Math.PI * 1.5) * 16 * ease;
             this.drawChamberScene(ctx, w, h, {
               progressZ: 0.08 + ease * 0.06,
               camY,
+              camPitch,
+              camYaw: cautiousYaw,
               roll,
               shakeX: 0,
               shakeY: 0,
@@ -25850,17 +26112,28 @@ timestamp,open,high,low,close,volume
             return;
           }
 
-          // 5. 15s POV Approach Toward Center Table & Treasure Box + Awaiting "Open"
+          // 5. 15s Human Gait + Cautious Nervous Look-Around Toward Treasure Box
           if (this.stage === 'approach' || this.stage === 'awaitOpen') {
             const p = this.stage === 'awaitOpen' ? 1 : Math.min(1, (ms - tApproach) / this.PHASE_APPROACH_MS);
-            const easeWalk = p < 0.85 ? p : (0.85 + 0.15 * Math.sin(((p - 0.85) / 0.15) * (Math.PI * 0.5)));
-            const walkAmp = 1 - Math.pow(p, 3);
-            const stepBob = Math.sin(ms * 0.0052) * 0.022 * walkAmp + Math.sin(ms * 0.0018) * 0.007;
-            const swayX = Math.cos(ms * 0.0026) * 4.5 * walkAmp;
-            const roll = Math.sin(ms * 0.0026) * 0.014 * walkAmp;
+            // Human pacing with subtle hesitation when glancing at dark statues
+            const hesitation = 0.014 * Math.sin(p * Math.PI * 4);
+            const easeWalk = Math.min(1, p * 0.94 + Math.sin(p * Math.PI * 0.5) * 0.06 - hesitation);
+            const walkAmp = 1 - Math.pow(p, 3.2);
+            const gaitPhase = ms * 0.0088; // ~1.4 Hz human stride
+            const stepBob = (Math.sin(gaitPhase) * 0.021 + Math.abs(Math.cos(gaitPhase * 0.5)) * 0.011) * walkAmp + Math.sin(ms * 0.0017) * 0.006;
+            const swayX = Math.sin(gaitPhase * 0.5) * 6.0 * walkAmp;
+            const roll = Math.cos(gaitPhase * 0.5) * 0.013 * walkAmp;
+
+            // Cautious left-right look-around ("halka sa dara hua"), settling cleanly on the Treasure Box
+            const lookDecay = Math.max(0, 1 - p * 1.15);
+            const camYaw = (Math.sin(p * Math.PI * 3.1) * 30 + Math.sin(p * Math.PI * 6.2) * 8) * lookDecay;
+            const camPitch = -0.02 + Math.sin(p * Math.PI * 2.2) * 0.015 * lookDecay;
+
             this.drawChamberScene(ctx, w, h, {
               progressZ: 0.14 + easeWalk * 0.82,
               camY: stepBob,
+              camPitch,
+              camYaw,
               roll,
               shakeX: swayX,
               shakeY: 0,
@@ -25872,18 +26145,20 @@ timestamp,open,high,low,close,volume
             return;
           }
 
-          // 6 & 7. Box Opening, Fearful POV Pull-Back, Earthquake Shake & Emerging Scroll
+          // 6 & 7. Box Opening, Fearful POV Recoil, Earthquake & Scroll Reveal
           const op = Math.min(1, this._openElapsedMs / this.PHASE_OPEN_SHAKE_MS);
           const recoil = 1 - Math.pow(1 - Math.min(1, op / 0.72), 3);
-          const quakeDecay = Math.exp(-op * 2.15);
-          const qx = (Math.sin(op * 62) * 14 + Math.cos(op * 97) * 7) * quakeDecay;
-          const qy = (Math.cos(op * 71) * 12 + Math.sin(op * 113) * 6) * quakeDecay;
-          const qRoll = Math.sin(op * 47) * 0.042 * quakeDecay;
-          const lidOpen = Math.min(1, op / 0.55);
+          const quakeDecay = Math.exp(-op * 2.25);
+          const qx = (Math.sin(op * 54) * 12 + Math.cos(op * 89) * 6) * quakeDecay;
+          const qy = (Math.cos(op * 63) * 10 + Math.sin(op * 101) * 5) * quakeDecay;
+          const qRoll = Math.sin(op * 41) * 0.036 * quakeDecay;
+          const lidOpen = Math.min(1, op / 0.52);
 
           this.drawChamberScene(ctx, w, h, {
             progressZ: 0.96 - recoil * 0.34,
-            camY: recoil * 0.06,
+            camY: recoil * 0.055,
+            camPitch: -recoil * 0.04,
+            camYaw: 0,
             roll: qRoll,
             shakeX: qx,
             shakeY: qy,
@@ -25893,24 +26168,24 @@ timestamp,open,high,low,close,volume
             highlightBox: true
           });
 
-          // Radiant golden light spill from opened treasure box
-          if (lidOpen > 0.05) {
-            const boxY = h * (0.58 + recoil * 0.04) + qy * 0.6;
-            const beamAlpha = Math.min(0.65, lidOpen * 0.68);
-            const gBeam = ctx.createRadialGradient(w * 0.5 + qx, boxY, 8, w * 0.5 + qx, boxY - h * 0.12, h * 0.62);
-            gBeam.addColorStop(0, `rgba(255, 250, 210, ${beamAlpha})`);
-            gBeam.addColorStop(0.35, `rgba(250, 204, 21, ${beamAlpha * 0.55})`);
-            gBeam.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          // Warm golden light rays & embers rising from opened chest
+          if (lidOpen > 0.04) {
+            const boxY = h * (0.58 + recoil * 0.04) + qy * 0.5;
+            const beamAlpha = Math.min(0.56, lidOpen * 0.60);
+            const gBeam = ctx.createRadialGradient(w * 0.5 + qx, boxY, 8, w * 0.5 + qx, boxY - h * 0.14, h * 0.64);
+            gBeam.addColorStop(0, `rgba(255, 248, 204, ${beamAlpha})`);
+            gBeam.addColorStop(0.36, `rgba(245, 190, 36, ${(beamAlpha * 0.52).toFixed(3)})`);
+            gBeam.addColorStop(1, 'rgba(245, 190, 36, 0)');
             ctx.fillStyle = gBeam;
             ctx.fillRect(0, 0, w, h);
 
             for (let i = 0; i < this._embers.length; i++) {
               const em = this._embers[i];
-              const age = Math.max(0, (op - em.delay * 0.4));
+              const age = Math.max(0, (op - em.delay * 0.38));
               if (age <= 0) continue;
-              const ex = w * 0.5 + qx + em.xSpread * w * 0.42 * age + Math.sin(age * 9 + em.sway) * 10;
-              const ey = boxY - age * h * em.vy * 1.6;
-              const alpha = Math.max(0, 1 - age * 0.95) * 0.92;
+              const ex = w * 0.5 + qx + em.xSpread * w * 0.44 * age + Math.sin(age * 8 + em.sway) * 9;
+              const ey = boxY - age * h * em.vy * 1.55;
+              const alpha = Math.max(0, 1 - age * 0.92) * 0.88;
               ctx.fillStyle = `rgba(254, 240, 138, ${alpha.toFixed(3)})`;
               ctx.beginPath();
               ctx.arc(ex, ey, em.size, 0, Math.PI * 2);
@@ -25920,28 +26195,37 @@ timestamp,open,high,low,close,volume
         },
 
         drawSmokeScene(ctx, w, h, p, timeSec) {
-          const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
-          bg.addColorStop(0, '#0B1325');
-          bg.addColorStop(0.6, '#050914');
-          bg.addColorStop(1, '#02040A');
-          ctx.fillStyle = bg;
-          ctx.fillRect(0, 0, w, h);
+          // CRITICAL: Clear to 100% transparent so candlesticks on #mainCanvas remain visible underneath at t=0
+          ctx.clearRect(0, 0, w, h);
 
-          const cx = w * 0.5;
-          const cy = h * 0.5;
+          // Progressive edge-inward dark atmospheric haze envelope (0% -> 94% over 3.0s)
+          const envAlpha = Math.min(0.94, Math.pow(p, 1.35) * 0.94);
+          if (envAlpha > 0.005) {
+            const veil = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * (0.45 - p * 0.42), w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+            veil.addColorStop(0, `rgba(5, 8, 16, ${(envAlpha * 0.82).toFixed(3)})`);
+            veil.addColorStop(0.65, `rgba(4, 7, 15, ${(envAlpha * 0.95).toFixed(3)})`);
+            veil.addColorStop(1, `rgba(2, 4, 10, ${Math.min(0.98, envAlpha * 1.04).toFixed(3)})`);
+            ctx.fillStyle = veil;
+            ctx.fillRect(0, 0, w, h);
+          }
+
+          // Multi-layered procedural volumetric smoke plumes creeping smoothly from viewport edges inward
           const baseDim = Math.max(w, h);
           for (let i = 0; i < this._smokes.length; i++) {
             const s = this._smokes[i];
-            const theta = s.angle + timeSec * s.speed * 0.45;
-            const gather = s.dist * (1.15 - p * 0.52);
-            const sx = cx + Math.cos(theta) * w * 0.52 * gather;
-            const sy = cy + Math.sin(theta) * h * 0.44 * gather;
-            const rad = baseDim * s.size * (0.85 + Math.sin(timeSec * 1.4 + s.phase) * 0.12);
-            const alpha = (0.065 + p * 0.08) * (0.7 + 0.3 * Math.sin(timeSec + s.phase));
-            const grad = ctx.createRadialGradient(sx, sy, rad * 0.06, sx, sy, rad);
-            const col = s.tone === 0 ? '148, 163, 184' : (s.tone === 1 ? '59, 130, 246' : '250, 204, 21');
+            const localP = Math.max(0, Math.min(1, (p - s.delay) / Math.max(0.25, 1 - s.delay)));
+            if (localP <= 0) continue;
+            const smooth = localP * localP * (3 - 2 * localP);
+
+            const sx = (s.startX + (s.targetX - s.startX) * smooth) * w + Math.cos(timeSec * 0.75 + s.phase) * 18 * s.swirl;
+            const sy = (s.startY + (s.targetY - s.startY) * smooth) * h + Math.sin(timeSec * 0.65 + s.phase) * 16;
+            const rad = baseDim * s.size * (0.68 + smooth * 0.62);
+            const alpha = smooth * (0.11 + p * 0.14);
+
+            const grad = ctx.createRadialGradient(sx, sy, rad * 0.08, sx, sy, rad);
+            const col = s.tone === 0 ? '130, 145, 168' : (s.tone === 1 ? '44, 72, 118' : '212, 168, 72');
             grad.addColorStop(0, `rgba(${col}, ${alpha.toFixed(3)})`);
-            grad.addColorStop(0.55, `rgba(${col}, ${(alpha * 0.38).toFixed(3)})`);
+            grad.addColorStop(0.52, `rgba(${col}, ${(alpha * 0.42).toFixed(3)})`);
             grad.addColorStop(1, `rgba(${col}, 0)`);
             ctx.fillStyle = grad;
             ctx.beginPath();
@@ -25949,77 +26233,95 @@ timestamp,open,high,low,close,volume
             ctx.fill();
           }
 
-          // Subtle center energy ember forming inside the gathering smoke
-          const coreAlpha = 0.14 + p * 0.36;
-          const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, 90 + p * 80);
-          core.addColorStop(0, `rgba(186, 230, 253, ${coreAlpha.toFixed(3)})`);
-          core.addColorStop(0.5, `rgba(56, 189, 248, ${(coreAlpha * 0.35).toFixed(3)})`);
-          core.addColorStop(1, 'rgba(56, 189, 248, 0)');
-          ctx.fillStyle = core;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 180, 0, Math.PI * 2);
-          ctx.fill();
+          // Subtle center twilight portal warmth emerging smoothly near 3.0s
+          if (p > 0.35) {
+            const portalA = Math.min(0.32, (p - 0.35) * 0.50);
+            const core = ctx.createRadialGradient(w * 0.5, h * 0.5, 4, w * 0.5, h * 0.5, baseDim * 0.28);
+            core.addColorStop(0, `rgba(186, 230, 253, ${portalA.toFixed(3)})`);
+            core.addColorStop(0.45, `rgba(56, 189, 248, ${(portalA * 0.42).toFixed(3)})`);
+            core.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = core;
+            ctx.beginPath();
+            ctx.arc(w * 0.5, h * 0.5, baseDim * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
         },
 
         drawZoomOutFpvScene(ctx, w, h, p, timeSec) {
-          ctx.fillStyle = '#02050D';
+          const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+          bg.addColorStop(0, '#0E1729');
+          bg.addColorStop(0.55, '#050812');
+          bg.addColorStop(1, '#020308');
+          ctx.fillStyle = bg;
           ctx.fillRect(0, 0, w, h);
 
-          // Speed curve: starts ultra-fast, eases slightly into sustained rapid backward rush
-          const rushSpeed = 2.6 - p * 0.9;
-          const swayX = Math.sin(p * Math.PI * 5.2) * (w * 0.065);
-          const swayY = Math.cos(p * Math.PI * 3.8) * (h * 0.028);
-          const microX = (Math.sin(timeSec * 52) + Math.cos(timeSec * 37)) * 3.5;
-          const microY = (Math.cos(timeSec * 48) - Math.sin(timeSec * 31)) * 3.2;
-          const roll = Math.sin(p * Math.PI * 5.2) * 0.16;
+          // Speed curve: explosive initial pull-back velocity settling into smooth fast FPV flight
+          const rushSpeed = 2.75 - p * 0.85;
+          const swayX = Math.sin(p * Math.PI * 4.4) * (w * 0.055);
+          const swayY = Math.cos(p * Math.PI * 3.1) * (h * 0.024);
+          const microX = (Math.sin(timeSec * 46) + Math.cos(timeSec * 33)) * 1.8;
+          const microY = (Math.cos(timeSec * 41) - Math.sin(timeSec * 29)) * 1.6;
+          // ±7° to ±11° authentic FPV quadcopter banking roll
+          const roll = Math.sin(p * Math.PI * 4.4) * 0.165;
 
           ctx.save();
           ctx.translate(w * 0.5 + swayX + microX, h * 0.5 + swayY + microY);
           ctx.rotate(roll);
 
-          const maxR = Math.hypot(w, h) * 0.72;
-          // Rapidly retreating tunnel rings & portal frames (zoom-out backward perspective)
-          for (let i = 0; i < 16; i++) {
-            const zRaw = ((i / 16) - (p * rushSpeed * 1.45)) % 1;
-            const zNorm = zRaw < 0 ? zRaw + 1 : zRaw; // 1 -> near camera, 0 -> deep center
-            const r = Math.pow(zNorm, 2.2) * maxR;
-            const alpha = Math.sin(zNorm * Math.PI) * 0.42;
-            ctx.strokeStyle = i % 3 === 0
-              ? `rgba(250, 204, 21, ${(alpha * 0.75).toFixed(3)})`
-              : `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1.2 + zNorm * 3.5;
+          const maxR = Math.hypot(w, h) * 0.76;
+
+          // True 3D perspective volumetric mist corridor (replacing flat 2D ellipses)
+          const fov = Math.min(w, h) * 0.72;
+          for (let i = 0; i < this._tunnelClouds.length; i++) {
+            const c = this._tunnelClouds[i];
+            const z = 0.35 + (((c.zOffset - p * rushSpeed * 1.45) % 1 + 1) % 1) * 4.2;
+            const scale = fov / z;
+            const cx = Math.cos(c.angle + p * 1.4) * c.ringRadius * scale * 0.65;
+            const cy = Math.sin(c.angle + p * 1.4) * c.ringRadius * scale * 0.65;
+            const rad = c.size * scale;
+            const depthFade = Math.max(0, Math.min(1, (4.5 - z) / 2.2)) * Math.min(1, z / 0.8);
+            const alpha = 0.16 * depthFade;
+            if (alpha <= 0.008) continue;
+
+            const g = ctx.createRadialGradient(cx, cy, rad * 0.1, cx, cy, rad);
+            const tint = c.hueMix === 0 ? '71, 108, 168' : (c.hueMix === 1 ? '148, 163, 184' : '217, 160, 62');
+            g.addColorStop(0, `rgba(${tint}, ${alpha.toFixed(3)})`);
+            g.addColorStop(1, `rgba(${tint}, 0)`);
+            ctx.fillStyle = g;
             ctx.beginPath();
-            ctx.ellipse(0, 0, r * 0.92, r * 1.06, 0, 0, Math.PI * 2);
-            ctx.stroke();
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.fill();
           }
 
-          // Directional motion-blur streaks pulling away at high speed
+          // Directional radial motion-blur bokeh trails rushing past lens
           for (let i = 0; i < this._streaks.length; i++) {
             const st = this._streaks[i];
-            const distFrac = (st.offset + p * rushSpeed * 2.1) % 1;
-            const rInner = Math.pow(distFrac, 1.8) * maxR * 0.75;
-            const rOuter = rInner + maxR * st.len * (0.45 + rushSpeed * 0.35);
+            const distFrac = (st.offset + p * rushSpeed * 2.15) % 1;
+            const rInner = Math.pow(distFrac, 2.0) * maxR * 0.72;
+            const rOuter = rInner + maxR * st.len * (0.55 + rushSpeed * 0.38);
             const cos = Math.cos(st.angle);
             const sin = Math.sin(st.angle);
+            const streakAlpha = Math.sin(distFrac * Math.PI) * 0.48;
             ctx.strokeStyle = st.goldTint
-              ? `rgba(253, 224, 71, ${(0.28 + distFrac * 0.48).toFixed(3)})`
-              : `rgba(186, 230, 253, ${(0.24 + distFrac * 0.52).toFixed(3)})`;
-            ctx.lineWidth = st.width * (0.8 + distFrac * 1.4);
+              ? `rgba(250, 204, 21, ${(streakAlpha * 0.78).toFixed(3)})`
+              : `rgba(186, 230, 253, ${streakAlpha.toFixed(3)})`;
+            ctx.lineWidth = st.width * (0.7 + distFrac * 1.45);
+            ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(cos * rInner, sin * rInner);
             ctx.lineTo(cos * rOuter, sin * rOuter);
             ctx.stroke();
           }
 
-          // Distant glass sanctuary portal rushing closer near the end of pull-back / transition
-          const portalSize = 24 + Math.pow(p, 1.8) * Math.min(w, h) * 0.36;
-          const portalGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, portalSize * 1.5);
-          portalGlow.addColorStop(0, `rgba(255, 251, 220, ${(0.35 + p * 0.55).toFixed(3)})`);
-          portalGlow.addColorStop(0.5, 'rgba(56, 189, 248, 0.34)');
+          // Warm golden chamber skylight ahead growing rapidly before glass impact
+          const portalSize = 28 + Math.pow(p, 1.85) * Math.min(w, h) * 0.42;
+          const portalGlow = ctx.createRadialGradient(0, 0, 6, 0, 0, portalSize * 1.45);
+          portalGlow.addColorStop(0, `rgba(255, 244, 214, ${(0.32 + p * 0.45).toFixed(3)})`);
+          portalGlow.addColorStop(0.48, 'rgba(56, 189, 248, 0.24)');
           portalGlow.addColorStop(1, 'rgba(2, 4, 10, 0)');
           ctx.fillStyle = portalGlow;
           ctx.beginPath();
-          ctx.arc(0, 0, portalSize * 1.5, 0, Math.PI * 2);
+          ctx.arc(0, 0, portalSize * 1.45, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.restore();
@@ -26027,52 +26329,67 @@ timestamp,open,high,low,close,volume
 
         drawGlassShatterOverlay(ctx, w, h, p) {
           const cx = w * 0.5;
-          const cy = h * 0.46;
-          const flash = Math.max(0, 1 - p * 4.5);
-          if (flash > 0) {
-            ctx.fillStyle = `rgba(224, 242, 254, ${(flash * 0.68).toFixed(3)})`;
+          const cy = h * 0.44;
+          const maxR = Math.hypot(w, h) * 0.68;
+
+          // Eye-comfortable soft specular glint along crack origin (NEVER a harsh full-screen strobe flash)
+          const glint = Math.max(0, 1 - p * 3.8) * 0.24;
+          if (glint > 0.005) {
+            const rg = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR * 0.45);
+            rg.addColorStop(0, `rgba(224, 242, 254, ${glint.toFixed(3)})`);
+            rg.addColorStop(1, 'rgba(224, 242, 254, 0)');
+            ctx.fillStyle = rg;
             ctx.fillRect(0, 0, w, h);
           }
 
-          const webAlpha = Math.max(0, 1 - p * 1.35);
+          // Procedural Voronoi / spiderweb glass fractures fading smoothly
+          const webAlpha = Math.max(0, 1 - p * 1.45);
           if (webAlpha > 0.02) {
             ctx.save();
-            ctx.strokeStyle = `rgba(224, 242, 254, ${(webAlpha * 0.72).toFixed(3)})`;
-            ctx.lineWidth = 1.4;
-            const maxR = Math.hypot(w, h) * 0.65;
-            for (let i = 0; i < 16; i++) {
-              const a = (i / 16) * Math.PI * 2 + (i % 2) * 0.08;
+            ctx.strokeStyle = `rgba(215, 238, 255, ${(webAlpha * 0.58).toFixed(3)})`;
+            ctx.lineWidth = 1.25;
+            for (let i = 0; i < this._cracks.length; i++) {
+              const cr = this._cracks[i];
               ctx.beginPath();
               ctx.moveTo(cx, cy);
-              ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
-              ctx.stroke();
-            }
-            for (let r = 36; r < maxR * 0.65; r += 54) {
-              ctx.beginPath();
-              ctx.arc(cx, cy, r, 0, Math.PI * 2);
+              for (let s = 0; s < cr.segs.length; s++) {
+                const seg = cr.segs[s];
+                const rr = seg.r * maxR * Math.min(1, p * 4.5);
+                ctx.lineTo(cx + Math.cos(seg.a) * rr, cy + Math.sin(seg.a) * rr);
+              }
               ctx.stroke();
             }
             ctx.restore();
           }
 
-          // Flying glass shards tumbling away with gravity
+          // 3D-projected tumbling crystalline glass shards dispersing with gravity
           const shardAlpha = Math.max(0, 1 - p * 1.05);
           if (shardAlpha > 0.02) {
             for (let i = 0; i < this._shards.length; i++) {
               const sh = this._shards[i];
-              const dist = sh.vel * Math.max(w, h) * p * 1.15;
+              const dist = (sh.startDist + sh.vel * p * 1.15) * maxR;
+              const persp = 1 + sh.zVel * p * 1.35;
               const sx = cx + Math.cos(sh.angle) * dist;
-              const sy = cy + Math.sin(sh.angle) * dist + p * p * h * 0.48;
+              const sy = cy + Math.sin(sh.angle) * dist + p * p * h * 0.46;
+              const tiltScale = 0.35 + 0.65 * Math.abs(Math.cos(p * sh.tumble + i));
+
               ctx.save();
               ctx.translate(sx, sy);
-              ctx.rotate(sh.angle + sh.rotSpeed * p * 2.2);
-              ctx.fillStyle = `rgba(186, 230, 253, ${(shardAlpha * 0.56).toFixed(3)})`;
-              ctx.strokeStyle = `rgba(255, 255, 255, ${(shardAlpha * 0.85).toFixed(3)})`;
-              ctx.lineWidth = 1;
+              ctx.rotate(sh.angle + sh.spinZ * p * 2.1);
+              ctx.scale(persp, persp * tiltScale);
+
+              const gShard = ctx.createLinearGradient(-16, -12, 16, 12);
+              gShard.addColorStop(0, `rgba(218, 240, 255, ${(shardAlpha * 0.48).toFixed(3)})`);
+              gShard.addColorStop(0.55, `rgba(110, 150, 195, ${(shardAlpha * 0.28).toFixed(3)})`);
+              gShard.addColorStop(1, `rgba(253, 230, 138, ${(shardAlpha * 0.34).toFixed(3)})`);
+              ctx.fillStyle = gShard;
+              ctx.strokeStyle = `rgba(241, 248, 255, ${(shardAlpha * 0.72).toFixed(3)})`;
+              ctx.lineWidth = 0.9;
               ctx.beginPath();
-              ctx.moveTo(-sh.w * 0.5, -sh.h * 0.4);
-              ctx.lineTo(sh.w * 0.55, -sh.h * 0.15);
-              ctx.lineTo(sh.w * 0.15, sh.h * 0.55);
+              ctx.moveTo(sh.poly[0][0], sh.poly[0][1]);
+              for (let k = 1; k < sh.poly.length; k++) {
+                ctx.lineTo(sh.poly[k][0], sh.poly[k][1]);
+              }
               ctx.closePath();
               ctx.fill();
               ctx.stroke();
@@ -26081,243 +26398,346 @@ timestamp,open,high,low,close,volume
           }
         },
 
+        drawSculptedGoldenStatue(ctx, x, baseY, colW, pedW, pedH, stH) {
+          // Ground ambient occlusion shadow under marble pedestal
+          const ao = ctx.createRadialGradient(x, baseY + colW * 0.06, pedW * 0.1, x, baseY + colW * 0.06, pedW * 0.95);
+          ao.addColorStop(0, 'rgba(0, 0, 0, 0.62)');
+          ao.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = ao;
+          ctx.beginPath();
+          ctx.ellipse(x, baseY + colW * 0.04, pedW * 0.85, pedW * 0.22, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Veined marble pedestal with gilded top trim (no flat cartoon strokes)
+          const pGrad = ctx.createLinearGradient(x - pedW * 0.5, baseY - pedH, x + pedW * 0.5, baseY);
+          pGrad.addColorStop(0, '#362D22');
+          pGrad.addColorStop(0.5, '#201B16');
+          pGrad.addColorStop(1, '#0F0D0B');
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(x - pedW * 0.5, baseY - pedH, pedW, pedH);
+          ctx.fillStyle = '#B48224';
+          ctx.fillRect(x - pedW * 0.54, baseY - pedH - colW * 0.08, pedW * 1.08, colW * 0.08);
+
+          // Metallic 24k brushed-gold classical statue shader
+          const pedTop = baseY - pedH - colW * 0.08;
+          const bodyTop = pedTop - stH * 0.78;
+          const headY = pedTop - stH * 0.91;
+          const headR = colW * 0.21;
+
+          const goldMetal = ctx.createLinearGradient(x - colW * 0.38, headY - headR, x + colW * 0.42, pedTop);
+          goldMetal.addColorStop(0, '#FFF8D6');
+          goldMetal.addColorStop(0.24, '#F5CB42');
+          goldMetal.addColorStop(0.58, '#B87A14');
+          goldMetal.addColorStop(0.88, '#6B4208');
+          goldMetal.addColorStop(1, '#3D2304');
+          ctx.fillStyle = goldMetal;
+
+          // Sculpted draped robe & guardian shoulders
+          ctx.beginPath();
+          ctx.moveTo(x - colW * 0.34, pedTop);
+          ctx.lineTo(x - colW * 0.31, bodyTop + colW * 0.52);
+          ctx.quadraticCurveTo(x - colW * 0.44, bodyTop + colW * 0.24, x - colW * 0.26, bodyTop + colW * 0.08);
+          ctx.quadraticCurveTo(x, bodyTop - colW * 0.05, x + colW * 0.26, bodyTop + colW * 0.08);
+          ctx.quadraticCurveTo(x + colW * 0.44, bodyTop + colW * 0.24, x + colW * 0.31, bodyTop + colW * 0.52);
+          ctx.lineTo(x + colW * 0.34, pedTop);
+          ctx.closePath();
+          ctx.fill();
+
+          // Draped robe fold shadow & highlight ribs
+          const foldShade = ctx.createLinearGradient(x - colW * 0.16, bodyTop, x + colW * 0.16, pedTop);
+          foldShade.addColorStop(0, 'rgba(61, 35, 4, 0)');
+          foldShade.addColorStop(0.5, 'rgba(61, 35, 4, 0.36)');
+          foldShade.addColorStop(1, 'rgba(255, 248, 214, 0.22)');
+          ctx.fillStyle = foldShade;
+          ctx.beginPath();
+          ctx.moveTo(x - colW * 0.12, pedTop);
+          ctx.lineTo(x - colW * 0.08, bodyTop + colW * 0.28);
+          ctx.lineTo(x + colW * 0.12, bodyTop + colW * 0.32);
+          ctx.lineTo(x + colW * 0.16, pedTop);
+          ctx.closePath();
+          ctx.fill();
+
+          // Sculpted neck + laureled crown head + rim glow
+          ctx.fillStyle = goldMetal;
+          ctx.fillRect(x - colW * 0.08, headY + headR * 0.65, colW * 0.16, headR * 0.9);
+          ctx.beginPath();
+          ctx.arc(x, headY, headR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Crown silhouette highlight
+          ctx.fillStyle = '#FEF08A';
+          ctx.beginPath();
+          ctx.moveTo(x - headR * 0.85, headY - headR * 0.55);
+          ctx.lineTo(x - headR * 0.45, headY - headR * 1.28);
+          ctx.lineTo(x, headY - headR * 0.78);
+          ctx.lineTo(x + headR * 0.45, headY - headR * 1.28);
+          ctx.lineTo(x + headR * 0.85, headY - headR * 0.55);
+          ctx.closePath();
+          ctx.fill();
+
+          // Warm specular god-ray rim aura
+          const rim = ctx.createRadialGradient(x, headY + colW * 0.3, 2, x, headY + colW * 0.3, colW * 1.45);
+          rim.addColorStop(0, 'rgba(254, 240, 138, 0.18)');
+          rim.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = rim;
+          ctx.beginPath();
+          ctx.arc(x, headY + colW * 0.3, colW * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+        },
+
         drawChamberScene(ctx, w, h, opts) {
           const progressZ = Math.max(0.01, Math.min(0.99, opts.progressZ || 0.1));
           const camY = opts.camY || 0;
+          const camPitch = opts.camPitch || 0;
+          const camYaw = opts.camYaw || 0;
           const roll = opts.roll || 0;
           const sx = opts.shakeX || 0;
           const sy = opts.shakeY || 0;
           const openFrac = opts.openFrac || 0;
           const quakeAmt = opts.quakeAmt || 0;
+          const dofDarken = opts.dofDarken || 0;
           const timeSec = opts.timeSec || 0;
 
-          ctx.fillStyle = '#06070B';
+          ctx.fillStyle = '#05060A';
           ctx.fillRect(0, 0, w, h);
 
           ctx.save();
-          const vx = w * 0.5 + sx;
-          const vy = h * (0.43 + camY * 0.18) + sy;
+          const vx = w * 0.5 + sx - camYaw;
+          const vy = h * (0.43 + camY * 0.18 + camPitch * 0.22) + sy;
           ctx.translate(vx, vy);
           ctx.rotate(roll);
 
-          const spanW = w * 1.35;
-          const spanH = h * 1.35;
+          const spanW = w * 1.5;
+          const spanH = h * 1.5;
 
-          // Rich royal chamber ceiling & dark obsidian walls converging at vanishing point
+          // Rich twilight obsidian dome & warm torchlit sanctuary depth
           const wallGrad = ctx.createRadialGradient(0, -spanH * 0.08, 12, 0, 0, spanH * 0.82);
-          wallGrad.addColorStop(0, '#2B2010');
-          wallGrad.addColorStop(0.35, '#17131A');
-          wallGrad.addColorStop(0.75, '#0B0C14');
-          wallGrad.addColorStop(1, '#040508');
+          wallGrad.addColorStop(0, '#332512');
+          wallGrad.addColorStop(0.32, '#1A1419');
+          wallGrad.addColorStop(0.72, '#0A0B12');
+          wallGrad.addColorStop(1, '#030408');
           ctx.fillStyle = wallGrad;
           ctx.fillRect(-spanW, -spanH, spanW * 2, spanH * 2);
 
-          // Polished obsidian & gold veined marble floor
+          // Polished obsidian & dark-veined marble floor
           ctx.beginPath();
           ctx.moveTo(-spanW, spanH);
-          ctx.lineTo(-18, 10);
-          ctx.lineTo(18, 10);
+          ctx.lineTo(-22, 10);
+          ctx.lineTo(22, 10);
           ctx.lineTo(spanW, spanH);
           ctx.closePath();
           const floorGrad = ctx.createLinearGradient(0, 10, 0, spanH * 0.68);
-          floorGrad.addColorStop(0, '#291F0F');
-          floorGrad.addColorStop(0.35, '#141118');
-          floorGrad.addColorStop(1, '#07080D');
+          floorGrad.addColorStop(0, '#2E2212');
+          floorGrad.addColorStop(0.35, '#121017');
+          floorGrad.addColorStop(1, '#06070C');
           ctx.fillStyle = floorGrad;
           ctx.fill();
 
-          // Perspective marble floor tiles + golden carpet runner down the center aisle
-          const carpetGrad = ctx.createLinearGradient(0, 14, 0, spanH * 0.65);
-          carpetGrad.addColorStop(0, 'rgba(180, 130, 36, 0.58)');
-          carpetGrad.addColorStop(0.5, 'rgba(120, 22, 34, 0.72)');
-          carpetGrad.addColorStop(1, 'rgba(68, 12, 22, 0.85)');
+          // Subtle mirrored floor shimmer beneath royal aisle
+          const floorRef = ctx.createLinearGradient(0, 14, 0, spanH * 0.55);
+          floorRef.addColorStop(0, 'rgba(250, 204, 21, 0.14)');
+          floorRef.addColorStop(0.45, 'rgba(180, 130, 36, 0.06)');
+          floorRef.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = floorRef;
           ctx.beginPath();
-          ctx.moveTo(-10, 12);
-          ctx.lineTo(10, 12);
-          ctx.lineTo(w * 0.28, spanH * 0.72);
-          ctx.lineTo(-w * 0.28, spanH * 0.72);
+          ctx.moveTo(-42, 14);
+          ctx.lineTo(42, 14);
+          ctx.lineTo(w * 0.48, spanH * 0.68);
+          ctx.lineTo(-w * 0.48, spanH * 0.68);
+          ctx.closePath();
+          ctx.fill();
+
+          // Woven crimson & brushed-gold aisle runner carpet
+          const carpetGrad = ctx.createLinearGradient(0, 14, 0, spanH * 0.65);
+          carpetGrad.addColorStop(0, 'rgba(170, 120, 32, 0.55)');
+          carpetGrad.addColorStop(0.45, 'rgba(112, 20, 32, 0.72)');
+          carpetGrad.addColorStop(1, 'rgba(56, 10, 18, 0.88)');
+          ctx.beginPath();
+          ctx.moveTo(-11, 12);
+          ctx.lineTo(11, 12);
+          ctx.lineTo(w * 0.27, spanH * 0.72);
+          ctx.lineTo(-w * 0.27, spanH * 0.72);
           ctx.closePath();
           ctx.fillStyle = carpetGrad;
           ctx.fill();
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
 
-          // Perspective ceiling arches & grand royal pillars + Golden Statues ("sone ke putle")
-          const camDepth = 0.5 + progressZ * 3.8; // travels forward toward z = 4.6 (table)
+          // Volumetric overhead god-ray light shafts
+          for (const gSide of [-1, 1]) {
+            const rayGrad = ctx.createLinearGradient(gSide * w * 0.08, -spanH * 0.45, -gSide * w * 0.16, spanH * 0.35);
+            rayGrad.addColorStop(0, 'rgba(253, 230, 138, 0.11)');
+            rayGrad.addColorStop(0.6, 'rgba(245, 158, 11, 0.04)');
+            rayGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = rayGrad;
+            ctx.beginPath();
+            ctx.moveTo(gSide * 24, -spanH * 0.45);
+            ctx.lineTo(gSide * w * 0.22, -spanH * 0.45);
+            ctx.lineTo(gSide * w * 0.46, spanH * 0.42);
+            ctx.lineTo(gSide * 10, spanH * 0.42);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Perspective ceiling ribs, fluted dark-marble pillars & sculpted golden statues ("sone ke putle")
+          const camDepth = 0.5 + progressZ * 3.8;
           for (let i = 0; i < 6; i++) {
             const worldZ = 1.15 + i * 0.62;
             const relZ = worldZ - camDepth * 0.86;
             if (relZ <= 0.14) continue;
             const scale = Math.min(2.6, 1 / relZ);
             const archR = w * 0.42 * scale;
-            const colX = w * 0.34 * scale;
+            const colX = w * 0.35 * scale;
             const colW = Math.max(8, 22 * scale);
             const floorY = (h * 0.32 - camY * h * 0.14) * scale;
             const ceilY = (-h * 0.36 - camY * h * 0.14) * scale;
             const shakeShift = quakeAmt * Math.sin(timeSec * 44 + i) * 6 * scale;
 
-            // Warm vaulted ceiling rib
-            ctx.strokeStyle = `rgba(245, 158, 11, ${Math.min(0.42, 0.12 * scale).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(217, 154, 42, ${Math.min(0.36, 0.10 * scale).toFixed(3)})`;
             ctx.lineWidth = Math.max(1, 2.2 * scale);
             ctx.beginPath();
             ctx.arc(shakeShift, ceilY + archR * 0.48, colX, Math.PI, 0);
             ctx.stroke();
 
-            // Left & Right Marble Pillars with Golden Fluting
             for (const side of [-1, 1]) {
               const px = side * colX + shakeShift;
               const pGrad = ctx.createLinearGradient(px - colW * 0.5, 0, px + colW * 0.5, 0);
-              pGrad.addColorStop(0, '#1B1D26');
-              pGrad.addColorStop(0.5, '#3A2E1E');
-              pGrad.addColorStop(1, '#101218');
+              pGrad.addColorStop(0, '#12141B');
+              pGrad.addColorStop(0.35, '#2E251B');
+              pGrad.addColorStop(0.65, '#463623');
+              pGrad.addColorStop(1, '#0C0D12');
               ctx.fillStyle = pGrad;
               ctx.fillRect(px - colW * 0.5, ceilY, colW, floorY - ceilY);
 
-              // Gold capital trim
-              ctx.fillStyle = '#D97706';
-              ctx.fillRect(px - colW * 0.68, floorY - colW * 0.35, colW * 1.36, colW * 0.35);
-              ctx.fillRect(px - colW * 0.68, ceilY, colW * 1.36, colW * 0.32);
+              // Gilded pillar capitals with soft AO
+              ctx.fillStyle = '#B87A14';
+              ctx.fillRect(px - colW * 0.68, floorY - colW * 0.34, colW * 1.36, colW * 0.34);
+              ctx.fillRect(px - colW * 0.68, ceilY, colW * 1.36, colW * 0.30);
 
-              // Golden Statue ("Sone ke Putle") on marble pedestal every pillar
               if (i >= 1) {
                 const stX = side * (colX * 0.72) + shakeShift * 1.25;
                 const stBaseY = floorY;
                 const stH = colW * 2.55;
-                const pedW = colW * 0.92;
-                const pedH = colW * 0.62;
+                const pedW = colW * 0.94;
+                const pedH = colW * 0.64;
 
-                // Pedestal
-                ctx.fillStyle = '#2A2218';
-                ctx.fillRect(stX - pedW * 0.5, stBaseY - pedH, pedW, pedH);
-                ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
-                ctx.lineWidth = 1;
-                ctx.strokeRect(stX - pedW * 0.5, stBaseY - pedH, pedW, pedH);
+                // Soft marble floor inverted statue reflection
+                ctx.save();
+                ctx.globalAlpha = 0.15;
+                const refG = ctx.createLinearGradient(stX, stBaseY, stX, stBaseY + stH * 0.45);
+                refG.addColorStop(0, 'rgba(250, 204, 21, 0.55)');
+                refG.addColorStop(1, 'rgba(250, 204, 21, 0)');
+                ctx.fillStyle = refG;
+                ctx.fillRect(stX - colW * 0.22, stBaseY, colW * 0.44, stH * 0.45);
+                ctx.restore();
 
-                // Sculpted Golden Statue silhouette (sone ka putla)
-                const gStat = ctx.createLinearGradient(stX - pedW * 0.35, stBaseY - pedH - stH, stX + pedW * 0.35, stBaseY - pedH);
-                gStat.addColorStop(0, '#FEF08A');
-                gStat.addColorStop(0.45, '#FACC15');
-                gStat.addColorStop(0.85, '#B45309');
-                gStat.addColorStop(1, '#78350F');
-                ctx.fillStyle = gStat;
-
-                const bodyTop = stBaseY - pedH - stH * 0.78;
-                const headY = stBaseY - pedH - stH * 0.90;
-                const headR = colW * 0.22;
-                // Robed torso/shoulders
-                ctx.beginPath();
-                ctx.moveTo(stX - colW * 0.32, stBaseY - pedH);
-                ctx.lineTo(stX - colW * 0.36, bodyTop + colW * 0.25);
-                ctx.quadraticCurveTo(stX, bodyTop - colW * 0.06, stX + colW * 0.36, bodyTop + colW * 0.25);
-                ctx.lineTo(stX + colW * 0.32, stBaseY - pedH);
-                ctx.closePath();
-                ctx.fill();
-                // Crowned head
-                ctx.beginPath();
-                ctx.arc(stX, headY, headR, 0, Math.PI * 2);
-                ctx.fill();
-                // Subtle golden rim aura
-                const aura = ctx.createRadialGradient(stX, headY + colW * 0.4, 2, stX, headY + colW * 0.4, colW * 1.4);
-                aura.addColorStop(0, 'rgba(253, 224, 71, 0.22)');
-                aura.addColorStop(1, 'rgba(253, 224, 71, 0)');
-                ctx.fillStyle = aura;
-                ctx.beginPath();
-                ctx.arc(stX, headY + colW * 0.4, colW * 1.4, 0, Math.PI * 2);
-                ctx.fill();
+                this.drawSculptedGoldenStatue(ctx, stX, stBaseY, colW, pedW, pedH, stH);
               }
             }
           }
 
-          // Center Table & Royal Treasure Box at focal destination
+          // Center Pedestal Table & Ornate Treasure Box
           const tableRelZ = Math.max(0.42, 4.45 - camDepth * 0.96);
           const tScale = Math.min(1.65, 1 / tableRelZ);
           const tableY = (h * 0.31 - camY * h * 0.14) * tScale * 0.92;
-          const tableW = w * 0.44 * tScale;
+          const tableW = w * 0.46 * tScale;
           const tableH = h * 0.15 * tScale;
-          const tQuakeX = quakeAmt * Math.sin(timeSec * 68) * 11;
-          const tQuakeY = quakeAmt * Math.cos(timeSec * 57) * 7;
+          const tQuakeX = quakeAmt * Math.sin(timeSec * 64) * 10;
+          const tQuakeY = quakeAmt * Math.cos(timeSec * 53) * 6;
 
           ctx.save();
           ctx.translate(tQuakeX, tableY + tQuakeY);
 
-          // Ornate Center Marble & Gold Table
+          // Floor ambient occlusion shadow beneath center table
+          const tblAo = ctx.createRadialGradient(0, tableH, tableW * 0.12, 0, tableH, tableW * 0.85);
+          tblAo.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+          tblAo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = tblAo;
+          ctx.beginPath();
+          ctx.ellipse(0, tableH, tableW * 0.85, tableH * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+
           const tblGrad = ctx.createLinearGradient(-tableW * 0.5, 0, tableW * 0.5, tableH);
           tblGrad.addColorStop(0, '#3D2B12');
-          tblGrad.addColorStop(0.5, '#1F1814');
-          tblGrad.addColorStop(1, '#0F0C0A');
+          tblGrad.addColorStop(0.5, '#1D1612');
+          tblGrad.addColorStop(1, '#0D0A08');
           ctx.fillStyle = tblGrad;
           ctx.fillRect(-tableW * 0.5, 0, tableW, tableH);
-          ctx.fillStyle = '#EAB308';
+
+          const trimGrad = ctx.createLinearGradient(-tableW * 0.54, 0, tableW * 0.54, 0);
+          trimGrad.addColorStop(0, '#92400E');
+          trimGrad.addColorStop(0.5, '#FACC15');
+          trimGrad.addColorStop(1, '#78350F');
+          ctx.fillStyle = trimGrad;
           ctx.fillRect(-tableW * 0.54, -4 * tScale, tableW * 1.08, 7 * tScale);
 
-          // Decorative golden chalices/props beside box (shake during earthquake!)
+          // Brushed gold chalices beside chest
           for (const sSide of [-1, 1]) {
-            const propX = sSide * tableW * 0.36 + quakeAmt * Math.sin(timeSec * 82 + sSide) * 9;
-            ctx.fillStyle = '#FACC15';
+            const propX = sSide * tableW * 0.37 + quakeAmt * Math.sin(timeSec * 78 + sSide) * 8;
+            const chGrad = ctx.createLinearGradient(propX - 8 * tScale, -22 * tScale, propX + 8 * tScale, 0);
+            chGrad.addColorStop(0, '#FEF08A');
+            chGrad.addColorStop(0.5, '#D97706');
+            chGrad.addColorStop(1, '#78350F');
+            ctx.fillStyle = chGrad;
             ctx.beginPath();
-            ctx.moveTo(propX - 6 * tScale, -4 * tScale);
-            ctx.lineTo(propX + 6 * tScale, -4 * tScale);
-            ctx.lineTo(propX + 9 * tScale, -22 * tScale);
-            ctx.lineTo(propX - 9 * tScale, -22 * tScale);
+            ctx.moveTo(propX - 5 * tScale, -4 * tScale);
+            ctx.lineTo(propX + 5 * tScale, -4 * tScale);
+            ctx.lineTo(propX + 8.5 * tScale, -22 * tScale);
+            ctx.lineTo(propX - 8.5 * tScale, -22 * tScale);
             ctx.closePath();
             ctx.fill();
           }
 
-          // Royal Treasure Box resting in center of table
+          // Royal Treasure Chest
           const boxW = tableW * 0.48;
           const boxH = boxW * 0.56;
           const boxTopY = -boxH - 4 * tScale;
 
-          // Golden glow behind/around treasure box
-          const pulse = 0.75 + Math.sin(timeSec * 3.1) * 0.25;
-          const boxAura = ctx.createRadialGradient(0, boxTopY + boxH * 0.45, 6, 0, boxTopY + boxH * 0.45, boxW * 1.15);
-          boxAura.addColorStop(0, `rgba(253, 224, 71, ${(0.34 * pulse + openFrac * 0.55).toFixed(3)})`);
+          const pulse = 0.78 + Math.sin(timeSec * 3.0) * 0.22;
+          const boxAura = ctx.createRadialGradient(0, boxTopY + boxH * 0.45, 6, 0, boxTopY + boxH * 0.45, boxW * 1.18);
+          boxAura.addColorStop(0, `rgba(253, 224, 71, ${(0.30 * pulse + openFrac * 0.55).toFixed(3)})`);
           boxAura.addColorStop(1, 'rgba(250, 204, 21, 0)');
           ctx.fillStyle = boxAura;
           ctx.beginPath();
-          ctx.arc(0, boxTopY + boxH * 0.45, boxW * 1.15, 0, Math.PI * 2);
+          ctx.arc(0, boxTopY + boxH * 0.45, boxW * 1.18, 0, Math.PI * 2);
           ctx.fill();
 
-          // Box lower base
           const chestGrad = ctx.createLinearGradient(-boxW * 0.5, boxTopY, boxW * 0.5, 0);
-          chestGrad.addColorStop(0, '#451A03');
-          chestGrad.addColorStop(0.5, '#78350F');
-          chestGrad.addColorStop(1, '#2B1102');
+          chestGrad.addColorStop(0, '#3D1703');
+          chestGrad.addColorStop(0.5, '#6D300C');
+          chestGrad.addColorStop(1, '#260E02');
           ctx.fillStyle = chestGrad;
           ctx.fillRect(-boxW * 0.5, boxTopY + boxH * 0.36, boxW, boxH * 0.64);
-          ctx.strokeStyle = '#FACC15';
-          ctx.lineWidth = Math.max(1.5, 2.4 * tScale);
-          ctx.strokeRect(-boxW * 0.5, boxTopY + boxH * 0.36, boxW, boxH * 0.64);
+          // Brushed metallic brass reinforcement bands (no heavy black outline)
+          ctx.fillStyle = '#D97706';
+          ctx.fillRect(-boxW * 0.5, boxTopY + boxH * 0.36, boxW * 0.08, boxH * 0.64);
+          ctx.fillRect(boxW * 0.42, boxTopY + boxH * 0.36, boxW * 0.08, boxH * 0.64);
+          ctx.fillRect(-boxW * 0.5, boxTopY + boxH * 0.36, boxW, boxH * 0.07);
 
-          // Glowing golden seam inside open chest
           if (openFrac > 0.02) {
-            ctx.fillStyle = `rgba(255, 251, 214, ${Math.min(1, openFrac * 1.2).toFixed(3)})`;
-            ctx.fillRect(-boxW * 0.46, boxTopY + boxH * 0.24, boxW * 0.92, boxH * 0.16);
+            ctx.fillStyle = `rgba(255, 250, 212, ${Math.min(1, openFrac * 1.2).toFixed(3)})`;
+            ctx.fillRect(-boxW * 0.42, boxTopY + boxH * 0.25, boxW * 0.84, boxH * 0.14);
           }
 
-          // Hinged Treasure Box Lid (swings open upward during Phase 6)
           const lidLift = openFrac * boxH * 0.56;
           const lidTiltScale = 1 - openFrac * 0.45;
           ctx.save();
           ctx.translate(0, boxTopY + boxH * 0.36 - lidLift);
           ctx.scale(1, Math.max(0.28, lidTiltScale));
           const lidGrad = ctx.createLinearGradient(0, -boxH * 0.40, 0, 0);
-          lidGrad.addColorStop(0, '#92400E');
-          lidGrad.addColorStop(1, '#451A03');
+          lidGrad.addColorStop(0, '#9A4A10');
+          lidGrad.addColorStop(1, '#3D1703');
           ctx.fillStyle = lidGrad;
           ctx.beginPath();
           ctx.moveTo(-boxW * 0.52, 0);
           ctx.quadraticCurveTo(0, -boxH * 0.58, boxW * 0.52, 0);
           ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = '#FDE047';
-          ctx.lineWidth = Math.max(1.5, 2.4 * tScale);
-          ctx.stroke();
           ctx.restore();
 
           // Gold center clasp emblem
-          ctx.fillStyle = '#FEF08A';
+          const claspGrad = ctx.createLinearGradient(0, boxTopY + boxH * 0.25, 0, boxTopY + boxH * 0.48);
+          claspGrad.addColorStop(0, '#FEF08A');
+          claspGrad.addColorStop(1, '#B45309');
+          ctx.fillStyle = claspGrad;
           ctx.fillRect(-boxW * 0.07, boxTopY + boxH * 0.28 - lidLift * 0.35, boxW * 0.14, boxH * 0.20);
 
           ctx.restore();
@@ -26327,7 +26747,7 @@ timestamp,open,high,low,close,volume
             const d = this._dust[i];
             const dx = (d.x - 0.5) * w + Math.sin(timeSec * 0.7 + d.phase) * 14;
             const dy = (d.y - 0.5) * h + Math.cos(timeSec * 0.6 + d.phase) * 12;
-            const da = 0.18 + 0.18 * Math.sin(timeSec * 1.8 + d.phase);
+            const da = 0.16 + 0.16 * Math.sin(timeSec * 1.8 + d.phase);
             ctx.fillStyle = `rgba(253, 224, 71, ${da.toFixed(3)})`;
             ctx.beginPath();
             ctx.arc(dx, dy, d.r, 0, Math.PI * 2);
@@ -26335,6 +26755,13 @@ timestamp,open,high,low,close,volume
           }
 
           ctx.restore();
+
+          // Smooth depth-of-field edge vignette (deepens gently on cushioned landing)
+          const vigGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+          vigGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          vigGrad.addColorStop(1, `rgba(2, 4, 8, ${(0.34 + dofDarken).toFixed(3)})`);
+          ctx.fillStyle = vigGrad;
+          ctx.fillRect(0, 0, w, h);
         }
       };
 
