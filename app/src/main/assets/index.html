@@ -251,14 +251,89 @@
       box-shadow: var(--tv-glass-shadow);
     }
 
+    .tv-brand-logo-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      min-width: 44px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: var(--tv-glass-water);
+      border: var(--tv-glass-border);
+      box-shadow:
+        0 6px 16px -4px rgba(0, 0, 0, 0.44),
+        0 2px 6px rgba(0, 0, 0, 0.24),
+        inset 0 1px 1px rgba(255, 255, 255, 0.38);
+      backdrop-filter: blur(8px) saturate(140%);
+      -webkit-backdrop-filter: blur(8px) saturate(140%);
+      flex-shrink: 0;
+      cursor: pointer;
+      transform: translateZ(0);
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background 200ms ease, border-color 200ms ease;
+    }
+    .tv-brand-logo-btn:active {
+      transform: scale(0.94);
+    }
+    :root.light-theme .tv-brand-logo-btn {
+      background: var(--tv-glass-water);
+      border: var(--tv-glass-border);
+      box-shadow:
+        0 6px 16px -4px rgba(15, 23, 42, 0.16),
+        0 2px 6px rgba(15, 23, 42, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.92);
+    }
+    .tv-brand-logo-btn.is-premium,
+    .tv-brand-pill.is-premium {
+      background: linear-gradient(135deg, #FEF08A 0%, #FACC15 48%, #D97706 100%);
+      border: 0.7px solid rgba(255, 251, 214, 0.88);
+      box-shadow:
+        0 8px 20px -4px rgba(245, 158, 11, 0.50),
+        0 3px 8px rgba(0, 0, 0, 0.32),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.88);
+    }
+    :root.light-theme .tv-brand-logo-btn.is-premium,
+    :root.light-theme .tv-brand-pill.is-premium {
+      background: linear-gradient(135deg, #FEF9C3 0%, #FDE047 46%, #F59E0B 100%);
+      border: 0.7px solid rgba(255, 255, 255, 0.94);
+      box-shadow:
+        0 8px 18px -4px rgba(217, 119, 6, 0.38),
+        0 2px 6px rgba(15, 23, 42, 0.12),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.96);
+    }
+    .tv-brand-pill.is-premium .tv-brand-fx,
+    .tv-brand-pill.is-premium .tv-brand-pill-accent {
+      color: #1A1204;
+      background: none;
+      -webkit-background-clip: initial;
+      background-clip: initial;
+      -webkit-text-fill-color: #1A1204;
+      filter: none;
+    }
+    .fx-brand-emblem {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28));
+      pointer-events: none;
+    }
+    .fx-brand-emblem-sm {
+      width: 21px;
+      height: 21px;
+    }
     .tv-brand-pill {
       position: relative;
       overflow: hidden;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       height: 32px;
-      padding: 0 13px;
+      padding: 0 12px 0 8px;
       border-radius: 9999px;
       background: var(--tv-glass-water);
       border: var(--tv-glass-border);
@@ -270,6 +345,7 @@
       flex-shrink: 0;
       transform: translateZ(0);
     }
+    .tv-brand-logo-btn::before,
     .tv-brand-pill::before,
     .tv-symbol-btn::before,
     .tv-tf-trigger::before,
@@ -288,6 +364,7 @@
       opacity: 0.92;
       z-index: 0;
     }
+    .tv-brand-logo-btn::after,
     .tv-brand-pill::after,
     .tv-symbol-btn::after {
       content: "";
@@ -298,6 +375,7 @@
       pointer-events: none;
       z-index: 0;
     }
+    .tv-brand-logo-btn > *,
     .tv-brand-pill > *,
     .tv-symbol-btn > *,
     .tv-tf-trigger > *,
@@ -4105,37 +4183,70 @@
 
     /* ==================== MODULE 13–16: SPECIAL TOOLS LIVE SUITE, UPI CHECKOUT, ADMIN, BLIND, PROP-FIRM & LIVE CANDLE ==================== */
     .tv-quick-item.st-gold-menu {
-      background: linear-gradient(135deg, rgba(217, 119, 6, 0.16) 0%, rgba(180, 83, 9, 0.10) 100%);
-      border: 0.6px solid rgba(217, 119, 6, 0.36);
-      color: #FDE68A;
-      box-shadow: 0 4px 12px -4px rgba(180, 83, 9, 0.25);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.25) 0%, rgba(245, 158, 11, 0.16) 48%, rgba(253, 224, 71, 0.26) 100%);
+      border: none;
+      outline: none;
+      color: #FEF3C7;
+      box-shadow:
+        0 8px 20px -6px rgba(245, 158, 11, 0.36),
+        0 3px 8px -2px rgba(0, 0, 0, 0.44),
+        inset 0 1px 0 rgba(255, 251, 224, 0.38);
+    }
+    .tv-quick-item.st-gold-menu::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0) 20%, rgba(255, 251, 214, 0.16) 46%, rgba(255, 255, 255, 0) 72%);
+      pointer-events: none;
+    }
+    .tv-quick-item.st-gold-menu > * {
+      position: relative;
+      z-index: 1;
     }
     .tv-quick-item.st-gold-menu svg {
-      color: #F59E0B;
+      color: #FACC15;
     }
     .tv-quick-item.st-gold-menu .tv-quick-pill {
-      background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
-      border-color: transparent;
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      border: none;
       color: #FFFFFF;
       font-weight: 700;
       letter-spacing: 0.04em;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
     :root.light-theme .tv-quick-item.st-gold-menu {
-      background: linear-gradient(135deg, #FEF3C7 0%, rgba(254, 243, 199, 0.62) 100%);
-      border: 0.6px solid rgba(180, 83, 9, 0.26);
-      color: #92400E;
-      box-shadow: 0 3px 10px -4px rgba(180, 83, 9, 0.16);
+      background: linear-gradient(135deg, #FEF9C3 0%, #FDE68A 52%, #FCD34D 100%);
+      border: none;
+      outline: none;
+      color: #78350F;
+      box-shadow:
+        0 8px 18px -6px rgba(217, 119, 6, 0.30),
+        0 3px 8px -3px rgba(15, 23, 42, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+    :root.light-theme .tv-quick-item.st-gold-menu::before {
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0) 18%, rgba(255, 255, 255, 0.42) 48%, rgba(255, 255, 255, 0) 76%);
     }
     :root.light-theme .tv-quick-item.st-gold-menu svg {
       color: #B45309;
     }
     :root.light-theme .tv-quick-item.st-gold-menu .tv-quick-pill {
-      background: #B45309;
+      background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+      border: none;
       color: #FFFBEB;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25);
     }
+    .tv-quick-item.st-gold-menu.active,
     .tv-quick-item.st-gold-menu.is-live {
-      border-color: rgba(16, 185, 129, 0.48);
-      box-shadow: 0 4px 14px -4px rgba(15, 157, 104, 0.22);
+      border: none;
+      outline: none;
+      box-shadow:
+        0 8px 22px -5px rgba(245, 158, 11, 0.42),
+        0 3px 10px -2px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 251, 224, 0.44);
     }
 
     /* Champagne Gold Unlock CTA */
@@ -4532,6 +4643,338 @@
       background: rgba(231, 200, 125, 0.16);
       color: #FDE68A;
     }
+    .st-chip-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* UTR Pending Verification & Denied Feedback State */
+    .st-verify-box {
+      border-radius: 18px;
+      padding: 18px 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 0.6px solid rgba(251, 191, 36, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .st-verify-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      align-self: flex-start;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 0.6px solid rgba(251, 191, 36, 0.45);
+      color: #FDE68A;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .st-verify-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #FBBF24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.85);
+    }
+    .st-verify-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: #F8FAFC;
+      letter-spacing: -0.02em;
+    }
+    .st-verify-msg {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #CBD5E1;
+    }
+    .st-verify-meta {
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(6, 8, 13, 0.72);
+      border: 0.5px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+      color: #94A3B8;
+    }
+    .st-verify-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .st-verify-meta-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+    .st-denied-banner {
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      background: rgba(225, 29, 72, 0.14);
+      border: 0.6px solid rgba(251, 113, 133, 0.38);
+      color: #FECDD3;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    /* 7-Second Admin Approval Popup (singhkutta835@gmail.com ONLY) */
+    .adm-utr-popup-wrap {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translate3d(-50%, -18px, 0) scale(0.96);
+      width: calc(100% - 24px);
+      max-width: 410px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
+    }
+    .adm-utr-popup-wrap.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+    .adm-utr-popup {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 14px 15px;
+      background: linear-gradient(165deg, rgba(16, 23, 36, 0.98) 0%, rgba(9, 13, 21, 0.99) 100%);
+      border: 0.8px solid rgba(231, 200, 125, 0.45);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78), 0 0 24px -6px rgba(231, 200, 125, 0.22);
+      color: #F8FAFC;
+    }
+    .adm-utr-popup-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .adm-utr-popup-title {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #F8FAFC;
+      letter-spacing: -0.01em;
+    }
+    .adm-utr-countdown {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FDE68A;
+      background: rgba(231, 200, 125, 0.14);
+      border: 0.5px solid rgba(231, 200, 125, 0.32);
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+    .adm-utr-details {
+      border-radius: 12px;
+      padding: 9px 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 0.5px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      color: #CBD5E1;
+      margin-bottom: 10px;
+    }
+    .adm-utr-detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .adm-utr-detail-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #FFFFFF;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 65%;
+    }
+    .adm-utr-progress-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .adm-utr-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #FBBF24 0%, #38BDF8 100%);
+      transform-origin: left center;
+    }
+    .adm-utr-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .adm-btn-accept,
+    .adm-btn-deny {
+      height: 38px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 120ms ease, opacity 120ms ease;
+    }
+    .adm-btn-accept {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      border: 0.6px solid rgba(52, 211, 153, 0.55);
+      color: #FFFFFF;
+    }
+    .adm-btn-deny {
+      background: rgba(225, 29, 72, 0.18);
+      border: 0.6px solid rgba(251, 113, 133, 0.48);
+      color: #FECDD3;
+    }
+    .adm-btn-accept:active,
+    .adm-btn-deny:active {
+      transform: scale(0.97);
+    }
+    .adm-btn-accept:disabled,
+    .adm-btn-deny:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Settings & Admin "Premium Requests" Management Hub */
+    .adm-req-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .adm-req-stat {
+      border-radius: 12px;
+      padding: 7px 6px;
+      background: var(--tv-soft-surface);
+      border: 0.5px solid var(--tv-border);
+      text-align: center;
+    }
+    .adm-req-stat-num {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--tv-text-bright);
+      line-height: 1.15;
+    }
+    .adm-req-stat-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--tv-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+    .adm-req-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .adm-req-card {
+      border-radius: 14px;
+      padding: 10px 11px;
+      background: var(--tv-soft-surface);
+      border: 0.6px solid var(--tv-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .adm-req-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .adm-req-utr {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--tv-text-bright);
+      word-break: break-all;
+    }
+    .adm-req-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .adm-req-badge.pending {
+      background: rgba(245, 158, 11, 0.16);
+      border: 0.5px solid rgba(245, 158, 11, 0.45);
+      color: #D97706;
+    }
+    .adm-req-badge.approved {
+      background: rgba(16, 185, 129, 0.16);
+      border: 0.5px solid rgba(16, 185, 129, 0.45);
+      color: #059669;
+    }
+    .adm-req-badge.denied {
+      background: rgba(225, 29, 72, 0.14);
+      border: 0.5px solid rgba(225, 29, 72, 0.40);
+      color: #E11D48;
+    }
+    :root.dark .adm-req-badge.pending { color: #FDE68A; }
+    :root.dark .adm-req-badge.approved { color: #6EE7B7; }
+    :root.dark .adm-req-badge.denied { color: #FDA4AF; }
+    .adm-req-meta {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--tv-muted);
+      word-break: break-word;
+    }
+    .adm-req-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 2px;
+    }
+    /* Dark modal overrides for request cards inside Admin Modal */
+    .st-modal-card .adm-req-stat,
+    .st-modal-card .adm-req-card {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    .st-modal-card .adm-req-stat-num,
+    .st-modal-card .adm-req-utr {
+      color: #F8FAFC;
+    }
+    .st-modal-card .adm-req-stat-lbl,
+    .st-modal-card .adm-req-meta {
+      color: #94A3B8;
+    }
+    .st-modal-card .adm-req-badge.pending { color: #FDE68A; }
+    .st-modal-card .adm-req-badge.approved { color: #6EE7B7; }
+    .st-modal-card .adm-req-badge.denied { color: #FDA4AF; }
 
     /* Live Special Tools Control Drawer */
     .st-live-row {
@@ -5233,6 +5676,158 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* First-Time Launch Special Offer Overlay (FPV Wave BG) */
+    .flo-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      display: flex;
+      visibility: hidden;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+      background: #030712;
+      color: #F8FAFC;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+    }
+    .flo-overlay.open {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .flo-close-btn {
+      position: absolute;
+      top: calc(14px + var(--safe-top));
+      right: 16px;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 9999px;
+      border: 0.7px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 17, 32, 0.72);
+      color: #F8FAFC;
+      font-size: 22px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 140ms ease, background 140ms ease;
+    }
+    .flo-close-btn:active {
+      transform: scale(0.94);
+      background: rgba(20, 30, 52, 0.88);
+    }
+    .flo-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 368px;
+      border-radius: 26px;
+      padding: 28px 22px 24px;
+      background: linear-gradient(155deg, rgba(10, 18, 34, 0.84) 0%, rgba(5, 10, 20, 0.90) 100%);
+      border: 0.8px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.65),
+        0 0 36px rgba(59, 130, 246, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+    .flo-card:active {
+      transform: scale(0.985);
+    }
+    .flo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.18) 0%, rgba(236, 72, 153, 0.20) 100%);
+      border: 0.7px solid rgba(103, 232, 249, 0.42);
+      color: #A5F3FC;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .flo-title {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+    }
+    .flo-discount-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22) 0%, rgba(245, 158, 11, 0.14) 100%);
+      color: #FDE047;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 16px -6px rgba(250, 204, 21, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .flo-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .flo-price {
+      font-family: var(--font-mono);
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      background: linear-gradient(180deg, #FFFFFF 0%, #BAE6FD 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #FFFFFF;
+    }
+    .flo-price-term {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #CBD5E1;
+    }
+    .flo-desc {
+      margin: 0 0 20px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #94A3B8;
+    }
+    .flo-cta {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 15px;
+      border: none;
+      outline: none;
+      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+      color: #1A1204;
+      font-family: var(--font-ui);
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow:
+        0 12px 26px -6px rgba(245, 158, 11, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
   </style>
 </head>
 <body>
@@ -5246,7 +5841,9 @@
     <header class="tv-header" id="appHeader">
       <div class="tv-header-row">
         <div class="tv-header-left">
-          <span class="tv-brand-pill liquid-glass-curved" aria-label="fx Fine"><span class="tv-brand-fx">fx</span><span class="tv-brand-pill-accent">Fine</span></span>
+          <button type="button" class="tv-brand-logo-btn liquid-glass-curved" id="headerLogoBtn" aria-label="fxFine Subscription" title="Subscription &amp; Special Tools">
+            <img class="fx-brand-emblem" data-fx-brand-img src="fx_logo_normal.png" alt="fx" width="26" height="26" />
+          </button>
           <button class="tv-symbol-btn liquid-glass-curved" id="symbolInfoBtn" title="Dataset &amp; Symbol Details">
             <span class="tv-symbol-name" id="headerSymbol">XAUUSD</span>
           </button>
@@ -5437,18 +6034,6 @@
             <span class="tv-quick-pill" id="qmReplayPill">Off</span>
           </button>
 
-          <button type="button" class="tv-quick-item" id="qmHeatmapBtn" data-quick-action="heatmap" role="menuitem">
-            <span class="tv-quick-item-left">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="4" rx="1.5"></rect>
-                <rect x="3" y="10" width="18" height="4" rx="1.5"></rect>
-                <rect x="3" y="16" width="18" height="4" rx="1.5"></rect>
-              </svg>
-              <span>Heatmap</span>
-            </span>
-            <span class="tv-quick-pill" id="qmHeatmapPill">LIQ</span>
-          </button>
-
           <button type="button" class="tv-quick-item st-gold-menu" id="qmSpecialToolsBtn" data-quick-action="specialTools" role="menuitem">
             <span class="tv-quick-item-left">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -5580,7 +6165,7 @@
   <section class="fxf-screen-shell" id="fxFineAuthScreen" role="dialog" aria-modal="true" aria-label="fxFine Sign In">
     <div class="fxf-glass-card">
       <div class="fxf-auth-brand-row">
-        <span class="tv-brand-pill liquid-glass-curved" aria-label="fx Fine"><span class="tv-brand-fx">fx</span><span class="tv-brand-pill-accent">Fine</span></span>
+        <span class="tv-brand-pill liquid-glass-curved" data-fx-brand-pill aria-label="fx Fine"><img class="fx-brand-emblem fx-brand-emblem-sm" data-fx-brand-img src="fx_logo_normal.png" alt="" width="21" height="21" /><span class="tv-brand-fx">fx</span><span class="tv-brand-pill-accent">Fine</span></span>
         <span class="tv-phase-badge">Local Vault</span>
       </div>
       <h1 class="fxf-auth-title">Sign in to fxFine</h1>
@@ -5676,7 +6261,7 @@
   <section class="fxf-screen-shell" id="fxFineWelcomeScreen" role="status" aria-live="polite" aria-label="Welcome Back">
     <div class="fxf-welcome-card">
       <div class="fxf-email-chip" id="welcomeEmailBadge" style="margin:0 auto 10px;">trader@domain.com</div>
-      <span class="tv-brand-pill liquid-glass-curved" aria-label="fx Fine"><span class="tv-brand-fx">fx</span><span class="tv-brand-pill-accent">Fine</span></span>
+      <span class="tv-brand-pill liquid-glass-curved" data-fx-brand-pill aria-label="fx Fine"><img class="fx-brand-emblem fx-brand-emblem-sm" data-fx-brand-img src="fx_logo_normal.png" alt="" width="21" height="21" /><span class="tv-brand-fx">fx</span><span class="tv-brand-pill-accent">Fine</span></span>
       <h2 class="fxf-welcome-title" id="welcomeTitleText">Welcome Back</h2>
       <p class="fxf-welcome-sub">Restoring your charts, tools &amp; trading workspace...</p>
       <div class="fxf-progress-track">
@@ -5751,51 +6336,77 @@
     <div class="st-body" id="specialToolsBody"></div>
   </section>
 
-  <!-- UPI ₹99/Month Direct UPI ID Checkout Modal (Zero QR Code) -->
+  <!-- UPI ₹99/Month Direct UPI ID Checkout & Manual UTR Verification Modal -->
   <div class="st-modal-backdrop" id="upiPayModalBackdrop" role="dialog" aria-modal="true" aria-label="Unlock Special Tools UPI Checkout">
     <div class="st-modal-card">
       <div class="st-modal-fluid-bg" aria-hidden="true"><div class="st-modal-aurora"></div></div>
       <div class="st-modal-head">
         <div>
           <span class="st-hero-badge" style="margin-bottom:5px;">Institutional Pass · ₹99 / Month</span>
-          <h3 class="st-modal-title">Unlock Special Tools</h3>
+          <h3 class="st-modal-title" id="upiModalTitle">Unlock Special Tools</h3>
         </div>
         <button type="button" class="st-modal-close" id="upiModalCloseBtn" aria-label="Close Payment Modal">×</button>
       </div>
 
-      <div class="st-upi-direct-card">
-        <div class="st-upi-top-row">
-          <span style="font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#94A3B8;">Direct UPI Transfer</span>
-          <div class="st-upi-price-wrap">
-            <span class="st-discount-badge">50% off</span>
-            <span class="st-upi-price-tag">₹99.00 INR</span>
+      <div id="upiCheckoutFormWrap">
+        <div class="st-denied-banner" id="upiDeniedBanner" style="display:none;"></div>
+        <div class="st-upi-direct-card">
+          <div class="st-upi-top-row">
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#94A3B8;">Direct UPI Transfer</span>
+            <div class="st-upi-price-wrap">
+              <span class="st-discount-badge">50% off</span>
+              <span class="st-upi-price-tag">₹99.00 INR</span>
+            </div>
+          </div>
+          <div class="st-upi-id-row">
+            <span class="st-upi-id-text" id="upiPayIdDisplay">7817043652@ptyes</span>
+            <button type="button" class="st-upi-copy-btn" id="upiCopyIdBtn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="upiCopyIdLabel">Copy UPI ID</span>
+            </button>
+          </div>
+          <div class="st-upi-apps-row">
+            <span>Pay ₹99 using any UPI app, then submit your UTR/reference number below for team verification.</span>
+            <div class="st-upi-app-pills">
+              <span class="st-upi-app-chip">GPay</span>
+              <span class="st-upi-app-chip">PhonePe</span>
+              <span class="st-upi-app-chip">Paytm</span>
+              <span class="st-upi-app-chip">BHIM</span>
+            </div>
           </div>
         </div>
-        <div class="st-upi-id-row">
-          <span class="st-upi-id-text" id="upiPayIdDisplay">7817043652@ptyes</span>
-          <button type="button" class="st-upi-copy-btn" id="upiCopyIdBtn">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span id="upiCopyIdLabel">Copy UPI ID</span>
-          </button>
-        </div>
-        <div class="st-upi-apps-row">
-          <span>Pay ₹99 using any UPI app, then enter your 12-digit UTR below.</span>
-          <div class="st-upi-app-pills">
-            <span class="st-upi-app-chip">GPay</span>
-            <span class="st-upi-app-chip">PhonePe</span>
-            <span class="st-upi-app-chip">Paytm</span>
-            <span class="st-upi-app-chip">BHIM</span>
-          </div>
-        </div>
+
+        <label class="st-field-lbl" for="upiUtrInput">UPI UTR / Reference Number</label>
+        <input type="text" class="st-dark-input" id="upiUtrInput" inputmode="text" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="e.g. 432198765432" />
+        <div id="upiErrorMsg" style="font-size:11.5px;color:#FDA4AF;min-height:18px;margin-top:6px;"></div>
+        <button type="button" class="st-unlock-cta" id="upiActivateBtn" style="margin-top:6px;">Submit UTR for Verification</button>
       </div>
 
-      <label class="st-field-lbl" for="upiUtrInput">12-Digit UPI UTR / Reference ID</label>
-      <input type="text" class="st-dark-input" id="upiUtrInput" inputmode="numeric" maxlength="12" placeholder="e.g. 432198765432" />
-      <div id="upiErrorMsg" style="font-size:11.5px;color:#FDA4AF;min-height:18px;margin-top:6px;"></div>
-      <button type="button" class="st-unlock-cta" id="upiActivateBtn" style="margin-top:6px;">Verify &amp; Unlock</button>
+      <div id="upiVerifyingWrap" style="display:none;">
+        <div class="st-verify-box">
+          <span class="st-verify-pill"><span class="st-verify-dot"></span><span>Verifying</span></span>
+          <h4 class="st-verify-title">Verifying Your Payment</h4>
+          <p class="st-verify-msg">Your UTR/reference number has been sent to the team. Once approved, your premium access will be unlocked (usually within 12 to 24 hours).</p>
+          <div class="st-verify-meta">
+            <div class="st-verify-meta-row">
+              <span>Status</span>
+              <span class="st-verify-meta-val" style="color:#FDE68A;">Verifying (Pending Approval)</span>
+            </div>
+            <div class="st-verify-meta-row">
+              <span>UTR / Reference</span>
+              <span class="st-verify-meta-val" id="upiVerifyingUtrVal">--</span>
+            </div>
+            <div class="st-verify-meta-row">
+              <span>Submitted</span>
+              <span class="st-verify-meta-val" id="upiVerifyingTimeVal">--</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="st-unlock-cta" id="upiVerifyingDoneBtn">Done</button>
+      </div>
     </div>
   </div>
 
@@ -5809,7 +6420,16 @@
         </div>
         <button type="button" class="st-modal-close" id="adminModalCloseBtn" aria-label="Close Admin Panel">×</button>
       </div>
-      <label class="st-field-lbl" for="adminEmailInput">Trader Email Address</label>
+
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span class="st-field-lbl" style="margin:0;">Premium Requests (UTR Approvals)</span>
+          <span id="adminModalPendingBadge" style="font-family:var(--font-mono);font-size:11px;color:#FDE68A;font-weight:700;">0 pending</span>
+        </div>
+        <div id="adminModalRequestsHost"></div>
+      </div>
+
+      <label class="st-field-lbl" for="adminEmailInput">Direct Grant — Trader Email Address</label>
       <input type="email" class="st-dark-input" id="adminEmailInput" placeholder="trader@gmail.com" style="margin-bottom:10px;" />
       <label class="st-field-lbl">Access Duration</label>
       <div class="st-seg-row">
@@ -5831,12 +6451,66 @@
       </div>
       <button type="button" class="st-unlock-cta" id="adminGrantBtn">Grant Access</button>
       <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;">
-        <span class="st-field-lbl" style="margin:0;">Active Grants &amp; UTR Log</span>
+        <span class="st-field-lbl" style="margin:0;">Active Grants</span>
         <span id="adminGrantCountBadge" style="font-family:var(--font-mono);font-size:11px;color:#E7C87D;font-weight:700;">0 users</span>
       </div>
       <div class="st-grant-list" id="adminGrantList"></div>
     </div>
   </div>
+
+  <!-- 7-Second Auto-Dismiss Admin Approval Popup (singhkutta835@gmail.com ONLY) -->
+  <div class="adm-utr-popup-wrap" id="adminUtrPopup" role="alertdialog" aria-modal="false" aria-label="Pending Premium UTR Request">
+    <div class="adm-utr-popup">
+      <div class="adm-utr-popup-top">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+          <span class="adm-req-badge pending">Pending</span>
+          <span class="adm-utr-popup-title">Pending Premium Request</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <span class="adm-utr-countdown" id="adminPopupCountdown">Auto-closes in 7s</span>
+          <button type="button" class="st-modal-close" id="adminPopupCloseBtn" style="width:26px;height:26px;font-size:14px;" aria-label="Dismiss Request Popup">×</button>
+        </div>
+      </div>
+      <div class="adm-utr-details">
+        <div class="adm-utr-detail-row">
+          <span>UTR / Reference</span>
+          <span class="adm-utr-detail-val" id="adminPopupUtr">--</span>
+        </div>
+        <div class="adm-utr-detail-row">
+          <span>User</span>
+          <span class="adm-utr-detail-val" id="adminPopupUser">--</span>
+        </div>
+        <div class="adm-utr-detail-row">
+          <span>Submitted</span>
+          <span class="adm-utr-detail-val" id="adminPopupTime">--</span>
+        </div>
+      </div>
+      <div class="adm-utr-progress-track">
+        <div class="adm-utr-progress-fill" id="adminPopupProgressFill"></div>
+      </div>
+      <div class="adm-utr-actions">
+        <button type="button" class="adm-btn-accept" id="adminPopupAcceptBtn">Accept</button>
+        <button type="button" class="adm-btn-deny" id="adminPopupDenyBtn">Deny</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Time Launch Special Offer Screen (FPV Drone Luminous Wave BG) -->
+  <section class="flo-overlay" id="firstLaunchOfferScreen" role="dialog" aria-modal="true" aria-label="Special Offer">
+    <canvas id="firstLaunchOfferFpvCanvas" class="tv-empty-bg-canvas" aria-hidden="true"></canvas>
+    <button type="button" class="flo-close-btn" id="firstLaunchOfferCloseBtn" aria-label="Close Special Offer">×</button>
+    <div class="flo-card" id="firstLaunchOfferCard" role="button" tabindex="0" aria-label="Claim Special Offer 99% OFF for 1st month at $0.99">
+      <div class="flo-badge">Special Offer</div>
+      <h2 class="flo-title">Special Offer</h2>
+      <div class="flo-discount-pill">99% OFF for 1st month</div>
+      <div class="flo-price-row">
+        <span class="flo-price">$0.99</span>
+        <span class="flo-price-term">for 1st month</span>
+      </div>
+      <p class="flo-desc">Unlock the full institutional Special Tools suite for your first month at an exclusive 99% launch discount.</p>
+      <button type="button" class="flo-cta" id="firstLaunchOfferCtaBtn">Get 99% OFF — $0.99</button>
+    </div>
+  </section>
 
   <!-- Live Special Tools Control Drawer (Premium Active Users) -->
   <div class="st-modal-backdrop" id="stLiveDrawerBackdrop" role="dialog" aria-modal="true" aria-label="Special Tools Live Control Drawer">
@@ -7007,7 +7681,9 @@
             AppState.symbol = (dataset.symbol && dataset.symbol !== 'NO CSV LOADED')
               ? dataset.symbol
               : ((ws && ws.symbol && ws.symbol !== 'NO CSV LOADED') ? ws.symbol : 'XAUUSD');
-            AppState.pricePrecision = dataset.pricePrecision || CSVEngine.inferPricePrecision(candles);
+            AppState.pricePrecision = Number.isFinite(Number(dataset.pricePrecision))
+              ? Number(dataset.pricePrecision)
+              : CSVEngine.inferPricePrecision(candles);
             AppState.sourceIntervalSec = dataset.sourceIntervalSec || CSVEngine.detectSourceInterval(candles);
 
             const preferredTf = ws && ws.activeTf && TF_MAP[ws.activeTf] ? ws.activeTf : null;
@@ -7739,17 +8415,17 @@
           if (/^\d+(\.\d+)?$/.test(s)) {
             const num = Number(s);
             if (!Number.isFinite(num)) return NaN;
-            if (num >= 1e17) return Math.floor(num / 1e9);
-            if (num >= 1e14) return Math.floor(num / 1e6);
-            if (num >= 1e11) return Math.floor(num / 1000);
-            if (num >= 1e8) return Math.floor(num);
+            if (num >= 1e17) return num / 1e9;
+            if (num >= 1e14) return num / 1e6;
+            if (num >= 1e11) return num / 1000;
+            if (num >= 1e8) return num;
             // Compact YYYYMMDD numeric without separator
             if (/^\d{8}$/.test(s)) {
               const y = +s.slice(0, 4);
               const m = +s.slice(4, 6);
               const d = +s.slice(6, 8);
               if (y >= 1970 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-                return Math.floor(Date.UTC(y, m - 1, d, 0, 0, 0) / 1000);
+                return Date.UTC(y, m - 1, d, 0, 0, 0) / 1000;
               }
             }
             return NaN;
@@ -7759,7 +8435,7 @@
           if (compactMatch) {
             const [, y, m, d, hh = '00', mm = '00', ss = '00'] = compactMatch;
             const ms = Date.UTC(+y, +m - 1, +d, +hh, +mm, +ss);
-            if (Number.isFinite(ms)) return Math.floor(ms / 1000);
+            if (Number.isFinite(ms)) return ms / 1000;
           }
 
           // ISO 8601 / explicit timezone offset / Z / UTC / GMT handling via Date.parse
@@ -7768,19 +8444,20 @@
             iso = iso.replace(/^(\d{4})\/(\d{2})\/(\d{2})/, '$1-$2-$3');
             iso = iso.replace(/\s+(UTC|GMT)\s*$/i, 'Z');
             const ms = Date.parse(iso);
-            if (Number.isFinite(ms)) return Math.floor(ms / 1000);
+            if (Number.isFinite(ms)) return ms / 1000;
           }
 
-          // Fast path for YYYY-MM-DD[ T]HH:MM[:SS] (or / or .)
-          const stdMatch = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[\sT]+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.\d+)?)?)?/);
+          // Fast path for YYYY-MM-DD[ T]HH:MM[:SS[.sss]] (or / or .)
+          const stdMatch = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[\sT]+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d{1,6}))?)?)?/);
           if (stdMatch) {
-            const [, y, m, d, hh = '0', mm = '0', ss = '0'] = stdMatch;
-            const ms = Date.UTC(+y, +m - 1, +d, +hh, +mm, +ss);
-            if (Number.isFinite(ms)) return Math.floor(ms / 1000);
+            const [, y, m, d, hh = '0', mm = '0', ss = '0', frac = ''] = stdMatch;
+            const msPart = frac ? Number(frac.slice(0, 3).padEnd(3, '0')) : 0;
+            const ms = Date.UTC(+y, +m - 1, +d, +hh, +mm, +ss, msPart);
+            if (Number.isFinite(ms)) return ms / 1000;
           }
 
           // Regional DD/MM/YYYY or MM/DD/YYYY (supports 2-digit years and optional AM/PM)
-          const regMatch = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?:[\sT]+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.\d+)?)?(?:\s*(AM|PM))?)?$/i);
+          const regMatch = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?:[\sT]+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d{1,6}))?)?(?:\s*(AM|PM))?)?$/i);
           if (regMatch) {
             const p1 = Number(regMatch[1]);
             const p2 = Number(regMatch[2]);
@@ -7795,13 +8472,15 @@
             let hh = Number(regMatch[4] || 0);
             const mm = Number(regMatch[5] || 0);
             const ss = Number(regMatch[6] || 0);
-            const ampm = regMatch[7] ? regMatch[7].toUpperCase() : '';
+            const frac = regMatch[7] || '';
+            const msPart = frac ? Number(frac.slice(0, 3).padEnd(3, '0')) : 0;
+            const ampm = regMatch[8] ? regMatch[8].toUpperCase() : '';
             if (ampm === 'PM' && hh < 12) hh += 12;
             if (ampm === 'AM' && hh === 12) hh = 0;
 
             if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-              const ms = Date.UTC(year, month - 1, day, hh, mm, ss);
-              if (Number.isFinite(ms)) return Math.floor(ms / 1000);
+              const ms = Date.UTC(year, month - 1, day, hh, mm, ss, msPart);
+              if (Number.isFinite(ms)) return ms / 1000;
             }
           }
 
@@ -7810,7 +8489,7 @@
 
           const parsedMs = Date.parse(normalized);
           if (Number.isFinite(parsedMs)) {
-            return Math.floor(parsedMs / 1000);
+            return parsedMs / 1000;
           }
           return NaN;
         },
@@ -7847,7 +8526,7 @@
             }
           } else if (hasComma) {
             const commaCount = (cleaned.match(/,/g) || []).length;
-            if (commaCount === 1 && sepHint !== ',' && /^[-+]?\d+,\d{1,6}$/.test(cleaned)) {
+            if (commaCount === 1 && sepHint !== ',' && /^[-+]?\d+,\d{1,12}$/.test(cleaned)) {
               cleaned = cleaned.replace(',', '.');
             } else {
               cleaned = cleaned.replace(/,/g, '');
@@ -7856,6 +8535,30 @@
 
           const val = Number(cleaned);
           return Number.isFinite(val) ? val : NaN;
+        },
+
+        countRawDecimals(raw, sepHint = ',') {
+          if (raw === undefined || raw === null) return 0;
+          let cleaned = this.stripOuterQuotes(raw).replace(/[$€£¥₹\u00A0]/g, '').replace(/\s+/g, '');
+          if (!cleaned) return 0;
+          const hasComma = cleaned.includes(',');
+          const hasDot = cleaned.includes('.');
+          if (hasComma && hasDot) {
+            if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+              cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+            } else {
+              cleaned = cleaned.replace(/,/g, '');
+            }
+          } else if (hasComma) {
+            const commaCount = (cleaned.match(/,/g) || []).length;
+            if (commaCount === 1 && sepHint !== ',' && /^[-+]?\d+,\d{1,12}$/.test(cleaned)) {
+              cleaned = cleaned.replace(',', '.');
+            } else {
+              cleaned = cleaned.replace(/,/g, '');
+            }
+          }
+          const m = cleaned.match(/^[-+]?\d+\.(\d+)$/);
+          return m ? Math.min(8, m[1].length) : 0;
         },
 
         normalizeHeaderToken(raw) {
@@ -7875,23 +8578,27 @@
         },
 
         inferPricePrecision(candles) {
-          let maxDecimals = 2;
-          const step = Math.max(1, Math.floor(candles.length / 200));
-          let samplePrice = 0;
+          if (candles && Number.isInteger(candles._csvPrecision)) {
+            return Math.max(0, Math.min(8, candles._csvPrecision));
+          }
+          if (!Array.isArray(candles) || !candles.length) return 2;
+          let maxDecimals = 0;
+          const step = Math.max(1, Math.floor(candles.length / 400));
           for (let i = 0; i < candles.length; i += step) {
-            const c = candles[i].close;
-            samplePrice = c;
-            const str = String(c);
-            const dot = str.indexOf('.');
-            if (dot !== -1) {
-              const dec = Math.min(6, str.length - dot - 1);
-              if (dec > maxDecimals) maxDecimals = dec;
+            const bar = candles[i];
+            const prices = [bar.open, bar.high, bar.low, bar.close];
+            for (let pIdx = 0; pIdx < prices.length; pIdx++) {
+              const p = prices[pIdx];
+              if (!Number.isFinite(p)) continue;
+              const str = String(p);
+              const dot = str.indexOf('.');
+              if (dot !== -1) {
+                const dec = Math.min(8, str.length - dot - 1);
+                if (dec > maxDecimals) maxDecimals = dec;
+              }
             }
           }
-          if (samplePrice >= 1000 && maxDecimals > 2) maxDecimals = 2;
-          if (samplePrice > 0 && samplePrice < 1 && maxDecimals < 4) maxDecimals = 5;
-          if (samplePrice >= 1 && samplePrice < 10 && maxDecimals < 3) maxDecimals = 4;
-          return Math.min(6, Math.max(2, maxDecimals));
+          return Math.min(8, Math.max(0, maxDecimals));
         },
 
         detectSourceInterval(candles) {
@@ -8122,6 +8829,7 @@
           const parsedRows = [];
           let validTimestampCount = 0;
           let prevValidClose = null;
+          let maxRawDecimals = 0;
 
           for (let i = startIdx; i < nonEmptyLines.length; i++) {
             const rawLine = nonEmptyLines[i];
@@ -8151,15 +8859,22 @@
             // Skip header-repeats, footer notes, or corrupt non-numeric rows cleanly
             if (!Number.isFinite(derivedClose)) continue;
 
+            if (parsedRows.length < 400) {
+              if (idxOpen !== -1 && Number.isFinite(rawO)) maxRawDecimals = Math.max(maxRawDecimals, this.countRawDecimals(cols[idxOpen], sep));
+              if (idxHigh !== -1 && Number.isFinite(rawH)) maxRawDecimals = Math.max(maxRawDecimals, this.countRawDecimals(cols[idxHigh], sep));
+              if (idxLow !== -1 && Number.isFinite(rawL)) maxRawDecimals = Math.max(maxRawDecimals, this.countRawDecimals(cols[idxLow], sep));
+              if (idxClose !== -1 && Number.isFinite(rawC)) maxRawDecimals = Math.max(maxRawDecimals, this.countRawDecimals(cols[idxClose], sep));
+            }
+
             const open = Number.isFinite(rawO) ? rawO : (prevValidClose !== null ? prevValidClose : derivedClose);
             const close = derivedClose;
             const bidBound = Number.isFinite(rawBid) ? rawBid : close;
             const askBound = Number.isFinite(rawAsk) ? rawAsk : close;
             const high = Number.isFinite(rawH)
-              ? Math.max(rawH, open, close, Number.isFinite(rawL) ? rawL : close)
+              ? rawH
               : Math.max(open, close, bidBound, askBound);
             const low = Number.isFinite(rawL)
-              ? Math.min(rawL, open, close, high)
+              ? rawL
               : Math.min(open, close, bidBound, askBound);
             prevValidClose = close;
 
@@ -8189,9 +8904,18 @@
 
           let candles;
           if (validTimestampCount > 0) {
-            // Keep rows with valid timestamps and sort chronologically
+            // Keep rows with valid timestamps and sort chronologically without mutating OHLCV values
             candles = parsedRows.filter(r => Number.isFinite(r.time));
-            candles.sort((a, b) => (a.time - b.time) || (a.seq - b.seq));
+            let needsSort = false;
+            for (let i = 1; i < candles.length; i++) {
+              if (candles[i].time < candles[i - 1].time) {
+                needsSort = true;
+                break;
+              }
+            }
+            if (needsSort) {
+              candles.sort((a, b) => (a.time - b.time) || (a.seq - b.seq));
+            }
           } else {
             // Synthesize clean sequential 1m timestamps if CSV lacked date/time columns
             const baseEpochSec = 1704067200; // 2024-01-01 00:00:00 UTC
@@ -8226,6 +8950,10 @@
             }
           }
 
+          Object.defineProperty(deduped, '_csvPrecision', {
+            value: Math.max(0, Math.min(8, maxRawDecimals)),
+            enumerable: false
+          });
           return deduped;
         },
 
@@ -16473,9 +17201,18 @@ timestamp,open,high,low,close,volume
             const syncBadge = 'Local Vault Active';
             const isMasterAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
             const hasProPass = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
+            const pendingUtrReq = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getLatestPendingRequestForUser)
+              ? SubscriptionEngine.getLatestPendingRequestForUser()
+              : null;
             const stPillLabel = isMasterAdmin
               ? 'LIFETIME ADMIN'
-              : (hasProPass ? ('PRO · ' + SubscriptionEngine.getRemainingLabel()) : '₹99/MO · UNLOCK');
+              : (hasProPass ? ('PRO · ' + SubscriptionEngine.getRemainingLabel()) : (pendingUtrReq ? 'VERIFYING' : '₹99/MO · UNLOCK'));
+            const adminPendingCount = (isMasterAdmin && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getPendingRequests)
+              ? SubscriptionEngine.getPendingRequests().length
+              : 0;
+            const adminRequestsSectionHtml = (isMasterAdmin && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.renderRequestQueueHtml)
+              ? SubscriptionEngine.renderRequestQueueHtml()
+              : '';
 
             body.innerHTML = `
               <div class="tv-drawer-header">
@@ -16498,7 +17235,7 @@ timestamp,open,high,low,close,volume
                       <span class="st-settings-title">Special Tools</span>
                       <span class="st-pro-pill">${stPillLabel}</span>
                     </div>
-                    <div class="st-settings-sub">Prop-Firm Sim · Blind Chart · Live Candle Ticks</div>
+                    <div class="st-settings-sub">${pendingUtrReq && !hasProPass ? 'Verifying UTR — Usually unlocked within 12 to 24 hours' : 'Prop-Firm Sim · Blind Chart · Live Candle Ticks'}</div>
                   </div>
                 </div>
                 <span class="st-settings-arrow" aria-hidden="true">
@@ -16522,7 +17259,7 @@ timestamp,open,high,low,close,volume
                       <span class="st-settings-title">Manage Premium</span>
                       <span class="st-pro-pill">SUPER ADMIN</span>
                     </div>
-                    <div class="st-settings-sub">Grant Lifetime or Custom Pass · Audit UTR Logs</div>
+                    <div class="st-settings-sub">Grant Lifetime or Custom Pass · Review UTR Approvals</div>
                   </div>
                 </div>
                 <span class="st-settings-arrow" aria-hidden="true">
@@ -16530,7 +17267,16 @@ timestamp,open,high,low,close,volume
                     <polyline points="9 18 15 12 9 6"></polyline>
                   </svg>
                 </span>
-              </button>` : ''}
+              </button>
+
+              <!-- 0A-APPROVALS. Settings Premium Requests / UTR Approvals Hub (singhkutta835@gmail.com ONLY) -->
+              <div class="tv-settings-card" id="settingsUtrApprovalsCard" style="margin-bottom:12px;">
+                <div class="tv-settings-card-title" style="margin-bottom:8px;">
+                  <span>Premium Requests</span>
+                  <span class="tv-phase-badge" id="settingsUtrPendingBadge">${adminPendingCount} Pending</span>
+                </div>
+                <div id="settingsUtrApprovalsHost">${adminRequestsSectionHtml}</div>
+              </div>` : ''}
 
               <!-- 0B. Account & Local Vault Profile Card -->
               <div class="tv-settings-card" style="margin-bottom:12px;">
@@ -16869,6 +17615,11 @@ timestamp,open,high,low,close,volume
                 this.closeDrawer();
                 SubscriptionEngine.openAdminModal();
               });
+            }
+
+            const settingsUtrHost = document.getElementById('settingsUtrApprovalsHost');
+            if (settingsUtrHost && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.bindRequestActionContainer) {
+              SubscriptionEngine.bindRequestActionContainer(settingsUtrHost);
             }
 
             document.getElementById('setSignOutBtn').addEventListener('click', () => {
@@ -18066,34 +18817,28 @@ timestamp,open,high,low,close,volume
             rplPill.textContent = AppState.replay.active ? 'On' : 'Off';
           }
 
-          const hmBtn = document.getElementById('qmHeatmapBtn');
-          const hmPill = document.getElementById('qmHeatmapPill');
-          if (hmBtn && hmPill) {
-            const hmOpen = (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.isOpen);
-            hmBtn.classList.toggle('active', hmOpen);
-            if (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive()) {
-              hmPill.textContent = 'BLIND';
-            } else if (AppState.replay.active) {
-              hmPill.textContent = 'CUT';
-            } else {
-              hmPill.textContent = AppState.candles.length ? 'LIQ' : '--';
-            }
-          }
-
           const stBtn = document.getElementById('qmSpecialToolsBtn');
           const stPill = document.getElementById('qmSpecialToolsPill');
           if (stBtn && stPill) {
             const st = AppState.specialTools;
-            const activeCount = (st.blind.enabled ? 1 : 0) + (st.propFirm.enabled ? 1 : 0) + (st.liveCandle.enabled ? 1 : 0);
+            const hmOpen = (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.isOpen);
+            const activeCount = (st.blind.enabled ? 1 : 0) + (st.propFirm.enabled ? 1 : 0) + (st.liveCandle.enabled ? 1 : 0) + (hmOpen ? 1 : 0);
             const hasPro = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
             const isAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
+            const hasPending = (!hasPro && !isAdmin && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getLatestPendingRequestForUser)
+              ? !!SubscriptionEngine.getLatestPendingRequestForUser()
+              : false;
             stBtn.classList.toggle('active', activeCount > 0);
             if (activeCount > 0) {
               stPill.textContent = `${activeCount} ON`;
             } else if (isAdmin) {
               stPill.textContent = 'ADMIN';
+            } else if (hasPro) {
+              stPill.textContent = 'PRO';
+            } else if (hasPending) {
+              stPill.textContent = 'WAIT';
             } else {
-              stPill.textContent = hasPro ? 'PRO' : '₹99';
+              stPill.textContent = '₹99';
             }
           }
         },
@@ -18228,9 +18973,16 @@ timestamp,open,high,low,close,volume
           if (authEl) authEl.classList.remove('active');
           if (profEl) profEl.classList.remove('active');
           if (welEl) welEl.classList.remove('active');
-          if (typeof SubscriptionEngine !== 'undefined') SubscriptionEngine.syncUI();
+          if (typeof SubscriptionEngine !== 'undefined') {
+            SubscriptionEngine.loadStore();
+            SubscriptionEngine.syncUI();
+            SubscriptionEngine.maybeTriggerAdminPopup();
+          }
           CanvasEngine.resize();
           CanvasEngine.renderNow();
+          if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.maybeShowOnLaunch) {
+            FirstLaunchOfferEngine.maybeShowOnLaunch();
+          }
         },
 
         playIntroMontage(isReplayFromSettings = false, customOptions = null) {
@@ -18787,7 +19539,10 @@ timestamp,open,high,low,close,volume
           AppState.auth.name = '';
           AppState.auth.age = null;
           AppState.auth.uid = '';
-          if (typeof SubscriptionEngine !== 'undefined') SubscriptionEngine.syncUI();
+          if (typeof SubscriptionEngine !== 'undefined') {
+            if (SubscriptionEngine.handleSignOut) SubscriptionEngine.handleSignOut();
+            else SubscriptionEngine.syncUI();
+          }
           this.lockWorkspaceShell();
           this.showAuthScreen();
         }
@@ -19390,10 +20145,33 @@ timestamp,open,high,low,close,volume
 
           const hasPro = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
           const isAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
+          const pendingReq = (!hasPro && !isAdmin && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getLatestPendingRequestForUser)
+            ? SubscriptionEngine.getLatestPendingRequestForUser()
+            : null;
+          const deniedReq = (!hasPro && !isAdmin && !pendingReq && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getLatestDeniedRequestForUser)
+            ? SubscriptionEngine.getLatestDeniedRequestForUser()
+            : null;
           const remLabel = (typeof SubscriptionEngine !== 'undefined') ? SubscriptionEngine.getRemainingLabel() : 'Locked';
           const statusBannerText = isAdmin
             ? 'PERMANENT LIFETIME SUPER-ADMIN'
-            : (hasPro ? `INSTITUTIONAL PASS ACTIVE · ${remLabel}` : t.accessStatus);
+            : (hasPro
+              ? `INSTITUTIONAL PASS ACTIVE · ${remLabel}`
+              : (pendingReq
+                ? 'VERIFYING · 12–24 HOURS'
+                : (deniedReq ? 'PREVIOUS UTR DENIED' : t.accessStatus)));
+          const accessTitleText = hasPro
+            ? 'Institutional Suite Unlocked — Ready for Live Execution'
+            : (pendingReq
+              ? 'Verifying — UTR Submitted for Review'
+              : t.accessTitle);
+          const accessDescText = hasPro
+            ? 'Blind Chart, Prop-Firm Challenge Simulator, and 60FPS Live Candle Anatomy are active for your account. Launch the live suite below or directly from the chart quick menu.'
+            : (pendingReq
+              ? 'Your UTR/reference number has been sent to the team. Once approved, your premium access will be unlocked (usually within 12 to 24 hours).'
+              : t.accessDesc);
+          const unlockBtnText = pendingReq
+            ? 'Verifying — View Status'
+            : (deniedReq ? 'Resubmit UTR — ₹99 / Month' : 'Unlock Special Tools — ₹99 / Month');
 
           body.innerHTML = `
             <section class="st-hero">
@@ -19418,13 +20196,27 @@ timestamp,open,high,low,close,volume
 
             ${cardsHtml}
 
+            <article class="st-card" style="padding:14px 16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                    <span class="st-card-index" style="margin:0;">INCLUDED TOOL</span>
+                    <span class="st-hud-chip cyan" style="padding:2px 8px;">${AppState.candles.length ? 'LIQ' : 'LIQ'}</span>
+                  </div>
+                  <h2 class="st-card-title" style="margin:0 0 3px;font-size:16px;">Heatmap</h2>
+                  <p class="st-card-tagline" style="margin:0;font-size:12px;">Estimated Liquidity &amp; Supply/Demand heatmap computed directly from raw CSV price action.</p>
+                </div>
+                <button type="button" class="st-pill-btn gold-edge" id="stShowcaseOpenHeatmapBtn" style="flex-shrink:0;">Open</button>
+              </div>
+            </article>
+
             <section class="st-access-banner">
               <div class="st-access-top">
                 <span class="st-hero-badge">${t.accessBadge}</span>
                 <span class="st-status-pill"><span class="st-status-dot"></span><span>${statusBannerText}</span></span>
               </div>
-              <h3 class="st-access-title">${hasPro ? 'Institutional Suite Unlocked — Ready for Live Execution' : t.accessTitle}</h3>
-              <p class="st-access-desc">${hasPro ? 'Blind Chart, Prop-Firm Challenge Simulator, and 60FPS Live Candle Anatomy are active for your account. Launch the live suite below or directly from the chart quick menu.' : t.accessDesc}</p>
+              <h3 class="st-access-title">${accessTitleText}</h3>
+              <p class="st-access-desc">${accessDescText}</p>
               ${!hasPro ? `
                 <div class="st-price-strip">
                   <div class="st-price-left">
@@ -19438,7 +20230,7 @@ timestamp,open,high,low,close,volume
               <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
                 ${hasPro
                   ? `<button type="button" class="st-unlock-cta" id="stOpenLiveDrawerBtn">Launch Live Special Tools</button>`
-                  : `<button type="button" class="st-unlock-cta" id="stUnlockProBtn">Unlock Special Tools — ₹99 / Month</button>`
+                  : `<button type="button" class="st-unlock-cta" id="stUnlockProBtn">${unlockBtnText}</button>`
                 }
                 ${isAdmin
                   ? `<button type="button" class="st-seg-btn" id="stBannerAdminBtn" style="height:44px;border-color:rgba(231,200,125,0.48);color:#FEF3C7;">Manage Premium (Admin Dashboard)</button>`
@@ -19458,6 +20250,14 @@ timestamp,open,high,low,close,volume
               if (acc) acc.classList.toggle('open', next);
             });
           });
+
+          const showcaseHmBtn = document.getElementById('stShowcaseOpenHeatmapBtn');
+          if (showcaseHmBtn) {
+            showcaseHmBtn.addEventListener('click', () => {
+              this.closePage();
+              if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.open) HeatmapEngine.open();
+            });
+          }
 
           const unlockBtn = document.getElementById('stUnlockProBtn');
           if (unlockBtn) {
@@ -20155,17 +20955,125 @@ timestamp,open,high,low,close,volume
         }
       };
 
+      const UtrApprovalStorage = {
+        REQUESTS_LS_KEY: 'fxFine_utr_requests_v1',
+        REQUESTS_VAULT_KEY: 'fxFine_utr_requests_vault_v1',
+        DEVICE_ID_KEY: 'fxFine_device_id_v1',
+
+        getDeviceId() {
+          let id = '';
+          try { id = localStorage.getItem(this.DEVICE_ID_KEY) || ''; } catch (_) {}
+          if (!id) {
+            const v = LocalVaultBridge.loadEntry(this.DEVICE_ID_KEY);
+            if (typeof v === 'string') id = v;
+          }
+          if (!id) {
+            id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+            try { localStorage.setItem(this.DEVICE_ID_KEY, id); } catch (_) {}
+            LocalVaultBridge.saveEntry(this.DEVICE_ID_KEY, id);
+          }
+          return id;
+        },
+
+        normalizeRequest(raw) {
+          if (!raw || typeof raw !== 'object') return null;
+          const utrNumber = String(raw.utrNumber || raw.utr || '').trim();
+          const requestId = String(raw.requestId || '').trim();
+          if (!utrNumber || !requestId) return null;
+          const status = (raw.status === 'approved' || raw.status === 'denied') ? raw.status : 'pending';
+          const userEmail = PersistenceEngine.normalizeEmail(raw.userEmail || raw.email || '');
+          const userId = String(raw.userId || userEmail || this.getDeviceId()).trim();
+          const submittedAt = Number.isFinite(Number(raw.submittedAt)) ? Number(raw.submittedAt) : Date.now();
+          const reviewedAt = Number.isFinite(Number(raw.reviewedAt)) ? Number(raw.reviewedAt) : null;
+          const reviewedBy = raw.reviewedBy ? PersistenceEngine.normalizeEmail(raw.reviewedBy) : null;
+          return {
+            requestId,
+            utrNumber,
+            submittedAt,
+            status,
+            userEmail,
+            userId,
+            reviewedAt,
+            reviewedBy
+          };
+        },
+
+        loadRequests() {
+          let rawList = null;
+          try {
+            const raw = localStorage.getItem(this.REQUESTS_LS_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) rawList = parsed;
+            }
+          } catch (_) {}
+
+          const vaultList = LocalVaultBridge.loadEntry(this.REQUESTS_VAULT_KEY);
+          if (!rawList && Array.isArray(vaultList)) {
+            rawList = vaultList;
+          } else if (Array.isArray(rawList) && Array.isArray(vaultList)) {
+            // Merge any entries stored only in SharedPreferences vault across sign-outs
+            const byId = new Map();
+            for (const item of vaultList) {
+              const norm = this.normalizeRequest(item);
+              if (norm) byId.set(norm.requestId, norm);
+            }
+            for (const item of rawList) {
+              const norm = this.normalizeRequest(item);
+              if (norm) {
+                const prev = byId.get(norm.requestId);
+                if (!prev || (norm.reviewedAt || norm.submittedAt) >= (prev.reviewedAt || prev.submittedAt)) {
+                  byId.set(norm.requestId, norm);
+                }
+              }
+            }
+            return Array.from(byId.values()).sort((a, b) => b.submittedAt - a.submittedAt);
+          }
+
+          if (!Array.isArray(rawList)) return [];
+          const out = [];
+          const seen = new Set();
+          for (const item of rawList) {
+            const norm = this.normalizeRequest(item);
+            if (norm && !seen.has(norm.requestId)) {
+              seen.add(norm.requestId);
+              out.push(norm);
+            }
+          }
+          return out.sort((a, b) => b.submittedAt - a.submittedAt);
+        },
+
+        saveRequests(requests) {
+          const clean = Array.isArray(requests)
+            ? requests.map(r => this.normalizeRequest(r)).filter(Boolean)
+            : [];
+          try {
+            localStorage.setItem(this.REQUESTS_LS_KEY, JSON.stringify(clean));
+          } catch (_) {}
+          LocalVaultBridge.saveEntry(this.REQUESTS_VAULT_KEY, clean);
+          return clean;
+        }
+      };
+
       const SubscriptionEngine = {
         STORAGE_KEY: 'fxFine_subscriptions',
         VAULT_KEY: 'fxFine_subscriptions_vault_v1',
         MASTER_ADMIN_EMAIL: 'singhkutta835@gmail.com',
+        ADMIN_POPUP_DURATION_MS: 7000,
         UPI_ID: '7817043652@ptyes',
         UPI_PAYEE: 'fxFine Pro',
         UPI_AMOUNT_INR: 99,
         UPI_URI: 'upi://pay?pa=7817043652@ptyes&pn=fxFine%20Pro&am=99&cu=INR',
-        store: { grants: {}, utrLogs: [] },
+        store: { grants: {}, requests: [] },
         adminModeLifetime: false,
         _copyResetTimer: null,
+        _submittingUtr: false,
+        _processingRequestIds: new Set(),
+        _dismissedPopupIds: new Set(),
+        _adminPopupOpen: false,
+        _activePopupRequestId: null,
+        _popupTimeoutId: null,
+        _popupIntervalId: null,
 
         init() {
           this.loadStore();
@@ -20174,6 +21082,8 @@ timestamp,open,high,low,close,volume
           // UPI Checkout Modal bindings
           const upiClose = document.getElementById('upiModalCloseBtn');
           if (upiClose) upiClose.addEventListener('click', () => this.closeUpiModal());
+          const upiDoneBtn = document.getElementById('upiVerifyingDoneBtn');
+          if (upiDoneBtn) upiDoneBtn.addEventListener('click', () => this.closeUpiModal());
           const upiBackdrop = document.getElementById('upiPayModalBackdrop');
           if (upiBackdrop) {
             upiBackdrop.addEventListener('click', (e) => {
@@ -20188,6 +21098,12 @@ timestamp,open,high,low,close,volume
           if (activateBtn) {
             activateBtn.addEventListener('click', () => this.handleUpiSubmit());
           }
+          const utrInput = document.getElementById('upiUtrInput');
+          if (utrInput) {
+            utrInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') this.handleUpiSubmit();
+            });
+          }
 
           // Master Admin Modal bindings
           const adminClose = document.getElementById('adminModalCloseBtn');
@@ -20198,6 +21114,27 @@ timestamp,open,high,low,close,volume
               if (e.target === adminBackdrop) this.closeAdminModal();
             });
           }
+          const adminReqHost = document.getElementById('adminModalRequestsHost');
+          if (adminReqHost) {
+            this.bindRequestActionContainer(adminReqHost);
+          }
+
+          // 7-Second Admin Approval Popup bindings
+          const popupClose = document.getElementById('adminPopupCloseBtn');
+          if (popupClose) popupClose.addEventListener('click', () => this.dismissAdminPopup(true));
+          const popupAccept = document.getElementById('adminPopupAcceptBtn');
+          if (popupAccept) {
+            popupAccept.addEventListener('click', () => {
+              if (this._activePopupRequestId) this.approveRequest(this._activePopupRequestId);
+            });
+          }
+          const popupDeny = document.getElementById('adminPopupDenyBtn');
+          if (popupDeny) {
+            popupDeny.addEventListener('click', () => {
+              if (this._activePopupRequestId) this.denyRequest(this._activePopupRequestId);
+            });
+          }
+
           const durCustomBtn = document.getElementById('adminDurCustomBtn');
           const durLifeBtn = document.getElementById('adminDurLifetimeBtn');
           if (durCustomBtn) durCustomBtn.addEventListener('click', () => this.setAdminDurationMode(false));
@@ -20224,7 +21161,57 @@ timestamp,open,high,low,close,volume
             grantBtn.addEventListener('click', () => this.handleAdminGrantClick());
           }
 
+          const headerLogoBtn = document.getElementById('headerLogoBtn');
+          if (headerLogoBtn) {
+            headerLogoBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (typeof UIController !== 'undefined') {
+                if (UIController.closeQuickMenu) UIController.closeQuickMenu();
+                if (UIController.closeTfCapsule) UIController.closeTfCapsule();
+              }
+              if (typeof SpecialToolsEngine !== 'undefined' && SpecialToolsEngine.openPage) {
+                SpecialToolsEngine.openPage();
+              } else {
+                this.openUpiModal();
+              }
+            });
+          }
+
+          window.addEventListener('storage', (e) => {
+            if (!e || e.key === this.STORAGE_KEY || e.key === UtrApprovalStorage.REQUESTS_LS_KEY) {
+              this.loadStore();
+              this.syncUI();
+              this.refreshAdminViews();
+              this.maybeTriggerAdminPopup();
+            }
+          });
+
           this.syncUI();
+        },
+
+        escapeHtml(str) {
+          return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        },
+
+        formatDateTime(ts) {
+          const n = Number(ts);
+          if (!Number.isFinite(n) || n <= 0) return 'Unknown time';
+          try {
+            return new Date(n).toLocaleString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+              hour: 'numeric',
+              minute: '2-digit'
+            });
+          } catch (_) {
+            return new Date(n).toISOString();
+          }
         },
 
         normalizeEmail(email) {
@@ -20233,6 +21220,12 @@ timestamp,open,high,low,close,volume
 
         getCurrentEmail() {
           return this.normalizeEmail(AppState.auth.email || PersistenceEngine.activeEmail || '');
+        },
+
+        getCurrentUserId() {
+          const uid = String(AppState.auth.uid || '').trim();
+          const email = this.getCurrentEmail();
+          return uid || email || UtrApprovalStorage.getDeviceId();
         },
 
         isAdmin(email) {
@@ -20250,21 +21243,30 @@ timestamp,open,high,low,close,volume
             const vaultData = LocalVaultBridge.loadEntry(this.VAULT_KEY);
             if (vaultData && typeof vaultData === 'object') parsed = vaultData;
           }
-          if (parsed && typeof parsed === 'object') {
-            this.store = {
-              grants: parsed.grants && typeof parsed.grants === 'object' ? parsed.grants : {},
-              utrLogs: Array.isArray(parsed.utrLogs) ? parsed.utrLogs : []
-            };
-          } else {
-            this.store = { grants: {}, utrLogs: [] };
+
+          const grants = (parsed && parsed.grants && typeof parsed.grants === 'object') ? { ...parsed.grants } : {};
+          // Anti-bypass sanitization: strip any unverified legacy self-checkout grants
+          for (const k of Object.keys(grants)) {
+            const g = grants[k];
+            if (g && k !== this.MASTER_ADMIN_EMAIL && (g.grantedBy === 'upi_self_checkout' || g.auditFlag === true)) {
+              delete grants[k];
+            }
           }
+
+          const requests = UtrApprovalStorage.loadRequests();
+          this.store = { grants, requests };
         },
 
         saveStore() {
+          const payload = {
+            grants: this.store.grants || {},
+            requests: Array.isArray(this.store.requests) ? this.store.requests : []
+          };
           try {
-            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.store));
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
           } catch (_) {}
-          LocalVaultBridge.saveEntry(this.VAULT_KEY, this.store);
+          LocalVaultBridge.saveEntry(this.VAULT_KEY, payload);
+          this.store.requests = UtrApprovalStorage.saveRequests(this.store.requests);
         },
 
         ensureMasterAdminRecord() {
@@ -20301,14 +21303,16 @@ timestamp,open,high,low,close,volume
           if (!norm) return false;
           if (norm === this.MASTER_ADMIN_EMAIL) return true;
           const g = this.store.grants[norm];
-          if (!g || g.status === 'revoked') return false;
+          if (!g || g.status !== 'active') return false;
+          // Strictly forbid self-checkout bypasses; only admin-approved grants unlock premium
+          if (g.grantedBy === 'upi_self_checkout' || g.auditFlag === true) return false;
           if (g.lifetime) return true;
           return Number.isFinite(Number(g.expiresAt)) && Number(g.expiresAt) > Date.now();
         },
 
         getRemainingMs(email) {
           const g = this.getGrant(email);
-          if (!g || g.status === 'revoked') return 0;
+          if (!g || g.status !== 'active' || g.grantedBy === 'upi_self_checkout' || g.auditFlag === true) return 0;
           if (g.lifetime || this.isAdmin(email)) return Infinity;
           if (!Number.isFinite(Number(g.expiresAt))) return 0;
           return Math.max(0, Number(g.expiresAt) - Date.now());
@@ -20318,7 +21322,7 @@ timestamp,open,high,low,close,volume
           const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
           if (norm === this.MASTER_ADMIN_EMAIL) return 'LIFETIME';
           const g = this.getGrant(norm);
-          if (!g || g.status === 'revoked') return 'Inactive';
+          if (!g || g.status !== 'active' || g.grantedBy === 'upi_self_checkout' || g.auditFlag === true) return 'Locked';
           if (g.lifetime) return 'Lifetime';
           const rem = this.getRemainingMs(norm);
           if (rem <= 0) return 'Expired';
@@ -20328,18 +21332,97 @@ timestamp,open,high,low,close,volume
           return `${hrs}h left`;
         },
 
+        getRequestsForUser(email) {
+          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          const devId = this.getCurrentUserId();
+          const list = Array.isArray(this.store.requests) ? this.store.requests : [];
+          return list
+            .filter(r => (norm && r.userEmail === norm) || (!norm && r.userId === devId))
+            .sort((a, b) => b.submittedAt - a.submittedAt);
+        },
+
+        getLatestPendingRequestForUser(email) {
+          return this.getRequestsForUser(email).find(r => r.status === 'pending') || null;
+        },
+
+        getLatestDeniedRequestForUser(email) {
+          const reqs = this.getRequestsForUser(email);
+          if (!reqs.length) return null;
+          return reqs[0].status === 'denied' ? reqs[0] : null;
+        },
+
+        getPendingRequests() {
+          const list = Array.isArray(this.store.requests) ? this.store.requests : [];
+          return list.filter(r => r.status === 'pending').sort((a, b) => b.submittedAt - a.submittedAt);
+        },
+
+        getRequestCounts() {
+          const list = Array.isArray(this.store.requests) ? this.store.requests : [];
+          let pending = 0;
+          let approved = 0;
+          let denied = 0;
+          for (const r of list) {
+            if (r.status === 'approved') approved++;
+            else if (r.status === 'denied') denied++;
+            else pending++;
+          }
+          return { total: list.length, pending, approved, denied };
+        },
+
         openUpiModal() {
+          this.loadStore();
+          if (this.hasPremiumAccess()) {
+            this.closeUpiModal();
+            if (typeof SpecialToolsLiveEngine !== 'undefined' && SpecialToolsLiveEngine.openDrawer) {
+              SpecialToolsLiveEngine.openDrawer();
+            }
+            return;
+          }
+
           const backdrop = document.getElementById('upiPayModalBackdrop');
+          const formWrap = document.getElementById('upiCheckoutFormWrap');
+          const verifyWrap = document.getElementById('upiVerifyingWrap');
+          const titleEl = document.getElementById('upiModalTitle');
           const utrInput = document.getElementById('upiUtrInput');
           const errEl = document.getElementById('upiErrorMsg');
+          const deniedBanner = document.getElementById('upiDeniedBanner');
           const idDisplay = document.getElementById('upiPayIdDisplay');
           const copyBtn = document.getElementById('upiCopyIdBtn');
           const copyLbl = document.getElementById('upiCopyIdLabel');
+          const activateBtn = document.getElementById('upiActivateBtn');
+
           if (idDisplay) idDisplay.textContent = this.UPI_ID;
           if (copyBtn) copyBtn.classList.remove('copied');
           if (copyLbl) copyLbl.textContent = 'Copy UPI ID';
-          if (utrInput) utrInput.value = '';
           if (errEl) errEl.textContent = '';
+          if (activateBtn) activateBtn.disabled = false;
+
+          const pendingReq = this.getLatestPendingRequestForUser();
+          if (pendingReq) {
+            if (titleEl) titleEl.textContent = 'Verifying Payment';
+            if (formWrap) formWrap.style.display = 'none';
+            if (verifyWrap) verifyWrap.style.display = 'block';
+            const utrVal = document.getElementById('upiVerifyingUtrVal');
+            const timeVal = document.getElementById('upiVerifyingTimeVal');
+            if (utrVal) utrVal.textContent = pendingReq.utrNumber;
+            if (timeVal) timeVal.textContent = this.formatDateTime(pendingReq.submittedAt);
+          } else {
+            if (titleEl) titleEl.textContent = 'Unlock Special Tools';
+            if (verifyWrap) verifyWrap.style.display = 'none';
+            if (formWrap) formWrap.style.display = 'block';
+            if (utrInput) utrInput.value = '';
+            const deniedReq = this.getLatestDeniedRequestForUser();
+            if (deniedBanner) {
+              if (deniedReq) {
+                deniedBanner.textContent = `Previous UTR (${deniedReq.utrNumber}) was denied by the team. Please check your payment details and submit a valid UTR/reference number.`;
+                deniedBanner.style.display = 'block';
+              } else {
+                deniedBanner.textContent = '';
+                deniedBanner.style.display = 'none';
+              }
+            }
+          }
+
           if (backdrop) backdrop.classList.add('open');
         },
 
@@ -20368,47 +21451,385 @@ timestamp,open,high,low,close,volume
         },
 
         handleUpiSubmit() {
+          if (this._submittingUtr) return;
           const utrInput = document.getElementById('upiUtrInput');
           const errEl = document.getElementById('upiErrorMsg');
-          const raw = String(utrInput ? utrInput.value : '').trim();
-          const ok = this.submitUpiPayment(raw);
-          if (!ok && errEl) {
-            errEl.textContent = 'Enter a valid 12-digit numeric UPI UTR / Reference ID.';
+          const activateBtn = document.getElementById('upiActivateBtn');
+          if (errEl) errEl.textContent = '';
+          this._submittingUtr = true;
+          if (activateBtn) activateBtn.disabled = true;
+          try {
+            const raw = String(utrInput ? utrInput.value : '');
+            const res = this.submitUpiPayment(raw);
+            if (!res.ok && errEl) {
+              errEl.textContent = res.error || 'Please enter a valid UTR / reference number.';
+            }
+          } finally {
+            this._submittingUtr = false;
+            if (activateBtn) activateBtn.disabled = false;
           }
         },
 
         submitUpiPayment(rawUtr, emailOverride) {
-          const utr = String(rawUtr || '').trim();
-          if (!/^\d{12}$/.test(utr)) return false;
-
+          this.loadStore();
           const email = this.normalizeEmail(emailOverride || this.getCurrentEmail() || 'trader@fxfine.local');
-          const now = Date.now();
-          const expiresAt = now + 30 * 86400000;
+          const userId = this.getCurrentUserId();
 
-          this.store.grants[email] = {
-            email,
-            plan: 'monthly_upi_99',
-            lifetime: false,
-            expiresAt,
-            grantedAt: now,
-            grantedBy: 'upi_self_checkout',
-            utr,
-            auditFlag: true,
-            status: 'active'
-          };
-          this.store.utrLogs.unshift({
-            utr,
-            email,
-            amountInr: this.UPI_AMOUNT_INR,
+          // Prevent duplicate pending submission for the same user
+          const existingPending = this.getLatestPendingRequestForUser(email);
+          if (existingPending) {
+            this.openUpiModal();
+            UIController.showToast('Your UTR/reference number is already pending verification.');
+            return { ok: true, request: existingPending, duplicatePending: true };
+          }
+
+          const utr = String(rawUtr || '').trim().replace(/\s+/g, '');
+          if (!utr) {
+            return { ok: false, error: 'Please enter your UTR / reference number.' };
+          }
+          if (!/^[A-Za-z0-9-]{8,32}$/.test(utr) || (utr.replace(/-/g, '').length < 8) || /^(.)\1+$/.test(utr)) {
+            return { ok: false, error: 'Enter a valid UTR / reference number (8–32 letters or digits).' };
+          }
+
+          // Prevent submitting an already-logged UTR/reference number
+          const dupUtr = (this.store.requests || []).some(
+            r => r.utrNumber.toLowerCase() === utr.toLowerCase()
+          );
+          if (dupUtr) {
+            return { ok: false, error: 'This UTR/reference number has already been submitted.' };
+          }
+
+          const now = Date.now();
+          const randHex = Math.random().toString(16).slice(2, 8);
+          const req = {
+            requestId: `utr_${now}_${randHex}`,
+            utrNumber: utr,
             submittedAt: now,
-            expiresAt,
-            auditStatus: 'pending_audit'
-          });
+            status: 'pending',
+            userEmail: email,
+            userId,
+            reviewedAt: null,
+            reviewedBy: null
+          };
+
+          // Strictly store as pending — NEVER grant or unlock premium here
+          this.store.requests.unshift(req);
           this.saveStore();
+          this.syncUI();
+          this.refreshAdminViews();
+
+          // Transition modal to "Verifying" screen cleanly
+          this.openUpiModal();
+          UIController.showToast('UTR submitted. Status: Verifying (usually within 12 to 24 hours).');
+          this.maybeTriggerAdminPopup();
+          return { ok: true, request: req };
+        },
+
+        clearAdminPopupTimers() {
+          if (this._popupTimeoutId !== null) {
+            clearTimeout(this._popupTimeoutId);
+            this._popupTimeoutId = null;
+          }
+          if (this._popupIntervalId !== null) {
+            clearInterval(this._popupIntervalId);
+            this._popupIntervalId = null;
+          }
+        },
+
+        maybeTriggerAdminPopup(force = false) {
+          if (!this.isAdmin()) {
+            this.dismissAdminPopup(false);
+            return false;
+          }
+          const appRoot = document.getElementById('appRoot');
+          if (appRoot && appRoot.classList.contains('auth-locked')) return false;
+          if (this._adminPopupOpen && !force) return false;
+
+          this.loadStore();
+          const pending = this.getPendingRequests();
+          if (!pending.length) {
+            this.dismissAdminPopup(false);
+            return false;
+          }
+
+          const nextReq = force
+            ? pending[0]
+            : pending.find(r => !this._dismissedPopupIds.has(r.requestId));
+          if (!nextReq) return false;
+
+          this.showAdminPopup(nextReq);
+          return true;
+        },
+
+        showAdminPopup(req) {
+          if (!req || !this.isAdmin()) return;
+          const wrap = document.getElementById('adminUtrPopup');
+          if (!wrap) return;
+
+          this.clearAdminPopupTimers();
+          this._adminPopupOpen = true;
+          this._activePopupRequestId = req.requestId;
+
+          const utrEl = document.getElementById('adminPopupUtr');
+          const userEl = document.getElementById('adminPopupUser');
+          const timeEl = document.getElementById('adminPopupTime');
+          const countEl = document.getElementById('adminPopupCountdown');
+          const fillEl = document.getElementById('adminPopupProgressFill');
+          const acceptBtn = document.getElementById('adminPopupAcceptBtn');
+          const denyBtn = document.getElementById('adminPopupDenyBtn');
+
+          if (utrEl) utrEl.textContent = req.utrNumber;
+          if (userEl) userEl.textContent = req.userEmail || req.userId || 'Unknown user';
+          if (timeEl) timeEl.textContent = this.formatDateTime(req.submittedAt);
+          if (acceptBtn) acceptBtn.disabled = false;
+          if (denyBtn) denyBtn.disabled = false;
+
+          const durationMs = this.ADMIN_POPUP_DURATION_MS;
+          const startedAt = Date.now();
+          if (countEl) countEl.textContent = 'Auto-closes in 7s';
+          if (fillEl) fillEl.style.width = '100%';
+
+          wrap.classList.add('open');
+
+          this._popupIntervalId = setInterval(() => {
+            const elapsed = Date.now() - startedAt;
+            const remainingMs = Math.max(0, durationMs - elapsed);
+            const sec = Math.max(1, Math.ceil(remainingMs / 1000));
+            const pct = Math.max(0, (remainingMs / durationMs) * 100);
+            if (countEl) countEl.textContent = `Auto-closes in ${sec}s`;
+            if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
+          }, 100);
+
+          this._popupTimeoutId = setTimeout(() => {
+            this.dismissAdminPopup(true);
+          }, durationMs);
+        },
+
+        dismissAdminPopup(markDismissed = true) {
+          this.clearAdminPopupTimers();
+          if (markDismissed && this._activePopupRequestId) {
+            this._dismissedPopupIds.add(this._activePopupRequestId);
+          }
+          this._adminPopupOpen = false;
+          this._activePopupRequestId = null;
+          const wrap = document.getElementById('adminUtrPopup');
+          if (wrap) wrap.classList.remove('open');
+        },
+
+        handleSignOut() {
+          this.dismissAdminPopup(false);
+          this._dismissedPopupIds.clear();
+          this.closeAdminModal();
           this.closeUpiModal();
           this.syncUI();
-          UIController.showToast('Special Tools Unlocked for 30 Days! UTR flagged for audit.');
-          return true;
+        },
+
+        approveRequest(requestId) {
+          if (!this.isAdmin()) {
+            UIController.showToast('Admin privileges required.');
+            return false;
+          }
+          if (!requestId || this._processingRequestIds.has(requestId)) return false;
+          this._processingRequestIds.add(requestId);
+          this.setRequestButtonsDisabled(requestId, true);
+
+          try {
+            this.loadStore();
+            const req = (this.store.requests || []).find(r => r.requestId === requestId);
+            if (!req || req.status !== 'pending') return false;
+
+            const now = Date.now();
+            req.status = 'approved';
+            req.reviewedAt = now;
+            req.reviewedBy = this.MASTER_ADMIN_EMAIL;
+
+            const targetEmail = this.normalizeEmail(req.userEmail);
+            if (targetEmail && targetEmail !== this.MASTER_ADMIN_EMAIL) {
+              this.store.grants[targetEmail] = {
+                email: targetEmail,
+                plan: 'monthly_upi_99',
+                lifetime: false,
+                expiresAt: now + 30 * 86400000,
+                grantedAt: now,
+                grantedBy: this.MASTER_ADMIN_EMAIL,
+                utr: req.utrNumber,
+                approvedRequestId: req.requestId,
+                auditFlag: false,
+                status: 'active'
+              };
+            }
+
+            this.saveStore();
+            if (this._activePopupRequestId === requestId) {
+              this.dismissAdminPopup(true);
+            }
+            this.syncUI();
+            this.refreshAdminViews();
+            UIController.showToast(`Approved UTR ${req.utrNumber} — Premium unlocked for ${req.userEmail || req.userId}.`);
+            return true;
+          } finally {
+            this._processingRequestIds.delete(requestId);
+          }
+        },
+
+        denyRequest(requestId) {
+          if (!this.isAdmin()) {
+            UIController.showToast('Admin privileges required.');
+            return false;
+          }
+          if (!requestId || this._processingRequestIds.has(requestId)) return false;
+          this._processingRequestIds.add(requestId);
+          this.setRequestButtonsDisabled(requestId, true);
+
+          try {
+            this.loadStore();
+            const req = (this.store.requests || []).find(r => r.requestId === requestId);
+            if (!req || req.status !== 'pending') return false;
+
+            const now = Date.now();
+            req.status = 'denied';
+            req.reviewedAt = now;
+            req.reviewedBy = this.MASTER_ADMIN_EMAIL;
+
+            const targetEmail = this.normalizeEmail(req.userEmail);
+            if (targetEmail && targetEmail !== this.MASTER_ADMIN_EMAIL) {
+              const g = this.store.grants[targetEmail];
+              if (g && (g.utr === req.utrNumber || g.approvedRequestId === req.requestId || g.grantedBy === 'upi_self_checkout')) {
+                g.status = 'revoked';
+                g.lifetime = false;
+                g.expiresAt = 0;
+                g.auditFlag = false;
+              }
+            }
+
+            this.saveStore();
+            if (this._activePopupRequestId === requestId) {
+              this.dismissAdminPopup(true);
+            }
+            this.syncUI();
+            this.refreshAdminViews();
+            UIController.showToast(`Denied UTR ${req.utrNumber} — Premium remains locked for ${req.userEmail || req.userId}.`);
+            return true;
+          } finally {
+            this._processingRequestIds.delete(requestId);
+          }
+        },
+
+        setRequestButtonsDisabled(requestId, disabled) {
+          if (this._activePopupRequestId === requestId) {
+            const a = document.getElementById('adminPopupAcceptBtn');
+            const d = document.getElementById('adminPopupDenyBtn');
+            if (a) a.disabled = !!disabled;
+            if (d) d.disabled = !!disabled;
+          }
+          document.querySelectorAll(`[data-utr-accept="${requestId}"], [data-utr-deny="${requestId}"]`).forEach(btn => {
+            btn.disabled = !!disabled;
+          });
+        },
+
+        renderRequestQueueHtml() {
+          if (!this.isAdmin()) return '';
+          const counts = this.getRequestCounts();
+          const all = [...(this.store.requests || [])].sort((a, b) => {
+            if (a.status === 'pending' && b.status !== 'pending') return -1;
+            if (a.status !== 'pending' && b.status === 'pending') return 1;
+            return (b.submittedAt || 0) - (a.submittedAt || 0);
+          });
+
+          const summaryHtml = `
+            <div class="adm-req-summary-grid">
+              <div class="adm-req-stat">
+                <div class="adm-req-stat-num">${counts.total}</div>
+                <div class="adm-req-stat-lbl">Total</div>
+              </div>
+              <div class="adm-req-stat">
+                <div class="adm-req-stat-num" style="color:#F59E0B;">${counts.pending}</div>
+                <div class="adm-req-stat-lbl">Pending</div>
+              </div>
+              <div class="adm-req-stat">
+                <div class="adm-req-stat-num" style="color:#10B981;">${counts.approved}</div>
+                <div class="adm-req-stat-lbl">Approved</div>
+              </div>
+              <div class="adm-req-stat">
+                <div class="adm-req-stat-num" style="color:#F43F5E;">${counts.denied}</div>
+                <div class="adm-req-stat-lbl">Denied</div>
+              </div>
+            </div>
+          `;
+
+          if (!all.length) {
+            return `${summaryHtml}<div style="padding:12px;text-align:center;color:var(--tv-muted);font-size:12px;">No UTR/reference submissions yet.</div>`;
+          }
+
+          const itemsHtml = all.map(req => {
+            const badgeText = req.status === 'approved' ? 'Approved' : (req.status === 'denied' ? 'Denied' : 'Pending');
+            const safeUtr = this.escapeHtml(req.utrNumber);
+            const safeEmail = this.escapeHtml(req.userEmail || 'No email');
+            const safeUid = this.escapeHtml(req.userId || '');
+            const userLine = (safeUid && safeUid !== safeEmail) ? `${safeEmail} · ID: ${safeUid}` : safeEmail;
+            const subTime = this.escapeHtml(this.formatDateTime(req.submittedAt));
+            const revLine = req.reviewedAt
+              ? `<div>Reviewed: ${this.escapeHtml(this.formatDateTime(req.reviewedAt))} by ${this.escapeHtml(req.reviewedBy || this.MASTER_ADMIN_EMAIL)}</div>`
+              : '';
+            const safeId = this.escapeHtml(req.requestId);
+            const actionsHtml = req.status === 'pending'
+              ? `
+                <div class="adm-req-actions">
+                  <button type="button" class="adm-btn-accept" data-utr-accept="${safeId}">Accept</button>
+                  <button type="button" class="adm-btn-deny" data-utr-deny="${safeId}">Deny</button>
+                </div>
+              `
+              : `<div style="font-size:11px;font-weight:700;color:${req.status === 'approved' ? '#10B981' : '#F43F5E'};">${req.status === 'approved' ? 'Approved — Premium Unlocked' : 'Denied — Premium Locked'}</div>`;
+
+            return `
+              <div class="adm-req-card">
+                <div class="adm-req-card-top">
+                  <span class="adm-req-utr">UTR: ${safeUtr}</span>
+                  <span class="adm-req-badge ${req.status}">${badgeText}</span>
+                </div>
+                <div class="adm-req-meta">
+                  <div>User: ${userLine}</div>
+                  <div>Submitted: ${subTime}</div>
+                  ${revLine}
+                </div>
+                ${actionsHtml}
+              </div>
+            `;
+          }).join('');
+
+          return `${summaryHtml}<div class="adm-req-list">${itemsHtml}</div>`;
+        },
+
+        bindRequestActionContainer(container) {
+          if (!container || container.dataset.utrBound === '1') return;
+          container.dataset.utrBound = '1';
+          container.addEventListener('click', (e) => {
+            const acceptBtn = e.target.closest('[data-utr-accept]');
+            if (acceptBtn) {
+              this.approveRequest(acceptBtn.getAttribute('data-utr-accept'));
+              return;
+            }
+            const denyBtn = e.target.closest('[data-utr-deny]');
+            if (denyBtn) {
+              this.denyRequest(denyBtn.getAttribute('data-utr-deny'));
+            }
+          });
+        },
+
+        refreshAdminViews() {
+          if (!this.isAdmin()) return;
+          const pendingCount = this.getPendingRequests().length;
+          const modalHost = document.getElementById('adminModalRequestsHost');
+          const modalBadge = document.getElementById('adminModalPendingBadge');
+          if (modalBadge) modalBadge.textContent = `${pendingCount} pending`;
+          if (modalHost) modalHost.innerHTML = this.renderRequestQueueHtml();
+
+          const settingsHost = document.getElementById('settingsUtrApprovalsHost');
+          const settingsBadge = document.getElementById('settingsUtrPendingBadge');
+          if (settingsBadge) settingsBadge.textContent = `${pendingCount} Pending`;
+          if (settingsHost) settingsHost.innerHTML = this.renderRequestQueueHtml();
+
+          this.renderAdminGrantList();
         },
 
         openAdminModal() {
@@ -20416,11 +21837,12 @@ timestamp,open,high,low,close,volume
             UIController.showToast('Master Super-Admin access only');
             return;
           }
+          this.loadStore();
           const backdrop = document.getElementById('adminPremiumModalBackdrop');
           const emailIn = document.getElementById('adminEmailInput');
           if (emailIn) emailIn.value = '';
           this.setAdminDurationMode(false);
-          this.renderAdminGrantList();
+          this.refreshAdminViews();
           if (backdrop) backdrop.classList.add('open');
         },
 
@@ -20514,9 +21936,6 @@ timestamp,open,high,low,close,volume
           g.lifetime = false;
           g.expiresAt = 0;
           g.auditFlag = false;
-          for (const log of this.store.utrLogs) {
-            if (log.email === norm && log.utr === g.utr) log.auditStatus = 'revoked';
-          }
           this.saveStore();
           this.renderAdminGrantList();
           this.syncUI();
@@ -20535,7 +21954,7 @@ timestamp,open,high,low,close,volume
           if (badgeEl) badgeEl.textContent = `${entries.length} user${entries.length === 1 ? '' : 's'}`;
 
           if (!entries.length) {
-            listEl.innerHTML = `<div style="padding:14px;text-align:center;color:#8E9BB0;font-size:12px;">No users granted yet.</div>`;
+            listEl.innerHTML = `<div style="padding:14px;text-align:center;color:#8E9BB0;font-size:12px;">No active grants yet.</div>`;
             return;
           }
 
@@ -20543,18 +21962,19 @@ timestamp,open,high,low,close,volume
             const isMaster = g.email === this.MASTER_ADMIN_EMAIL;
             const active = this.hasPremiumAccess(g.email);
             const rem = this.getRemainingLabel(g.email);
-            const auditTag = g.auditFlag ? `<span style="color:#FFD60A;"> · UTR Audit: ${g.utr}</span>` : (g.utr ? ` · Ref: ${g.utr}` : '');
+            const refTag = g.utr ? ` · Ref: ${this.escapeHtml(g.utr)}` : '';
+            const safeEmail = this.escapeHtml(g.email);
             return `
               <div class="st-grant-row">
                 <div class="st-grant-meta">
-                  <div class="st-grant-email">${g.email}</div>
+                  <div class="st-grant-email">${safeEmail}</div>
                   <div class="st-grant-sub">
-                    <span style="color:${active ? '#3BE4BE' : '#FF8A80'};font-weight:700;">${active ? rem : (g.status === 'revoked' ? 'Revoked' : 'Expired')}</span>${auditTag}
+                    <span style="color:${active ? '#3BE4BE' : '#FF8A80'};font-weight:700;">${active ? rem : (g.status === 'revoked' ? 'Revoked' : 'Expired')}</span>${refTag}
                   </div>
                 </div>
                 <div class="st-grant-actions">
-                  ${(!isMaster && !g.lifetime) ? `<button type="button" class="st-chip-btn" data-admin-extend="${g.email}">+30d</button>` : ''}
-                  ${!isMaster ? `<button type="button" class="st-chip-btn danger" data-admin-revoke="${g.email}">Revoke</button>` : '<span class="st-chip-btn gold">OWNER</span>'}
+                  ${(!isMaster && !g.lifetime) ? `<button type="button" class="st-chip-btn" data-admin-extend="${safeEmail}">+30d</button>` : ''}
+                  ${!isMaster ? `<button type="button" class="st-chip-btn danger" data-admin-revoke="${safeEmail}">Revoke</button>` : '<span class="st-chip-btn gold">OWNER</span>'}
                 </div>
               </div>
             `;
@@ -20568,7 +21988,26 @@ timestamp,open,high,low,close,volume
           });
         },
 
+        syncBrandLogoUI() {
+          const isPrem = this.hasPremiumAccess();
+          const targetSrc = isPrem ? 'fx_logo_premium.png' : 'fx_logo_normal.png';
+          const headerBtn = document.getElementById('headerLogoBtn');
+          if (headerBtn) {
+            headerBtn.classList.toggle('is-premium', isPrem);
+            headerBtn.setAttribute('aria-label', isPrem ? 'fxFine Subscription Active' : 'fxFine Subscription');
+          }
+          document.querySelectorAll('[data-fx-brand-pill]').forEach(el => {
+            el.classList.toggle('is-premium', isPrem);
+          });
+          document.querySelectorAll('[data-fx-brand-img]').forEach(img => {
+            if (img.getAttribute('src') !== targetSrc) {
+              img.setAttribute('src', targetSrc);
+            }
+          });
+        },
+
         syncUI() {
+          this.syncBrandLogoUI();
           const isAdminUser = this.isAdmin();
           const stAdminBtn = document.getElementById('stAdminHeaderBtn');
           if (stAdminBtn) {
@@ -21699,6 +23138,8 @@ timestamp,open,high,low,close,volume
           const pf = AppState.specialTools.propFirm;
           const pfOn = !!pf.enabled;
           const liveOn = LiveCandleEngine.isEnabled();
+          const hmOn = (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.isOpen);
+          const hmBadge = blindOn ? 'BLIND' : (AppState.replay.active ? 'CUT' : (AppState.candles.length ? 'LIQ' : 'LIQ'));
           const isAdmin = SubscriptionEngine.isAdmin();
           const remLabel = SubscriptionEngine.getRemainingLabel();
 
@@ -21736,6 +23177,17 @@ timestamp,open,high,low,close,volume
               <button type="button" class="st-live-toggle-btn ${liveOn ? 'on' : ''}" id="stToggleLiveBtn">${liveOn ? 'Disable' : 'Enable'}</button>
             </div>
 
+            <div class="st-live-row">
+              <div class="st-live-info">
+                <div class="st-live-title">
+                  <span>4. Heatmap</span>
+                  <span class="st-state-badge ${hmOn ? 'on' : ''}">${hmBadge}</span>
+                </div>
+                <div class="st-live-sub">Estimated Supply/Demand &amp; 90% Lava liquidity zones built from raw CSV truth.</div>
+              </div>
+              <button type="button" class="st-live-toggle-btn ${hmOn ? 'on' : ''}" id="stToggleHeatmapBtn">${hmOn ? 'Close' : 'Open'}</button>
+            </div>
+
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;font-size:11.5px;color:#9BA7BA;">
               <span>Pass Status: <b style="color:#F6D37F;">${remLabel}</b></span>
               <div style="display:flex;gap:6px;">
@@ -21763,6 +23215,14 @@ timestamp,open,high,low,close,volume
               this.closeDrawer();
             }
             this.renderDrawer();
+          });
+
+          document.getElementById('stToggleHeatmapBtn')?.addEventListener('click', () => {
+            this.closeDrawer();
+            if (typeof HeatmapEngine !== 'undefined') {
+              if (HeatmapEngine.isOpen && HeatmapEngine.close) HeatmapEngine.close();
+              else if (HeatmapEngine.open) HeatmapEngine.open();
+            }
           });
 
           document.getElementById('stLiveShowcaseBtn')?.addEventListener('click', () => {
@@ -23433,7 +24893,95 @@ timestamp,open,high,low,close,volume
         }
       };
 
-      /* ==================== DOPAMINE FPV WAVE TUNNEL (PRE-CSV LAUNCH CANVAS) ==================== */
+      /* ==================== FIRST-TIME LAUNCH SPECIAL OFFER ENGINE ==================== */
+      const FirstLaunchOfferEngine = {
+        STORAGE_KEY: 'hasSeenFirstLaunchOffer',
+        isOpen: false,
+
+        init() {
+          const closeBtn = document.getElementById('firstLaunchOfferCloseBtn');
+          const cardEl = document.getElementById('firstLaunchOfferCard');
+          const ctaBtn = document.getElementById('firstLaunchOfferCtaBtn');
+          if (closeBtn) {
+            closeBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this.dismiss();
+            });
+          }
+          if (ctaBtn) {
+            ctaBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this.openSubscription();
+            });
+          }
+          if (cardEl) {
+            cardEl.addEventListener('click', () => this.openSubscription());
+            cardEl.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                this.openSubscription();
+              }
+            });
+          }
+        },
+
+        hasSeen() {
+          try {
+            if (localStorage.getItem(this.STORAGE_KEY) === '1') return true;
+          } catch (_) {}
+          const v = LocalVaultBridge.loadEntry(this.STORAGE_KEY);
+          return v === '1' || v === true;
+        },
+
+        markSeen() {
+          try { localStorage.setItem(this.STORAGE_KEY, '1'); } catch (_) {}
+          LocalVaultBridge.saveEntry(this.STORAGE_KEY, '1');
+        },
+
+        maybeShowOnLaunch() {
+          if (this.hasSeen()) return false;
+          const appRoot = document.getElementById('appRoot');
+          if (appRoot && appRoot.classList.contains('auth-locked')) return false;
+          this.open();
+          return true;
+        },
+
+        open() {
+          const el = document.getElementById('firstLaunchOfferScreen');
+          if (!el) return;
+          this.isOpen = true;
+          el.classList.add('open');
+          if (typeof FpvWaveTunnelEngine !== 'undefined' && FpvWaveTunnelEngine.syncVisibility) {
+            FpvWaveTunnelEngine.syncVisibility();
+          }
+        },
+
+        close() {
+          const el = document.getElementById('firstLaunchOfferScreen');
+          if (el) el.classList.remove('open');
+          this.isOpen = false;
+          if (typeof FpvWaveTunnelEngine !== 'undefined' && FpvWaveTunnelEngine.syncVisibility) {
+            FpvWaveTunnelEngine.syncVisibility();
+          }
+        },
+
+        dismiss() {
+          this.markSeen();
+          this.close();
+        },
+
+        openSubscription() {
+          this.markSeen();
+          this.close();
+          if (typeof SpecialToolsEngine !== 'undefined' && SpecialToolsEngine.openPage) {
+            SpecialToolsEngine.openPage();
+          } else if (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.openUpiModal) {
+            SubscriptionEngine.openUpiModal();
+          }
+        }
+      };
+
+      /* ==================== DOPAMINE FPV WAVE TUNNEL (PRE-CSV LAUNCH & SPECIAL OFFER CANVAS) ==================== */
       const FpvWaveTunnelEngine = {
         Z_NEAR: 0.35,
         Z_FAR: 26.35,
@@ -23457,6 +25005,10 @@ timestamp,open,high,low,close,volume
         canvas: null,
         ctx: null,
         container: null,
+        emptyCanvas: null,
+        emptyContainer: null,
+        offerCanvas: null,
+        offerContainer: null,
         appRoot: null,
         rafId: null,
         running: false,
@@ -23482,12 +25034,16 @@ timestamp,open,high,low,close,volume
 
         init() {
           if (this.initialized) return;
-          this.canvas = document.getElementById('fpvWaveCanvas');
-          this.container = document.getElementById('emptyState');
+          this.emptyCanvas = document.getElementById('fpvWaveCanvas');
+          this.emptyContainer = document.getElementById('emptyState');
+          this.offerCanvas = document.getElementById('firstLaunchOfferFpvCanvas');
+          this.offerContainer = document.getElementById('firstLaunchOfferScreen');
+          this.canvas = this.emptyCanvas;
+          this.container = this.emptyContainer;
           this.appRoot = document.getElementById('appRoot');
-          if (!this.canvas || !this.container) return;
+          if (!this.emptyCanvas || !this.emptyContainer) return;
 
-          this.ctx = this.canvas.getContext('2d', { alpha: false });
+          this.ctx = this.emptyCanvas.getContext('2d', { alpha: false });
           if (!this.ctx) return;
           this.initialized = true;
 
@@ -23531,7 +25087,8 @@ timestamp,open,high,low,close,volume
 
           if (typeof ResizeObserver !== 'undefined') {
             this.resizeObserver = new ResizeObserver(() => this.resize());
-            this.resizeObserver.observe(this.container);
+            this.resizeObserver.observe(this.emptyContainer);
+            if (this.offerContainer) this.resizeObserver.observe(this.offerContainer);
           }
           window.addEventListener('resize', this.boundSync, { passive: true });
           document.addEventListener('visibilitychange', this.boundSync);
@@ -23540,7 +25097,10 @@ timestamp,open,high,low,close,volume
 
           if (typeof MutationObserver !== 'undefined') {
             this.mutationObserver = new MutationObserver(this.boundSync);
-            this.mutationObserver.observe(this.container, { attributes: true, attributeFilter: ['class'] });
+            this.mutationObserver.observe(this.emptyContainer, { attributes: true, attributeFilter: ['class'] });
+            if (this.offerContainer) {
+              this.mutationObserver.observe(this.offerContainer, { attributes: true, attributeFilter: ['class'] });
+            }
             if (this.appRoot) {
               this.mutationObserver.observe(this.appRoot, { attributes: true, attributeFilter: ['class'] });
             }
@@ -23550,12 +25110,21 @@ timestamp,open,high,low,close,volume
           this.syncVisibility();
         },
 
+        getActiveTarget() {
+          if (this.offerContainer && this.offerContainer.classList.contains('open') && this.offerCanvas) {
+            return { canvas: this.offerCanvas, container: this.offerContainer };
+          }
+          if (this.emptyContainer && !this.emptyContainer.classList.contains('hidden') && this.emptyCanvas) {
+            return { canvas: this.emptyCanvas, container: this.emptyContainer };
+          }
+          return null;
+        },
+
         shouldRun() {
-          if (!this.initialized || !this.container) return false;
+          if (!this.initialized) return false;
           if (document.visibilityState !== 'visible') return false;
-          if (this.container.classList.contains('hidden')) return false;
           if (this.appRoot && this.appRoot.classList.contains('auth-locked')) return false;
-          return true;
+          return !!this.getActiveTarget();
         },
 
         syncVisibility() {
@@ -23568,6 +25137,15 @@ timestamp,open,high,low,close,volume
         },
 
         resize() {
+          const target = this.getActiveTarget() || (this.emptyCanvas && this.emptyContainer ? { canvas: this.emptyCanvas, container: this.emptyContainer } : null);
+          if (!target) return;
+          if (this.canvas !== target.canvas) {
+            this.canvas = target.canvas;
+            this.container = target.container;
+            this.ctx = this.canvas.getContext('2d', { alpha: false });
+            this.width = 0;
+            this.height = 0;
+          }
           if (!this.canvas || !this.container) return;
           const rect = this.container.getBoundingClientRect();
           const w = Math.max(1, Math.round(rect.width || window.innerWidth || 390));
@@ -23969,6 +25547,7 @@ timestamp,open,high,low,close,volume
         LiveCandleEngine.init();
         SpecialToolsEngine.init();
         HeatmapEngine.init();
+        FirstLaunchOfferEngine.init();
         FpvWaveTunnelEngine.init();
         OnboardingAuthEngine.init();
         OnboardingAuthEngine.boot();
@@ -23984,11 +25563,17 @@ timestamp,open,high,low,close,volume
           }
         };
         window.__fxFineFlushSave = flushSave;
+        const onTeardown = () => {
+          flushSave();
+          if (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.clearAdminPopupTimers) {
+            SubscriptionEngine.clearAdminPopupTimers();
+          }
+        };
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'hidden') flushSave();
         });
-        window.addEventListener('pagehide', flushSave);
-        window.addEventListener('beforeunload', flushSave);
+        window.addEventListener('pagehide', onTeardown);
+        window.addEventListener('beforeunload', onTeardown);
       });
     })();
   </script>
