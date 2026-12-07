@@ -178,11 +178,10 @@
     }
 
     /* Strict Pre-CSV Launch Screen Isolation */
-    .tv-app.pre-csv {
-      background: #000000 !important;
-    }
+    .tv-app.pre-csv,
     :root.light-theme .tv-app.pre-csv {
-      background: #FFFFFF !important;
+      background: #030712 !important;
+      padding: 0 !important;
     }
     .tv-app.pre-csv .tv-header,
     .tv-app.pre-csv #chartCanvas,
@@ -1338,23 +1337,38 @@
       border-color: rgba(15, 23, 42, 0.22);
     }
 
-    /* Minimalist Launch Screen (Pre-CSV State) */
-    .tv-empty-state {
-      position: absolute;
+    /* Minimalist Launch Screen (Pre-CSV State — Dopamine FPV Wave Tunnel) */
+    .tv-empty-state,
+    :root.light-theme .tv-empty-state {
+      position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
       z-index: 15;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      background: #000000;
+      padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+      background: radial-gradient(110% 85% at 50% 42%, #071326 0%, #040B1A 52%, #030712 100%);
+      overflow: hidden;
     }
-    :root.light-theme .tv-empty-state {
-      background: #FFFFFF;
+    .tv-empty-state.hidden,
+    :root.light-theme .tv-empty-state.hidden { display: none; }
+
+    .tv-empty-bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      z-index: 0;
     }
-    .tv-empty-state.hidden { display: none; }
 
     .tv-launch-stack {
+      position: relative;
+      z-index: 2;
       width: 100%;
       max-width: 300px;
       display: flex;
@@ -1365,7 +1379,8 @@
       text-align: center;
     }
 
-    .tv-launch-upload-btn {
+    .tv-launch-upload-btn,
+    :root.light-theme .tv-launch-upload-btn {
       position: relative;
       overflow: hidden;
       width: 100%;
@@ -1373,9 +1388,14 @@
       height: 56px;
       padding: 0 24px;
       border-radius: 9999px;
-      background: var(--tv-glass-water);
-      border: 0.5px solid rgba(255, 255, 255, 0.30);
-      box-shadow: var(--tv-glass-shadow);
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 16px 36px -8px rgba(0, 6, 22, 0.72),
+        0 0 26px -4px rgba(0, 240, 255, 0.16),
+        inset 0 1px 1px rgba(255, 255, 255, 0.36);
       color: #FFFFFF;
       font-size: 16px;
       font-weight: 700;
@@ -1386,47 +1406,46 @@
       gap: 10px;
       cursor: pointer;
       transform: translateZ(0);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-    }
-    :root.light-theme .tv-launch-upload-btn {
-      background: linear-gradient(170deg, #FFFFFF 0%, #F1F5FD 100%);
-      border: 0.5px solid rgba(15, 23, 42, 0.14);
-      color: #0A0A0C;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
     }
     .tv-launch-upload-btn::before {
       content: "";
       position: absolute;
       top: 1px;
-      left: 4%;
-      right: 4%;
-      height: 42%;
+      left: 6%;
+      right: 6%;
+      height: 44%;
       border-radius: 9999px;
       pointer-events: none;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0) 100%);
     }
     .tv-launch-upload-btn::after {
       content: "";
       position: absolute;
       inset: 0;
       border-radius: 9999px;
-      background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.14) 48%, rgba(140, 210, 255, 0.10) 56%, transparent 78%);
+      background: linear-gradient(115deg, transparent 22%, rgba(0, 240, 255, 0.10) 48%, rgba(236, 72, 153, 0.08) 58%, transparent 78%);
       pointer-events: none;
     }
     .tv-launch-upload-btn > * {
       position: relative;
       z-index: 1;
     }
-    .tv-launch-upload-btn:active {
-      transform: scale(0.95);
+    .tv-launch-upload-btn:active,
+    :root.light-theme .tv-launch-upload-btn:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.42);
     }
 
-    .tv-launch-guide-link {
+    .tv-launch-guide-link,
+    :root.light-theme .tv-launch-guide-link {
       min-height: 48px;
       padding: 0 18px;
       border: none;
       border-radius: 9999px;
       background: transparent;
-      color: rgba(255, 255, 255, 0.78);
+      color: rgba(226, 232, 240, 0.85);
       font-size: 14.5px;
       font-weight: 600;
       letter-spacing: -0.02em;
@@ -1434,19 +1453,16 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: color 0.18s ease, transform 0.28s var(--tv-spring), background 0.18s ease;
+      text-shadow: 0 1px 10px rgba(3, 7, 18, 0.8);
+      transition: color 0.18s ease, transform 0.22s var(--tv-spring), background 0.18s ease;
     }
-    :root.light-theme .tv-launch-guide-link {
-      color: #475569;
-    }
-    .tv-launch-guide-link:active {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.08);
-      transform: scale(0.96);
-    }
+    .tv-launch-guide-link:hover,
+    .tv-launch-guide-link:active,
+    :root.light-theme .tv-launch-guide-link:hover,
     :root.light-theme .tv-launch-guide-link:active {
-      color: #0F172A;
-      background: rgba(15, 23, 42, 0.06);
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.09);
+      transform: scale(0.97);
     }
 
     .tv-btn-primary {
@@ -5480,8 +5496,9 @@
         </button>
       </div>
 
-      <!-- Minimalist Pure-Black Launch Screen (Zero Clutter Before CSV Upload) -->
+      <!-- Minimalist Launch Screen (Zero Clutter Before CSV Upload) -->
       <section class="tv-empty-state" id="emptyState">
+        <canvas id="fpvWaveCanvas" class="tv-empty-bg-canvas" aria-hidden="true"></canvas>
         <div class="tv-launch-stack" id="csvModal">
           <button type="button" class="tv-launch-upload-btn" id="emptyUploadBtn">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -5492,7 +5509,7 @@
             <span>Upload CSV / ZIP</span>
           </button>
           <button type="button" class="tv-launch-guide-link" id="emptyWhatIsCsvBtn">What is CSV?</button>
-          <div id="restoreStatusText" style="font-size:11px;color:var(--tv-blue-text);min-height:16px;display:none;"></div>
+          <div id="restoreStatusText" style="font-size:11px;color:#93C5FD;min-height:16px;display:none;"></div>
         </div>
       </section>
     </main>
@@ -23416,6 +23433,517 @@ timestamp,open,high,low,close,volume
         }
       };
 
+      /* ==================== DOPAMINE FPV WAVE TUNNEL (PRE-CSV LAUNCH CANVAS) ==================== */
+      const FpvWaveTunnelEngine = {
+        Z_NEAR: 0.35,
+        Z_FAR: 26.35,
+        Z_SPAN: 26.0,
+        N_RINGS: 36,
+        SEGMENTS: 48,
+        N_RIBBONS: 12,
+        RIBBON_STEPS: 24,
+        N_STARS: 72,
+        N_FILAMENTS: 26,
+        PALETTE: [
+          [0, 240, 255],    // Electric Cyan #00F0FF
+          [59, 130, 246],   // Cobalt Blue #3B82F6
+          [29, 78, 216],    // Deep Royal Blue #1D4ED8
+          [139, 92, 246],   // Soft Violet-Purple #8B5CF6
+          [236, 72, 153],   // Vibrant Neon Magenta #EC4899
+          [244, 63, 94],    // Rose Pink #F43F5E
+          [59, 130, 246]    // Smooth return bridge
+        ],
+
+        canvas: null,
+        ctx: null,
+        container: null,
+        appRoot: null,
+        rafId: null,
+        running: false,
+        width: 0,
+        height: 0,
+        dpr: 1,
+        lastTs: 0,
+        elapsed: 0,
+        ringPhase: 0,
+        starPhase: 0,
+        smoothedSpeed: 0.95,
+        stars: null,
+        filaments: null,
+        ringOrder: null,
+        ringDepths: null,
+        projX: null,
+        projY: null,
+        resizeObserver: null,
+        mutationObserver: null,
+        boundSync: null,
+        boundDestroy: null,
+        initialized: false,
+
+        init() {
+          if (this.initialized) return;
+          this.canvas = document.getElementById('fpvWaveCanvas');
+          this.container = document.getElementById('emptyState');
+          this.appRoot = document.getElementById('appRoot');
+          if (!this.canvas || !this.container) return;
+
+          this.ctx = this.canvas.getContext('2d', { alpha: false });
+          if (!this.ctx) return;
+          this.initialized = true;
+
+          // Pre-allocated typed arrays for zero-GC 60fps loop
+          this.ringOrder = new Int16Array(this.N_RINGS);
+          this.ringDepths = new Float32Array(this.N_RINGS);
+          this.projX = new Float32Array(this.SEGMENTS + 1);
+          this.projY = new Float32Array(this.SEGMENTS + 1);
+
+          // Deterministic far-field star/mist motes
+          this.stars = new Array(this.N_STARS);
+          for (let i = 0; i < this.N_STARS; i++) {
+            const angle = ((i * 137.508) % 360) * (Math.PI / 180);
+            const dist = 0.55 + ((i * 37) % 100) * 0.032;
+            this.stars[i] = {
+              x: Math.cos(angle) * dist,
+              y: Math.sin(angle) * dist,
+              z0: ((i * 73) % 1000) / 1000 * this.Z_SPAN,
+              size: 0.65 + (i % 4) * 0.35,
+              paletteShift: (i * 0.13) % 1,
+              alphaBase: 0.25 + ((i * 19) % 45) / 100
+            };
+          }
+
+          // Deterministic near-field passing light filaments
+          this.filaments = new Array(this.N_FILAMENTS);
+          for (let i = 0; i < this.N_FILAMENTS; i++) {
+            const angle = ((i * 51.43) % 360) * (Math.PI / 180);
+            this.filaments[i] = {
+              angle,
+              radius: 1.08 + ((i * 29) % 100) * 0.0085,
+              z: ((i * 113) % 1000) / 1000 * this.Z_SPAN,
+              speedMul: 1.15 + (i % 5) * 0.12,
+              paletteShift: (i * 0.17) % 1,
+              alphaBase: 0.32 + ((i * 11) % 35) / 100
+            };
+          }
+
+          this.boundSync = () => this.syncVisibility();
+          this.boundDestroy = () => this.destroy();
+
+          if (typeof ResizeObserver !== 'undefined') {
+            this.resizeObserver = new ResizeObserver(() => this.resize());
+            this.resizeObserver.observe(this.container);
+          }
+          window.addEventListener('resize', this.boundSync, { passive: true });
+          document.addEventListener('visibilitychange', this.boundSync);
+          window.addEventListener('pagehide', this.boundDestroy);
+          window.addEventListener('beforeunload', this.boundDestroy);
+
+          if (typeof MutationObserver !== 'undefined') {
+            this.mutationObserver = new MutationObserver(this.boundSync);
+            this.mutationObserver.observe(this.container, { attributes: true, attributeFilter: ['class'] });
+            if (this.appRoot) {
+              this.mutationObserver.observe(this.appRoot, { attributes: true, attributeFilter: ['class'] });
+            }
+          }
+
+          this.resize();
+          this.syncVisibility();
+        },
+
+        shouldRun() {
+          if (!this.initialized || !this.container) return false;
+          if (document.visibilityState !== 'visible') return false;
+          if (this.container.classList.contains('hidden')) return false;
+          if (this.appRoot && this.appRoot.classList.contains('auth-locked')) return false;
+          return true;
+        },
+
+        syncVisibility() {
+          if (this.shouldRun()) {
+            this.resize();
+            this.start();
+          } else {
+            this.stop();
+          }
+        },
+
+        resize() {
+          if (!this.canvas || !this.container) return;
+          const rect = this.container.getBoundingClientRect();
+          const w = Math.max(1, Math.round(rect.width || window.innerWidth || 390));
+          const h = Math.max(1, Math.round(rect.height || window.innerHeight || 844));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (w === this.width && h === this.height && dpr === this.dpr) return;
+          this.width = w;
+          this.height = h;
+          this.dpr = dpr;
+          this.canvas.width = Math.round(w * dpr);
+          this.canvas.height = Math.round(h * dpr);
+        },
+
+        start() {
+          if (this.running || !this.initialized) return;
+          this.running = true;
+          this.lastTs = performance.now();
+          const tick = (now) => {
+            if (!this.running) return;
+            this.renderFrame(now);
+            this.rafId = requestAnimationFrame(tick);
+          };
+          this.rafId = requestAnimationFrame(tick);
+        },
+
+        stop() {
+          this.running = false;
+          if (this.rafId !== null) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+          }
+        },
+
+        destroy() {
+          this.stop();
+          if (this.resizeObserver) {
+            this.resizeObserver.disconnect();
+            this.resizeObserver = null;
+          }
+          if (this.mutationObserver) {
+            this.mutationObserver.disconnect();
+            this.mutationObserver = null;
+          }
+          if (this.boundSync) {
+            window.removeEventListener('resize', this.boundSync);
+            document.removeEventListener('visibilitychange', this.boundSync);
+          }
+          if (this.boundDestroy) {
+            window.removeEventListener('pagehide', this.boundDestroy);
+            window.removeEventListener('beforeunload', this.boundDestroy);
+          }
+          this.initialized = false;
+        },
+
+        smoothstep(edge0, edge1, x) {
+          const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+          return t * t * (3 - 2 * t);
+        },
+
+        sampleColor(u, alpha) {
+          const pal = this.PALETTE;
+          const len = pal.length - 1;
+          const wrapped = ((u % 1) + 1) % 1;
+          const pos = wrapped * len;
+          const idx = Math.floor(pos);
+          const frac = pos - idx;
+          const c0 = pal[idx];
+          const c1 = pal[idx + 1];
+          const r = (c0[0] + (c1[0] - c0[0]) * frac) | 0;
+          const g = (c0[1] + (c1[1] - c0[1]) * frac) | 0;
+          const b = (c0[2] + (c1[2] - c0[2]) * frac) | 0;
+          return `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+        },
+
+        tunnelCenterX(wz, phaseRad, t) {
+          return Math.sin(wz * 0.21 - phaseRad) * (0.24 + wz * 0.095) +
+            Math.cos(wz * 0.12 + t * 0.19) * (wz * 0.055);
+        },
+
+        tunnelCenterY(wz, phaseRad, t) {
+          return Math.cos(wz * 0.18 - phaseRad) * (0.19 + wz * 0.075) +
+            Math.sin(wz * 0.13 - t * 0.16) * (wz * 0.045);
+        },
+
+        ringRadius(theta, wz, t, isVortex) {
+          const base = isVortex ? 0.88 : 1.14;
+          const w1 = 0.20 * Math.sin(3 * theta + wz * 0.34 + t * 0.68);
+          const w2 = 0.13 * Math.cos(5 * theta - wz * 0.23 - t * 0.44);
+          const w3 = 0.08 * Math.sin(2 * theta + t * 0.31 + wz * 0.14);
+          return base * (1 + w1 + w2 + w3);
+        },
+
+        renderFrame(now) {
+          const ctx = this.ctx;
+          if (!ctx) return;
+
+          const dt = Math.min(Math.max((now - this.lastTs) * 0.001, 0), 0.05);
+          this.lastTs = now;
+          this.elapsed += dt;
+          const t = this.elapsed;
+
+          const w = this.width;
+          const h = this.height;
+          const dpr = this.dpr;
+          if (w <= 0 || h <= 0) return;
+
+          // Compute nearest major vortex crest distance for organic slow-motion / cruise pacing
+          const vortexPeriod = this.Z_SPAN / 4;
+          let minVortexDist = 999;
+          for (let k = 0; k < 4; k++) {
+            const raw = (k * vortexPeriod - this.ringPhase) % this.Z_SPAN;
+            const wz = this.Z_NEAR + (raw < 0 ? raw + this.Z_SPAN : raw);
+            const dist = Math.abs(wz - 1.55);
+            if (dist < minVortexDist) minVortexDist = dist;
+          }
+
+          // Harmonic sine breathing + vortex proximity slow-motion glide (0.35x -> 1.35x)
+          const vortexPull = Math.exp(-(minVortexDist * minVortexDist) / 2.25);
+          const breathWave = 0.5 + 0.5 * Math.sin(t * 0.43);
+          const targetSpeed = Math.max(0.35, Math.min(1.35, 1.35 - vortexPull * 1.00 - breathWave * 0.14));
+          this.smoothedSpeed += (targetSpeed - this.smoothedSpeed) * (1 - Math.exp(-dt * 4.4));
+
+          const baseSpeed = 3.15;
+          const dz = dt * baseSpeed * this.smoothedSpeed;
+          this.ringPhase = (this.ringPhase + dz) % this.Z_SPAN;
+          this.starPhase = (this.starPhase + dz * 0.72) % this.Z_SPAN;
+          const phaseRad = (this.ringPhase / this.Z_SPAN) * Math.PI * 2;
+
+          // Organic FPV banking roll (±7° to ±10°) + gentle pitch/yaw drift
+          const roll = 0.135 * Math.sin(t * 0.37) + 0.042 * Math.cos(t * 0.61);
+          const cosRoll = Math.cos(roll);
+          const sinRoll = Math.sin(roll);
+          const camDriftX = 0.11 * Math.sin(t * 0.31) + 0.05 * Math.cos(t * 0.53);
+          const camDriftY = 0.08 * Math.cos(t * 0.27) + 0.04 * Math.sin(t * 0.47);
+          const camAnchorZ = 0.9;
+          const camAnchorX = this.tunnelCenterX(camAnchorZ, phaseRad, t);
+          const camAnchorY = this.tunnelCenterY(camAnchorZ, phaseRad, t);
+
+          const cx = w * 0.5;
+          const cy = h * 0.48;
+          const fov = Math.min(w, h) * 0.94;
+          const maxR = Math.hypot(w, h) * 0.72;
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.globalCompositeOperation = 'source-over';
+
+          // 1. Deep Midnight Navy Base Canvas Gradient
+          const vpX = cx + (this.tunnelCenterX(10, phaseRad, t) - camAnchorX) * 26;
+          const vpY = cy + (this.tunnelCenterY(10, phaseRad, t) - camAnchorY) * 26;
+          const bgGrad = ctx.createRadialGradient(vpX, vpY, Math.min(w, h) * 0.03, cx, cy, maxR);
+          bgGrad.addColorStop(0, '#071326');
+          bgGrad.addColorStop(0.45, '#040B1A');
+          bgGrad.addColorStop(1, '#030712');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Additive volumetric glow layer
+          ctx.globalCompositeOperation = 'lighter';
+
+          // Subtle breathing ambient bloom behind dense wave clusters
+          const bloomU = (t * 0.045) % 1;
+          const bloomR = Math.min(w, h) * (0.44 + vortexPull * 0.14);
+          const bloomGrad = ctx.createRadialGradient(vpX, vpY, 0, vpX, vpY, bloomR);
+          bloomGrad.addColorStop(0, this.sampleColor(bloomU, 0.16 + vortexPull * 0.10));
+          bloomGrad.addColorStop(0.45, this.sampleColor(bloomU + 0.24, 0.07 + vortexPull * 0.05));
+          bloomGrad.addColorStop(1, 'rgba(3, 7, 18, 0)');
+          ctx.fillStyle = bloomGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          // 2. Layer 1: Far Background Mist & Star Motes
+          for (let i = 0; i < this.N_STARS; i++) {
+            const st = this.stars[i];
+            const rawZ = (st.z0 - this.starPhase) % this.Z_SPAN;
+            const wz = this.Z_NEAR + (rawZ < 0 ? rawZ + this.Z_SPAN : rawZ);
+            const fade = this.smoothstep(this.Z_NEAR, this.Z_NEAR + 1.2, wz) *
+              this.smoothstep(this.Z_FAR, this.Z_FAR - 5.5, wz);
+            if (fade <= 0.01) continue;
+
+            const rx = st.x * 2.2 - camDriftX * 0.6;
+            const ry = st.y * 2.2 - camDriftY * 0.6;
+            const px = rx * cosRoll - ry * sinRoll;
+            const py = rx * sinRoll + ry * cosRoll;
+            const scale = fov / wz;
+            const sx = cx + px * scale;
+            const sy = cy + py * scale;
+            if (sx < -12 || sx > w + 12 || sy < -12 || sy > h + 12) continue;
+
+            const dotR = Math.max(0.45, Math.min(2.2, st.size * (3.2 / (wz + 1.2))));
+            ctx.fillStyle = this.sampleColor(t * 0.03 + st.paletteShift, st.alphaBase * fade);
+            ctx.beginPath();
+            ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 3. Layer 2: Luminous Undulating Topographic Contour Rings (sorted back-to-front)
+          const spacing = this.Z_SPAN / this.N_RINGS;
+          for (let i = 0; i < this.N_RINGS; i++) {
+            const raw = (i * spacing - this.ringPhase) % this.Z_SPAN;
+            this.ringDepths[i] = this.Z_NEAR + (raw < 0 ? raw + this.Z_SPAN : raw);
+            this.ringOrder[i] = i;
+          }
+          // Insertion sort on 36 elements (zero heap allocations)
+          for (let i = 1; i < this.N_RINGS; i++) {
+            const keyIdx = this.ringOrder[i];
+            const keyZ = this.ringDepths[keyIdx];
+            let j = i - 1;
+            while (j >= 0 && this.ringDepths[this.ringOrder[j]] < keyZ) {
+              this.ringOrder[j + 1] = this.ringOrder[j];
+              j--;
+            }
+            this.ringOrder[j + 1] = keyIdx;
+          }
+
+          const segs = this.SEGMENTS;
+          const dTheta = (Math.PI * 2) / segs;
+
+          for (let o = 0; o < this.N_RINGS; o++) {
+            const idx = this.ringOrder[o];
+            const wz = this.ringDepths[idx];
+            const nearFade = this.smoothstep(this.Z_NEAR, this.Z_NEAR + 1.15, wz);
+            const farFade = this.smoothstep(this.Z_FAR, this.Z_FAR - 5.8, wz);
+            const depthAlpha = nearFade * farFade;
+            if (depthAlpha <= 0.012) continue;
+
+            const isVortex = (idx % 9 === 0);
+            const isSubCluster = (idx % 9 === 1 || idx % 9 === 8);
+            const tx = this.tunnelCenterX(wz, phaseRad, t) - camAnchorX - camDriftX * (wz * 0.05);
+            const ty = this.tunnelCenterY(wz, phaseRad, t) - camAnchorY - camDriftY * (wz * 0.05);
+            const scale = fov / wz;
+            const twist = wz * 0.065 + t * 0.14;
+
+            for (let s = 0; s <= segs; s++) {
+              const theta = s * dTheta + twist;
+              const r = this.ringRadius(theta, wz, t, isVortex);
+              const zWarp = 0.14 * Math.sin(2 * theta + wz * 0.3 + t * 0.5);
+              const effScale = fov / Math.max(0.25, wz + zWarp);
+              const rx = tx + Math.cos(theta) * r;
+              const ry = ty + Math.sin(theta) * r;
+              const px = rx * cosRoll - ry * sinRoll;
+              const py = rx * sinRoll + ry * cosRoll;
+              this.projX[s] = cx + px * effScale;
+              this.projY[s] = cy + py * effScale;
+            }
+
+            const zNorm = (wz - this.Z_NEAR) / this.Z_SPAN;
+            const colorU = t * 0.05 + zNorm * 0.65 + (idx / this.N_RINGS) * 0.35;
+            const baseLw = Math.max(0.55, Math.min(2.0, (isVortex ? 1.55 : isSubCluster ? 1.05 : 0.8) * (4.2 / (wz + 1.6))));
+            const coreAlpha = depthAlpha * (isVortex ? 0.72 : isSubCluster ? 0.44 : 0.30);
+
+            // Soft volumetric inner bloom pass
+            ctx.beginPath();
+            ctx.moveTo(this.projX[0], this.projY[0]);
+            for (let s = 1; s <= segs; s++) {
+              ctx.lineTo(this.projX[s], this.projY[s]);
+            }
+            ctx.strokeStyle = this.sampleColor(colorU, coreAlpha * 0.22);
+            ctx.lineWidth = baseLw * 3.6;
+            ctx.stroke();
+
+            // Hair-thin razor-crisp contour pass
+            ctx.strokeStyle = this.sampleColor(colorU + 0.04, coreAlpha);
+            ctx.lineWidth = baseLw;
+            ctx.stroke();
+
+            // Dramatic outer harmonic echo on major vortex crests
+            if (isVortex) {
+              ctx.beginPath();
+              for (let s = 0; s <= segs; s++) {
+                const theta = s * dTheta + twist;
+                const rOuter = this.ringRadius(theta, wz, t, false) * 1.24;
+                const rx = tx + Math.cos(theta) * rOuter;
+                const ry = ty + Math.sin(theta) * rOuter;
+                const px = rx * cosRoll - ry * sinRoll;
+                const py = rx * sinRoll + ry * cosRoll;
+                const ox = cx + px * scale;
+                const oy = cy + py * scale;
+                if (s === 0) ctx.moveTo(ox, oy);
+                else ctx.lineTo(ox, oy);
+              }
+              ctx.strokeStyle = this.sampleColor(colorU + 0.28, depthAlpha * 0.34);
+              ctx.lineWidth = Math.max(0.5, baseLw * 0.72);
+              ctx.stroke();
+            }
+          }
+
+          // 4. Layer 3A: Mid-Ground Flowing Longitudinal Energy Wave Ribbons (3 depth-faded bands)
+          const ribSteps = this.RIBBON_STEPS;
+          const ribZSpan = this.Z_FAR - 0.85;
+          const ribBandAlpha = [0.11, 0.21, 0.08];
+          for (let k = 0; k < this.N_RIBBONS; k++) {
+            const baseTheta = (k / this.N_RIBBONS) * Math.PI * 2;
+            const ribColorU = t * 0.06 + (k / this.N_RIBBONS) * 0.85;
+            let prevSx = 0;
+            let prevSy = 0;
+            for (let b = 0; b < 3; b++) {
+              const sStart = b === 0 ? 0 : b === 1 ? 5 : 17;
+              const sEnd = b === 0 ? 5 : b === 1 ? 17 : ribSteps - 1;
+              ctx.beginPath();
+              for (let s = sStart; s <= sEnd; s++) {
+                const frac = s / (ribSteps - 1);
+                const wz = 0.85 + frac * ribZSpan;
+                const twist = wz * 0.065 + t * 0.14;
+                const theta = baseTheta + twist + Math.sin(wz * 0.28 - phaseRad) * 0.22;
+                const r = this.ringRadius(theta, wz, t, false) * 1.02;
+                const tx = this.tunnelCenterX(wz, phaseRad, t) - camAnchorX - camDriftX * (wz * 0.05);
+                const ty = this.tunnelCenterY(wz, phaseRad, t) - camAnchorY - camDriftY * (wz * 0.05);
+                const rx = tx + Math.cos(theta) * r;
+                const ry = ty + Math.sin(theta) * r;
+                const px = rx * cosRoll - ry * sinRoll;
+                const py = rx * sinRoll + ry * cosRoll;
+                const scale = fov / wz;
+                const sx = cx + px * scale;
+                const sy = cy + py * scale;
+                if (s === sStart) {
+                  if (b > 0) {
+                    ctx.moveTo(prevSx, prevSy);
+                    ctx.lineTo(sx, sy);
+                  } else {
+                    ctx.moveTo(sx, sy);
+                  }
+                } else {
+                  ctx.lineTo(sx, sy);
+                }
+                prevSx = sx;
+                prevSy = sy;
+              }
+              ctx.strokeStyle = this.sampleColor(ribColorU + b * 0.12, ribBandAlpha[b]);
+              ctx.lineWidth = b === 2 ? 0.65 : 0.85;
+              ctx.stroke();
+            }
+          }
+
+          // 5. Layer 3B: Near-Field Passing Light Filaments (velocity-responsive streaks)
+          const streakFactor = 0.22 + this.smoothedSpeed * 0.45;
+          for (let i = 0; i < this.N_FILAMENTS; i++) {
+            const fil = this.filaments[i];
+            let nextZ = fil.z - dz * fil.speedMul;
+            if (nextZ < 0) nextZ += this.Z_SPAN;
+            fil.z = nextZ;
+
+            const wz = this.Z_NEAR + nextZ;
+            const wzTail = Math.min(this.Z_FAR, wz + streakFactor);
+            const fade = this.smoothstep(this.Z_NEAR, this.Z_NEAR + 0.9, wz) *
+              this.smoothstep(this.Z_FAR, this.Z_FAR - 4.5, wz);
+            if (fade <= 0.015) continue;
+
+            const theta = fil.angle + t * 0.11;
+            const tx1 = this.tunnelCenterX(wz, phaseRad, t) - camAnchorX;
+            const ty1 = this.tunnelCenterY(wz, phaseRad, t) - camAnchorY;
+            const tx2 = this.tunnelCenterX(wzTail, phaseRad, t) - camAnchorX;
+            const ty2 = this.tunnelCenterY(wzTail, phaseRad, t) - camAnchorY;
+
+            const r1x = tx1 + Math.cos(theta) * fil.radius;
+            const r1y = ty1 + Math.sin(theta) * fil.radius;
+            const r2x = tx2 + Math.cos(theta) * fil.radius;
+            const r2y = ty2 + Math.sin(theta) * fil.radius;
+
+            const s1 = fov / wz;
+            const s2 = fov / wzTail;
+            const x1 = cx + (r1x * cosRoll - r1y * sinRoll) * s1;
+            const y1 = cy + (r1x * sinRoll + r1y * cosRoll) * s1;
+            const x2 = cx + (r2x * cosRoll - r2y * sinRoll) * s2;
+            const y2 = cy + (r2x * sinRoll + r2y * cosRoll) * s2;
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x1, y1);
+            ctx.strokeStyle = this.sampleColor(t * 0.07 + fil.paletteShift, fil.alphaBase * fade);
+            ctx.lineWidth = Math.max(0.65, Math.min(1.6, 2.2 / (wz + 0.8)));
+            ctx.stroke();
+          }
+
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      };
+
       /* ==================== BOOTSTRAP & AUTO-SAVE HOOKS ==================== */
       document.addEventListener('DOMContentLoaded', () => {
         try {
@@ -23441,6 +23969,7 @@ timestamp,open,high,low,close,volume
         LiveCandleEngine.init();
         SpecialToolsEngine.init();
         HeatmapEngine.init();
+        FpvWaveTunnelEngine.init();
         OnboardingAuthEngine.init();
         OnboardingAuthEngine.boot();
 
