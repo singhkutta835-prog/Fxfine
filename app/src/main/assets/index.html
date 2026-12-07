@@ -5677,7 +5677,7 @@
       cursor: pointer;
     }
 
-    /* First-Time Launch Special Offer Overlay (FPV Wave BG) */
+    /* First-Time Post-Chart Cinematic Offer Overlay */
     .flo-overlay {
       position: fixed;
       inset: 0;
@@ -5687,9 +5687,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: calc(24px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
-      background: #030712;
+      padding: calc(20px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+      background: #02040A;
       color: #F8FAFC;
+      overflow: hidden;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
@@ -5699,18 +5700,27 @@
       opacity: 1;
       pointer-events: auto;
     }
+    #firstLaunchOfferCinemaCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      z-index: 1;
+    }
     .flo-close-btn {
       position: absolute;
       top: calc(14px + var(--safe-top));
       right: 16px;
-      z-index: 3;
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
+      z-index: 25;
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
       border-radius: 9999px;
-      border: 0.7px solid rgba(255, 255, 255, 0.22);
-      background: rgba(10, 17, 32, 0.72);
+      border: 0.8px solid rgba(255, 255, 255, 0.26);
+      background: rgba(8, 12, 22, 0.78);
       color: #F8FAFC;
       font-size: 22px;
       line-height: 1;
@@ -5718,53 +5728,132 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.18);
       transition: transform 140ms ease, background 140ms ease;
     }
     .flo-close-btn:active {
-      transform: scale(0.94);
-      background: rgba(20, 30, 52, 0.88);
+      transform: scale(0.93);
+      background: rgba(20, 30, 52, 0.92);
+    }
+    .flo-box-trigger-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 14%;
+      z-index: 14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(-50%, 14px, 0) scale(0.92);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flo-box-trigger-wrap.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+    .flo-box-hint {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FDE68A;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+    .flo-open-box-btn {
+      min-width: 152px;
+      min-height: 48px;
+      padding: 0 28px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 251, 214, 0.86);
+      background: linear-gradient(135deg, #FEF08A 0%, #FACC15 48%, #D97706 100%);
+      color: #1A1204;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow:
+        0 0 28px rgba(250, 204, 21, 0.56),
+        0 12px 26px rgba(0, 0, 0, 0.62),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.86);
+      animation: floPulseOpen 1.7s ease-in-out infinite;
+    }
+    .flo-open-box-btn:active {
+      transform: scale(0.95);
+    }
+    @keyframes floPulseOpen {
+      0%, 100% { box-shadow: 0 0 24px rgba(250, 204, 21, 0.50), 0 12px 26px rgba(0, 0, 0, 0.62), inset 0 1.5px 0 rgba(255, 255, 255, 0.86); }
+      50% { box-shadow: 0 0 38px rgba(253, 224, 71, 0.82), 0 14px 30px rgba(0, 0, 0, 0.70), inset 0 1.5px 0 rgba(255, 255, 255, 0.95); }
+    }
+    .flo-scroll-wrap {
+      position: relative;
+      z-index: 16;
+      width: 100%;
+      max-width: 372px;
+      opacity: 0;
+      pointer-events: none;
+      transform-origin: center bottom;
+      transform: translate3d(0, 76px, 0) scale(0.74, 0.14);
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+    .flo-scroll-wrap.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1, 1);
+    }
+    .flo-scroll-rod {
+      position: relative;
+      height: 16px;
+      margin: 0 -8px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #FEF08A 0%, #D97706 55%, #78350F 100%);
+      border: 0.7px solid rgba(255, 251, 214, 0.68);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      z-index: 2;
     }
     .flo-card {
       position: relative;
-      z-index: 2;
+      z-index: 1;
       width: 100%;
-      max-width: 368px;
-      border-radius: 26px;
-      padding: 28px 22px 24px;
-      background: linear-gradient(155deg, rgba(10, 18, 34, 0.84) 0%, rgba(5, 10, 20, 0.90) 100%);
-      border: 0.8px solid rgba(255, 255, 255, 0.16);
+      margin: -3px 0;
+      border-radius: 18px;
+      padding: 26px 20px 24px;
+      background:
+        radial-gradient(120% 90% at 50% 0%, rgba(250, 204, 21, 0.18) 0%, rgba(18, 22, 34, 0.94) 52%, rgba(9, 12, 20, 0.97) 100%);
+      border-left: 1.5px solid rgba(250, 204, 21, 0.48);
+      border-right: 1.5px solid rgba(250, 204, 21, 0.48);
       box-shadow:
-        0 26px 60px rgba(0, 0, 0, 0.65),
-        0 0 36px rgba(59, 130, 246, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.20);
+        0 28px 64px rgba(0, 0, 0, 0.78),
+        0 0 42px rgba(245, 158, 11, 0.24),
+        inset 0 0 26px rgba(250, 204, 21, 0.08);
       text-align: center;
       cursor: pointer;
-      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
     }
     .flo-card:active {
-      transform: scale(0.985);
+      transform: scale(0.988);
     }
-    .flo-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 26px;
-      padding: 0 12px;
+    .flo-ultra-kicker {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 5px 12px;
       border-radius: 9999px;
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.18) 0%, rgba(236, 72, 153, 0.20) 100%);
-      border: 0.7px solid rgba(103, 232, 249, 0.42);
-      color: #A5F3FC;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24) 0%, rgba(217, 119, 6, 0.24) 100%);
+      border: 0.8px solid rgba(253, 224, 71, 0.62);
+      color: #FEF08A;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
-      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.24);
     }
     .flo-title {
       margin: 0 0 8px;
-      font-size: 26px;
+      font-family: var(--font-display);
+      font-size: 25px;
       font-weight: 800;
       letter-spacing: -0.03em;
       color: #FFFFFF;
@@ -5775,10 +5864,10 @@
       border-radius: 12px;
       background: linear-gradient(135deg, rgba(250, 204, 21, 0.22) 0%, rgba(245, 158, 11, 0.14) 100%);
       color: #FDE047;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       letter-spacing: -0.01em;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 6px 16px -6px rgba(250, 204, 21, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .flo-price-row {
@@ -5794,30 +5883,30 @@
       font-weight: 800;
       line-height: 1;
       letter-spacing: -0.04em;
-      background: linear-gradient(180deg, #FFFFFF 0%, #BAE6FD 100%);
+      background: linear-gradient(180deg, #FFFBEB 0%, #FACC15 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      color: #FFFFFF;
+      color: #FDE047;
     }
     .flo-price-term {
       font-size: 13.5px;
       font-weight: 600;
-      color: #CBD5E1;
+      color: #E2E8F0;
     }
     .flo-desc {
-      margin: 0 0 20px;
+      margin: 0 0 18px;
       font-size: 12.5px;
       line-height: 1.5;
-      color: #94A3B8;
+      color: #CBD5E1;
     }
     .flo-cta {
       width: 100%;
       min-height: 48px;
-      border-radius: 15px;
+      border-radius: 14px;
       border: none;
       outline: none;
-      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+      background: linear-gradient(135deg, #FEF08A 0%, #FACC15 48%, #F59E0B 100%);
       color: #1A1204;
       font-family: var(--font-ui);
       font-size: 14.5px;
@@ -5825,8 +5914,8 @@
       letter-spacing: -0.01em;
       cursor: pointer;
       box-shadow:
-        0 12px 26px -6px rgba(245, 158, 11, 0.48),
-        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+        0 12px 26px -6px rgba(245, 158, 11, 0.50),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78);
     }
   </style>
 </head>
@@ -6495,20 +6584,30 @@
     </div>
   </div>
 
-  <!-- First-Time Launch Special Offer Screen (FPV Drone Luminous Wave BG) -->
+  <!-- First-Time Post-Chart Cinematic Treasure Offer Screen -->
   <section class="flo-overlay" id="firstLaunchOfferScreen" role="dialog" aria-modal="true" aria-label="Special Offer">
-    <canvas id="firstLaunchOfferFpvCanvas" class="tv-empty-bg-canvas" aria-hidden="true"></canvas>
+    <canvas id="firstLaunchOfferCinemaCanvas" aria-hidden="true"></canvas>
     <button type="button" class="flo-close-btn" id="firstLaunchOfferCloseBtn" aria-label="Close Special Offer">×</button>
-    <div class="flo-card" id="firstLaunchOfferCard" role="button" tabindex="0" aria-label="Claim Special Offer 99% OFF for 1st month at $0.99">
-      <div class="flo-badge">Special Offer</div>
-      <h2 class="flo-title">Special Offer</h2>
-      <div class="flo-discount-pill">99% OFF for 1st month</div>
-      <div class="flo-price-row">
-        <span class="flo-price">$0.99</span>
-        <span class="flo-price-term">for 1st month</span>
+
+    <div class="flo-box-trigger-wrap" id="floBoxTriggerWrap">
+      <div class="flo-box-hint">Royal Vault Awaits</div>
+      <button type="button" class="flo-open-box-btn" id="floOpenBoxBtn">Open</button>
+    </div>
+
+    <div class="flo-scroll-wrap" id="floScrollWrap">
+      <div class="flo-scroll-rod" aria-hidden="true"></div>
+      <div class="flo-card" id="firstLaunchOfferCard" role="button" tabindex="0" aria-label="Claim Ultra Discount 99% OFF for 1st month at $0.99">
+        <div class="flo-ultra-kicker">ULTRA DISCOUNT — ONLY FOR 1ST BUY</div>
+        <h2 class="flo-title">Special Offer</h2>
+        <div class="flo-discount-pill">99% OFF for 1st month</div>
+        <div class="flo-price-row">
+          <span class="flo-price">$0.99</span>
+          <span class="flo-price-term">for 1st month</span>
+        </div>
+        <p class="flo-desc">Unlock the full Special Tools suite—Blind Chart, Prop-Firm Challenge, Live Candle &amp; Heatmap—at our 99% first-buy launch price.</p>
+        <button type="button" class="flo-cta" id="firstLaunchOfferCtaBtn">Get 99% OFF — $0.99</button>
       </div>
-      <p class="flo-desc">Unlock the full institutional Special Tools suite for your first month at an exclusive 99% launch discount.</p>
-      <button type="button" class="flo-cta" id="firstLaunchOfferCtaBtn">Get 99% OFF — $0.99</button>
+      <div class="flo-scroll-rod" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -7496,6 +7595,9 @@
         },
 
         resetWorkspaceMemoryState() {
+          if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.cancelScheduledTrigger) {
+            FirstLaunchOfferEngine.cancelScheduledTrigger();
+          }
           if (typeof ReplayEngine !== 'undefined' && ReplayEngine) {
             if (typeof ReplayEngine.stopPlay === 'function') ReplayEngine.stopPlay();
             else if (typeof ReplayEngine.stopTimer === 'function') ReplayEngine.stopTimer();
@@ -16570,6 +16672,9 @@ timestamp,open,high,low,close,volume
             }
             PersistenceEngine.saveWorkspace(true);
             this.showToast(`Loaded ${parsed.length.toLocaleString()} bars (${sym})`);
+            if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.scheduleAfterChartOpen) {
+              FirstLaunchOfferEngine.scheduleAfterChartOpen();
+            }
           } catch (err) {
             this.showToast(err.message || 'Failed to parse CSV file');
           }
@@ -17620,6 +17725,9 @@ timestamp,open,high,low,close,volume
             const settingsUtrHost = document.getElementById('settingsUtrApprovalsHost');
             if (settingsUtrHost && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.bindRequestActionContainer) {
               SubscriptionEngine.bindRequestActionContainer(settingsUtrHost);
+            }
+            if (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.syncAccountAndAdminState) {
+              SubscriptionEngine.syncAccountAndAdminState();
             }
 
             document.getElementById('setSignOutBtn').addEventListener('click', () => {
@@ -18960,6 +19068,9 @@ timestamp,open,high,low,close,volume
         },
 
         lockWorkspaceShell() {
+          if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.cancelScheduledTrigger) {
+            FirstLaunchOfferEngine.cancelScheduledTrigger();
+          }
           const root = document.getElementById('appRoot');
           if (root) root.classList.add('auth-locked');
         },
@@ -18977,11 +19088,17 @@ timestamp,open,high,low,close,volume
             SubscriptionEngine.loadStore();
             SubscriptionEngine.syncUI();
             SubscriptionEngine.maybeTriggerAdminPopup();
+            if (SubscriptionEngine.syncAccountAndAdminState) {
+              SubscriptionEngine.syncAccountAndAdminState();
+            }
           }
           CanvasEngine.resize();
           CanvasEngine.renderNow();
-          if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.maybeShowOnLaunch) {
-            FirstLaunchOfferEngine.maybeShowOnLaunch();
+          // Trigger Special Offer ONLY 10s after main chart has opened with CSV data (never during login/empty CSV state)
+          const emptyEl = document.getElementById('emptyState');
+          const chartIsOpen = Array.isArray(AppState.candles) && AppState.candles.length > 0 && emptyEl && emptyEl.classList.contains('hidden');
+          if (chartIsOpen && typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.scheduleAfterChartOpen) {
+            FirstLaunchOfferEngine.scheduleAfterChartOpen();
           }
         },
 
@@ -19410,7 +19527,13 @@ timestamp,open,high,low,close,volume
         async resolveAuthenticatedUser(email, suggestedName, provider = 'email') {
           const norm = PersistenceEngine.normalizeEmail(email);
           PersistenceEngine.setActiveEmail(norm);
-          if (typeof SubscriptionEngine !== 'undefined') SubscriptionEngine.syncUI();
+          if (typeof SubscriptionEngine !== 'undefined') {
+            SubscriptionEngine.loadStore();
+            SubscriptionEngine.syncUI();
+            if (SubscriptionEngine.syncAccountAndAdminState) {
+              SubscriptionEngine.syncAccountAndAdminState(norm);
+            }
+          }
           const profile = await PersistenceEngine.getProfile(norm);
 
           if (!profile || !profile.name || !Number.isInteger(Number(profile.age))) {
@@ -19532,6 +19655,9 @@ timestamp,open,high,low,close,volume
         },
 
         signOut() {
+          if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.cancelScheduledTrigger) {
+            FirstLaunchOfferEngine.cancelScheduledTrigger();
+          }
           PersistenceEngine.saveWorkspace(true);
           PersistenceEngine.clearActiveSession();
           PersistenceEngine.resetWorkspaceMemoryState();
@@ -20955,6 +21081,335 @@ timestamp,open,high,low,close,volume
         }
       };
 
+      const SharedSyncAdapter = {
+        SYNC_ENDPOINT_LS_KEY: 'fxFine_sync_api_url_v1',
+        OUTBOX_LS_KEY: 'fxFine_sync_outbox_v1',
+        OUTBOX_VAULT_KEY: 'fxFine_sync_outbox_vault_v1',
+        DEFAULT_SYNC_API_BASE_URL: '',
+        REQUEST_TIMEOUT_MS: 6000,
+        _flushInFlight: null,
+
+        getAccountKey(email) {
+          return PersistenceEngine.normalizeEmail(email || '');
+        },
+
+        getEndpoint() {
+          let raw = '';
+          try {
+            if (typeof window !== 'undefined' && window.FXFINE_SYNC_API_BASE_URL) {
+              raw = String(window.FXFINE_SYNC_API_BASE_URL).trim();
+            }
+          } catch (_) {}
+          if (!raw) {
+            try { raw = String(localStorage.getItem(this.SYNC_ENDPOINT_LS_KEY) || '').trim(); } catch (_) {}
+          }
+          if (!raw) {
+            const v = LocalVaultBridge.loadEntry(this.SYNC_ENDPOINT_LS_KEY);
+            if (typeof v === 'string') raw = v.trim();
+          }
+          if (!raw) raw = String(this.DEFAULT_SYNC_API_BASE_URL || '').trim();
+          return raw.replace(/\/+$/, '');
+        },
+
+        getCustomTransport() {
+          try {
+            if (typeof window !== 'undefined' && window.FxFineRemoteSyncTransport && typeof window.FxFineRemoteSyncTransport === 'object') {
+              return window.FxFineRemoteSyncTransport;
+            }
+          } catch (_) {}
+          return null;
+        },
+
+        hasRemoteBackend() {
+          return Boolean(this.getEndpoint() || this.getCustomTransport());
+        },
+
+        getDeviceInfo() {
+          try {
+            return {
+              deviceId: UtrApprovalStorage.getDeviceId(),
+              platform: (typeof navigator !== 'undefined' && navigator.platform) ? String(navigator.platform).slice(0, 48) : 'mobile',
+              screen: (typeof window !== 'undefined') ? `${window.innerWidth || 0}x${window.innerHeight || 0}` : '0x0'
+            };
+          } catch (_) {
+            return { deviceId: UtrApprovalStorage.getDeviceId(), platform: 'mobile', screen: '0x0' };
+          }
+        },
+
+        loadOutbox() {
+          let list = null;
+          try {
+            const raw = localStorage.getItem(this.OUTBOX_LS_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) list = parsed;
+            }
+          } catch (_) {}
+          if (!Array.isArray(list)) {
+            const v = LocalVaultBridge.loadEntry(this.OUTBOX_VAULT_KEY);
+            if (Array.isArray(v)) list = v;
+          }
+          return Array.isArray(list) ? list : [];
+        },
+
+        saveOutbox(list) {
+          const clean = Array.isArray(list) ? list : [];
+          try {
+            localStorage.setItem(this.OUTBOX_LS_KEY, JSON.stringify(clean));
+          } catch (_) {}
+          LocalVaultBridge.saveEntry(this.OUTBOX_VAULT_KEY, clean);
+          return clean;
+        },
+
+        enqueueOp(op) {
+          if (!op || !op.opKey || !op.type) return;
+          const queue = this.loadOutbox();
+          const idx = queue.findIndex(item => item && item.opKey === op.opKey);
+          const entry = { ...op, queuedAt: Date.now() };
+          if (idx !== -1) queue[idx] = entry;
+          else queue.push(entry);
+          this.saveOutbox(queue);
+        },
+
+        async remoteFetchJson(path, options = {}) {
+          const endpoint = this.getEndpoint();
+          if (!endpoint || typeof fetch !== 'function') return null;
+          const url = `${endpoint}${path.startsWith('/') ? path : '/' + path}`;
+          const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, this.REQUEST_TIMEOUT_MS) : null;
+          try {
+            const res = await fetch(url, {
+              method: options.method || 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(options.headers || {})
+              },
+              body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (!res || !res.ok) return null;
+            const ct = res.headers && res.headers.get ? String(res.headers.get('content-type') || '') : '';
+            if (ct.includes('application/json') || !ct) {
+              return await res.json().catch(() => null);
+            }
+            return { ok: true };
+          } catch (_) {
+            return null;
+          } finally {
+            if (tid !== null) clearTimeout(tid);
+          }
+        },
+
+        async executeOp(op) {
+          if (!op || !op.type) return true;
+          const transport = this.getCustomTransport();
+          if (transport) {
+            try {
+              if (op.type === 'submit_request' && typeof transport.pushRequest === 'function') {
+                return !!(await transport.pushRequest(op.payload));
+              }
+              if (op.type === 'review_request' && typeof transport.pushDecision === 'function') {
+                return !!(await transport.pushDecision(op.payload.request, op.payload.grant || null));
+              }
+              if (op.type === 'upsert_grant' && typeof transport.pushGrant === 'function') {
+                return !!(await transport.pushGrant(op.payload));
+              }
+            } catch (_) {
+              return false;
+            }
+          }
+          if (!this.getEndpoint()) return false;
+          if (op.type === 'submit_request') {
+            const res = await this.remoteFetchJson('/utr-requests', { method: 'POST', body: op.payload });
+            return !!res;
+          }
+          if (op.type === 'review_request') {
+            const req = op.payload.request;
+            const res = await this.remoteFetchJson(`/utr-requests/${encodeURIComponent(req.requestId)}/decision`, {
+              method: 'POST',
+              body: op.payload
+            });
+            return !!res;
+          }
+          if (op.type === 'upsert_grant') {
+            const g = op.payload;
+            const res = await this.remoteFetchJson(`/entitlements/${encodeURIComponent(g.email)}`, {
+              method: 'PUT',
+              body: g
+            });
+            return !!res;
+          }
+          return true;
+        },
+
+        async flushOutbox() {
+          if (!this.hasRemoteBackend()) return false;
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+          if (this._flushInFlight) return this._flushInFlight;
+          if (!this.loadOutbox().length) return true;
+
+          const run = (async () => {
+            const failedKeys = new Set();
+            while (true) {
+              const queue = this.loadOutbox().filter(op => op && !failedKeys.has(op.opKey));
+              if (!queue.length) break;
+              for (const op of queue) {
+                const ok = await this.executeOp(op);
+                if (ok) {
+                  const latest = this.loadOutbox();
+                  this.saveOutbox(latest.filter(item => !(item && item.opKey === op.opKey && item.queuedAt === op.queuedAt)));
+                } else {
+                  failedKeys.add(op.opKey);
+                }
+              }
+            }
+            return this.loadOutbox().length === 0;
+          })();
+
+          this._flushInFlight = run;
+          try {
+            return await run;
+          } finally {
+            if (this._flushInFlight === run) {
+              this._flushInFlight = null;
+            }
+          }
+        },
+
+        async pushRequest(req) {
+          if (!req || !req.requestId) return false;
+          this.enqueueOp({ opKey: `req:${req.requestId}`, type: 'submit_request', payload: req });
+          return this.flushOutbox();
+        },
+
+        async pushDecisionAndGrant(req, grant) {
+          if (!req || !req.requestId) return false;
+          this.enqueueOp({
+            opKey: `rev:${req.requestId}:${req.status}`,
+            type: 'review_request',
+            payload: { request: req, grant: grant || null }
+          });
+          if (grant && grant.email) {
+            this.enqueueOp({
+              opKey: `grant:${this.getAccountKey(grant.email)}`,
+              type: 'upsert_grant',
+              payload: grant
+            });
+          }
+          return this.flushOutbox();
+        },
+
+        async pushGrant(grant) {
+          if (!grant || !grant.email) return false;
+          const accountKey = this.getAccountKey(grant.email);
+          this.enqueueOp({
+            opKey: `grant:${accountKey}`,
+            type: 'upsert_grant',
+            payload: { ...grant, accountKey }
+          });
+          return this.flushOutbox();
+        },
+
+        async fetchRequests(accountKey = '', isAdmin = false) {
+          if (!this.hasRemoteBackend()) return null;
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+          const transport = this.getCustomTransport();
+          if (transport && typeof transport.fetchRequests === 'function') {
+            try {
+              const items = await transport.fetchRequests({ accountKey: this.getAccountKey(accountKey), isAdmin: !!isAdmin });
+              return Array.isArray(items) ? items : null;
+            } catch (_) {
+              return null;
+            }
+          }
+          const q = (!isAdmin && accountKey) ? `?accountKey=${encodeURIComponent(this.getAccountKey(accountKey))}` : '';
+          const data = await this.remoteFetchJson(`/utr-requests${q}`);
+          if (Array.isArray(data)) return data;
+          if (data && Array.isArray(data.requests)) return data.requests;
+          return null;
+        },
+
+        async fetchEntitlement(accountKey) {
+          const norm = this.getAccountKey(accountKey);
+          if (!norm || !this.hasRemoteBackend()) return null;
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+          const transport = this.getCustomTransport();
+          if (transport && typeof transport.fetchEntitlement === 'function') {
+            try {
+              const g = await transport.fetchEntitlement(norm);
+              return (g && typeof g === 'object') ? g : null;
+            } catch (_) {
+              return null;
+            }
+          }
+          const data = await this.remoteFetchJson(`/entitlements/${encodeURIComponent(norm)}`);
+          if (!data || typeof data !== 'object') return null;
+          return data.grant && typeof data.grant === 'object' ? data.grant : data;
+        },
+
+        mergeRequests(localList, remoteList) {
+          const byId = new Map();
+          const rank = (r) => (r.status === 'approved' || r.status === 'denied') ? 2 : 1;
+          const stamp = (r) => Number(r.reviewedAt || r.submittedAt || 0);
+
+          const ingest = (items) => {
+            if (!Array.isArray(items)) return;
+            for (const raw of items) {
+              const norm = UtrApprovalStorage.normalizeRequest(raw);
+              if (!norm) continue;
+              const prev = byId.get(norm.requestId);
+              if (!prev) {
+                byId.set(norm.requestId, norm);
+                continue;
+              }
+              const sNew = stamp(norm);
+              const sPrev = stamp(prev);
+              if (sNew > sPrev || (sNew === sPrev && rank(norm) >= rank(prev))) {
+                byId.set(norm.requestId, norm);
+              }
+            }
+          };
+
+          ingest(localList);
+          ingest(remoteList);
+          return Array.from(byId.values()).sort((a, b) => b.submittedAt - a.submittedAt);
+        },
+
+        normalizeGrant(raw, fallbackKey = '') {
+          if (!raw || typeof raw !== 'object') return null;
+          const accountKey = this.getAccountKey(raw.accountKey || raw.email || fallbackKey);
+          if (!accountKey) return null;
+          const status = raw.status === 'revoked' ? 'revoked' : (raw.status === 'active' ? 'active' : (raw.isPremium ? 'active' : 'revoked'));
+          return {
+            email: accountKey,
+            accountKey,
+            plan: String(raw.plan || 'monthly_upi_99'),
+            lifetime: !!raw.lifetime,
+            expiresAt: raw.expiresAt === null ? null : (Number.isFinite(Number(raw.expiresAt)) ? Number(raw.expiresAt) : 0),
+            grantedAt: Number.isFinite(Number(raw.grantedAt || raw.premiumUnlockedAt)) ? Number(raw.grantedAt || raw.premiumUnlockedAt) : Date.now(),
+            grantedBy: raw.grantedBy ? PersistenceEngine.normalizeEmail(raw.grantedBy) : null,
+            utr: raw.utr ? String(raw.utr) : '',
+            approvedRequestId: raw.approvedRequestId ? String(raw.approvedRequestId) : '',
+            auditFlag: !!raw.auditFlag,
+            status
+          };
+        },
+
+        mergeGrantRecord(localGrant, remoteGrant, masterAdminEmail) {
+          const a = this.normalizeGrant(localGrant);
+          const b = this.normalizeGrant(remoteGrant);
+          if (!a && !b) return null;
+          if (!a) return b;
+          if (!b) return a;
+          const ta = Number(a.grantedAt || 0);
+          const tb = Number(b.grantedAt || 0);
+          if (tb > ta) return b;
+          if (ta > tb) return a;
+          if (b.status === 'revoked' && b.grantedBy === masterAdminEmail) return b;
+          return a.status === 'active' ? a : b;
+        }
+      };
+
       const UtrApprovalStorage = {
         REQUESTS_LS_KEY: 'fxFine_utr_requests_v1',
         REQUESTS_VAULT_KEY: 'fxFine_utr_requests_vault_v1',
@@ -20981,18 +21436,23 @@ timestamp,open,high,low,close,volume
           const requestId = String(raw.requestId || '').trim();
           if (!utrNumber || !requestId) return null;
           const status = (raw.status === 'approved' || raw.status === 'denied') ? raw.status : 'pending';
-          const userEmail = PersistenceEngine.normalizeEmail(raw.userEmail || raw.email || '');
-          const userId = String(raw.userId || userEmail || this.getDeviceId()).trim();
+          const userEmail = PersistenceEngine.normalizeEmail(raw.accountKey || raw.userEmail || raw.email || '');
+          const accountKey = userEmail || String(raw.accountKey || raw.userId || '').trim().toLowerCase();
+          const userId = String(raw.userId || accountKey || this.getDeviceId()).trim();
           const submittedAt = Number.isFinite(Number(raw.submittedAt)) ? Number(raw.submittedAt) : Date.now();
-          const reviewedAt = Number.isFinite(Number(raw.reviewedAt)) ? Number(raw.reviewedAt) : null;
+          const hasRev = raw.reviewedAt !== null && raw.reviewedAt !== undefined && raw.reviewedAt !== '' && Number.isFinite(Number(raw.reviewedAt)) && Number(raw.reviewedAt) > 0;
+          const reviewedAt = hasRev ? Number(raw.reviewedAt) : null;
           const reviewedBy = raw.reviewedBy ? PersistenceEngine.normalizeEmail(raw.reviewedBy) : null;
+          const deviceInfo = (raw.deviceInfo && typeof raw.deviceInfo === 'object') ? raw.deviceInfo : null;
           return {
             requestId,
             utrNumber,
             submittedAt,
             status,
+            accountKey,
             userEmail,
             userId,
+            deviceInfo,
             reviewedAt,
             reviewedBy
           };
@@ -21186,7 +21646,18 @@ timestamp,open,high,low,close,volume
             }
           });
 
+          window.addEventListener('online', () => {
+            this.syncAccountAndAdminState();
+          });
+
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              this.syncAccountAndAdminState();
+            }
+          });
+
           this.syncUI();
+          this.syncAccountAndAdminState();
         },
 
         escapeHtml(str) {
@@ -21233,6 +21704,38 @@ timestamp,open,high,low,close,volume
           return target === this.MASTER_ADMIN_EMAIL;
         },
 
+        reconcileApprovedRequestsIntoGrants(grantsMap, requestsList) {
+          const grants = grantsMap || {};
+          const list = Array.isArray(requestsList) ? requestsList : [];
+          for (const req of list) {
+            if (!req || req.status !== 'approved') continue;
+            const accountKey = this.normalizeEmail(req.accountKey || req.userEmail);
+            if (!accountKey || accountKey === this.MASTER_ADMIN_EMAIL) continue;
+            if (req.reviewedBy && req.reviewedBy !== this.MASTER_ADMIN_EMAIL) continue;
+            const existing = grants[accountKey];
+            const revTs = Number(req.reviewedAt || req.submittedAt || Date.now());
+            // Skip if an explicit newer revocation exists for this account
+            if (existing && existing.status === 'revoked' && Number(existing.grantedAt || 0) > revTs) continue;
+            if (!existing || existing.status !== 'active' || Number(existing.grantedAt || 0) < revTs) {
+              grants[accountKey] = {
+                email: accountKey,
+                accountKey,
+                plan: 'monthly_upi_99',
+                lifetime: false,
+                expiresAt: revTs + 30 * 86400000,
+                grantedAt: revTs,
+                premiumUnlockedAt: revTs,
+                grantedBy: this.MASTER_ADMIN_EMAIL,
+                utr: req.utrNumber,
+                approvedRequestId: req.requestId,
+                auditFlag: false,
+                status: 'active'
+              };
+            }
+          }
+          return grants;
+        },
+
         loadStore() {
           let parsed = null;
           try {
@@ -21242,18 +21745,35 @@ timestamp,open,high,low,close,volume
           if (!parsed || typeof parsed !== 'object') {
             const vaultData = LocalVaultBridge.loadEntry(this.VAULT_KEY);
             if (vaultData && typeof vaultData === 'object') parsed = vaultData;
-          }
-
-          const grants = (parsed && parsed.grants && typeof parsed.grants === 'object') ? { ...parsed.grants } : {};
-          // Anti-bypass sanitization: strip any unverified legacy self-checkout grants
-          for (const k of Object.keys(grants)) {
-            const g = grants[k];
-            if (g && k !== this.MASTER_ADMIN_EMAIL && (g.grantedBy === 'upi_self_checkout' || g.auditFlag === true)) {
-              delete grants[k];
+          } else {
+            const vaultData = LocalVaultBridge.loadEntry(this.VAULT_KEY);
+            if (vaultData && typeof vaultData === 'object' && vaultData.grants && typeof vaultData.grants === 'object') {
+              const merged = { ...vaultData.grants };
+              const rawGrants = (parsed.grants && typeof parsed.grants === 'object') ? parsed.grants : {};
+              for (const k of Object.keys(rawGrants)) {
+                const normK = this.normalizeEmail(k);
+                if (!normK) continue;
+                merged[normK] = SharedSyncAdapter.mergeGrantRecord(merged[normK], rawGrants[k], this.MASTER_ADMIN_EMAIL);
+              }
+              parsed.grants = merged;
             }
           }
 
+          const grants = {};
+          const rawGrants = (parsed && parsed.grants && typeof parsed.grants === 'object') ? parsed.grants : {};
+          for (const k of Object.keys(rawGrants)) {
+            const normK = this.normalizeEmail(k);
+            const g = rawGrants[k];
+            if (!normK || !g) continue;
+            // Anti-bypass sanitization: strip any unverified legacy self-checkout grants
+            if (normK !== this.MASTER_ADMIN_EMAIL && (g.grantedBy === 'upi_self_checkout' || g.auditFlag === true)) {
+              continue;
+            }
+            grants[normK] = { ...g, email: normK, accountKey: normK };
+          }
+
           const requests = UtrApprovalStorage.loadRequests();
+          this.reconcileApprovedRequestsIntoGrants(grants, requests);
           this.store = { grants, requests };
         },
 
@@ -21267,6 +21787,59 @@ timestamp,open,high,low,close,volume
           } catch (_) {}
           LocalVaultBridge.saveEntry(this.VAULT_KEY, payload);
           this.store.requests = UtrApprovalStorage.saveRequests(this.store.requests);
+        },
+
+        async syncAccountAndAdminState(emailOverride) {
+          const targetEmail = this.normalizeEmail(emailOverride !== undefined ? emailOverride : this.getCurrentEmail());
+          if (!SharedSyncAdapter.hasRemoteBackend()) {
+            this.loadStore();
+            this.syncUI();
+            if (this.isAdmin(targetEmail)) {
+              this.refreshAdminViews();
+              this.maybeTriggerAdminPopup();
+            }
+            return false;
+          }
+
+          try {
+            await SharedSyncAdapter.flushOutbox();
+            this.loadStore();
+
+            const isAdminUser = this.isAdmin(targetEmail);
+            const [remoteReqs, remoteGrant] = await Promise.all([
+              SharedSyncAdapter.fetchRequests(targetEmail, isAdminUser),
+              targetEmail ? SharedSyncAdapter.fetchEntitlement(targetEmail) : Promise.resolve(null)
+            ]);
+
+            let changed = false;
+            if (Array.isArray(remoteReqs)) {
+              this.store.requests = SharedSyncAdapter.mergeRequests(this.store.requests, remoteReqs);
+              changed = true;
+            }
+            if (remoteGrant && targetEmail && targetEmail !== this.MASTER_ADMIN_EMAIL) {
+              if (remoteGrant.grantedBy !== 'upi_self_checkout' && remoteGrant.auditFlag !== true) {
+                this.store.grants[targetEmail] = SharedSyncAdapter.mergeGrantRecord(
+                  this.store.grants[targetEmail],
+                  remoteGrant,
+                  this.MASTER_ADMIN_EMAIL
+                );
+                changed = true;
+              }
+            }
+            this.reconcileApprovedRequestsIntoGrants(this.store.grants, this.store.requests);
+            if (changed) {
+              this.saveStore();
+            }
+
+            this.syncUI();
+            if (isAdminUser) {
+              this.refreshAdminViews();
+              this.maybeTriggerAdminPopup();
+            }
+            return true;
+          } catch (_) {
+            return false;
+          }
         },
 
         ensureMasterAdminRecord() {
@@ -21506,8 +22079,10 @@ timestamp,open,high,low,close,volume
             utrNumber: utr,
             submittedAt: now,
             status: 'pending',
+            accountKey: email,
             userEmail: email,
             userId,
+            deviceInfo: SharedSyncAdapter.getDeviceInfo(),
             reviewedAt: null,
             reviewedBy: null
           };
@@ -21515,6 +22090,7 @@ timestamp,open,high,low,close,volume
           // Strictly store as pending — NEVER grant or unlock premium here
           this.store.requests.unshift(req);
           this.saveStore();
+          SharedSyncAdapter.pushRequest(req);
           this.syncUI();
           this.refreshAdminViews();
 
@@ -21643,23 +22219,28 @@ timestamp,open,high,low,close,volume
             req.reviewedAt = now;
             req.reviewedBy = this.MASTER_ADMIN_EMAIL;
 
-            const targetEmail = this.normalizeEmail(req.userEmail);
+            const targetEmail = this.normalizeEmail(req.accountKey || req.userEmail);
+            let createdGrant = null;
             if (targetEmail && targetEmail !== this.MASTER_ADMIN_EMAIL) {
-              this.store.grants[targetEmail] = {
+              createdGrant = {
                 email: targetEmail,
+                accountKey: targetEmail,
                 plan: 'monthly_upi_99',
                 lifetime: false,
                 expiresAt: now + 30 * 86400000,
                 grantedAt: now,
+                premiumUnlockedAt: now,
                 grantedBy: this.MASTER_ADMIN_EMAIL,
                 utr: req.utrNumber,
                 approvedRequestId: req.requestId,
                 auditFlag: false,
                 status: 'active'
               };
+              this.store.grants[targetEmail] = createdGrant;
             }
 
             this.saveStore();
+            SharedSyncAdapter.pushDecisionAndGrant({ ...req }, createdGrant);
             if (this._activePopupRequestId === requestId) {
               this.dismissAdminPopup(true);
             }
@@ -21691,18 +22272,23 @@ timestamp,open,high,low,close,volume
             req.reviewedAt = now;
             req.reviewedBy = this.MASTER_ADMIN_EMAIL;
 
-            const targetEmail = this.normalizeEmail(req.userEmail);
+            const targetEmail = this.normalizeEmail(req.accountKey || req.userEmail);
+            let updatedGrant = null;
             if (targetEmail && targetEmail !== this.MASTER_ADMIN_EMAIL) {
               const g = this.store.grants[targetEmail];
               if (g && (g.utr === req.utrNumber || g.approvedRequestId === req.requestId || g.grantedBy === 'upi_self_checkout')) {
                 g.status = 'revoked';
                 g.lifetime = false;
                 g.expiresAt = 0;
+                g.grantedAt = now;
+                g.grantedBy = this.MASTER_ADMIN_EMAIL;
                 g.auditFlag = false;
+                updatedGrant = g;
               }
             }
 
             this.saveStore();
+            SharedSyncAdapter.pushDecisionAndGrant({ ...req }, updatedGrant);
             if (this._activePopupRequestId === requestId) {
               this.dismissAdminPopup(true);
             }
@@ -21844,6 +22430,7 @@ timestamp,open,high,low,close,volume
           this.setAdminDurationMode(false);
           this.refreshAdminViews();
           if (backdrop) backdrop.classList.add('open');
+          this.syncAccountAndAdminState();
         },
 
         closeAdminModal() {
@@ -21891,18 +22478,22 @@ timestamp,open,high,low,close,volume
           const mult = opts.durationUnit === 'months' ? 30 * 86400000 : 86400000;
           const expiresAt = lifetime ? null : (now + num * mult);
 
-          this.store.grants[norm] = {
+          const grant = {
             email: norm,
+            accountKey: norm,
             plan: lifetime ? 'admin_lifetime' : 'admin_custom',
             lifetime,
             expiresAt,
             grantedAt: now,
+            premiumUnlockedAt: now,
             grantedBy: this.MASTER_ADMIN_EMAIL,
             utr: opts.utr || this.store.grants[norm]?.utr || 'ADMIN-GRANT',
             auditFlag: false,
             status: 'active'
           };
+          this.store.grants[norm] = grant;
           this.saveStore();
+          SharedSyncAdapter.pushGrant(grant);
           this.renderAdminGrantList();
           this.syncUI();
           return true;
@@ -21915,9 +22506,11 @@ timestamp,open,high,low,close,volume
           if (g.lifetime || norm === this.MASTER_ADMIN_EMAIL) return true;
           const base = Math.max(Date.now(), Number(g.expiresAt || Date.now()));
           g.expiresAt = base + addDays * 86400000;
+          g.grantedAt = Date.now();
           g.status = 'active';
           g.auditFlag = false;
           this.saveStore();
+          SharedSyncAdapter.pushGrant(g);
           this.renderAdminGrantList();
           this.syncUI();
           UIController.showToast(`Extended ${norm} by +${addDays} days`);
@@ -21935,8 +22528,11 @@ timestamp,open,high,low,close,volume
           g.status = 'revoked';
           g.lifetime = false;
           g.expiresAt = 0;
+          g.grantedAt = Date.now();
+          g.grantedBy = this.MASTER_ADMIN_EMAIL;
           g.auditFlag = false;
           this.saveStore();
+          SharedSyncAdapter.pushGrant(g);
           this.renderAdminGrantList();
           this.syncUI();
           UIController.showToast(`Revoked access for ${norm}`);
@@ -24893,19 +25489,95 @@ timestamp,open,high,low,close,volume
         }
       };
 
-      /* ==================== FIRST-TIME LAUNCH SPECIAL OFFER ENGINE ==================== */
+      /* ==================== FIRST-TIME POST-CHART 7-STAGE CINEMATIC OFFER ENGINE ==================== */
       const FirstLaunchOfferEngine = {
         STORAGE_KEY: 'hasSeenFirstLaunchOffer',
+        DISMISSED_KEY: 'hasDismissedSpecialOffer',
+        POST_CHART_DELAY_MS: 10000,
+        PHASE_SMOKE_MS: 3000,
+        PHASE_ZOOM_OUT_MS: 3000,
+        PHASE_CRASH_MS: 3700,
+        PHASE_RISE_MS: 2800,
+        PHASE_APPROACH_MS: 15000,
+        PHASE_OPEN_SHAKE_MS: 2700,
         isOpen: false,
+        stage: 'idle',
+        canvas: null,
+        ctx: null,
+        width: 0,
+        height: 0,
+        dpr: 1,
+        rafId: null,
+        _launchTimerId: null,
+        _revealTimerId: null,
+        _lastTs: 0,
+        _seqElapsedMs: 0,
+        _openElapsedMs: 0,
+        _smokes: null,
+        _streaks: null,
+        _shards: null,
+        _embers: null,
+        _dust: null,
+        _boundResize: null,
 
         init() {
+          this.canvas = document.getElementById('firstLaunchOfferCinemaCanvas');
+          if (this.canvas) {
+            this.ctx = this.canvas.getContext('2d', { alpha: false });
+          }
+
+          // Pre-allocate deterministic particles for zero-GC 60fps mobile playback
+          this._smokes = Array.from({ length: 24 }, (_, i) => ({
+            angle: ((i * 137.5) % 360) * (Math.PI / 180),
+            dist: 0.25 + (i % 6) * 0.14,
+            size: 0.18 + (i % 5) * 0.06,
+            speed: 0.35 + (i % 4) * 0.12,
+            phase: i * 0.85,
+            tone: i % 3
+          }));
+          this._streaks = Array.from({ length: 56 }, (_, i) => ({
+            angle: ((i * 6.428 + (i % 3) * 0.21) * Math.PI) / 180,
+            offset: ((i * 73) % 100) / 100,
+            len: 0.14 + (i % 5) * 0.06,
+            width: 0.8 + (i % 3) * 0.75,
+            goldTint: i % 4 === 0
+          }));
+          this._shards = Array.from({ length: 28 }, (_, i) => ({
+            angle: ((i * 12.85) * Math.PI) / 180,
+            vel: 0.45 + (i % 6) * 0.22,
+            rotSpeed: (i % 2 === 0 ? 1 : -1) * (1.8 + (i % 4) * 0.9),
+            w: 14 + (i % 5) * 9,
+            h: 10 + (i % 4) * 7
+          }));
+          this._embers = Array.from({ length: 34 }, (_, i) => ({
+            xSpread: (((i * 37) % 100) / 100 - 0.5) * 1.15,
+            vy: 0.28 + (i % 5) * 0.11,
+            sway: i * 1.1,
+            size: 1.4 + (i % 4) * 0.85,
+            delay: ((i * 19) % 100) / 100
+          }));
+          this._dust = Array.from({ length: 26 }, (_, i) => ({
+            x: ((i * 41) % 100) / 100,
+            y: ((i * 67) % 100) / 100,
+            r: 0.8 + (i % 3) * 0.65,
+            phase: i * 0.72
+          }));
+
           const closeBtn = document.getElementById('firstLaunchOfferCloseBtn');
+          const openBoxBtn = document.getElementById('floOpenBoxBtn');
           const cardEl = document.getElementById('firstLaunchOfferCard');
           const ctaBtn = document.getElementById('firstLaunchOfferCtaBtn');
+
           if (closeBtn) {
             closeBtn.addEventListener('click', (e) => {
               e.stopPropagation();
               this.dismiss();
+            });
+          }
+          if (openBoxBtn) {
+            openBoxBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this.triggerBoxOpen();
             });
           }
           if (ctaBtn) {
@@ -24923,46 +25595,127 @@ timestamp,open,high,low,close,volume
               }
             });
           }
+
+          this._boundResize = () => {
+            if (this.isOpen) this.resize();
+          };
+          window.addEventListener('resize', this._boundResize, { passive: true });
         },
 
         hasSeen() {
           try {
-            if (localStorage.getItem(this.STORAGE_KEY) === '1') return true;
+            if (localStorage.getItem(this.STORAGE_KEY) === '1' || localStorage.getItem(this.DISMISSED_KEY) === '1') {
+              return true;
+            }
           } catch (_) {}
-          const v = LocalVaultBridge.loadEntry(this.STORAGE_KEY);
-          return v === '1' || v === true;
+          const v1 = LocalVaultBridge.loadEntry(this.STORAGE_KEY);
+          const v2 = LocalVaultBridge.loadEntry(this.DISMISSED_KEY);
+          return v1 === '1' || v1 === true || v2 === '1' || v2 === true;
         },
 
         markSeen() {
-          try { localStorage.setItem(this.STORAGE_KEY, '1'); } catch (_) {}
+          try {
+            localStorage.setItem(this.STORAGE_KEY, '1');
+            localStorage.setItem(this.DISMISSED_KEY, '1');
+          } catch (_) {}
           LocalVaultBridge.saveEntry(this.STORAGE_KEY, '1');
+          LocalVaultBridge.saveEntry(this.DISMISSED_KEY, '1');
         },
 
-        maybeShowOnLaunch() {
-          if (this.hasSeen()) return false;
+        isChartReady() {
           const appRoot = document.getElementById('appRoot');
-          if (appRoot && appRoot.classList.contains('auth-locked')) return false;
-          this.open();
+          const emptyEl = document.getElementById('emptyState');
+          if (!appRoot || appRoot.classList.contains('auth-locked') || appRoot.classList.contains('pre-csv')) return false;
+          if (emptyEl && !emptyEl.classList.contains('hidden')) return false;
+          return Array.isArray(AppState.candles) && AppState.candles.length > 0;
+        },
+
+        cancelScheduledTrigger() {
+          if (this._launchTimerId !== null) {
+            clearTimeout(this._launchTimerId);
+            this._launchTimerId = null;
+          }
+        },
+
+        scheduleAfterChartOpen() {
+          this.cancelScheduledTrigger();
+          if (this.hasSeen() || this.isOpen) return false;
+          if (!this.isChartReady()) return false;
+          this._launchTimerId = setTimeout(() => {
+            this._launchTimerId = null;
+            if (!this.hasSeen() && !this.isOpen && this.isChartReady()) {
+              this.open();
+            }
+          }, this.POST_CHART_DELAY_MS);
           return true;
+        },
+
+        clearSequenceTimersAndRaf() {
+          this.cancelScheduledTrigger();
+          if (this._revealTimerId !== null) {
+            clearTimeout(this._revealTimerId);
+            this._revealTimerId = null;
+          }
+          if (this.rafId !== null) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+          }
+        },
+
+        resize() {
+          if (!this.canvas) return;
+          const overlay = document.getElementById('firstLaunchOfferScreen');
+          const rect = overlay ? overlay.getBoundingClientRect() : null;
+          const w = Math.max(1, Math.round((rect && rect.width) || window.innerWidth || 390));
+          const h = Math.max(1, Math.round((rect && rect.height) || window.innerHeight || 844));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (w === this.width && h === this.height && dpr === this.dpr) return;
+          this.width = w;
+          this.height = h;
+          this.dpr = dpr;
+          this.canvas.width = Math.round(w * dpr);
+          this.canvas.height = Math.round(h * dpr);
         },
 
         open() {
           const el = document.getElementById('firstLaunchOfferScreen');
           if (!el) return;
+          this.clearSequenceTimersAndRaf();
           this.isOpen = true;
+          this.stage = 'smoke';
+          this._seqElapsedMs = 0;
+          this._openElapsedMs = 0;
+          this._lastTs = performance.now();
+
+          document.getElementById('floBoxTriggerWrap')?.classList.remove('visible');
+          document.getElementById('floScrollWrap')?.classList.remove('visible');
           el.classList.add('open');
-          if (typeof FpvWaveTunnelEngine !== 'undefined' && FpvWaveTunnelEngine.syncVisibility) {
-            FpvWaveTunnelEngine.syncVisibility();
-          }
+          this.resize();
+          this.startLoop();
+        },
+
+        triggerBoxOpen() {
+          if (!this.isOpen || (this.stage !== 'awaitOpen' && this.stage !== 'approach')) return;
+          document.getElementById('floBoxTriggerWrap')?.classList.remove('visible');
+          this.stage = 'boxOpening';
+          this._openElapsedMs = 0;
+          if (this._revealTimerId !== null) clearTimeout(this._revealTimerId);
+          this._revealTimerId = setTimeout(() => {
+            this._revealTimerId = null;
+            if (!this.isOpen) return;
+            this.stage = 'scrollReveal';
+            document.getElementById('floScrollWrap')?.classList.add('visible');
+          }, 1450);
         },
 
         close() {
+          this.clearSequenceTimersAndRaf();
           const el = document.getElementById('firstLaunchOfferScreen');
           if (el) el.classList.remove('open');
+          document.getElementById('floBoxTriggerWrap')?.classList.remove('visible');
+          document.getElementById('floScrollWrap')?.classList.remove('visible');
           this.isOpen = false;
-          if (typeof FpvWaveTunnelEngine !== 'undefined' && FpvWaveTunnelEngine.syncVisibility) {
-            FpvWaveTunnelEngine.syncVisibility();
-          }
+          this.stage = 'idle';
         },
 
         dismiss() {
@@ -24978,10 +25731,614 @@ timestamp,open,high,low,close,volume
           } else if (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.openUpiModal) {
             SubscriptionEngine.openUpiModal();
           }
+        },
+
+        startLoop() {
+          if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+          const tick = (now) => {
+            if (!this.isOpen) {
+              this.rafId = null;
+              return;
+            }
+            const dtSec = Math.min(Math.max((now - this._lastTs) * 0.001, 0), 0.05);
+            this._lastTs = now;
+            this.stepTimeline(dtSec * 1000);
+            this.renderFrame();
+            this.rafId = requestAnimationFrame(tick);
+          };
+          this.rafId = requestAnimationFrame(tick);
+        },
+
+        stepTimeline(dtMs) {
+          this._seqElapsedMs += dtMs;
+          if (this.stage === 'boxOpening' || this.stage === 'scrollReveal') {
+            this._openElapsedMs += dtMs;
+            return;
+          }
+          const tZoom = this.PHASE_SMOKE_MS;
+          const tCrash = tZoom + this.PHASE_ZOOM_OUT_MS;
+          const tRise = tCrash + this.PHASE_CRASH_MS;
+          const tApproach = tRise + this.PHASE_RISE_MS;
+          const tAwait = tApproach + this.PHASE_APPROACH_MS;
+
+          if (this._seqElapsedMs < tZoom) {
+            this.stage = 'smoke';
+          } else if (this._seqElapsedMs < tCrash) {
+            this.stage = 'zoomOut';
+          } else if (this._seqElapsedMs < tRise) {
+            this.stage = 'crash';
+          } else if (this._seqElapsedMs < tApproach) {
+            this.stage = 'rise';
+          } else if (this._seqElapsedMs < tAwait) {
+            this.stage = 'approach';
+          } else if (this.stage !== 'awaitOpen') {
+            this.stage = 'awaitOpen';
+            document.getElementById('floBoxTriggerWrap')?.classList.add('visible');
+          }
+        },
+
+        renderFrame() {
+          const ctx = this.ctx;
+          if (!ctx || !this.width || !this.height) return;
+          const w = this.width;
+          const h = this.height;
+          const dpr = this.dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const ms = this._seqElapsedMs;
+          const tZoom = this.PHASE_SMOKE_MS;
+          const tCrash = tZoom + this.PHASE_ZOOM_OUT_MS;
+          const tRise = tCrash + this.PHASE_CRASH_MS;
+          const tApproach = tRise + this.PHASE_RISE_MS;
+          const tAwait = tApproach + this.PHASE_APPROACH_MS;
+
+          // 1. Ambient Smoke Gathering (~3.0s)
+          if (this.stage === 'smoke') {
+            const p = Math.min(1, ms / this.PHASE_SMOKE_MS);
+            this.drawSmokeScene(ctx, w, h, p, ms * 0.001);
+            return;
+          }
+
+          // 2. High-Speed Zoom-Out With Motion Blur & Left-Right FPV Shake (~3.0s)
+          if (this.stage === 'zoomOut') {
+            const p = Math.min(1, (ms - tZoom) / this.PHASE_ZOOM_OUT_MS);
+            this.drawZoomOutFpvScene(ctx, w, h, p, ms * 0.001);
+            return;
+          }
+
+          // 3. Glass Shatter, Room Entry & FPV Crash Drop (~3.7s)
+          if (this.stage === 'crash') {
+            const p = Math.min(1, (ms - tCrash) / this.PHASE_CRASH_MS);
+            const dropEase = Math.min(1, p / 0.65);
+            const impact = Math.max(0, p - 0.62) / 0.38;
+            const impactJolt = impact > 0 ? Math.sin(impact * Math.PI * 5) * Math.exp(-impact * 4.5) * 18 : 0;
+            const camY = -0.35 + dropEase * 1.15; // drops down to marble floor level
+            const roll = -0.05 + dropEase * 0.32 + impactJolt * 0.006;
+            const shakeX = impactJolt * 0.9;
+            const shakeY = impactJolt;
+            this.drawChamberScene(ctx, w, h, {
+              progressZ: 0.04 + p * 0.04,
+              camY,
+              roll,
+              shakeX,
+              shakeY,
+              openFrac: 0,
+              quakeAmt: impact > 0 ? Math.exp(-impact * 4) * 0.35 : 0,
+              timeSec: ms * 0.001
+            });
+            this.drawGlassShatterOverlay(ctx, w, h, p);
+            return;
+          }
+
+          // 4. Human-Like POV Rise Revealing Opulent Chamber & Golden Statues (~2.8s)
+          if (this.stage === 'rise') {
+            const p = Math.min(1, (ms - tRise) / this.PHASE_RISE_MS);
+            const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+            const breathBob = Math.sin(p * Math.PI * 2.5) * 0.018;
+            const camY = (0.80 * (1 - ease)) + breathBob;
+            const roll = 0.27 * (1 - ease) + Math.sin(p * Math.PI * 1.4) * 0.02 * (1 - ease);
+            this.drawChamberScene(ctx, w, h, {
+              progressZ: 0.08 + ease * 0.06,
+              camY,
+              roll,
+              shakeX: 0,
+              shakeY: 0,
+              openFrac: 0,
+              quakeAmt: 0,
+              timeSec: ms * 0.001
+            });
+            return;
+          }
+
+          // 5. 15s POV Approach Toward Center Table & Treasure Box + Awaiting "Open"
+          if (this.stage === 'approach' || this.stage === 'awaitOpen') {
+            const p = this.stage === 'awaitOpen' ? 1 : Math.min(1, (ms - tApproach) / this.PHASE_APPROACH_MS);
+            const easeWalk = p < 0.85 ? p : (0.85 + 0.15 * Math.sin(((p - 0.85) / 0.15) * (Math.PI * 0.5)));
+            const walkAmp = 1 - Math.pow(p, 3);
+            const stepBob = Math.sin(ms * 0.0052) * 0.022 * walkAmp + Math.sin(ms * 0.0018) * 0.007;
+            const swayX = Math.cos(ms * 0.0026) * 4.5 * walkAmp;
+            const roll = Math.sin(ms * 0.0026) * 0.014 * walkAmp;
+            this.drawChamberScene(ctx, w, h, {
+              progressZ: 0.14 + easeWalk * 0.82,
+              camY: stepBob,
+              roll,
+              shakeX: swayX,
+              shakeY: 0,
+              openFrac: 0,
+              quakeAmt: 0,
+              timeSec: ms * 0.001,
+              highlightBox: true
+            });
+            return;
+          }
+
+          // 6 & 7. Box Opening, Fearful POV Pull-Back, Earthquake Shake & Emerging Scroll
+          const op = Math.min(1, this._openElapsedMs / this.PHASE_OPEN_SHAKE_MS);
+          const recoil = 1 - Math.pow(1 - Math.min(1, op / 0.72), 3);
+          const quakeDecay = Math.exp(-op * 2.15);
+          const qx = (Math.sin(op * 62) * 14 + Math.cos(op * 97) * 7) * quakeDecay;
+          const qy = (Math.cos(op * 71) * 12 + Math.sin(op * 113) * 6) * quakeDecay;
+          const qRoll = Math.sin(op * 47) * 0.042 * quakeDecay;
+          const lidOpen = Math.min(1, op / 0.55);
+
+          this.drawChamberScene(ctx, w, h, {
+            progressZ: 0.96 - recoil * 0.34,
+            camY: recoil * 0.06,
+            roll: qRoll,
+            shakeX: qx,
+            shakeY: qy,
+            openFrac: lidOpen,
+            quakeAmt: quakeDecay,
+            timeSec: ms * 0.001,
+            highlightBox: true
+          });
+
+          // Radiant golden light spill from opened treasure box
+          if (lidOpen > 0.05) {
+            const boxY = h * (0.58 + recoil * 0.04) + qy * 0.6;
+            const beamAlpha = Math.min(0.65, lidOpen * 0.68);
+            const gBeam = ctx.createRadialGradient(w * 0.5 + qx, boxY, 8, w * 0.5 + qx, boxY - h * 0.12, h * 0.62);
+            gBeam.addColorStop(0, `rgba(255, 250, 210, ${beamAlpha})`);
+            gBeam.addColorStop(0.35, `rgba(250, 204, 21, ${beamAlpha * 0.55})`);
+            gBeam.addColorStop(1, 'rgba(250, 204, 21, 0)');
+            ctx.fillStyle = gBeam;
+            ctx.fillRect(0, 0, w, h);
+
+            for (let i = 0; i < this._embers.length; i++) {
+              const em = this._embers[i];
+              const age = Math.max(0, (op - em.delay * 0.4));
+              if (age <= 0) continue;
+              const ex = w * 0.5 + qx + em.xSpread * w * 0.42 * age + Math.sin(age * 9 + em.sway) * 10;
+              const ey = boxY - age * h * em.vy * 1.6;
+              const alpha = Math.max(0, 1 - age * 0.95) * 0.92;
+              ctx.fillStyle = `rgba(254, 240, 138, ${alpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(ex, ey, em.size, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        },
+
+        drawSmokeScene(ctx, w, h, p, timeSec) {
+          const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+          bg.addColorStop(0, '#0B1325');
+          bg.addColorStop(0.6, '#050914');
+          bg.addColorStop(1, '#02040A');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const baseDim = Math.max(w, h);
+          for (let i = 0; i < this._smokes.length; i++) {
+            const s = this._smokes[i];
+            const theta = s.angle + timeSec * s.speed * 0.45;
+            const gather = s.dist * (1.15 - p * 0.52);
+            const sx = cx + Math.cos(theta) * w * 0.52 * gather;
+            const sy = cy + Math.sin(theta) * h * 0.44 * gather;
+            const rad = baseDim * s.size * (0.85 + Math.sin(timeSec * 1.4 + s.phase) * 0.12);
+            const alpha = (0.065 + p * 0.08) * (0.7 + 0.3 * Math.sin(timeSec + s.phase));
+            const grad = ctx.createRadialGradient(sx, sy, rad * 0.06, sx, sy, rad);
+            const col = s.tone === 0 ? '148, 163, 184' : (s.tone === 1 ? '59, 130, 246' : '250, 204, 21');
+            grad.addColorStop(0, `rgba(${col}, ${alpha.toFixed(3)})`);
+            grad.addColorStop(0.55, `rgba(${col}, ${(alpha * 0.38).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${col}, 0)`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Subtle center energy ember forming inside the gathering smoke
+          const coreAlpha = 0.14 + p * 0.36;
+          const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, 90 + p * 80);
+          core.addColorStop(0, `rgba(186, 230, 253, ${coreAlpha.toFixed(3)})`);
+          core.addColorStop(0.5, `rgba(56, 189, 248, ${(coreAlpha * 0.35).toFixed(3)})`);
+          core.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = core;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 180, 0, Math.PI * 2);
+          ctx.fill();
+        },
+
+        drawZoomOutFpvScene(ctx, w, h, p, timeSec) {
+          ctx.fillStyle = '#02050D';
+          ctx.fillRect(0, 0, w, h);
+
+          // Speed curve: starts ultra-fast, eases slightly into sustained rapid backward rush
+          const rushSpeed = 2.6 - p * 0.9;
+          const swayX = Math.sin(p * Math.PI * 5.2) * (w * 0.065);
+          const swayY = Math.cos(p * Math.PI * 3.8) * (h * 0.028);
+          const microX = (Math.sin(timeSec * 52) + Math.cos(timeSec * 37)) * 3.5;
+          const microY = (Math.cos(timeSec * 48) - Math.sin(timeSec * 31)) * 3.2;
+          const roll = Math.sin(p * Math.PI * 5.2) * 0.16;
+
+          ctx.save();
+          ctx.translate(w * 0.5 + swayX + microX, h * 0.5 + swayY + microY);
+          ctx.rotate(roll);
+
+          const maxR = Math.hypot(w, h) * 0.72;
+          // Rapidly retreating tunnel rings & portal frames (zoom-out backward perspective)
+          for (let i = 0; i < 16; i++) {
+            const zRaw = ((i / 16) - (p * rushSpeed * 1.45)) % 1;
+            const zNorm = zRaw < 0 ? zRaw + 1 : zRaw; // 1 -> near camera, 0 -> deep center
+            const r = Math.pow(zNorm, 2.2) * maxR;
+            const alpha = Math.sin(zNorm * Math.PI) * 0.42;
+            ctx.strokeStyle = i % 3 === 0
+              ? `rgba(250, 204, 21, ${(alpha * 0.75).toFixed(3)})`
+              : `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.2 + zNorm * 3.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 0.92, r * 1.06, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Directional motion-blur streaks pulling away at high speed
+          for (let i = 0; i < this._streaks.length; i++) {
+            const st = this._streaks[i];
+            const distFrac = (st.offset + p * rushSpeed * 2.1) % 1;
+            const rInner = Math.pow(distFrac, 1.8) * maxR * 0.75;
+            const rOuter = rInner + maxR * st.len * (0.45 + rushSpeed * 0.35);
+            const cos = Math.cos(st.angle);
+            const sin = Math.sin(st.angle);
+            ctx.strokeStyle = st.goldTint
+              ? `rgba(253, 224, 71, ${(0.28 + distFrac * 0.48).toFixed(3)})`
+              : `rgba(186, 230, 253, ${(0.24 + distFrac * 0.52).toFixed(3)})`;
+            ctx.lineWidth = st.width * (0.8 + distFrac * 1.4);
+            ctx.beginPath();
+            ctx.moveTo(cos * rInner, sin * rInner);
+            ctx.lineTo(cos * rOuter, sin * rOuter);
+            ctx.stroke();
+          }
+
+          // Distant glass sanctuary portal rushing closer near the end of pull-back / transition
+          const portalSize = 24 + Math.pow(p, 1.8) * Math.min(w, h) * 0.36;
+          const portalGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, portalSize * 1.5);
+          portalGlow.addColorStop(0, `rgba(255, 251, 220, ${(0.35 + p * 0.55).toFixed(3)})`);
+          portalGlow.addColorStop(0.5, 'rgba(56, 189, 248, 0.34)');
+          portalGlow.addColorStop(1, 'rgba(2, 4, 10, 0)');
+          ctx.fillStyle = portalGlow;
+          ctx.beginPath();
+          ctx.arc(0, 0, portalSize * 1.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        },
+
+        drawGlassShatterOverlay(ctx, w, h, p) {
+          const cx = w * 0.5;
+          const cy = h * 0.46;
+          const flash = Math.max(0, 1 - p * 4.5);
+          if (flash > 0) {
+            ctx.fillStyle = `rgba(224, 242, 254, ${(flash * 0.68).toFixed(3)})`;
+            ctx.fillRect(0, 0, w, h);
+          }
+
+          const webAlpha = Math.max(0, 1 - p * 1.35);
+          if (webAlpha > 0.02) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(224, 242, 254, ${(webAlpha * 0.72).toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            const maxR = Math.hypot(w, h) * 0.65;
+            for (let i = 0; i < 16; i++) {
+              const a = (i / 16) * Math.PI * 2 + (i % 2) * 0.08;
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+              ctx.stroke();
+            }
+            for (let r = 36; r < maxR * 0.65; r += 54) {
+              ctx.beginPath();
+              ctx.arc(cx, cy, r, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Flying glass shards tumbling away with gravity
+          const shardAlpha = Math.max(0, 1 - p * 1.05);
+          if (shardAlpha > 0.02) {
+            for (let i = 0; i < this._shards.length; i++) {
+              const sh = this._shards[i];
+              const dist = sh.vel * Math.max(w, h) * p * 1.15;
+              const sx = cx + Math.cos(sh.angle) * dist;
+              const sy = cy + Math.sin(sh.angle) * dist + p * p * h * 0.48;
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(sh.angle + sh.rotSpeed * p * 2.2);
+              ctx.fillStyle = `rgba(186, 230, 253, ${(shardAlpha * 0.56).toFixed(3)})`;
+              ctx.strokeStyle = `rgba(255, 255, 255, ${(shardAlpha * 0.85).toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(-sh.w * 0.5, -sh.h * 0.4);
+              ctx.lineTo(sh.w * 0.55, -sh.h * 0.15);
+              ctx.lineTo(sh.w * 0.15, sh.h * 0.55);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        },
+
+        drawChamberScene(ctx, w, h, opts) {
+          const progressZ = Math.max(0.01, Math.min(0.99, opts.progressZ || 0.1));
+          const camY = opts.camY || 0;
+          const roll = opts.roll || 0;
+          const sx = opts.shakeX || 0;
+          const sy = opts.shakeY || 0;
+          const openFrac = opts.openFrac || 0;
+          const quakeAmt = opts.quakeAmt || 0;
+          const timeSec = opts.timeSec || 0;
+
+          ctx.fillStyle = '#06070B';
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.save();
+          const vx = w * 0.5 + sx;
+          const vy = h * (0.43 + camY * 0.18) + sy;
+          ctx.translate(vx, vy);
+          ctx.rotate(roll);
+
+          const spanW = w * 1.35;
+          const spanH = h * 1.35;
+
+          // Rich royal chamber ceiling & dark obsidian walls converging at vanishing point
+          const wallGrad = ctx.createRadialGradient(0, -spanH * 0.08, 12, 0, 0, spanH * 0.82);
+          wallGrad.addColorStop(0, '#2B2010');
+          wallGrad.addColorStop(0.35, '#17131A');
+          wallGrad.addColorStop(0.75, '#0B0C14');
+          wallGrad.addColorStop(1, '#040508');
+          ctx.fillStyle = wallGrad;
+          ctx.fillRect(-spanW, -spanH, spanW * 2, spanH * 2);
+
+          // Polished obsidian & gold veined marble floor
+          ctx.beginPath();
+          ctx.moveTo(-spanW, spanH);
+          ctx.lineTo(-18, 10);
+          ctx.lineTo(18, 10);
+          ctx.lineTo(spanW, spanH);
+          ctx.closePath();
+          const floorGrad = ctx.createLinearGradient(0, 10, 0, spanH * 0.68);
+          floorGrad.addColorStop(0, '#291F0F');
+          floorGrad.addColorStop(0.35, '#141118');
+          floorGrad.addColorStop(1, '#07080D');
+          ctx.fillStyle = floorGrad;
+          ctx.fill();
+
+          // Perspective marble floor tiles + golden carpet runner down the center aisle
+          const carpetGrad = ctx.createLinearGradient(0, 14, 0, spanH * 0.65);
+          carpetGrad.addColorStop(0, 'rgba(180, 130, 36, 0.58)');
+          carpetGrad.addColorStop(0.5, 'rgba(120, 22, 34, 0.72)');
+          carpetGrad.addColorStop(1, 'rgba(68, 12, 22, 0.85)');
+          ctx.beginPath();
+          ctx.moveTo(-10, 12);
+          ctx.lineTo(10, 12);
+          ctx.lineTo(w * 0.28, spanH * 0.72);
+          ctx.lineTo(-w * 0.28, spanH * 0.72);
+          ctx.closePath();
+          ctx.fillStyle = carpetGrad;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          // Perspective ceiling arches & grand royal pillars + Golden Statues ("sone ke putle")
+          const camDepth = 0.5 + progressZ * 3.8; // travels forward toward z = 4.6 (table)
+          for (let i = 0; i < 6; i++) {
+            const worldZ = 1.15 + i * 0.62;
+            const relZ = worldZ - camDepth * 0.86;
+            if (relZ <= 0.14) continue;
+            const scale = Math.min(2.6, 1 / relZ);
+            const archR = w * 0.42 * scale;
+            const colX = w * 0.34 * scale;
+            const colW = Math.max(8, 22 * scale);
+            const floorY = (h * 0.32 - camY * h * 0.14) * scale;
+            const ceilY = (-h * 0.36 - camY * h * 0.14) * scale;
+            const shakeShift = quakeAmt * Math.sin(timeSec * 44 + i) * 6 * scale;
+
+            // Warm vaulted ceiling rib
+            ctx.strokeStyle = `rgba(245, 158, 11, ${Math.min(0.42, 0.12 * scale).toFixed(3)})`;
+            ctx.lineWidth = Math.max(1, 2.2 * scale);
+            ctx.beginPath();
+            ctx.arc(shakeShift, ceilY + archR * 0.48, colX, Math.PI, 0);
+            ctx.stroke();
+
+            // Left & Right Marble Pillars with Golden Fluting
+            for (const side of [-1, 1]) {
+              const px = side * colX + shakeShift;
+              const pGrad = ctx.createLinearGradient(px - colW * 0.5, 0, px + colW * 0.5, 0);
+              pGrad.addColorStop(0, '#1B1D26');
+              pGrad.addColorStop(0.5, '#3A2E1E');
+              pGrad.addColorStop(1, '#101218');
+              ctx.fillStyle = pGrad;
+              ctx.fillRect(px - colW * 0.5, ceilY, colW, floorY - ceilY);
+
+              // Gold capital trim
+              ctx.fillStyle = '#D97706';
+              ctx.fillRect(px - colW * 0.68, floorY - colW * 0.35, colW * 1.36, colW * 0.35);
+              ctx.fillRect(px - colW * 0.68, ceilY, colW * 1.36, colW * 0.32);
+
+              // Golden Statue ("Sone ke Putle") on marble pedestal every pillar
+              if (i >= 1) {
+                const stX = side * (colX * 0.72) + shakeShift * 1.25;
+                const stBaseY = floorY;
+                const stH = colW * 2.55;
+                const pedW = colW * 0.92;
+                const pedH = colW * 0.62;
+
+                // Pedestal
+                ctx.fillStyle = '#2A2218';
+                ctx.fillRect(stX - pedW * 0.5, stBaseY - pedH, pedW, pedH);
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(stX - pedW * 0.5, stBaseY - pedH, pedW, pedH);
+
+                // Sculpted Golden Statue silhouette (sone ka putla)
+                const gStat = ctx.createLinearGradient(stX - pedW * 0.35, stBaseY - pedH - stH, stX + pedW * 0.35, stBaseY - pedH);
+                gStat.addColorStop(0, '#FEF08A');
+                gStat.addColorStop(0.45, '#FACC15');
+                gStat.addColorStop(0.85, '#B45309');
+                gStat.addColorStop(1, '#78350F');
+                ctx.fillStyle = gStat;
+
+                const bodyTop = stBaseY - pedH - stH * 0.78;
+                const headY = stBaseY - pedH - stH * 0.90;
+                const headR = colW * 0.22;
+                // Robed torso/shoulders
+                ctx.beginPath();
+                ctx.moveTo(stX - colW * 0.32, stBaseY - pedH);
+                ctx.lineTo(stX - colW * 0.36, bodyTop + colW * 0.25);
+                ctx.quadraticCurveTo(stX, bodyTop - colW * 0.06, stX + colW * 0.36, bodyTop + colW * 0.25);
+                ctx.lineTo(stX + colW * 0.32, stBaseY - pedH);
+                ctx.closePath();
+                ctx.fill();
+                // Crowned head
+                ctx.beginPath();
+                ctx.arc(stX, headY, headR, 0, Math.PI * 2);
+                ctx.fill();
+                // Subtle golden rim aura
+                const aura = ctx.createRadialGradient(stX, headY + colW * 0.4, 2, stX, headY + colW * 0.4, colW * 1.4);
+                aura.addColorStop(0, 'rgba(253, 224, 71, 0.22)');
+                aura.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                ctx.fillStyle = aura;
+                ctx.beginPath();
+                ctx.arc(stX, headY + colW * 0.4, colW * 1.4, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          // Center Table & Royal Treasure Box at focal destination
+          const tableRelZ = Math.max(0.42, 4.45 - camDepth * 0.96);
+          const tScale = Math.min(1.65, 1 / tableRelZ);
+          const tableY = (h * 0.31 - camY * h * 0.14) * tScale * 0.92;
+          const tableW = w * 0.44 * tScale;
+          const tableH = h * 0.15 * tScale;
+          const tQuakeX = quakeAmt * Math.sin(timeSec * 68) * 11;
+          const tQuakeY = quakeAmt * Math.cos(timeSec * 57) * 7;
+
+          ctx.save();
+          ctx.translate(tQuakeX, tableY + tQuakeY);
+
+          // Ornate Center Marble & Gold Table
+          const tblGrad = ctx.createLinearGradient(-tableW * 0.5, 0, tableW * 0.5, tableH);
+          tblGrad.addColorStop(0, '#3D2B12');
+          tblGrad.addColorStop(0.5, '#1F1814');
+          tblGrad.addColorStop(1, '#0F0C0A');
+          ctx.fillStyle = tblGrad;
+          ctx.fillRect(-tableW * 0.5, 0, tableW, tableH);
+          ctx.fillStyle = '#EAB308';
+          ctx.fillRect(-tableW * 0.54, -4 * tScale, tableW * 1.08, 7 * tScale);
+
+          // Decorative golden chalices/props beside box (shake during earthquake!)
+          for (const sSide of [-1, 1]) {
+            const propX = sSide * tableW * 0.36 + quakeAmt * Math.sin(timeSec * 82 + sSide) * 9;
+            ctx.fillStyle = '#FACC15';
+            ctx.beginPath();
+            ctx.moveTo(propX - 6 * tScale, -4 * tScale);
+            ctx.lineTo(propX + 6 * tScale, -4 * tScale);
+            ctx.lineTo(propX + 9 * tScale, -22 * tScale);
+            ctx.lineTo(propX - 9 * tScale, -22 * tScale);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Royal Treasure Box resting in center of table
+          const boxW = tableW * 0.48;
+          const boxH = boxW * 0.56;
+          const boxTopY = -boxH - 4 * tScale;
+
+          // Golden glow behind/around treasure box
+          const pulse = 0.75 + Math.sin(timeSec * 3.1) * 0.25;
+          const boxAura = ctx.createRadialGradient(0, boxTopY + boxH * 0.45, 6, 0, boxTopY + boxH * 0.45, boxW * 1.15);
+          boxAura.addColorStop(0, `rgba(253, 224, 71, ${(0.34 * pulse + openFrac * 0.55).toFixed(3)})`);
+          boxAura.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = boxAura;
+          ctx.beginPath();
+          ctx.arc(0, boxTopY + boxH * 0.45, boxW * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Box lower base
+          const chestGrad = ctx.createLinearGradient(-boxW * 0.5, boxTopY, boxW * 0.5, 0);
+          chestGrad.addColorStop(0, '#451A03');
+          chestGrad.addColorStop(0.5, '#78350F');
+          chestGrad.addColorStop(1, '#2B1102');
+          ctx.fillStyle = chestGrad;
+          ctx.fillRect(-boxW * 0.5, boxTopY + boxH * 0.36, boxW, boxH * 0.64);
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = Math.max(1.5, 2.4 * tScale);
+          ctx.strokeRect(-boxW * 0.5, boxTopY + boxH * 0.36, boxW, boxH * 0.64);
+
+          // Glowing golden seam inside open chest
+          if (openFrac > 0.02) {
+            ctx.fillStyle = `rgba(255, 251, 214, ${Math.min(1, openFrac * 1.2).toFixed(3)})`;
+            ctx.fillRect(-boxW * 0.46, boxTopY + boxH * 0.24, boxW * 0.92, boxH * 0.16);
+          }
+
+          // Hinged Treasure Box Lid (swings open upward during Phase 6)
+          const lidLift = openFrac * boxH * 0.56;
+          const lidTiltScale = 1 - openFrac * 0.45;
+          ctx.save();
+          ctx.translate(0, boxTopY + boxH * 0.36 - lidLift);
+          ctx.scale(1, Math.max(0.28, lidTiltScale));
+          const lidGrad = ctx.createLinearGradient(0, -boxH * 0.40, 0, 0);
+          lidGrad.addColorStop(0, '#92400E');
+          lidGrad.addColorStop(1, '#451A03');
+          ctx.fillStyle = lidGrad;
+          ctx.beginPath();
+          ctx.moveTo(-boxW * 0.52, 0);
+          ctx.quadraticCurveTo(0, -boxH * 0.58, boxW * 0.52, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#FDE047';
+          ctx.lineWidth = Math.max(1.5, 2.4 * tScale);
+          ctx.stroke();
+          ctx.restore();
+
+          // Gold center clasp emblem
+          ctx.fillStyle = '#FEF08A';
+          ctx.fillRect(-boxW * 0.07, boxTopY + boxH * 0.28 - lidLift * 0.35, boxW * 0.14, boxH * 0.20);
+
+          ctx.restore();
+
+          // Ambient floating golden chamber dust motes
+          for (let i = 0; i < this._dust.length; i++) {
+            const d = this._dust[i];
+            const dx = (d.x - 0.5) * w + Math.sin(timeSec * 0.7 + d.phase) * 14;
+            const dy = (d.y - 0.5) * h + Math.cos(timeSec * 0.6 + d.phase) * 12;
+            const da = 0.18 + 0.18 * Math.sin(timeSec * 1.8 + d.phase);
+            ctx.fillStyle = `rgba(253, 224, 71, ${da.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(dx, dy, d.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
         }
       };
 
-      /* ==================== DOPAMINE FPV WAVE TUNNEL (PRE-CSV LAUNCH & SPECIAL OFFER CANVAS) ==================== */
+      /* ==================== DOPAMINE FPV WAVE TUNNEL (PRE-CSV UPLOAD SCREEN BACKGROUND) ==================== */
       const FpvWaveTunnelEngine = {
         Z_NEAR: 0.35,
         Z_FAR: 26.35,
@@ -25005,10 +26362,6 @@ timestamp,open,high,low,close,volume
         canvas: null,
         ctx: null,
         container: null,
-        emptyCanvas: null,
-        emptyContainer: null,
-        offerCanvas: null,
-        offerContainer: null,
         appRoot: null,
         rafId: null,
         running: false,
@@ -25034,16 +26387,12 @@ timestamp,open,high,low,close,volume
 
         init() {
           if (this.initialized) return;
-          this.emptyCanvas = document.getElementById('fpvWaveCanvas');
-          this.emptyContainer = document.getElementById('emptyState');
-          this.offerCanvas = document.getElementById('firstLaunchOfferFpvCanvas');
-          this.offerContainer = document.getElementById('firstLaunchOfferScreen');
-          this.canvas = this.emptyCanvas;
-          this.container = this.emptyContainer;
+          this.canvas = document.getElementById('fpvWaveCanvas');
+          this.container = document.getElementById('emptyState');
           this.appRoot = document.getElementById('appRoot');
-          if (!this.emptyCanvas || !this.emptyContainer) return;
+          if (!this.canvas || !this.container) return;
 
-          this.ctx = this.emptyCanvas.getContext('2d', { alpha: false });
+          this.ctx = this.canvas.getContext('2d', { alpha: false });
           if (!this.ctx) return;
           this.initialized = true;
 
@@ -25087,8 +26436,7 @@ timestamp,open,high,low,close,volume
 
           if (typeof ResizeObserver !== 'undefined') {
             this.resizeObserver = new ResizeObserver(() => this.resize());
-            this.resizeObserver.observe(this.emptyContainer);
-            if (this.offerContainer) this.resizeObserver.observe(this.offerContainer);
+            this.resizeObserver.observe(this.container);
           }
           window.addEventListener('resize', this.boundSync, { passive: true });
           document.addEventListener('visibilitychange', this.boundSync);
@@ -25097,10 +26445,7 @@ timestamp,open,high,low,close,volume
 
           if (typeof MutationObserver !== 'undefined') {
             this.mutationObserver = new MutationObserver(this.boundSync);
-            this.mutationObserver.observe(this.emptyContainer, { attributes: true, attributeFilter: ['class'] });
-            if (this.offerContainer) {
-              this.mutationObserver.observe(this.offerContainer, { attributes: true, attributeFilter: ['class'] });
-            }
+            this.mutationObserver.observe(this.container, { attributes: true, attributeFilter: ['class'] });
             if (this.appRoot) {
               this.mutationObserver.observe(this.appRoot, { attributes: true, attributeFilter: ['class'] });
             }
@@ -25110,21 +26455,12 @@ timestamp,open,high,low,close,volume
           this.syncVisibility();
         },
 
-        getActiveTarget() {
-          if (this.offerContainer && this.offerContainer.classList.contains('open') && this.offerCanvas) {
-            return { canvas: this.offerCanvas, container: this.offerContainer };
-          }
-          if (this.emptyContainer && !this.emptyContainer.classList.contains('hidden') && this.emptyCanvas) {
-            return { canvas: this.emptyCanvas, container: this.emptyContainer };
-          }
-          return null;
-        },
-
         shouldRun() {
-          if (!this.initialized) return false;
+          if (!this.initialized || !this.container) return false;
           if (document.visibilityState !== 'visible') return false;
+          if (this.container.classList.contains('hidden')) return false;
           if (this.appRoot && this.appRoot.classList.contains('auth-locked')) return false;
-          return !!this.getActiveTarget();
+          return true;
         },
 
         syncVisibility() {
@@ -25137,15 +26473,6 @@ timestamp,open,high,low,close,volume
         },
 
         resize() {
-          const target = this.getActiveTarget() || (this.emptyCanvas && this.emptyContainer ? { canvas: this.emptyCanvas, container: this.emptyContainer } : null);
-          if (!target) return;
-          if (this.canvas !== target.canvas) {
-            this.canvas = target.canvas;
-            this.container = target.container;
-            this.ctx = this.canvas.getContext('2d', { alpha: false });
-            this.width = 0;
-            this.height = 0;
-          }
           if (!this.canvas || !this.container) return;
           const rect = this.container.getBoundingClientRect();
           const w = Math.max(1, Math.round(rect.width || window.innerWidth || 390));
@@ -25567,6 +26894,9 @@ timestamp,open,high,low,close,volume
           flushSave();
           if (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.clearAdminPopupTimers) {
             SubscriptionEngine.clearAdminPopupTimers();
+          }
+          if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.clearSequenceTimersAndRaf) {
+            FirstLaunchOfferEngine.clearSequenceTimersAndRaf();
           }
         };
         document.addEventListener('visibilitychange', () => {
