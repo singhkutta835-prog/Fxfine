@@ -1,40 +1,108 @@
-// fxFine Entitlement & UTR Verification Edge API - Cloudflare Worker + KV
+// fxFine Auth, Trial, Workspace & Entitlement Edge API - Cloudflare Worker + KV
 // Bind KV Namespace in Worker Settings: Variable name = FXFINE_STORE
-// Optional Secret in Worker Settings: APP_SHARED_SECRET
+// Optional Secrets in Worker Settings: APP_SHARED_SECRET, SMS_WEBHOOK_URL, SMS_WEBHOOK_TOKEN, EMAIL_WEBHOOK_URL, EMAIL_WEBHOOK_TOKEN, RESEND_API_KEY, EMAIL_FROM
 
 const MASTER_ADMIN_EMAIL = 'singhkutta835@gmail.com';
+const TRIAL_DURATION_MS = 72 * 60 * 60 * 1000;
+const OTP_TTL_MS = 5 * 60 * 1000;
+const OTP_TTL_SEC = 360;
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_RATE_WINDOW_MS = 10 * 60 * 1000;
+const OTP_RATE_MAX = 8;
+
 const KV_KEYS = {
   REQUESTS_ALL: 'requests:all',
   ENTITLEMENTS_ALL: 'entitlements:all',
   userRequests: (email) => `user_requests:${email}`,
-  entitlement: (email) => `entitlement:${email}`
+  entitlement: (email) => `entitlement:${email}`,
+  user: (email) => `user:${email}`,
+  phone: (e164) => `phone:${e164}`,
+  otp: (challengeId) => `otp:${challengeId}`,
+  otpRate: (scope) => `otprate:${scope}`,
+  workspace: (email) => `workspace:${email}`
 };
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Email, X-App-Secret',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Email, X-App-Secret, X-Session-Token',
   'Access-Control-Max-Age': '86400'
 };
 
 const EMAIL_RE = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$');
+const PHONE_E164_RE = new RegExp('^\\+[1-9][0-9]{6,14}$');
+const OTP_CODE_RE = new RegExp('^[0-9]{6}$');
 const UTR_RE = new RegExp('^[A-Za-z0-9\\-_/.]{4,48}$');
 const REPEAT_CHAR_RE = new RegExp('^(.)\\1+$');
 const WS_RE = new RegExp('\\s+', 'g');
+const NON_DIGIT_RE = new RegExp('[^0-9]', 'g');
+const DIAL_CLEAN_RE = new RegExp('[^0-9+]', 'g');
+const ISO_CLEAN_RE = new RegExp('[^A-Za-z]', 'g');
 
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS_HEADERS }
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...CORS_HEADERS
+    }
   });
 }
 
-function normalizeEmail(raw) { return String(raw || '').trim().toLowerCase(); }
-function isValidEmail(email) { return EMAIL_RE.test(email); }
-function normalizeUtr(raw) { return String(raw || '').trim().replace(WS_RE, ''); }
+function normalizeEmail(raw) {
+  return String(raw || '').trim().toLowerCase();
+}
+
+function isValidEmail(email) {
+  return EMAIL_RE.test(email);
+}
+
+function normalizeUtr(raw) {
+  return String(raw || '').trim().replace(WS_RE, '');
+}
 
 function isValidUtr(utr) {
   return Boolean(utr && utr.length >= 4 && utr.length <= 48 && UTR_RE.test(utr) && !REPEAT_CHAR_RE.test(utr));
+}
+
+function normalizeCountryCode(raw) {
+  const cleaned = String(raw || '').trim().replace(DIAL_CLEAN_RE, '');
+  const digits = cleaned.replace(NON_DIGIT_RE, '');
+  if (!digits || digits.length > 4) return '+91';
+  return '+' + digits;
+}
+
+function normalizePhoneE164(rawPhone, rawCountryCode) {
+  const rawStr = String(rawPhone || '').trim();
+  if (!rawStr) return '';
+  if (rawStr.startsWith('+')) {
+    const plusDigits = '+' + rawStr.replace(NON_DIGIT_RE, '');
+    return PHONE_E164_RE.test(plusDigits) ? plusDigits : '';
+  }
+  let national = rawStr.replace(NON_DIGIT_RE, '');
+  if (!national) return '';
+  const cc = normalizeCountryCode(rawCountryCode || '+91');
+  const ccDigits = cc.slice(1);
+  if (national.startsWith('00')) {
+    const intl = '+' + national.slice(2);
+    return PHONE_E164_RE.test(intl) ? intl : '';
+  }
+  while (national.startsWith('0') && national.length > 7) {
+    national = national.slice(1);
+  }
+  if (national.startsWith(ccDigits) && national.length >= ccDigits.length + 7 && national.length <= 15) {
+    const candidate = '+' + national;
+    return PHONE_E164_RE.test(candidate) ? candidate : '';
+  }
+  const combined = cc + national;
+  return PHONE_E164_RE.test(combined) ? combined : '';
+}
+
+function maskPhone(e164) {
+  const s = String(e164 || '');
+  if (s.length <= 6) return s;
+  return s.slice(0, 4) + '****' + s.slice(-4);
 }
 
 function trimTrailingSlashes(pathname) {
@@ -64,6 +132,33 @@ function clampPlanDays(rawDays, fallback = 30) {
   const n = Number(rawDays);
   if (!Number.isFinite(n) || n <= 0) return fallback;
   return Math.min(3650, Math.max(0.0001, n));
+}
+
+async function sha256Hex(input) {
+  const data = new TextEncoder().encode(String(input || ''));
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  const bytes = new Uint8Array(digest);
+  let hex = '';
+  for (let i = 0; i < bytes.length; i++) {
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+function randomHex(byteCount = 16) {
+  const bytes = new Uint8Array(byteCount);
+  crypto.getRandomValues(bytes);
+  let hex = '';
+  for (let i = 0; i < bytes.length; i++) {
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+function randomSixDigitCode() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
 }
 
 function checkSharedSecret(request, env) {
@@ -128,6 +223,7 @@ function evaluateEntitlement(entitlement, nowMs = Date.now()) {
     return {
       isActive: false,
       isExpired: true,
+      hasRecord: false,
       status: 'none',
       lifetime: false,
       planDurationDays: null,
@@ -153,6 +249,7 @@ function evaluateEntitlement(entitlement, nowMs = Date.now()) {
   return {
     isActive,
     isExpired: !lifetime && !revoked && isExpired,
+    hasRecord: true,
     status,
     lifetime,
     planDurationDays: lifetime ? null : (Number.isFinite(durRaw) && durRaw > 0 ? durRaw : 30),
@@ -180,6 +277,633 @@ function materializeEvaluatedEntitlement(raw, nowMs = Date.now()) {
     expiresAt: ev.expiresAt,
     serverNowMs: nowMs
   };
+}
+
+function evaluateTrialState(email, userRecord, phoneRecord, nowMs = Date.now()) {
+  if (email === MASTER_ADMIN_EMAIL) {
+    return {
+      active: false,
+      consumed: false,
+      blockedByPhone: false,
+      startedAtMs: null,
+      startedAt: null,
+      expiresAtMs: null,
+      expiresAt: null,
+      grantedToEmail: null,
+      eligible: false
+    };
+  }
+  const phoneConsumed = Boolean(phoneRecord && phoneRecord.trialConsumed);
+  const userConsumed = Boolean(userRecord && userRecord.trialConsumed);
+  const consumed = phoneConsumed || userConsumed;
+  const grantedToEmail = normalizeEmail(
+    (phoneRecord && (phoneRecord.trialGrantedToEmail || phoneRecord.primaryEmail))
+    || (userRecord && userRecord.trialOriginEmail)
+    || ''
+  );
+  const startedAtMs = parseEpochMs((phoneRecord && phoneRecord.trialStartedAt) || (userRecord && userRecord.trialStartedAt));
+  const expiresAtMs = parseEpochMs((phoneRecord && phoneRecord.trialExpiresAt) || (userRecord && userRecord.trialExpiresAt));
+  const blockedByPhone = Boolean(phoneConsumed && grantedToEmail && grantedToEmail !== email);
+  const belongsToUser = !grantedToEmail || grantedToEmail === email;
+  const active = Boolean(consumed && belongsToUser && !blockedByPhone && expiresAtMs !== null && expiresAtMs > nowMs);
+
+  return {
+    active,
+    consumed,
+    blockedByPhone,
+    startedAtMs,
+    startedAt: startedAtMs ? new Date(startedAtMs).toISOString() : null,
+    expiresAtMs,
+    expiresAt: expiresAtMs ? new Date(expiresAtMs).toISOString() : null,
+    grantedToEmail: grantedToEmail || null,
+    eligible: !consumed
+  };
+}
+
+function buildUnifiedAccessPayload(email, entitlement, userRecord, phoneRecord, latestRequest, nowMs = Date.now()) {
+  if (email === MASTER_ADMIN_EMAIL) {
+    return {
+      ok: true,
+      serverNowMs: nowMs,
+      email,
+      isPremium: true,
+      isActivePremium: true,
+      isPaidPremium: true,
+      isExpired: false,
+      status: 'active',
+      accessSource: 'admin',
+      lifetime: true,
+      planDurationDays: null,
+      approvedAt: null,
+      premiumExpiresAt: null,
+      expiresAt: null,
+      approvedBy: 'system',
+      latestRequestStatus: null,
+      latestRequest: null,
+      entitlement: null,
+      trial: evaluateTrialState(email, userRecord, phoneRecord, nowMs)
+    };
+  }
+
+  const paidEval = evaluateEntitlement(entitlement, nowMs);
+  const trialEval = evaluateTrialState(email, userRecord, phoneRecord, nowMs);
+  const matEnt = materializeEvaluatedEntitlement(entitlement, nowMs);
+
+  if (paidEval.isActive) {
+    return {
+      ok: true,
+      serverNowMs: nowMs,
+      email,
+      isPremium: true,
+      isActivePremium: true,
+      isPaidPremium: true,
+      isExpired: false,
+      status: 'active',
+      accessSource: 'paid',
+      lifetime: paidEval.lifetime,
+      planDurationDays: paidEval.planDurationDays,
+      approvedAt: paidEval.approvedAt,
+      premiumExpiresAt: paidEval.premiumExpiresAt,
+      expiresAt: paidEval.expiresAt,
+      approvedBy: paidEval.approvedBy,
+      utrNumber: paidEval.utrNumber,
+      requestId: paidEval.requestId,
+      latestRequestStatus: latestRequest ? latestRequest.status : null,
+      latestRequest: latestRequest || null,
+      entitlement: matEnt,
+      trial: trialEval
+    };
+  }
+
+  if (trialEval.active) {
+    return {
+      ok: true,
+      serverNowMs: nowMs,
+      email,
+      isPremium: true,
+      isActivePremium: true,
+      isPaidPremium: false,
+      isExpired: false,
+      status: 'trial_active',
+      accessSource: 'trial',
+      lifetime: false,
+      plan: 'trial_72h',
+      planDurationDays: 3,
+      approvedAt: trialEval.startedAt,
+      premiumExpiresAt: trialEval.expiresAt,
+      expiresAt: trialEval.expiresAtMs,
+      approvedBy: 'fxfine_cloud_trial',
+      utrNumber: 'TRIAL-72H',
+      requestId: '',
+      latestRequestStatus: latestRequest ? latestRequest.status : null,
+      latestRequest: latestRequest || null,
+      entitlement: matEnt,
+      trial: trialEval
+    };
+  }
+
+  let status = 'none';
+  if (paidEval.status === 'revoked') status = 'revoked';
+  else if (paidEval.hasRecord && paidEval.isExpired) status = 'expired';
+  else if (trialEval.consumed) status = 'trial_expired';
+
+  return {
+    ok: true,
+    serverNowMs: nowMs,
+    email,
+    isPremium: false,
+    isActivePremium: false,
+    isPaidPremium: false,
+    isExpired: status === 'expired' || status === 'trial_expired',
+    status,
+    accessSource: 'none',
+    lifetime: false,
+    planDurationDays: paidEval.hasRecord ? paidEval.planDurationDays : null,
+    approvedAt: paidEval.approvedAt || trialEval.startedAt || null,
+    premiumExpiresAt: paidEval.premiumExpiresAt || trialEval.expiresAt || null,
+    expiresAt: paidEval.hasRecord ? paidEval.expiresAt : (trialEval.expiresAtMs || null),
+    approvedBy: paidEval.approvedBy || null,
+    utrNumber: paidEval.utrNumber || '',
+    requestId: paidEval.requestId || '',
+    latestRequestStatus: latestRequest ? latestRequest.status : null,
+    latestRequest: latestRequest || null,
+    entitlement: matEnt,
+    trial: trialEval
+  };
+}
+
+function sanitizeProfileInput(rawProfile, fallback = null) {
+  const prev = fallback && typeof fallback === 'object' ? fallback : {};
+  const src = rawProfile && typeof rawProfile === 'object' ? rawProfile : {};
+  const name = String(src.name !== undefined ? src.name : (prev.name || '')).trim().slice(0, 80);
+  const ageNum = Number(src.age !== undefined ? src.age : prev.age);
+  const age = (Number.isInteger(ageNum) && ageNum >= 13 && ageNum <= 99) ? ageNum : null;
+  const createdAt = parseEpochMs(src.createdAt || prev.createdAt) || Date.now();
+  return { name, age, createdAt };
+}
+
+function sanitizeWorkspaceInput(rawWs, email, nowMs) {
+  if (!rawWs || typeof rawWs !== 'object') return null;
+  const savedAt = parseEpochMs(rawWs.savedAt) || nowMs;
+  const drawings = Array.isArray(rawWs.drawings) ? rawWs.drawings.slice(0, 1500) : [];
+  const tradingSrc = rawWs.trading && typeof rawWs.trading === 'object' ? rawWs.trading : {};
+  const trading = {
+    initialBalance: Number.isFinite(Number(tradingSrc.initialBalance)) ? Number(tradingSrc.initialBalance) : 10000,
+    balance: Number.isFinite(Number(tradingSrc.balance)) ? Number(tradingSrc.balance) : 10000,
+    leverage: Number.isFinite(Number(tradingSrc.leverage)) ? Number(tradingSrc.leverage) : 100,
+    openPositions: Array.isArray(tradingSrc.openPositions) ? tradingSrc.openPositions.slice(0, 250) : [],
+    history: Array.isArray(tradingSrc.history) ? tradingSrc.history.slice(0, 1500) : [],
+    nextPosSeq: Number.isFinite(Number(tradingSrc.nextPosSeq)) ? Number(tradingSrc.nextPosSeq) : 1,
+    activeDrawerTab: String(tradingSrc.activeDrawerTab || 'trade').slice(0, 24),
+    ticket: (tradingSrc.ticket && typeof tradingSrc.ticket === 'object') ? tradingSrc.ticket : {}
+  };
+
+  return {
+    version: Number(rawWs.version) || 2,
+    email,
+    savedAt,
+    updatedAt: nowMs,
+    symbol: String(rawWs.symbol || 'XAUUSD').slice(0, 32),
+    fileName: String(rawWs.fileName || '').slice(0, 160),
+    activeTf: String(rawWs.activeTf || '1m').slice(0, 12),
+    mt5QuickTradeActive: Boolean(rawWs.mt5QuickTradeActive),
+    pricePrecision: Number.isFinite(Number(rawWs.pricePrecision)) ? Number(rawWs.pricePrecision) : 2,
+    sourceIntervalSec: Number.isFinite(Number(rawWs.sourceIntervalSec)) ? Number(rawWs.sourceIntervalSec) : 60,
+    rightBarIndex: Number.isFinite(Number(rawWs.rightBarIndex)) ? Number(rawWs.rightBarIndex) : 0,
+    viewRightTime: Number.isFinite(Number(rawWs.viewRightTime)) ? Number(rawWs.viewRightTime) : null,
+    barSpacing: Number.isFinite(Number(rawWs.barSpacing)) ? Number(rawWs.barSpacing) : 9,
+    autoScale: rawWs.autoScale !== false,
+    manualScrollActive: Boolean(rawWs.manualScrollActive),
+    lockToLatest: rawWs.lockToLatest !== false,
+    priceMin: Number.isFinite(Number(rawWs.priceMin)) ? Number(rawWs.priceMin) : 0,
+    priceMax: Number.isFinite(Number(rawWs.priceMax)) ? Number(rawWs.priceMax) : 100,
+    drawings,
+    nextDrawingSeq: Number.isFinite(Number(rawWs.nextDrawingSeq)) ? Number(rawWs.nextDrawingSeq) : 1,
+    toolDefaults: (rawWs.toolDefaults && typeof rawWs.toolDefaults === 'object') ? rawWs.toolDefaults : {},
+    settings: (rawWs.settings && typeof rawWs.settings === 'object') ? rawWs.settings : {},
+    replay: (rawWs.replay && typeof rawWs.replay === 'object') ? rawWs.replay : {},
+    trading,
+    specialTools: (rawWs.specialTools && typeof rawWs.specialTools === 'object') ? rawWs.specialTools : {}
+  };
+}
+
+async function checkAndIncrementOtpRateLimit(store, scopeKey, nowMs) {
+  const key = KV_KEYS.otpRate(scopeKey);
+  const existing = await store.get(key, 'json');
+  if (existing && typeof existing === 'object' && (nowMs - Number(existing.windowStart || 0)) < OTP_RATE_WINDOW_MS) {
+    if (Number(existing.count || 0) >= OTP_RATE_MAX) {
+      return false;
+    }
+    await store.put(key, JSON.stringify({
+      windowStart: Number(existing.windowStart),
+      count: Number(existing.count || 0) + 1
+    }), { expirationTtl: 600 });
+    return true;
+  }
+  await store.put(key, JSON.stringify({ windowStart: nowMs, count: 1 }), { expirationTtl: 600 });
+  return true;
+}
+
+async function tryDispatchExternalOtp(env, channel, email, phone, code) {
+  if (channel === 'phone' && env.SMS_WEBHOOK_URL) {
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (env.SMS_WEBHOOK_TOKEN) headers['Authorization'] = `Bearer ${env.SMS_WEBHOOK_TOKEN}`;
+      const res = await fetch(String(env.SMS_WEBHOOK_URL), {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ to: phone, phone, email, code, app: 'fxFine', expiresMinutes: 5 })
+      });
+      if (res && res.ok) return 'sms';
+    } catch (_) {}
+  }
+
+  if (channel === 'email' && env.EMAIL_WEBHOOK_URL) {
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (env.EMAIL_WEBHOOK_TOKEN) headers['Authorization'] = `Bearer ${env.EMAIL_WEBHOOK_TOKEN}`;
+      const res = await fetch(String(env.EMAIL_WEBHOOK_URL), {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ to: email, email, phone, code, subject: 'fxFine Verification Code', expiresMinutes: 5 })
+      });
+      if (res && res.ok) return 'email';
+    } catch (_) {}
+  }
+
+  if (channel === 'email' && env.RESEND_API_KEY) {
+    try {
+      const fromAddr = String(env.EMAIL_FROM || 'fxFine <onboarding@resend.dev>');
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${env.RESEND_API_KEY}`
+        },
+        body: JSON.stringify({
+          from: fromAddr,
+          to: [email],
+          subject: `fxFine verification code: ${code}`,
+          text: `Your fxFine verification code is ${code}. It expires in 5 minutes.`
+        })
+      });
+      if (res && res.ok) return 'email';
+    } catch (_) {}
+  }
+
+  return 'cloud_otp_box';
+}
+
+async function handleAuthSendOtp(request, env) {
+  const body = await readJsonBody(request);
+  if (!body) return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+
+  const email = normalizeEmail(body.email);
+  if (!isValidEmail(email)) {
+    return jsonResponse({ ok: false, error: 'A valid Gmail address is required.' }, 400);
+  }
+
+  const countryCode = normalizeCountryCode(body.countryCode || '+91');
+  const countryIso = String(body.countryIso || 'IN').toUpperCase().replace(ISO_CLEAN_RE, '').slice(0, 2) || 'IN';
+  const phone = normalizePhoneE164(body.phone, countryCode);
+  if (!phone) {
+    return jsonResponse({ ok: false, error: 'Enter a valid mobile number with country code.' }, 400);
+  }
+
+  const channel = String(body.channel || 'phone').toLowerCase() === 'email' ? 'email' : 'phone';
+  const store = env.FXFINE_STORE;
+  const nowMs = Date.now();
+  const rateScope = channel === 'email' ? `email:${email}` : `phone:${phone}`;
+  const allowed = await checkAndIncrementOtpRateLimit(store, rateScope, nowMs);
+  if (!allowed) {
+    return jsonResponse({ ok: false, error: 'Too many OTP requests. Please wait a few minutes and try again.' }, 429);
+  }
+
+  const challengeId = `otp_${nowMs}_${randomHex(8)}`;
+  const code = randomSixDigitCode();
+  const salt = randomHex(8);
+  const otpHash = await sha256Hex(`${salt}:${code}:${challengeId}`);
+  const expiresAt = nowMs + OTP_TTL_MS;
+
+  const challenge = {
+    challengeId,
+    channel,
+    email,
+    phone,
+    countryCode,
+    countryIso,
+    salt,
+    otpHash,
+    attemptsLeft: OTP_MAX_ATTEMPTS,
+    createdAt: nowMs,
+    expiresAt,
+    verified: false
+  };
+
+  await store.put(KV_KEYS.otp(challengeId), JSON.stringify(challenge), { expirationTtl: OTP_TTL_SEC });
+  const deliveryMode = await tryDispatchExternalOtp(env, channel, email, phone, code);
+
+  const [userRecord, phoneRecord] = await Promise.all([
+    store.get(KV_KEYS.user(email), 'json'),
+    store.get(KV_KEYS.phone(phone), 'json')
+  ]);
+  const trialPreview = evaluateTrialState(email, userRecord, phoneRecord, nowMs);
+
+  const resp = {
+    ok: true,
+    serverNowMs: nowMs,
+    challengeId,
+    channel,
+    email,
+    phone,
+    maskedPhone: maskPhone(phone),
+    deliveryMode,
+    expiresInSec: Math.round(OTP_TTL_MS / 1000),
+    expiresAt,
+    trialPreview
+  };
+  if (deliveryMode === 'cloud_otp_box') {
+    resp.cloudOtpCode = code;
+  }
+  return jsonResponse(resp, 200);
+}
+
+async function handleAuthVerifyOtp(request, env) {
+  const body = await readJsonBody(request);
+  if (!body) return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+
+  const challengeId = String(body.challengeId || '').trim();
+  const email = normalizeEmail(body.email);
+  const countryCode = normalizeCountryCode(body.countryCode || '+91');
+  const phone = normalizePhoneE164(body.phone, countryCode);
+  const code = String(body.code || '').trim().replace(NON_DIGIT_RE, '');
+
+  if (!challengeId || !isValidEmail(email) || !phone) {
+    return jsonResponse({ ok: false, error: 'Missing OTP challenge, email, or mobile number.' }, 400);
+  }
+  if (!OTP_CODE_RE.test(code)) {
+    return jsonResponse({ ok: false, error: 'Enter the 6-digit verification code.' }, 400);
+  }
+
+  const store = env.FXFINE_STORE;
+  const nowMs = Date.now();
+  const challenge = await store.get(KV_KEYS.otp(challengeId), 'json');
+  if (!challenge || typeof challenge !== 'object') {
+    return jsonResponse({ ok: false, error: 'OTP session expired or not found. Request a new code.' }, 404);
+  }
+  if (challenge.verified) {
+    return jsonResponse({ ok: false, error: 'This OTP code has already been used. Request a new code.' }, 409);
+  }
+  if (challenge.email !== email || challenge.phone !== phone) {
+    return jsonResponse({ ok: false, error: 'Verification challenge does not match this account.' }, 403);
+  }
+  if (nowMs >= Number(challenge.expiresAt || 0)) {
+    await store.delete(KV_KEYS.otp(challengeId));
+    return jsonResponse({ ok: false, error: 'OTP code expired. Please request a fresh code.' }, 410);
+  }
+  if (Number(challenge.attemptsLeft || 0) <= 0) {
+    await store.delete(KV_KEYS.otp(challengeId));
+    return jsonResponse({ ok: false, error: 'Too many incorrect attempts. Please request a new code.' }, 429);
+  }
+
+  const candidateHash = await sha256Hex(`${challenge.salt}:${code}:${challengeId}`);
+  if (candidateHash !== challenge.otpHash) {
+    const remaining = Math.max(0, Number(challenge.attemptsLeft || 1) - 1);
+    if (remaining <= 0) {
+      await store.delete(KV_KEYS.otp(challengeId));
+      return jsonResponse({ ok: false, error: 'Incorrect OTP. Maximum attempts reached; request a new code.', attemptsLeft: 0 }, 400);
+    }
+    challenge.attemptsLeft = remaining;
+    await store.put(KV_KEYS.otp(challengeId), JSON.stringify(challenge), { expirationTtl: OTP_TTL_SEC });
+    return jsonResponse({ ok: false, error: `Incorrect OTP code. ${remaining} attempt${remaining === 1 ? '' : 's'} left.`, attemptsLeft: remaining }, 400);
+  }
+
+  await store.delete(KV_KEYS.otp(challengeId));
+
+  const [existingUser, existingPhone, existingEnt, userRequests, existingWorkspace] = await Promise.all([
+    store.get(KV_KEYS.user(email), 'json'),
+    store.get(KV_KEYS.phone(phone), 'json'),
+    store.get(KV_KEYS.entitlement(email), 'json'),
+    store.get(KV_KEYS.userRequests(email), 'json'),
+    store.get(KV_KEYS.workspace(email), 'json')
+  ]);
+
+  const phoneRec = (existingPhone && typeof existingPhone === 'object') ? { ...existingPhone } : {
+    phone,
+    countryCode: challenge.countryCode || countryCode,
+    countryIso: challenge.countryIso || 'IN',
+    linkedEmails: [],
+    primaryEmail: email,
+    trialConsumed: false,
+    trialGrantedToEmail: null,
+    trialStartedAt: null,
+    trialExpiresAt: null,
+    firstVerifiedAt: nowMs,
+    lastVerifiedAt: nowMs
+  };
+
+  const userRec = (existingUser && typeof existingUser === 'object') ? { ...existingUser } : {
+    email,
+    phone,
+    countryCode: challenge.countryCode || countryCode,
+    countryIso: challenge.countryIso || 'IN',
+    authMethod: challenge.channel === 'email' ? 'email_otp' : 'phone_otp',
+    trialConsumed: false,
+    trialOriginEmail: null,
+    trialStartedAt: null,
+    trialExpiresAt: null,
+    profile: { name: '', age: null, createdAt: nowMs },
+    createdAt: nowMs,
+    updatedAt: nowMs
+  };
+
+  let trialNewlyGranted = false;
+  let trialBlockedReason = '';
+
+  if (email !== MASTER_ADMIN_EMAIL) {
+    if (!phoneRec.trialConsumed && !userRec.trialConsumed) {
+      const trialEndMs = nowMs + TRIAL_DURATION_MS;
+      phoneRec.trialConsumed = true;
+      phoneRec.trialGrantedToEmail = email;
+      phoneRec.trialStartedAt = nowMs;
+      phoneRec.trialExpiresAt = trialEndMs;
+
+      userRec.trialConsumed = true;
+      userRec.trialOriginEmail = email;
+      userRec.trialStartedAt = nowMs;
+      userRec.trialExpiresAt = trialEndMs;
+      trialNewlyGranted = true;
+    } else if (phoneRec.trialConsumed && phoneRec.trialGrantedToEmail && phoneRec.trialGrantedToEmail !== email) {
+      userRec.trialConsumed = true;
+      userRec.trialOriginEmail = phoneRec.trialGrantedToEmail;
+      userRec.trialStartedAt = phoneRec.trialStartedAt || userRec.trialStartedAt;
+      userRec.trialExpiresAt = phoneRec.trialExpiresAt || userRec.trialExpiresAt;
+      trialBlockedReason = 'mobile_trial_already_consumed';
+    } else if (userRec.trialConsumed && !phoneRec.trialConsumed) {
+      phoneRec.trialConsumed = true;
+      phoneRec.trialGrantedToEmail = userRec.trialOriginEmail || email;
+      phoneRec.trialStartedAt = userRec.trialStartedAt || nowMs;
+      phoneRec.trialExpiresAt = userRec.trialExpiresAt || nowMs;
+      trialBlockedReason = 'account_trial_already_consumed';
+    } else if (phoneRec.trialExpiresAt && nowMs >= Number(phoneRec.trialExpiresAt)) {
+      trialBlockedReason = 'trial_expired';
+    }
+  }
+
+  const linkedSet = new Set(Array.isArray(phoneRec.linkedEmails) ? phoneRec.linkedEmails.map(normalizeEmail).filter(Boolean) : []);
+  linkedSet.add(email);
+  phoneRec.linkedEmails = Array.from(linkedSet);
+  phoneRec.countryCode = challenge.countryCode || countryCode;
+  phoneRec.countryIso = challenge.countryIso || phoneRec.countryIso || 'IN';
+  phoneRec.lastVerifiedAt = nowMs;
+
+  const sessionToken = randomHex(24);
+  const sessionTokenHash = await sha256Hex(sessionToken);
+
+  userRec.email = email;
+  userRec.phone = phone;
+  userRec.countryCode = challenge.countryCode || countryCode;
+  userRec.countryIso = challenge.countryIso || userRec.countryIso || 'IN';
+  userRec.phoneVerifiedAt = nowMs;
+  userRec.authMethod = challenge.channel === 'email' ? 'email_otp' : 'phone_otp';
+  userRec.sessionTokenHash = sessionTokenHash;
+  userRec.sessionIssuedAt = nowMs;
+  userRec.updatedAt = nowMs;
+
+  await Promise.all([
+    store.put(KV_KEYS.phone(phone), JSON.stringify(phoneRec)),
+    store.put(KV_KEYS.user(email), JSON.stringify(userRec))
+  ]);
+
+  const reqList = Array.isArray(userRequests) ? userRequests : [];
+  const latestRequest = reqList.length ? reqList[0] : null;
+  const access = buildUnifiedAccessPayload(email, existingEnt, userRec, phoneRec, latestRequest, nowMs);
+
+  return jsonResponse({
+    ok: true,
+    serverNowMs: nowMs,
+    sessionToken,
+    trialNewlyGranted,
+    trialBlockedReason,
+    user: {
+      email: userRec.email,
+      phone: userRec.phone,
+      countryCode: userRec.countryCode,
+      countryIso: userRec.countryIso,
+      authMethod: userRec.authMethod,
+      phoneVerifiedAt: userRec.phoneVerifiedAt,
+      profile: userRec.profile || null,
+      createdAt: userRec.createdAt,
+      updatedAt: userRec.updatedAt
+    },
+    mobileIdentity: {
+      phone: phoneRec.phone,
+      trialConsumed: Boolean(phoneRec.trialConsumed),
+      trialGrantedToEmail: phoneRec.trialGrantedToEmail || null,
+      trialStartedAt: phoneRec.trialStartedAt || null,
+      trialExpiresAt: phoneRec.trialExpiresAt || null,
+      linkedAccountsCount: phoneRec.linkedEmails.length
+    },
+    access,
+    workspace: existingWorkspace || null
+  }, 200);
+}
+
+async function authorizeUserStateCall(request, store, email) {
+  const userRec = await store.get(KV_KEYS.user(email), 'json');
+  const providedToken = String(request.headers.get('X-Session-Token') || '').trim();
+  if (!userRec || !userRec.sessionTokenHash) {
+    return { authorized: false, status: 401, error: 'Account session requires OTP verification.', userRec: null };
+  }
+  if (!providedToken) {
+    return { authorized: false, status: 401, error: 'Missing X-Session-Token header.', userRec };
+  }
+  const providedHash = await sha256Hex(providedToken);
+  if (providedHash !== userRec.sessionTokenHash) {
+    return { authorized: false, status: 401, error: 'Invalid or expired session token. Please sign in again.', userRec };
+  }
+  return { authorized: true, status: 200, error: '', userRec };
+}
+
+async function handleGetUserState(request, env, url) {
+  const email = normalizeEmail(url.searchParams.get('email') || '');
+  if (!isValidEmail(email)) return jsonResponse({ ok: false, error: 'Valid email query parameter is required.' }, 400);
+
+  const store = env.FXFINE_STORE;
+  const authRes = await authorizeUserStateCall(request, store, email);
+  if (!authRes.authorized) {
+    return jsonResponse({ ok: false, error: authRes.error }, authRes.status);
+  }
+
+  const nowMs = Date.now();
+  const userRec = authRes.userRec;
+  const [phoneRec, entRec, userRequests, workspaceRec] = await Promise.all([
+    userRec.phone ? store.get(KV_KEYS.phone(userRec.phone), 'json') : Promise.resolve(null),
+    store.get(KV_KEYS.entitlement(email), 'json'),
+    store.get(KV_KEYS.userRequests(email), 'json'),
+    store.get(KV_KEYS.workspace(email), 'json')
+  ]);
+
+  const reqList = Array.isArray(userRequests) ? userRequests : [];
+  const access = buildUnifiedAccessPayload(email, entRec, userRec, phoneRec, reqList[0] || null, nowMs);
+
+  return jsonResponse({
+    ok: true,
+    serverNowMs: nowMs,
+    user: {
+      email: userRec.email,
+      phone: userRec.phone || '',
+      countryCode: userRec.countryCode || '+91',
+      countryIso: userRec.countryIso || 'IN',
+      profile: userRec.profile || null,
+      updatedAt: userRec.updatedAt || nowMs
+    },
+    access,
+    workspace: workspaceRec || null
+  }, 200);
+}
+
+async function handleSaveUserState(request, env) {
+  const body = await readJsonBody(request);
+  if (!body) return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+
+  const email = normalizeEmail(body.email);
+  if (!isValidEmail(email)) return jsonResponse({ ok: false, error: 'Valid email address is required.' }, 400);
+
+  const store = env.FXFINE_STORE;
+  const authRes = await authorizeUserStateCall(request, store, email);
+  if (!authRes.authorized) {
+    return jsonResponse({ ok: false, error: authRes.error }, authRes.status);
+  }
+
+  const nowMs = Date.now();
+  const userRec = { ...authRes.userRec };
+  if (body.profile && typeof body.profile === 'object') {
+    userRec.profile = sanitizeProfileInput(body.profile, userRec.profile);
+    userRec.updatedAt = nowMs;
+    await store.put(KV_KEYS.user(email), JSON.stringify(userRec));
+  }
+
+  let savedWorkspace = null;
+  if (body.workspace && typeof body.workspace === 'object') {
+    const cleanWs = sanitizeWorkspaceInput(body.workspace, email, nowMs);
+    if (cleanWs) {
+      const existingWs = await store.get(KV_KEYS.workspace(email), 'json');
+      if (!existingWs || Number(cleanWs.savedAt || 0) >= Number(existingWs.savedAt || 0)) {
+        await store.put(KV_KEYS.workspace(email), JSON.stringify(cleanWs));
+        savedWorkspace = cleanWs;
+      } else {
+        savedWorkspace = existingWs;
+      }
+    }
+  }
+
+  return jsonResponse({
+    ok: true,
+    serverNowMs: nowMs,
+    profile: userRec.profile || null,
+    savedAt: savedWorkspace ? savedWorkspace.savedAt : nowMs
+  }, 200);
 }
 
 async function handleUtrSubmit(request, env) {
@@ -445,56 +1169,21 @@ async function handleGetEntitlement(request, env, url) {
   if (!isValidEmail(email)) return jsonResponse({ ok: false, error: 'Valid email query parameter is required.' }, 400);
 
   const nowMs = Date.now();
-  if (email === MASTER_ADMIN_EMAIL) {
-    return jsonResponse({
-      ok: true,
-      serverNowMs: nowMs,
-      email,
-      isPremium: true,
-      isActivePremium: true,
-      isExpired: false,
-      status: 'active',
-      lifetime: true,
-      planDurationDays: null,
-      approvedAt: null,
-      premiumExpiresAt: null,
-      expiresAt: null,
-      approvedBy: 'system',
-      latestRequestStatus: null,
-      latestRequest: null
-    }, 200);
-  }
-
   const store = env.FXFINE_STORE;
-  const [entitlement, userRequests] = await Promise.all([
+  const [entitlement, userRequests, userRecord] = await Promise.all([
     store.get(KV_KEYS.entitlement(email), 'json'),
-    store.get(KV_KEYS.userRequests(email), 'json')
+    store.get(KV_KEYS.userRequests(email), 'json'),
+    store.get(KV_KEYS.user(email), 'json')
   ]);
 
-  const evalRes = evaluateEntitlement(entitlement, nowMs);
-  const reqList = Array.isArray(userRequests) ? userRequests : [];
-  const latestRequest = reqList.length ? reqList[0] : null;
+  let phoneRecord = null;
+  if (userRecord && userRecord.phone) {
+    phoneRecord = await store.get(KV_KEYS.phone(userRecord.phone), 'json');
+  }
 
-  return jsonResponse({
-    ok: true,
-    serverNowMs: nowMs,
-    email,
-    isPremium: evalRes.isActive,
-    isActivePremium: evalRes.isActive,
-    isExpired: evalRes.isExpired,
-    status: evalRes.status,
-    lifetime: evalRes.lifetime,
-    planDurationDays: evalRes.planDurationDays,
-    approvedAt: evalRes.approvedAt,
-    premiumExpiresAt: evalRes.premiumExpiresAt,
-    expiresAt: evalRes.expiresAt,
-    approvedBy: evalRes.approvedBy,
-    utrNumber: evalRes.utrNumber,
-    requestId: evalRes.requestId,
-    latestRequestStatus: latestRequest ? latestRequest.status : null,
-    latestRequest,
-    entitlement: materializeEvaluatedEntitlement(entitlement, nowMs)
-  }, 200);
+  const reqList = Array.isArray(userRequests) ? userRequests : [];
+  const payload = buildUnifiedAccessPayload(email, entitlement, userRecord, phoneRecord, reqList[0] || null, nowMs);
+  return jsonResponse(payload, 200);
 }
 
 export default {
@@ -515,6 +1204,18 @@ export default {
     try {
       if (request.method === 'GET' && path === '/api/health') {
         return jsonResponse({ ok: true, service: 'fxFine-entitlement-edge', serverNowMs: Date.now(), timestamp: new Date().toISOString() }, 200);
+      }
+      if (request.method === 'POST' && path === '/api/auth/send-otp') {
+        return await handleAuthSendOtp(request, env);
+      }
+      if (request.method === 'POST' && path === '/api/auth/verify-otp') {
+        return await handleAuthVerifyOtp(request, env);
+      }
+      if (request.method === 'GET' && path === '/api/user/state') {
+        return await handleGetUserState(request, env, url);
+      }
+      if (request.method === 'POST' && path === '/api/user/state') {
+        return await handleSaveUserState(request, env);
       }
       if (request.method === 'POST' && path === '/api/utr/submit') {
         return await handleUtrSubmit(request, env);

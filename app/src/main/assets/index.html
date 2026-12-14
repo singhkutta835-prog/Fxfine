@@ -3328,6 +3328,233 @@
       text-overflow: ellipsis;
     }
 
+    .fxf-step-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      color: #CBD5E1;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .fxf-auth-step {
+      display: none;
+    }
+    .fxf-auth-step.active {
+      display: block;
+      animation: fxfSpringCardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .fxf-google-btn {
+      width: 100%;
+      height: 50px;
+      min-height: 48px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: #FFFFFF;
+      color: #1F2937;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+      transition: transform 0.22s var(--tv-spring), box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .fxf-google-btn:active {
+      transform: scale(0.975);
+    }
+    .fxf-google-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+    .fxf-step-context-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 6px 10px 6px 12px;
+      border-radius: 9999px;
+      background: rgba(41, 98, 255, 0.14);
+      border: 0.5px solid rgba(124, 196, 255, 0.36);
+    }
+    .fxf-step-context-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: #DCEBFF;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .fxf-link-action-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 0.5px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .fxf-link-action-btn:active {
+      transform: scale(0.96);
+    }
+    .fxf-phone-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fxf-country-btn {
+      height: 48px;
+      min-height: 48px;
+      padding: 0 11px;
+      border-radius: 16px;
+      border: 0.5px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.18);
+    }
+    .fxf-country-btn:active {
+      transform: scale(0.97);
+    }
+    .fxf-otp-input {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      padding-left: 20px;
+    }
+    .fxf-otp-notice {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 0.5px solid rgba(52, 211, 153, 0.42);
+      color: #D1FAE5;
+      font-size: 12px;
+      line-height: 1.4;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .fxf-otp-notice.visible {
+      display: flex;
+    }
+    .fxf-otp-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #9BA3B4;
+    }
+    .fxf-text-btn {
+      min-height: 36px;
+      padding: 6px 4px;
+      border: none;
+      background: transparent;
+      color: #7CC4FF;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .fxf-text-btn:disabled {
+      color: #6B7285;
+      cursor: default;
+    }
+    .fxf-fallback-btn {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #DCEBFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.18s ease, transform 0.22s var(--tv-spring);
+    }
+    .fxf-fallback-btn:active {
+      transform: scale(0.98);
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .fxf-country-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      max-height: 54dvh;
+      overflow-y: auto;
+    }
+    .fxf-country-item {
+      width: 100%;
+      min-height: 48px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .fxf-country-item.selected {
+      background: rgba(41, 98, 255, 0.24);
+      border-color: rgba(124, 196, 255, 0.6);
+    }
+    .fxf-country-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .fxf-country-flag {
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .fxf-country-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fxf-country-dial {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #93C5FD;
+      flex-shrink: 0;
+    }
+
     /* Module 4: Returning User 3D Welcome Back Card */
     .fxf-welcome-card {
       width: 100%;
@@ -6372,72 +6599,146 @@
     <canvas class="fxf-intro-canvas" id="intro3dCanvas"></canvas>
   </section>
 
-  <!-- Module 2: Dual-Mode Pitch-Black & Curved Liquid Glass Authentication Screen -->
+  <!-- Module 2: 3-Step Cloud Authentication Screen (Gmail -> Mobile -> OTP / Email OTP Fallback) -->
   <section class="fxf-screen-shell" id="fxFineAuthScreen" role="dialog" aria-modal="true" aria-label="fxFine Sign In">
     <div class="fxf-glass-card">
       <div class="fxf-auth-brand-row">
         <span class="tv-brand-pill liquid-glass-curved" data-fx-brand-pill aria-label="fx Fine"><img class="fx-brand-emblem fx-brand-emblem-sm" data-fx-brand-img src="fx_logo_normal.png" alt="" width="21" height="21" /><span class="tv-brand-fx">fx</span><span class="tv-brand-pill-accent">Fine</span></span>
-        <span class="tv-phase-badge">Local Vault</span>
+        <span class="fxf-step-pill" id="authStepPill">Step 1 of 3</span>
       </div>
-      <h1 class="fxf-auth-title">Sign in to fxFine</h1>
-      <p class="fxf-auth-sub">Persist your trader profile, drawings, and backtesting journal locally across sessions and updates.</p>
 
-      <div class="fxf-field-group">
-        <label class="fxf-field-label" for="authEmailInput">Email Address</label>
-        <div class="fxf-input-wrap">
-          <input type="email" class="fxf-input" id="authEmailInput" placeholder="trader@domain.com" autocomplete="email" inputmode="email" />
+      <!-- STEP 1: Login with Gmail -->
+      <div class="fxf-auth-step active" id="authStepGmail">
+        <h1 class="fxf-auth-title">Sign in to fxFine</h1>
+        <p class="fxf-auth-sub">Continue with your Gmail account to keep your charts, drawings, and access synced across updates.</p>
+
+        <button type="button" class="fxf-google-btn" id="authLoginGmailBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.06 21.21 7.21 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.03 14.04A7.18 7.18 0 0 1 4.65 12c0-.71.13-1.4.38-2.04V6.82H1.03A11.98 11.98 0 0 0 0 12c0 1.93.46 3.76 1.03 5.18l4-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.06 2.79 1.03 6.82l4 3.14C6.01 6.94 8.76 4.75 12 4.75Z"/>
+          </svg>
+          <span>Login with Gmail</span>
+        </button>
+
+        <div class="fxf-auth-divider"><span>Or Enter Gmail</span></div>
+
+        <div class="fxf-field-group">
+          <label class="fxf-field-label" for="authEmailInput">Gmail Address</label>
+          <div class="fxf-input-wrap">
+            <input type="email" class="fxf-input" id="authEmailInput" placeholder="yourname@gmail.com" autocomplete="email" inputmode="email" />
+          </div>
         </div>
+
+        <div class="fxf-inline-err" id="authErrorMsg"></div>
+
+        <button type="button" class="fxf-primary-glass-btn" id="authGmailContinueBtn">Continue</button>
       </div>
 
-      <div class="fxf-field-group">
-        <label class="fxf-field-label" for="authPasswordInput">Password</label>
-        <div class="fxf-input-wrap">
-          <input type="password" class="fxf-input" id="authPasswordInput" placeholder="Minimum 6 characters" autocomplete="current-password" />
-          <button type="button" class="fxf-eye-btn" id="authTogglePwdBtn" aria-label="Show or hide password">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-          </button>
+      <!-- STEP 2: Mobile Number + Searchable Country Code -->
+      <div class="fxf-auth-step" id="authStepPhone">
+        <div class="fxf-step-context-row">
+          <span class="fxf-step-context-val" id="authSelectedGmailChip">yourname@gmail.com</span>
+          <button type="button" class="fxf-link-action-btn" id="authBackToGmailBtn">Change</button>
         </div>
+
+        <h2 class="fxf-auth-title">Enter mobile number</h2>
+        <p class="fxf-auth-sub">Used to verify your account and link your 72-hour Special Tools trial securely.</p>
+
+        <div class="fxf-field-group">
+          <label class="fxf-field-label" for="authPhoneInput">Phone Number</label>
+          <div class="fxf-phone-row">
+            <button type="button" class="fxf-country-btn" id="authCountryCodeBtn" aria-label="Select country calling code">
+              <span id="authCountryFlag">🇮🇳</span>
+              <span id="authCountryDial">+91</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="fxf-input-wrap" style="flex:1;">
+              <input type="tel" class="fxf-input" id="authPhoneInput" placeholder="98765 43210" autocomplete="tel-national" inputmode="tel" maxlength="20" />
+            </div>
+          </div>
+        </div>
+
+        <div class="fxf-inline-err" id="authPhoneErrorMsg"></div>
+
+        <button type="button" class="fxf-primary-glass-btn" id="authSendOtpBtn">Send OTP</button>
       </div>
 
-      <div class="fxf-inline-err" id="authErrorMsg"></div>
+      <!-- STEP 3: OTP Verification + Email OTP Fallback -->
+      <div class="fxf-auth-step" id="authStepOtp">
+        <div class="fxf-step-context-row">
+          <span class="fxf-step-context-val" id="authOtpTargetChip">+91 ••••3210</span>
+          <button type="button" class="fxf-link-action-btn" id="authBackToPhoneBtn">Edit</button>
+        </div>
 
-      <button type="button" class="fxf-primary-glass-btn" id="authContinueBtn">Continue</button>
+        <h2 class="fxf-auth-title" id="authOtpTitle">Enter verification code</h2>
+        <p class="fxf-auth-sub" id="authOtpSub">Enter the 6-digit code sent to your mobile number.</p>
 
-      <div class="fxf-auth-divider"><span>Or 1-Tap Access</span></div>
+        <div class="fxf-otp-notice" id="authCloudOtpNotice" role="status">
+          <span id="authCloudOtpNoticeText">Verification code: <strong id="authCloudOtpCodeText">------</strong></span>
+          <button type="button" class="fxf-link-action-btn" id="authCloudOtpFillBtn" style="color:#6EE7B7;border-color:rgba(52,211,153,0.45);">Fill</button>
+        </div>
 
-      <button type="button" class="fxf-email-picker-btn liquid-glass-curved" id="authEmailPickerBtn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-          <polyline points="22,6 12,13 2,6"></polyline>
-        </svg>
-        <span>Sign in with Email</span>
-      </button>
+        <div class="fxf-field-group">
+          <label class="fxf-field-label" for="authOtpInput">6-Digit OTP</label>
+          <div class="fxf-input-wrap">
+            <input type="text" class="fxf-input fxf-otp-input" id="authOtpInput" placeholder="••••••" autocomplete="one-time-code" inputmode="numeric" maxlength="6" />
+          </div>
+        </div>
+
+        <div class="fxf-inline-err" id="authOtpErrorMsg"></div>
+
+        <button type="button" class="fxf-primary-glass-btn" id="authVerifyOtpBtn">Verify &amp; Continue</button>
+
+        <div class="fxf-otp-actions-row">
+          <span id="authOtpCountdownText">Code valid for 5 min</span>
+          <button type="button" class="fxf-text-btn" id="authResendOtpBtn">Resend code</button>
+        </div>
+
+        <button type="button" class="fxf-fallback-btn" id="authFallbackChannelBtn">
+          Didn't receive SMS / No Messenger? Verify with Email OTP instead
+        </button>
+      </div>
     </div>
   </section>
 
-  <!-- Module 2B: Native-Style Curved Liquid Glass 1-Tap Email Account Chooser Sheet -->
-  <div class="fxf-chooser-backdrop" id="authChooserBackdrop" role="dialog" aria-modal="true" aria-label="Choose an Email Account">
+  <!-- Module 2B: Native-Style Curved Liquid Glass Gmail Account Selector Sheet -->
+  <div class="fxf-chooser-backdrop" id="authChooserBackdrop" role="dialog" aria-modal="true" aria-label="Choose a Gmail Account">
     <div class="fxf-chooser-sheet" id="authChooserSheet">
       <div class="tv-drawer-header" style="margin-bottom:4px;">
-        <span class="tv-drawer-title">Choose an account</span>
+        <span class="tv-drawer-title">Choose a Gmail account</span>
         <button type="button" class="tv-btn-ghost" id="authChooserCloseBtn" style="height:28px;padding:0 10px;">Close</button>
       </div>
-      <div class="tv-setting-desc" style="margin:0;">Tap any account below for instant 1-tap passwordless sign-in.</div>
+      <div class="tv-setting-desc" style="margin:0;">Select a saved Gmail account or enter another email to continue.</div>
 
       <div class="fxf-chooser-list" id="authChooserList"></div>
 
       <div style="border-top:0.5px solid rgba(255,255,255,0.14);padding-top:12px;margin-top:8px;">
-        <div class="fxf-field-label" style="margin-bottom:6px;">Use another email instantly</div>
+        <div class="fxf-field-label" style="margin-bottom:6px;">Use another Gmail account</div>
         <div style="display:flex;gap:8px;align-items:center;">
           <div class="fxf-input-wrap" style="flex:1;">
-            <input type="email" class="fxf-input" id="authQuickEmailInput" placeholder="name@gmail.com" inputmode="email" style="height:44px;" />
+            <input type="email" class="fxf-input" id="authQuickEmailInput" placeholder="yourname@gmail.com" inputmode="email" style="height:44px;" />
           </div>
-          <button type="button" class="fxf-primary-glass-btn" id="authQuickEmailBtn" style="width:auto;padding:0 16px;height:44px;min-height:44px;">Go</button>
+          <button type="button" class="fxf-primary-glass-btn" id="authQuickEmailBtn" style="width:auto;padding:0 16px;height:44px;min-height:44px;">Next</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Module 2C: Searchable All-Countries Dial Code Selector Sheet -->
+  <div class="fxf-chooser-backdrop" id="countryPickerBackdrop" role="dialog" aria-modal="true" aria-label="Select Country Code">
+    <div class="fxf-chooser-sheet" id="countryPickerSheet">
+      <div class="tv-drawer-header" style="margin-bottom:8px;">
+        <span class="tv-drawer-title">Select country code</span>
+        <button type="button" class="tv-btn-ghost" id="countryPickerCloseBtn" style="height:28px;padding:0 10px;">Close</button>
+      </div>
+      <div class="fxf-input-wrap">
+        <input type="search" class="fxf-input" id="countrySearchInput" placeholder="Search country, ISO, or +code" autocomplete="off" style="height:44px;" />
+      </div>
+      <div class="fxf-country-list" id="countryPickerList"></div>
     </div>
   </div>
 
@@ -6446,7 +6747,7 @@
     <div class="fxf-glass-card">
       <div class="fxf-email-chip" id="profileEmailBadge">trader@domain.com</div>
       <h2 class="fxf-auth-title">Set Up Your Trader Profile</h2>
-      <p class="fxf-auth-sub">Personalize your institutional workspace. You will only need to complete this once.</p>
+      <p class="fxf-auth-sub">Personalize your trading workspace. Saved to your cloud account across updates.</p>
 
       <div class="fxf-field-group">
         <label class="fxf-field-label" for="profileNameInput">Full Name / Trader Name</label>
@@ -6991,6 +7292,12 @@
           email: '',
           name: '',
           age: null,
+          phone: '',
+          countryCode: '+91',
+          countryIso: 'IN',
+          authMethod: 'phone_otp',
+          phoneVerified: false,
+          sessionToken: '',
           provider: 'email',
           createdAt: 0,
           uid: '',
@@ -7429,8 +7736,11 @@
             email: norm,
             name: String(profile.name || '').trim(),
             age: Number(profile.age),
+            phone: String(profile.phone || AppState.auth.phone || '').trim(),
+            countryCode: String(profile.countryCode || AppState.auth.countryCode || '+91').trim(),
+            countryIso: String(profile.countryIso || AppState.auth.countryIso || 'IN').trim().toUpperCase(),
             createdAt: Number(profile.createdAt || Date.now()),
-            provider: profile.provider || 'email'
+            provider: profile.provider || 'gmail_otp'
           };
           await this.idbPut(this.PROFILES_STORE, norm, clean);
           const lsMap = this.getProfilesMapLS();
@@ -7440,20 +7750,38 @@
             email: norm,
             name: clean.name,
             age: clean.age,
+            phone: clean.phone,
+            countryCode: clean.countryCode,
+            countryIso: clean.countryIso,
             provider: clean.provider
           });
         },
 
-        async saveProfile(email, name, age, provider = 'email') {
+        async saveProfile(email, name, age, provider = 'gmail_otp', extra = {}) {
           const norm = this.normalizeEmail(email);
           const cleanProfile = {
             email: norm,
             name: String(name || '').trim(),
             age: Math.round(Number(age)),
-            createdAt: Date.now(),
+            phone: String(extra.phone || AppState.auth.phone || '').trim(),
+            countryCode: String(extra.countryCode || AppState.auth.countryCode || '+91').trim(),
+            countryIso: String(extra.countryIso || AppState.auth.countryIso || 'IN').trim().toUpperCase(),
+            createdAt: Number(extra.createdAt || Date.now()),
             provider
           };
           await this.cacheProfileLocal(cleanProfile);
+          const tok = String(extra.sessionToken || AppState.auth.sessionToken || '').trim();
+          if (tok && typeof SharedSyncAdapter !== 'undefined' && SharedSyncAdapter.isRemoteSyncConfigured()) {
+            SharedSyncAdapter.pushUserState({
+              email: norm,
+              sessionToken: tok,
+              profile: {
+                name: cleanProfile.name,
+                age: cleanProfile.age,
+                createdAt: cleanProfile.createdAt
+              }
+            }).catch(() => {});
+          }
           return cleanProfile;
         },
 
@@ -7466,8 +7794,14 @@
             }
             const payload = {
               email: this.normalizeEmail(sessionObj.email),
-              provider: sessionObj.provider || 'email',
+              provider: sessionObj.provider || 'gmail_otp',
               uid: sessionObj.uid || '',
+              phone: String(sessionObj.phone || '').trim(),
+              countryCode: String(sessionObj.countryCode || '+91').trim(),
+              countryIso: String(sessionObj.countryIso || 'IN').trim().toUpperCase(),
+              authMethod: String(sessionObj.authMethod || 'phone_otp'),
+              phoneVerified: !!sessionObj.phoneVerified,
+              sessionToken: String(sessionObj.sessionToken || '').trim(),
               signedInAt: Date.now()
             };
             localStorage.setItem(this.SESSION_KEY, JSON.stringify(payload));
@@ -7681,7 +8015,22 @@
               LocalVaultBridge.saveEntry(wsKey, rawJson);
             }
             AppState.auth.lastSyncedAt = payload.savedAt;
-            AppState.auth.syncStatus = 'local';
+            const canCloudSync = Boolean(
+              this.activeEmail &&
+              AppState.auth.sessionToken &&
+              this.normalizeEmail(AppState.auth.email) === this.activeEmail &&
+              typeof SharedSyncAdapter !== 'undefined' &&
+              SharedSyncAdapter.isRemoteSyncConfigured() &&
+              typeof SharedSyncAdapter.scheduleUserStateSync === 'function'
+            );
+            AppState.auth.syncStatus = canCloudSync ? 'cloud' : 'local';
+            if (canCloudSync) {
+              SharedSyncAdapter.scheduleUserStateSync({
+                email: this.activeEmail,
+                sessionToken: AppState.auth.sessionToken,
+                workspace: payload
+              }, !!immediateVault);
+            }
           } catch (_) {
             // Ignore storage quota errors cleanly
           }
@@ -7727,9 +8076,60 @@
           }
 
           if (localWs) {
-            AppState.auth.syncStatus = 'local';
+            AppState.auth.syncStatus = AppState.auth.sessionToken ? 'cloud' : 'local';
           }
           return localWs;
+        },
+
+        async applyCloudWorkspaceIfNewer(email, cloudWs, applyToRuntime = true) {
+          const norm = this.normalizeEmail(email || this.activeEmail);
+          if (!norm || !cloudWs || typeof cloudWs !== 'object') return false;
+          const localWs = await this.loadWorkspaceForEmail(norm);
+          const cloudTs = Number(cloudWs.savedAt || 0);
+          const localTs = Number(localWs?.savedAt || 0);
+          if (localWs && localTs > cloudTs) return false;
+
+          const merged = { ...cloudWs, email: norm };
+          const wsKey = this.getWorkspaceStorageKey(norm);
+          const rawJson = JSON.stringify(merged);
+          try { localStorage.setItem(wsKey, rawJson); } catch (_) {}
+          await this.idbPut(this.WORKSPACES_STORE, norm, merged);
+          LocalVaultBridge.saveEntry(wsKey, rawJson);
+
+          if (applyToRuntime && this.activeEmail === norm) {
+            if (merged.symbol && merged.symbol !== 'NO CSV LOADED') AppState.symbol = merged.symbol;
+            if (merged.settings && typeof merged.settings === 'object') {
+              Object.assign(AppState.settings, merged.settings);
+              if (typeof UIController !== 'undefined' && UIController.applyTheme) UIController.applyTheme();
+            }
+            AppState.mt5QuickTradeActive = !!merged.mt5QuickTradeActive;
+            if (typeof UIController !== 'undefined' && UIController.syncMt5QuickTradeUI) UIController.syncMt5QuickTradeUI();
+            if (merged.trading && typeof merged.trading === 'object' && typeof TradingEngine !== 'undefined' && TradingEngine.applySavedTradingState) {
+              TradingEngine.applySavedTradingState(merged.trading);
+            }
+            if (merged.toolDefaults && typeof merged.toolDefaults === 'object') {
+              for (const k of Object.keys(AppState.toolDefaults)) {
+                if (merged.toolDefaults[k] && typeof merged.toolDefaults[k] === 'object') {
+                  Object.assign(AppState.toolDefaults[k], merged.toolDefaults[k]);
+                }
+              }
+            }
+            if (Array.isArray(merged.drawings)) {
+              AppState.drawings = merged.drawings.map(d => this.deserializeDrawing(d)).filter(Boolean);
+            }
+            if (typeof merged.nextDrawingSeq === 'number' && merged.nextDrawingSeq >= 1) {
+              AppState.nextDrawingSeq = merged.nextDrawingSeq;
+            }
+            if (typeof CanvasEngine !== 'undefined' && CanvasEngine.renderNow) {
+              CanvasEngine.renderNow();
+            }
+            if (typeof TradingEngine !== 'undefined' && TradingEngine.syncUI) {
+              TradingEngine.syncUI();
+            }
+            AppState.auth.syncStatus = 'cloud';
+            AppState.auth.lastSyncedAt = cloudTs || Date.now();
+          }
+          return true;
         },
 
         resetWorkspaceMemoryState() {
@@ -7828,6 +8228,9 @@
           const ws = await this.loadWorkspaceForEmail(norm);
           let pendingBlindSpec = null;
           if (ws) {
+            if (ws.symbol && ws.symbol !== 'NO CSV LOADED') {
+              AppState.symbol = ws.symbol;
+            }
             if (ws.settings && typeof ws.settings === 'object') {
               Object.assign(AppState.settings, ws.settings);
               if (ws.settings.showGrid === false && ws.settings.vertGridEnabled === undefined) {
@@ -17444,15 +17847,21 @@ timestamp,open,high,low,close,volume
             const aName = AppState.auth.name || 'Trader';
             const aAge = AppState.auth.age ? `Age ${AppState.auth.age}` : '';
             const aEmail = AppState.auth.email || PersistenceEngine.activeEmail || 'Offline Guest';
-            const syncBadge = 'Local Vault Active';
+            const aPhone = AppState.auth.phone || '';
+            const syncBadge = AppState.auth.sessionToken ? 'Cloud Sync Active' : 'Local Vault Active';
             const isMasterAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
             const hasProPass = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
+            const accessType = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getAccessType) ? SubscriptionEngine.getAccessType() : 'none';
             const pendingUtrReq = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getLatestPendingRequestForUser)
               ? SubscriptionEngine.getLatestPendingRequestForUser()
               : null;
             const stPillLabel = isMasterAdmin
               ? 'LIFETIME ADMIN'
-              : (hasProPass ? ('PRO · ' + SubscriptionEngine.getRemainingLabel()) : (pendingUtrReq ? 'VERIFYING' : '₹99/MO · UNLOCK'));
+              : (hasProPass
+                ? (accessType === 'trial'
+                  ? ('TRIAL · ' + SubscriptionEngine.getRemainingShortLabel())
+                  : ('PRO · ' + SubscriptionEngine.getRemainingLabel()))
+                : (pendingUtrReq ? 'VERIFYING' : '₹99/MO · UNLOCK'));
             const adminPendingCount = (isMasterAdmin && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getPendingRequests)
               ? SubscriptionEngine.getPendingRequests().length
               : 0;
@@ -17534,7 +17943,7 @@ timestamp,open,high,low,close,volume
                   <div class="fxf-acc-avatar" style="width:40px;height:40px;font-size:15px;">${(aName[0] || 'F').toUpperCase()}</div>
                   <div style="min-width:0;flex:1;">
                     <div style="font-size:14px;font-weight:700;color:var(--tv-text-bright);">${aName} ${aAge ? `<span class="muted-text" style="font-weight:500;font-size:12px;">· ${aAge}</span>` : ''}</div>
-                    <div style="font-size:11.5px;color:var(--tv-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aEmail}</div>
+                    <div style="font-size:11.5px;color:var(--tv-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aEmail}${aPhone ? ` · ${aPhone}` : ''}</div>
                   </div>
                 </div>
                 <button type="button" class="tv-btn-ghost" id="setSignOutBtn" style="width:100%;height:34px;font-size:11.5px;color:var(--tv-danger-text);border-color:rgba(255,59,48,0.4);">Switch Account / Sign Out</button>
@@ -19074,6 +19483,7 @@ timestamp,open,high,low,close,volume
             const activeCount = (st.blind.enabled ? 1 : 0) + (st.propFirm.enabled ? 1 : 0) + (st.liveCandle.enabled ? 1 : 0) + (hmOpen ? 1 : 0);
             const hasPro = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
             const isAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
+            const accessType = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getAccessType) ? SubscriptionEngine.getAccessType() : 'none';
             const hasPending = (!hasPro && !isAdmin && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getLatestPendingRequestForUser)
               ? !!SubscriptionEngine.getLatestPendingRequestForUser()
               : false;
@@ -19083,7 +19493,7 @@ timestamp,open,high,low,close,volume
             } else if (isAdmin) {
               stPill.textContent = 'ADMIN';
             } else if (hasPro) {
-              stPill.textContent = 'PRO';
+              stPill.textContent = accessType === 'trial' ? 'TRIAL' : 'PRO';
             } else if (hasPending) {
               stPill.textContent = 'WAIT';
             } else {
@@ -19119,38 +19529,358 @@ timestamp,open,high,low,close,volume
         }
       };
 
-      /* ==================== MODULE 10: 3.2s 3D BLACKHOLE INTRO, AUTH, PROFILE & WELCOME ENGINE ==================== */
+      /* ==================== MODULE 10: 3.2s 3D BLACKHOLE INTRO, 3-STEP CLOUD AUTH, PROFILE & WELCOME ENGINE ==================== */
+      const COUNTRY_DIAL_TUPLES = [
+        ['IN', '+91', '🇮🇳', 'India'],
+        ['US', '+1', '🇺🇸', 'United States'],
+        ['GB', '+44', '🇬🇧', 'United Kingdom'],
+        ['AE', '+971', '🇦🇪', 'United Arab Emirates'],
+        ['CA', '+1', '🇨🇦', 'Canada'],
+        ['AU', '+61', '🇦🇺', 'Australia'],
+        ['SG', '+65', '🇸🇬', 'Singapore'],
+        ['DE', '+49', '🇩🇪', 'Germany'],
+        ['FR', '+33', '🇫🇷', 'France'],
+        ['AF', '+93', '🇦🇫', 'Afghanistan'],
+        ['AL', '+355', '🇦🇱', 'Albania'],
+        ['DZ', '+213', '🇩🇿', 'Algeria'],
+        ['AD', '+376', '🇦🇩', 'Andorra'],
+        ['AO', '+244', '🇦🇴', 'Angola'],
+        ['AG', '+1268', '🇦🇬', 'Antigua and Barbuda'],
+        ['AR', '+54', '🇦🇷', 'Argentina'],
+        ['AM', '+374', '🇦🇲', 'Armenia'],
+        ['AW', '+297', '🇦🇼', 'Aruba'],
+        ['AT', '+43', '🇦🇹', 'Austria'],
+        ['AZ', '+994', '🇦🇿', 'Azerbaijan'],
+        ['BS', '+1242', '🇧🇸', 'Bahamas'],
+        ['BH', '+973', '🇧🇭', 'Bahrain'],
+        ['BD', '+880', '🇧🇩', 'Bangladesh'],
+        ['BB', '+1246', '🇧🇧', 'Barbados'],
+        ['BY', '+375', '🇧🇾', 'Belarus'],
+        ['BE', '+32', '🇧🇪', 'Belgium'],
+        ['BZ', '+501', '🇧🇿', 'Belize'],
+        ['BJ', '+229', '🇧🇯', 'Benin'],
+        ['BM', '+1441', '🇧🇲', 'Bermuda'],
+        ['BT', '+975', '🇧🇹', 'Bhutan'],
+        ['BO', '+591', '🇧🇴', 'Bolivia'],
+        ['BA', '+387', '🇧🇦', 'Bosnia and Herzegovina'],
+        ['BW', '+267', '🇧🇼', 'Botswana'],
+        ['BR', '+55', '🇧🇷', 'Brazil'],
+        ['BN', '+673', '🇧🇳', 'Brunei'],
+        ['BG', '+359', '🇧🇬', 'Bulgaria'],
+        ['BF', '+226', '🇧🇫', 'Burkina Faso'],
+        ['BI', '+257', '🇧🇮', 'Burundi'],
+        ['KH', '+855', '🇰🇭', 'Cambodia'],
+        ['CM', '+237', '🇨🇲', 'Cameroon'],
+        ['CV', '+238', '🇨🇻', 'Cape Verde'],
+        ['KY', '+1345', '🇰🇾', 'Cayman Islands'],
+        ['CF', '+236', '🇨🇫', 'Central African Republic'],
+        ['TD', '+235', '🇹🇩', 'Chad'],
+        ['CL', '+56', '🇨🇱', 'Chile'],
+        ['CN', '+86', '🇨🇳', 'China'],
+        ['CO', '+57', '🇨🇴', 'Colombia'],
+        ['KM', '+269', '🇰🇲', 'Comoros'],
+        ['CG', '+242', '🇨🇬', 'Congo'],
+        ['CD', '+243', '🇨🇩', 'Congo (DRC)'],
+        ['CR', '+506', '🇨🇷', 'Costa Rica'],
+        ['CI', '+225', '🇨🇮', "Cote d'Ivoire"],
+        ['HR', '+385', '🇭🇷', 'Croatia'],
+        ['CU', '+53', '🇨🇺', 'Cuba'],
+        ['CY', '+357', '🇨🇾', 'Cyprus'],
+        ['CZ', '+420', '🇨🇿', 'Czech Republic'],
+        ['DK', '+45', '🇩🇰', 'Denmark'],
+        ['DJ', '+253', '🇩🇯', 'Djibouti'],
+        ['DM', '+1767', '🇩🇲', 'Dominica'],
+        ['DO', '+1809', '🇩🇴', 'Dominican Republic'],
+        ['EC', '+593', '🇪🇨', 'Ecuador'],
+        ['EG', '+20', '🇪🇬', 'Egypt'],
+        ['SV', '+503', '🇸🇻', 'El Salvador'],
+        ['GQ', '+240', '🇬🇶', 'Equatorial Guinea'],
+        ['ER', '+291', '🇪🇷', 'Eritrea'],
+        ['EE', '+372', '🇪🇪', 'Estonia'],
+        ['SZ', '+268', '🇸🇿', 'Eswatini'],
+        ['ET', '+251', '🇪🇹', 'Ethiopia'],
+        ['FJ', '+679', '🇫🇯', 'Fiji'],
+        ['FI', '+358', '🇫🇮', 'Finland'],
+        ['GF', '+594', '🇬🇫', 'French Guiana'],
+        ['PF', '+689', '🇵🇫', 'French Polynesia'],
+        ['GA', '+241', '🇬🇦', 'Gabon'],
+        ['GM', '+220', '🇬🇲', 'Gambia'],
+        ['GE', '+995', '🇬🇪', 'Georgia'],
+        ['GH', '+233', '🇬🇭', 'Ghana'],
+        ['GI', '+350', '🇬🇮', 'Gibraltar'],
+        ['GR', '+30', '🇬🇷', 'Greece'],
+        ['GL', '+299', '🇬🇱', 'Greenland'],
+        ['GD', '+1473', '🇬🇩', 'Grenada'],
+        ['GU', '+1671', '🇬🇺', 'Guam'],
+        ['GT', '+502', '🇬🇹', 'Guatemala'],
+        ['GN', '+224', '🇬🇳', 'Guinea'],
+        ['GW', '+245', '🇬🇼', 'Guinea-Bissau'],
+        ['GY', '+592', '🇬🇾', 'Guyana'],
+        ['HT', '+509', '🇭🇹', 'Haiti'],
+        ['HN', '+504', '🇭🇳', 'Honduras'],
+        ['HK', '+852', '🇭🇰', 'Hong Kong'],
+        ['HU', '+36', '🇭🇺', 'Hungary'],
+        ['IS', '+354', '🇮🇸', 'Iceland'],
+        ['ID', '+62', '🇮🇩', 'Indonesia'],
+        ['IR', '+98', '🇮🇷', 'Iran'],
+        ['IQ', '+964', '🇮🇶', 'Iraq'],
+        ['IE', '+353', '🇮🇪', 'Ireland'],
+        ['IL', '+972', '🇮🇱', 'Israel'],
+        ['IT', '+39', '🇮🇹', 'Italy'],
+        ['JM', '+1876', '🇯🇲', 'Jamaica'],
+        ['JP', '+81', '🇯🇵', 'Japan'],
+        ['JO', '+962', '🇯🇴', 'Jordan'],
+        ['KZ', '+7', '🇰🇿', 'Kazakhstan'],
+        ['KE', '+254', '🇰🇪', 'Kenya'],
+        ['KI', '+686', '🇰🇮', 'Kiribati'],
+        ['KW', '+965', '🇰🇼', 'Kuwait'],
+        ['KG', '+996', '🇰🇬', 'Kyrgyzstan'],
+        ['LA', '+856', '🇱🇦', 'Laos'],
+        ['LV', '+371', '🇱🇻', 'Latvia'],
+        ['LB', '+961', '🇱🇧', 'Lebanon'],
+        ['LS', '+266', '🇱🇸', 'Lesotho'],
+        ['LR', '+231', '🇱🇷', 'Liberia'],
+        ['LY', '+218', '🇱🇾', 'Libya'],
+        ['LI', '+423', '🇱🇮', 'Liechtenstein'],
+        ['LT', '+370', '🇱🇹', 'Lithuania'],
+        ['LU', '+352', '🇱🇺', 'Luxembourg'],
+        ['MO', '+853', '🇲🇴', 'Macau'],
+        ['MG', '+261', '🇲🇬', 'Madagascar'],
+        ['MW', '+265', '🇲🇼', 'Malawi'],
+        ['MY', '+60', '🇲🇾', 'Malaysia'],
+        ['MV', '+960', '🇲🇻', 'Maldives'],
+        ['ML', '+223', '🇲🇱', 'Mali'],
+        ['MT', '+356', '🇲🇹', 'Malta'],
+        ['MH', '+692', '🇲🇭', 'Marshall Islands'],
+        ['MQ', '+596', '🇲🇶', 'Martinique'],
+        ['MR', '+222', '🇲🇷', 'Mauritania'],
+        ['MU', '+230', '🇲🇺', 'Mauritius'],
+        ['MX', '+52', '🇲🇽', 'Mexico'],
+        ['FM', '+691', '🇫🇲', 'Micronesia'],
+        ['MD', '+373', '🇲🇩', 'Moldova'],
+        ['MC', '+377', '🇲🇨', 'Monaco'],
+        ['MN', '+976', '🇲🇳', 'Mongolia'],
+        ['ME', '+382', '🇲🇪', 'Montenegro'],
+        ['MA', '+212', '🇲🇦', 'Morocco'],
+        ['MZ', '+258', '🇲🇿', 'Mozambique'],
+        ['MM', '+95', '🇲🇲', 'Myanmar'],
+        ['NA', '+264', '🇳🇦', 'Namibia'],
+        ['NR', '+674', '🇳🇷', 'Nauru'],
+        ['NP', '+977', '🇳🇵', 'Nepal'],
+        ['NL', '+31', '🇳🇱', 'Netherlands'],
+        ['NC', '+687', '🇳🇨', 'New Caledonia'],
+        ['NZ', '+64', '🇳🇿', 'New Zealand'],
+        ['NI', '+505', '🇳🇮', 'Nicaragua'],
+        ['NE', '+227', '🇳🇪', 'Niger'],
+        ['NG', '+234', '🇳🇬', 'Nigeria'],
+        ['KP', '+850', '🇰🇵', 'North Korea'],
+        ['MK', '+389', '🇲🇰', 'North Macedonia'],
+        ['NO', '+47', '🇳🇴', 'Norway'],
+        ['OM', '+968', '🇴🇲', 'Oman'],
+        ['PK', '+92', '🇵🇰', 'Pakistan'],
+        ['PW', '+680', '🇵🇼', 'Palau'],
+        ['PS', '+970', '🇵🇸', 'Palestine'],
+        ['PA', '+507', '🇵🇦', 'Panama'],
+        ['PG', '+675', '🇵🇬', 'Papua New Guinea'],
+        ['PY', '+595', '🇵🇾', 'Paraguay'],
+        ['PE', '+51', '🇵🇪', 'Peru'],
+        ['PH', '+63', '🇵🇭', 'Philippines'],
+        ['PL', '+48', '🇵🇱', 'Poland'],
+        ['PT', '+351', '🇵🇹', 'Portugal'],
+        ['PR', '+1787', '🇵🇷', 'Puerto Rico'],
+        ['QA', '+974', '🇶🇦', 'Qatar'],
+        ['RE', '+262', '🇷🇪', 'Reunion'],
+        ['RO', '+40', '🇷🇴', 'Romania'],
+        ['RU', '+7', '🇷🇺', 'Russia'],
+        ['RW', '+250', '🇷🇼', 'Rwanda'],
+        ['KN', '+1869', '🇰🇳', 'Saint Kitts and Nevis'],
+        ['LC', '+1758', '🇱🇨', 'Saint Lucia'],
+        ['VC', '+1784', '🇻🇨', 'Saint Vincent and the Grenadines'],
+        ['WS', '+685', '🇼🇸', 'Samoa'],
+        ['SM', '+378', '🇸🇲', 'San Marino'],
+        ['ST', '+239', '🇸🇹', 'Sao Tome and Principe'],
+        ['SA', '+966', '🇸🇦', 'Saudi Arabia'],
+        ['SN', '+221', '🇸🇳', 'Senegal'],
+        ['RS', '+381', '🇷🇸', 'Serbia'],
+        ['SC', '+248', '🇸🇨', 'Seychelles'],
+        ['SL', '+232', '🇸🇱', 'Sierra Leone'],
+        ['SK', '+421', '🇸🇰', 'Slovakia'],
+        ['SI', '+386', '🇸🇮', 'Slovenia'],
+        ['SB', '+677', '🇸🇧', 'Solomon Islands'],
+        ['SO', '+252', '🇸🇴', 'Somalia'],
+        ['ZA', '+27', '🇿🇦', 'South Africa'],
+        ['KR', '+82', '🇰🇷', 'South Korea'],
+        ['SS', '+211', '🇸🇸', 'South Sudan'],
+        ['ES', '+34', '🇪🇸', 'Spain'],
+        ['LK', '+94', '🇱🇰', 'Sri Lanka'],
+        ['SD', '+249', '🇸🇩', 'Sudan'],
+        ['SR', '+597', '🇸🇷', 'Suriname'],
+        ['SE', '+46', '🇸🇪', 'Sweden'],
+        ['CH', '+41', '🇨🇭', 'Switzerland'],
+        ['SY', '+963', '🇸🇾', 'Syria'],
+        ['TW', '+886', '🇹🇼', 'Taiwan'],
+        ['TJ', '+992', '🇹🇯', 'Tajikistan'],
+        ['TZ', '+255', '🇹🇿', 'Tanzania'],
+        ['TH', '+66', '🇹🇭', 'Thailand'],
+        ['TL', '+670', '🇹🇱', 'Timor-Leste'],
+        ['TG', '+228', '🇹🇬', 'Togo'],
+        ['TO', '+676', '🇹🇴', 'Tonga'],
+        ['TT', '+1868', '🇹🇹', 'Trinidad and Tobago'],
+        ['TN', '+216', '🇹🇳', 'Tunisia'],
+        ['TR', '+90', '🇹🇷', 'Turkey'],
+        ['TM', '+993', '🇹🇲', 'Turkmenistan'],
+        ['TC', '+1649', '🇹🇨', 'Turks and Caicos Islands'],
+        ['TV', '+688', '🇹🇻', 'Tuvalu'],
+        ['UG', '+256', '🇺🇬', 'Uganda'],
+        ['UA', '+380', '🇺🇦', 'Ukraine'],
+        ['UY', '+598', '🇺🇾', 'Uruguay'],
+        ['UZ', '+998', '🇺🇿', 'Uzbekistan'],
+        ['VU', '+678', '🇻🇺', 'Vanuatu'],
+        ['VA', '+379', '🇻🇦', 'Vatican City'],
+        ['VE', '+58', '🇻🇪', 'Venezuela'],
+        ['VN', '+84', '🇻🇳', 'Vietnam'],
+        ['VG', '+1284', '🇻🇬', 'British Virgin Islands'],
+        ['VI', '+1340', '🇻🇮', 'U.S. Virgin Islands'],
+        ['YE', '+967', '🇾🇪', 'Yemen'],
+        ['ZM', '+260', '🇿🇲', 'Zambia'],
+        ['ZW', '+263', '🇿🇼', 'Zimbabwe']
+      ];
+
+      const COUNTRY_DIAL_CODES = COUNTRY_DIAL_TUPLES.map(([iso, dial, flag, name]) => ({
+        iso,
+        dial,
+        flag,
+        name,
+        searchText: `${name.toLowerCase()} ${iso.toLowerCase()} ${dial}`
+      }));
+
       const OnboardingAuthEngine = {
         INTRO_DURATION_MS: 3200,
         WELCOME_DURATION_MS: 2200,
+        OTP_RESEND_COOLDOWN_SEC: 30,
         introRaf: null,
         introActive: false,
         introOnComplete: null,
-        pendingAuthUser: null, // { email, provider, suggestedName }
+        pendingAuthUser: null,
+        authStep: 'gmail',
+        draftAuth: {
+          email: '',
+          suggestedName: '',
+          countryIso: 'IN',
+          countryCode: '+91',
+          countryFlag: '🇮🇳',
+          phoneRaw: '',
+          phoneE164: ''
+        },
+        otpState: {
+          challengeId: '',
+          channel: 'phone',
+          expiresAt: 0,
+          resendAvailableAt: 0,
+          cloudOtpCode: '',
+          timerId: null,
+          sending: false,
+          verifying: false
+        },
+        _lastCloudHydrateAt: 0,
 
         init() {
+          const loginGmailBtn = document.getElementById('authLoginGmailBtn');
+          if (loginGmailBtn) {
+            loginGmailBtn.addEventListener('click', () => this.openAccountChooser());
+          }
 
-          const togglePwd = document.getElementById('authTogglePwdBtn');
-          const pwdInput = document.getElementById('authPasswordInput');
-          if (togglePwd && pwdInput) {
-            togglePwd.addEventListener('click', () => {
-              pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+          const gmailContinueBtn = document.getElementById('authGmailContinueBtn');
+          const emailInput = document.getElementById('authEmailInput');
+          if (gmailContinueBtn) {
+            gmailContinueBtn.addEventListener('click', () => this.handleGmailStepContinue());
+          }
+          if (emailInput) {
+            emailInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') this.handleGmailStepContinue();
             });
           }
 
-          const continueBtn = document.getElementById('authContinueBtn');
-          if (continueBtn) {
-            continueBtn.addEventListener('click', () => this.handleEmailPasswordContinue());
-          }
-          if (pwdInput) {
-            pwdInput.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter') this.handleEmailPasswordContinue();
+          const backToGmailBtn = document.getElementById('authBackToGmailBtn');
+          if (backToGmailBtn) {
+            backToGmailBtn.addEventListener('click', () => {
+              this.clearOtpTimers();
+              this.goToStep('gmail');
             });
           }
 
-          const pickerBtn = document.getElementById('authEmailPickerBtn');
-          if (pickerBtn) {
-            pickerBtn.addEventListener('click', () => this.openAccountChooser());
+          const countryBtn = document.getElementById('authCountryCodeBtn');
+          if (countryBtn) {
+            countryBtn.addEventListener('click', () => this.openCountryPicker());
+          }
+
+          const countryBackdrop = document.getElementById('countryPickerBackdrop');
+          const countryCloseBtn = document.getElementById('countryPickerCloseBtn');
+          const countrySearch = document.getElementById('countrySearchInput');
+          if (countryCloseBtn) countryCloseBtn.addEventListener('click', () => this.closeCountryPicker());
+          if (countryBackdrop) {
+            countryBackdrop.addEventListener('click', (e) => {
+              if (e.target === countryBackdrop) this.closeCountryPicker();
+            });
+          }
+          if (countrySearch) {
+            countrySearch.addEventListener('input', () => this.renderCountryPickerList(countrySearch.value));
+          }
+
+          const sendOtpBtn = document.getElementById('authSendOtpBtn');
+          const phoneInput = document.getElementById('authPhoneInput');
+          if (sendOtpBtn) {
+            sendOtpBtn.addEventListener('click', () => this.requestCloudOtp('phone'));
+          }
+          if (phoneInput) {
+            phoneInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') this.requestCloudOtp('phone');
+            });
+          }
+
+          const backToPhoneBtn = document.getElementById('authBackToPhoneBtn');
+          if (backToPhoneBtn) {
+            backToPhoneBtn.addEventListener('click', () => {
+              this.clearOtpTimers();
+              this.goToStep('phone');
+            });
+          }
+
+          const fillCodeBtn = document.getElementById('authCloudOtpFillBtn');
+          const otpInput = document.getElementById('authOtpInput');
+          if (fillCodeBtn && otpInput) {
+            fillCodeBtn.addEventListener('click', () => {
+              if (this.otpState.cloudOtpCode) {
+                otpInput.value = this.otpState.cloudOtpCode;
+                otpInput.focus();
+              }
+            });
+          }
+
+          const verifyOtpBtn = document.getElementById('authVerifyOtpBtn');
+          if (verifyOtpBtn) {
+            verifyOtpBtn.addEventListener('click', () => this.verifyCloudOtp());
+          }
+          if (otpInput) {
+            otpInput.addEventListener('input', () => {
+              otpInput.value = String(otpInput.value || '').replace(/\D+/g, '').slice(0, 6);
+            });
+            otpInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') this.verifyCloudOtp();
+            });
+          }
+
+          const resendOtpBtn = document.getElementById('authResendOtpBtn');
+          if (resendOtpBtn) {
+            resendOtpBtn.addEventListener('click', () => this.requestCloudOtp(this.otpState.channel || 'phone', true));
+          }
+
+          const fallbackChannelBtn = document.getElementById('authFallbackChannelBtn');
+          if (fallbackChannelBtn) {
+            fallbackChannelBtn.addEventListener('click', () => {
+              const nextChannel = this.otpState.channel === 'email' ? 'phone' : 'email';
+              this.requestCloudOtp(nextChannel, true);
+            });
           }
 
           const chooserBackdrop = document.getElementById('authChooserBackdrop');
@@ -19168,12 +19898,12 @@ timestamp,open,high,low,close,volume
             const submitQuick = () => {
               const email = PersistenceEngine.normalizeEmail(quickEmailInput.value);
               if (!PersistenceEngine.isValidEmail(email)) {
-                UIController.showToast('Enter a valid email address');
+                UIController.showToast('Enter a valid Gmail address');
                 return;
               }
               this.closeAccountChooser();
               const suggestedName = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-              this.resolveAuthenticatedUser(email, suggestedName, 'email');
+              this.selectGmailAndAdvance(email, suggestedName);
             };
             quickEmailBtn.addEventListener('click', submitQuick);
             quickEmailInput.addEventListener('keydown', (e) => {
@@ -19185,25 +19915,574 @@ timestamp,open,high,low,close,volume
           if (profileSubmitBtn) {
             profileSubmitBtn.addEventListener('click', () => this.handleProfileSubmit());
           }
+
+          this.applySelectedCountry(this.findCountryByIso('IN'));
+          this.goToStep('gmail');
+        },
+
+        findCountryByIso(iso) {
+          const target = String(iso || 'IN').trim().toUpperCase();
+          return COUNTRY_DIAL_CODES.find(c => c.iso === target) || COUNTRY_DIAL_CODES[0];
+        },
+
+        applySelectedCountry(country) {
+          const c = country || this.findCountryByIso('IN');
+          this.draftAuth.countryIso = c.iso;
+          this.draftAuth.countryCode = c.dial;
+          this.draftAuth.countryFlag = c.flag;
+          const flagEl = document.getElementById('authCountryFlag');
+          const dialEl = document.getElementById('authCountryDial');
+          if (flagEl) flagEl.textContent = c.flag;
+          if (dialEl) dialEl.textContent = c.dial;
+        },
+
+        normalizePhoneE164(rawPhone, dialCode) {
+          const rawStr = String(rawPhone || '').trim();
+          if (!rawStr) return '';
+          if (rawStr.startsWith('+')) {
+            const plusDigits = '+' + rawStr.replace(/\D+/g, '');
+            return /^\+[1-9]\d{6,14}$/.test(plusDigits) ? plusDigits : '';
+          }
+          let national = rawStr.replace(/\D+/g, '');
+          if (!national) return '';
+          const cc = String(dialCode || '+91').replace(/[^\d+]/g, '');
+          const ccDigits = cc.replace(/\D+/g, '');
+          if (national.startsWith('00')) {
+            const intl = '+' + national.slice(2);
+            return /^\+[1-9]\d{6,14}$/.test(intl) ? intl : '';
+          }
+          while (national.startsWith('0') && national.length > 7) {
+            national = national.slice(1);
+          }
+          if (ccDigits && national.startsWith(ccDigits) && national.length >= ccDigits.length + 7 && national.length <= 15) {
+            const candidate = '+' + national;
+            return /^\+[1-9]\d{6,14}$/.test(candidate) ? candidate : '';
+          }
+          const combined = '+' + ccDigits + national;
+          return /^\+[1-9]\d{6,14}$/.test(combined) ? combined : '';
+        },
+
+        formatMaskedPhone(e164) {
+          const s = String(e164 || '');
+          if (s.length <= 6) return s;
+          return `${s.slice(0, 4)} ••••${s.slice(-4)}`;
+        },
+
+        goToStep(step) {
+          const valid = step === 'phone' || step === 'otp' ? step : 'gmail';
+          this.authStep = valid;
+          const stepMap = {
+            gmail: document.getElementById('authStepGmail'),
+            phone: document.getElementById('authStepPhone'),
+            otp: document.getElementById('authStepOtp')
+          };
+          for (const k of Object.keys(stepMap)) {
+            if (stepMap[k]) stepMap[k].classList.toggle('active', k === valid);
+          }
+          const pillEl = document.getElementById('authStepPill');
+          if (pillEl) {
+            pillEl.textContent = valid === 'gmail' ? 'Step 1 of 3' : (valid === 'phone' ? 'Step 2 of 3' : 'Step 3 of 3');
+          }
+          const gmailChip = document.getElementById('authSelectedGmailChip');
+          if (gmailChip) gmailChip.textContent = this.draftAuth.email || '';
+
+          if (valid === 'phone') {
+            const errEl = document.getElementById('authPhoneErrorMsg');
+            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+          } else if (valid === 'otp') {
+            const errEl = document.getElementById('authOtpErrorMsg');
+            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+          } else {
+            const errEl = document.getElementById('authErrorMsg');
+            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+          }
+        },
+
+        setStepError(elId, msg) {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          if (!msg) {
+            el.textContent = '';
+            el.classList.remove('visible');
+          } else {
+            el.textContent = msg;
+            el.classList.add('visible');
+          }
+        },
+
+        selectGmailAndAdvance(email, suggestedName = '', prefillAcc = null) {
+          const norm = PersistenceEngine.normalizeEmail(email);
+          if (!PersistenceEngine.isValidEmail(norm)) {
+            this.setStepError('authErrorMsg', 'Please enter a valid Gmail address.');
+            return;
+          }
+          this.draftAuth.email = norm;
+          this.draftAuth.suggestedName = suggestedName || (
+            norm === SubscriptionEngine?.MASTER_ADMIN_EMAIL
+              ? 'Master Admin'
+              : norm.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+          );
+          const emailInput = document.getElementById('authEmailInput');
+          if (emailInput) emailInput.value = norm;
+
+          if (prefillAcc) {
+            if (prefillAcc.countryIso) {
+              this.applySelectedCountry(this.findCountryByIso(prefillAcc.countryIso));
+            }
+            if (prefillAcc.phone) {
+              const phoneInput = document.getElementById('authPhoneInput');
+              const cc = this.draftAuth.countryCode || '+91';
+              const national = prefillAcc.phone.startsWith(cc) ? prefillAcc.phone.slice(cc.length) : prefillAcc.phone;
+              if (phoneInput) phoneInput.value = national;
+            }
+          }
+
+          this.goToStep('phone');
+        },
+
+        handleGmailStepContinue() {
+          const emailInput = document.getElementById('authEmailInput');
+          const raw = emailInput ? emailInput.value : '';
+          const email = PersistenceEngine.normalizeEmail(raw);
+          if (!PersistenceEngine.isValidEmail(email)) {
+            this.setStepError('authErrorMsg', 'Please enter a valid Gmail address.');
+            return;
+          }
+          this.setStepError('authErrorMsg', '');
+          this.selectGmailAndAdvance(email);
+        },
+
+        openCountryPicker() {
+          const backdrop = document.getElementById('countryPickerBackdrop');
+          const searchInput = document.getElementById('countrySearchInput');
+          if (!backdrop) return;
+          if (searchInput) searchInput.value = '';
+          this.renderCountryPickerList('');
+          backdrop.classList.add('open');
+        },
+
+        closeCountryPicker() {
+          const backdrop = document.getElementById('countryPickerBackdrop');
+          if (backdrop) backdrop.classList.remove('open');
+        },
+
+        renderCountryPickerList(query) {
+          const listEl = document.getElementById('countryPickerList');
+          if (!listEl) return;
+          const q = String(query || '').trim().toLowerCase();
+          const filtered = q
+            ? COUNTRY_DIAL_CODES.filter(c => c.searchText.includes(q))
+            : COUNTRY_DIAL_CODES;
+
+          if (!filtered.length) {
+            listEl.innerHTML = `<div style="padding:18px 12px;text-align:center;color:var(--tv-muted);font-size:12.5px;">No matching country found.</div>`;
+            return;
+          }
+
+          listEl.innerHTML = filtered.map(c => {
+            const sel = c.iso === this.draftAuth.countryIso ? ' selected' : '';
+            return `
+              <button type="button" class="fxf-country-row${sel}" data-country-iso="${c.iso}">
+                <span class="fxf-country-flag">${c.flag}</span>
+                <span class="fxf-country-name">${c.name} (${c.iso})</span>
+                <span class="fxf-country-dial">${c.dial}</span>
+              </button>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('[data-country-iso]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const found = this.findCountryByIso(btn.dataset.countryIso);
+              this.applySelectedCountry(found);
+              this.closeCountryPicker();
+            });
+          });
+        },
+
+        clearOtpTimers() {
+          if (this.otpState.timerId !== null) {
+            clearInterval(this.otpState.timerId);
+            this.otpState.timerId = null;
+          }
+        },
+
+        startOtpTimers() {
+          this.clearOtpTimers();
+          const updateClock = () => {
+            const now = Date.now();
+            const countEl = document.getElementById('authOtpCountdownText');
+            const resendBtn = document.getElementById('authResendOtpBtn');
+            const expRem = Math.max(0, Math.ceil((this.otpState.expiresAt - now) / 1000));
+            const resRem = Math.max(0, Math.ceil((this.otpState.resendAvailableAt - now) / 1000));
+
+            if (countEl) {
+              if (expRem <= 0) {
+                countEl.textContent = 'Code expired — resend code';
+              } else {
+                const m = Math.floor(expRem / 60);
+                const s = String(expRem % 60).padStart(2, '0');
+                countEl.textContent = `Valid for ${m}:${s}`;
+              }
+            }
+            if (resendBtn) {
+              if (resRem > 0) {
+                resendBtn.disabled = true;
+                resendBtn.textContent = `Resend in ${resRem}s`;
+              } else {
+                resendBtn.disabled = false;
+                resendBtn.textContent = 'Resend code';
+              }
+            }
+            if (expRem <= 0 && resRem <= 0) {
+              this.clearOtpTimers();
+            }
+          };
+          updateClock();
+          this.otpState.timerId = setInterval(updateClock, 1000);
+        },
+
+        renderOtpStepMeta() {
+          const isEmailOtp = this.otpState.channel === 'email';
+          const chipEl = document.getElementById('authOtpTargetChip');
+          const titleEl = document.getElementById('authOtpTitle');
+          const subEl = document.getElementById('authOtpSub');
+          const fallbackBtn = document.getElementById('authFallbackChannelBtn');
+          const noticeEl = document.getElementById('authCloudOtpNotice');
+          const codeTextEl = document.getElementById('authCloudOtpCodeText');
+
+          if (chipEl) {
+            chipEl.textContent = isEmailOtp
+              ? (this.draftAuth.email || '')
+              : this.formatMaskedPhone(this.draftAuth.phoneE164);
+          }
+          if (titleEl) {
+            titleEl.textContent = isEmailOtp ? 'Verify via Email OTP' : 'Enter verification code';
+          }
+          if (subEl) {
+            subEl.textContent = isEmailOtp
+              ? `Enter the 6-digit verification code sent to ${this.draftAuth.email}.`
+              : `Enter the 6-digit code sent to ${this.formatMaskedPhone(this.draftAuth.phoneE164)}.`;
+          }
+          if (fallbackBtn) {
+            fallbackBtn.textContent = isEmailOtp
+              ? 'Use Mobile SMS OTP instead'
+              : "Didn't receive SMS / No Messenger? Verify with Email OTP instead";
+          }
+          if (noticeEl && codeTextEl) {
+            if (this.otpState.cloudOtpCode) {
+              codeTextEl.textContent = this.otpState.cloudOtpCode;
+              noticeEl.classList.add('visible');
+            } else {
+              codeTextEl.textContent = '------';
+              noticeEl.classList.remove('visible');
+            }
+          }
+        },
+
+        async requestCloudOtp(channel = 'phone', isResend = false) {
+          if (this.otpState.sending) return;
+          if (!PersistenceEngine.isValidEmail(this.draftAuth.email)) {
+            this.goToStep('gmail');
+            this.setStepError('authErrorMsg', 'Please enter a valid Gmail address.');
+            return;
+          }
+
+          if (!isResend || !this.draftAuth.phoneE164) {
+            const phoneInput = document.getElementById('authPhoneInput');
+            const rawPhone = phoneInput ? phoneInput.value : this.draftAuth.phoneRaw;
+            const e164 = this.normalizePhoneE164(rawPhone, this.draftAuth.countryCode);
+            if (!e164) {
+              this.setStepError('authPhoneErrorMsg', 'Enter a valid mobile number with your country code.');
+              return;
+            }
+            this.draftAuth.phoneRaw = rawPhone;
+            this.draftAuth.phoneE164 = e164;
+          }
+
+          this.setStepError('authPhoneErrorMsg', '');
+          this.setStepError('authOtpErrorMsg', '');
+
+          const sendBtn = document.getElementById('authSendOtpBtn');
+          const resendBtn = document.getElementById('authResendOtpBtn');
+          const fallbackBtn = document.getElementById('authFallbackChannelBtn');
+          this.otpState.sending = true;
+          if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending OTP...'; }
+          if (resendBtn) resendBtn.disabled = true;
+          if (fallbackBtn) fallbackBtn.disabled = true;
+
+          try {
+            const res = await SharedSyncAdapter.sendAuthOtp({
+              email: this.draftAuth.email,
+              phone: this.draftAuth.phoneE164,
+              countryCode: this.draftAuth.countryCode,
+              countryIso: this.draftAuth.countryIso,
+              channel
+            });
+
+            if (!res.ok || !res.data || !res.data.challengeId) {
+              const errMsg = res.error || 'Unable to send verification code. Please check your internet connection.';
+              if (this.authStep === 'otp') {
+                this.setStepError('authOtpErrorMsg', errMsg);
+              } else {
+                this.setStepError('authPhoneErrorMsg', errMsg);
+              }
+              return;
+            }
+
+            const d = res.data;
+            this.otpState.challengeId = d.challengeId;
+            this.otpState.channel = d.channel === 'email' ? 'email' : 'phone';
+            this.otpState.expiresAt = Date.now() + ((Number(d.expiresInSec) || 300) * 1000);
+            this.otpState.resendAvailableAt = Date.now() + (this.OTP_RESEND_COOLDOWN_SEC * 1000);
+            this.otpState.cloudOtpCode = (d.deliveryMode === 'cloud_otp_box' && d.cloudOtpCode) ? String(d.cloudOtpCode) : '';
+
+            const otpInput = document.getElementById('authOtpInput');
+            if (otpInput) otpInput.value = '';
+
+            this.goToStep('otp');
+            this.renderOtpStepMeta();
+            this.startOtpTimers();
+
+            if (d.deliveryMode === 'cloud_otp_box') {
+              UIController.showToast('Cloud verification code generated');
+            } else if (this.otpState.channel === 'email') {
+              UIController.showToast(`OTP sent to ${this.draftAuth.email}`);
+            } else {
+              UIController.showToast(`OTP sent to ${this.formatMaskedPhone(this.draftAuth.phoneE164)}`);
+            }
+          } finally {
+            this.otpState.sending = false;
+            if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send OTP'; }
+            if (fallbackBtn) fallbackBtn.disabled = false;
+          }
+        },
+
+        async verifyCloudOtp() {
+          if (this.otpState.verifying) return;
+          const otpInput = document.getElementById('authOtpInput');
+          const code = String(otpInput ? otpInput.value : '').replace(/\D+/g, '');
+          if (!/^\d{6}$/.test(code)) {
+            this.setStepError('authOtpErrorMsg', 'Enter the 6-digit verification code.');
+            return;
+          }
+          if (!this.otpState.challengeId) {
+            this.setStepError('authOtpErrorMsg', 'OTP session missing. Please resend a verification code.');
+            return;
+          }
+
+          this.setStepError('authOtpErrorMsg', '');
+          const verifyBtn = document.getElementById('authVerifyOtpBtn');
+          this.otpState.verifying = true;
+          if (verifyBtn) { verifyBtn.disabled = true; verifyBtn.textContent = 'Verifying...'; }
+
+          try {
+            const res = await SharedSyncAdapter.verifyAuthOtp({
+              challengeId: this.otpState.challengeId,
+              email: this.draftAuth.email,
+              phone: this.draftAuth.phoneE164,
+              countryCode: this.draftAuth.countryCode,
+              countryIso: this.draftAuth.countryIso,
+              code
+            });
+
+            if (!res.ok || !res.data || !res.data.sessionToken) {
+              this.setStepError('authOtpErrorMsg', res.error || 'Verification failed. Please check the code.');
+              return;
+            }
+
+            this.clearOtpTimers();
+            await this.completeCloudVerifiedSignIn(res.data);
+          } finally {
+            this.otpState.verifying = false;
+            if (verifyBtn) { verifyBtn.disabled = false; verifyBtn.textContent = 'Verify & Continue'; }
+          }
+        },
+
+        async completeCloudVerifiedSignIn(payload) {
+          const u = payload.user || {};
+          const email = PersistenceEngine.normalizeEmail(u.email || this.draftAuth.email);
+          const phone = String(u.phone || this.draftAuth.phoneE164 || '');
+          const countryCode = String(u.countryCode || this.draftAuth.countryCode || '+91');
+          const countryIso = String(u.countryIso || this.draftAuth.countryIso || 'IN').toUpperCase();
+          const authMethod = String(u.authMethod || (this.otpState.channel === 'email' ? 'email_otp' : 'phone_otp'));
+          const sessionToken = String(payload.sessionToken || '').trim();
+
+          PersistenceEngine.setActiveEmail(email);
+
+          AppState.auth.email = email;
+          AppState.auth.phone = phone;
+          AppState.auth.countryCode = countryCode;
+          AppState.auth.countryIso = countryIso;
+          AppState.auth.authMethod = authMethod;
+          AppState.auth.phoneVerified = true;
+          AppState.auth.sessionToken = sessionToken;
+          AppState.auth.provider = 'gmail_otp';
+
+          const cloudProf = (u.profile && typeof u.profile === 'object') ? u.profile : null;
+          const hasCloudProfile = Boolean(cloudProf && cloudProf.name && Number.isInteger(Number(cloudProf.age)) && Number(cloudProf.age) >= 13);
+          let localProf = await PersistenceEngine.getProfile(email);
+          if (hasCloudProfile) {
+            await PersistenceEngine.cacheProfileLocal({
+              email,
+              name: cloudProf.name,
+              age: Number(cloudProf.age),
+              phone,
+              countryCode,
+              countryIso,
+              createdAt: cloudProf.createdAt || u.createdAt || Date.now(),
+              provider: 'gmail_otp'
+            });
+            localProf = await PersistenceEngine.getProfile(email);
+          }
+
+          await PersistenceEngine.upsertLinkedAccount({
+            email,
+            phone,
+            countryCode,
+            countryIso,
+            authMethod,
+            phoneVerified: true,
+            provider: 'gmail_otp',
+            name: localProf?.name || '',
+            age: localProf?.age ?? null
+          });
+
+          PersistenceEngine.setActiveSession({
+            email,
+            provider: 'gmail_otp',
+            uid: AppState.auth.uid,
+            phone,
+            countryCode,
+            countryIso,
+            authMethod,
+            phoneVerified: true,
+            sessionToken
+          });
+
+          if (typeof SubscriptionEngine !== 'undefined') {
+            SubscriptionEngine.loadStore();
+            if (payload.access && SubscriptionEngine.applyServerAccessSnapshot) {
+              SubscriptionEngine.applyServerAccessSnapshot(email, payload.access);
+            } else {
+              SubscriptionEngine.syncUI();
+            }
+          }
+
+          if (payload.workspace && typeof payload.workspace === 'object') {
+            await PersistenceEngine.applyCloudWorkspaceIfNewer(email, payload.workspace, false);
+          }
+
+          if (payload.trialNewlyGranted) {
+            UIController.showToast('72-Hour Special Tools free trial activated!', 3400);
+          } else if (payload.trialBlockedReason === 'mobile_trial_already_consumed') {
+            UIController.showToast('This mobile number already used its 72-hour trial.', 3400);
+          }
+
+          if (!localProf || !localProf.name || !Number.isInteger(Number(localProf.age))) {
+            this.pendingAuthUser = {
+              email,
+              provider: 'gmail_otp',
+              suggestedName: this.draftAuth.suggestedName || '',
+              phone,
+              countryCode,
+              countryIso,
+              sessionToken
+            };
+            const authEl = document.getElementById('fxFineAuthScreen');
+            const profEl = document.getElementById('fxFineProfileScreen');
+            const badge = document.getElementById('profileEmailBadge');
+            const nameInput = document.getElementById('profileNameInput');
+            const ageInput = document.getElementById('profileAgeInput');
+            const errEl = document.getElementById('profileErrorMsg');
+            if (authEl) authEl.classList.remove('active');
+            if (badge) badge.textContent = email;
+            if (nameInput) nameInput.value = this.draftAuth.suggestedName || '';
+            if (ageInput) ageInput.value = '';
+            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+            if (profEl) profEl.classList.add('active');
+            return;
+          }
+
+          await this.playWelcomeAndRestore(localProf, 'gmail_otp');
+        },
+
+        async hydrateCloudUserState(force = false) {
+          const email = PersistenceEngine.normalizeEmail(AppState.auth.email);
+          const tok = String(AppState.auth.sessionToken || '').trim();
+          if (!email || !tok || !SharedSyncAdapter.isRemoteSyncConfigured()) return false;
+          const now = Date.now();
+          if (!force && (now - this._lastCloudHydrateAt) < 15000) return false;
+          this._lastCloudHydrateAt = now;
+
+          const res = await SharedSyncAdapter.fetchUserState(email, tok);
+          if (!res || !res.ok || !res.data) {
+            if (res && res.status === 401) {
+              AppState.auth.syncStatus = 'reauth';
+            }
+            return false;
+          }
+
+          const d = res.data;
+          if (d.user && d.user.profile && d.user.profile.name && Number.isInteger(Number(d.user.profile.age))) {
+            const p = d.user.profile;
+            const localProf = await PersistenceEngine.getProfile(email);
+            if (!localProf || !localProf.name || !Number.isInteger(Number(localProf.age))) {
+              await PersistenceEngine.cacheProfileLocal({
+                email,
+                name: p.name,
+                age: Number(p.age),
+                phone: d.user.phone || AppState.auth.phone,
+                countryCode: d.user.countryCode || AppState.auth.countryCode,
+                countryIso: d.user.countryIso || AppState.auth.countryIso,
+                createdAt: p.createdAt || Date.now(),
+                provider: 'gmail_otp'
+              });
+              AppState.auth.name = p.name;
+              AppState.auth.age = Number(p.age);
+            }
+          }
+
+          if (d.workspace && typeof d.workspace === 'object') {
+            await PersistenceEngine.applyCloudWorkspaceIfNewer(email, d.workspace, true);
+          }
+
+          if (d.access && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.applyServerAccessSnapshot) {
+            SubscriptionEngine.applyServerAccessSnapshot(email, d.access);
+          }
+          AppState.auth.syncStatus = 'cloud';
+          return true;
         },
 
         async boot() {
           const session = PersistenceEngine.getActiveSession();
-          if (session && session.email) {
+          const hasVerifiedSession = Boolean(
+            session &&
+            session.email &&
+            session.phone &&
+            session.phoneVerified === true &&
+            session.sessionToken
+          );
+          if (hasVerifiedSession) {
             const profile = await PersistenceEngine.getProfile(session.email);
             if (profile && profile.name && Number.isInteger(Number(profile.age))) {
               AppState.auth.email = PersistenceEngine.normalizeEmail(session.email);
               AppState.auth.name = profile.name;
               AppState.auth.age = Number(profile.age);
-              AppState.auth.provider = session.provider || profile.provider || 'email';
+              AppState.auth.phone = String(session.phone || profile.phone || '');
+              AppState.auth.countryCode = String(session.countryCode || profile.countryCode || '+91');
+              AppState.auth.countryIso = String(session.countryIso || profile.countryIso || 'IN').toUpperCase();
+              AppState.auth.authMethod = String(session.authMethod || 'phone_otp');
+              AppState.auth.phoneVerified = true;
+              AppState.auth.sessionToken = String(session.sessionToken || '');
+              AppState.auth.provider = session.provider || profile.provider || 'gmail_otp';
               AppState.auth.uid = session.uid || '';
               await PersistenceEngine.restoreSessionForEmail(AppState.auth.email);
               this.unlockWorkspaceShell();
+              this.hydrateCloudUserState(true).catch(() => {});
               return;
             }
           }
 
-          // First-time launch, unauthenticated session, or post-reinstall: play 3.2s 3D Blackhole Time-Warp -> Auth
           this.lockWorkspaceShell();
           this.playIntroMontage(false);
         },
@@ -19307,7 +20586,7 @@ timestamp,open,high,low,close,volume
 
           const diskParticles = [];
           for (let i = 0; i < 180; i++) {
-            const orbit = 1.18 + ((i * 17) % 160) / 100; // multiple of event-horizon radius
+            const orbit = 1.18 + ((i * 17) % 160) / 100;
             const angle = ((i * 47.3) % 360) * (Math.PI / 180);
             const omega = (2.6 / Math.pow(orbit, 1.35)) * (i % 2 === 0 ? 1 : 0.92);
             const yJitter = (((i * 31) % 21) - 10) * 0.008;
@@ -19339,8 +20618,6 @@ timestamp,open,high,low,close,volume
             const scaledElapsed = elapsed * timeScale;
             const pTotal = Math.min(1, elapsed / activeDuration);
 
-            // Phase 1: Relativistic Orbit & Gravitational Funnel
-            // Phase 2: Exponential Hyperspace Dive Into the Singularity
             const diveRaw = scaledElapsed > 2200 ? Math.min(1, (scaledElapsed - 2200) / 1000) : 0;
             const diveT = easeInExpo(diveRaw);
             const introFade = Math.min(1, elapsed / 220);
@@ -19351,7 +20628,6 @@ timestamp,open,high,low,close,volume
               ctx.fillStyle = '#000000';
               ctx.fillRect(0, 0, w, h);
 
-              // Deep cosmic radial singularity vignette
               const bgGrad = ctx.createRadialGradient(cx, cy, minDim * 0.04, cx, cy, maxR);
               bgGrad.addColorStop(0, `rgba(22, 64, 148, ${(0.22 + diveT * 0.35).toFixed(3)})`);
               bgGrad.addColorStop(0.32, 'rgba(6, 15, 36, 0.45)');
@@ -19360,11 +20636,9 @@ timestamp,open,high,low,close,volume
               ctx.fillStyle = bgGrad;
               ctx.fillRect(0, 0, w, h);
 
-              // Dynamic zoom scale & blackhole core radius during 2.2s-3.2s dive
               const zoomScale = 1 + diveT * 7.8;
               const coreR = minDim * (0.115 + 0.025 * easeOutCubic(Math.min(1, elapsed / 1200))) * (1 + diveT * 5.2);
 
-              // 1. 3D Warped Spacetime Funnel Grid (geodesic radial lines + concentric rings)
               ctx.save();
               ctx.globalAlpha = introFade * (1 - diveT * 0.65);
               const radialCount = 24;
@@ -19397,7 +20671,6 @@ timestamp,open,high,low,close,volume
               }
               ctx.restore();
 
-              // 2. Relativistic Hyperspace Star Streaks
               ctx.save();
               ctx.globalAlpha = introFade * outFade;
               const warpFactor = 1 + diveT * 14;
@@ -19423,13 +20696,11 @@ timestamp,open,high,low,close,volume
               }
               ctx.restore();
 
-              // 3. Gravitational Lensing Einstein Ring & Upper/Lower Bent Photon Arcs
               ctx.save();
               ctx.globalAlpha = introFade * outFade;
               const tilt = 0.28 - diveT * 0.12;
               const einsteinR = coreR * 1.18;
 
-              // Outer sapphire photon halo
               const haloGrad = ctx.createRadialGradient(cx, cy, coreR * 0.94, cx, cy, coreR * 2.35);
               haloGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
               haloGrad.addColorStop(0.14, 'rgba(255, 255, 255, 0.85)');
@@ -19441,7 +20712,6 @@ timestamp,open,high,low,close,volume
               ctx.arc(cx, cy, coreR * 2.35, 0, Math.PI * 2);
               ctx.fill();
 
-              // Back-hemisphere accretion particles (behind event horizon)
               const backList = [];
               const frontList = [];
               for (let i = 0; i < diskParticles.length; i++) {
@@ -19458,7 +20728,7 @@ timestamp,open,high,low,close,volume
               const drawDiskArcs = (list) => {
                 for (let i = 0; i < list.length; i++) {
                   const it = list[i];
-                  const doppler = 0.68 + 0.32 * Math.cos(it.a); // brighter approaching limb
+                  const doppler = 0.68 + 0.32 * Math.cos(it.a);
                   const col = it.p.huePick === 0
                     ? `rgba(255, 255, 255, ${(it.p.alpha * doppler).toFixed(2)})`
                     : (it.p.huePick === 1
@@ -19479,32 +20749,27 @@ timestamp,open,high,low,close,volume
 
               drawDiskArcs(backList);
 
-              // Gravitational lensing thin top/bottom photon sphere ring
               ctx.strokeStyle = 'rgba(215, 238, 255, 0.85)';
               ctx.lineWidth = 2.0 + diveT * 1.6;
               ctx.beginPath();
               ctx.arc(cx, cy, einsteinR * 0.92, 0, Math.PI * 2);
               ctx.stroke();
 
-              // Pitch-black Event Horizon Shadow
               ctx.fillStyle = '#000000';
               ctx.beginPath();
               ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
               ctx.fill();
 
-              // Inner crisp white photon edge
               ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
               ctx.lineWidth = 1.4 + diveT * 1.2;
               ctx.beginPath();
               ctx.arc(cx, cy, coreR * 1.01, 0, Math.PI * 2);
               ctx.stroke();
 
-              // Front-hemisphere accretion disk crossing over the blackhole shadow
               drawDiskArcs(frontList);
 
               ctx.restore();
 
-              // Subtle relativistic blue-white flash at singularity entry before cross-fade
               if (diveRaw > 0.72) {
                 const flashA = Math.sin(((diveRaw - 0.72) / 0.28) * Math.PI) * 0.28;
                 ctx.fillStyle = `rgba(210, 232, 255, ${Math.max(0, flashA).toFixed(3)})`;
@@ -19547,76 +20812,11 @@ timestamp,open,high,low,close,volume
           const authEl = document.getElementById('fxFineAuthScreen');
           const profEl = document.getElementById('fxFineProfileScreen');
           const welEl = document.getElementById('fxFineWelcomeScreen');
-          const errEl = document.getElementById('authErrorMsg');
           if (profEl) profEl.classList.remove('active');
           if (welEl) welEl.classList.remove('active');
-          if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+          this.clearOtpTimers();
+          this.goToStep('gmail');
           if (authEl) authEl.classList.add('active');
-        },
-
-        async handleEmailPasswordContinue() {
-          const emailInput = document.getElementById('authEmailInput');
-          const pwdInput = document.getElementById('authPasswordInput');
-          const errEl = document.getElementById('authErrorMsg');
-          const showErr = (msg) => {
-            if (errEl) {
-              errEl.textContent = msg;
-              errEl.classList.add('visible');
-            }
-          };
-          if (errEl) errEl.classList.remove('visible');
-
-          const rawEmail = emailInput ? emailInput.value : '';
-          const email = PersistenceEngine.normalizeEmail(rawEmail);
-          const pwd = pwdInput ? pwdInput.value : '';
-
-          if (!PersistenceEngine.isValidEmail(email)) {
-            showErr('Please enter a valid email address.');
-            return;
-          }
-
-          const isMasterAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin(email));
-          if (!isMasterAdmin) {
-            if (!pwd || pwd.length < 6) {
-              showErr('Password must be at least 6 characters.');
-              return;
-            }
-
-            const existingCred = await PersistenceEngine.getCredential(email);
-            if (existingCred && existingCred.passwordHash && existingCred.salt) {
-              const candidateHash = await PersistenceEngine.hashPassword(pwd, existingCred.salt);
-              if (candidateHash !== existingCred.passwordHash) {
-                showErr('Incorrect password for this account. Try again or tap Sign in with Email.');
-                return;
-              }
-            } else {
-              const salt = PersistenceEngine.getRandomSaltHex();
-              const passwordHash = await PersistenceEngine.hashPassword(pwd, salt);
-              await PersistenceEngine.upsertLinkedAccount({
-                email,
-                provider: 'email',
-                salt,
-                passwordHash
-              });
-            }
-          } else {
-            const existingCred = await PersistenceEngine.getCredential(email);
-            if (!existingCred) {
-              const salt = PersistenceEngine.getRandomSaltHex();
-              const passwordHash = await PersistenceEngine.hashPassword(pwd || 'master_admin_access', salt);
-              await PersistenceEngine.upsertLinkedAccount({
-                email,
-                provider: 'email',
-                salt,
-                passwordHash
-              });
-            }
-          }
-
-          const suggestedName = isMasterAdmin
-            ? 'Master Admin'
-            : email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-          await this.resolveAuthenticatedUser(email, suggestedName, 'email');
         },
 
         async openAccountChooser() {
@@ -19631,21 +20831,22 @@ timestamp,open,high,low,close,volume
           if (allAccounts.length === 0) {
             listEl.innerHTML = `
               <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.12);font-size:12px;color:var(--tv-muted);text-align:center;">
-                No saved local accounts yet. Enter your email below to sign in instantly.
+                No saved Gmail accounts yet. Enter your Gmail below to continue.
               </div>
             `;
           } else {
             listEl.innerHTML = allAccounts.map((acc, idx) => {
               const initial = (acc.name || acc.email || 'T')[0].toUpperCase();
               const displayName = acc.name || acc.email.split('@')[0];
+              const subText = acc.phone ? `${acc.email} · ${this.formatMaskedPhone(acc.phone)}` : acc.email;
               return `
                 <button type="button" class="fxf-acc-row" data-acc-idx="${idx}">
                   <div class="fxf-acc-avatar">${initial}</div>
                   <div class="fxf-acc-meta">
                     <div class="fxf-acc-name">${displayName}</div>
-                    <div class="fxf-acc-email">${acc.email}</div>
+                    <div class="fxf-acc-email">${subText}</div>
                   </div>
-                  <span class="fxf-acc-badge">Saved</span>
+                  <span class="fxf-acc-badge">Gmail</span>
                 </button>
               `;
             }).join('');
@@ -19655,7 +20856,7 @@ timestamp,open,high,low,close,volume
                 const acc = allAccounts[Number(btn.dataset.accIdx)];
                 if (!acc) return;
                 this.closeAccountChooser();
-                this.resolveAuthenticatedUser(acc.email, acc.name || '', acc.provider || 'email');
+                this.selectGmailAndAdvance(acc.email, acc.name || '', acc);
               });
             });
           }
@@ -19666,40 +20867,6 @@ timestamp,open,high,low,close,volume
         closeAccountChooser() {
           const backdrop = document.getElementById('authChooserBackdrop');
           if (backdrop) backdrop.classList.remove('open');
-        },
-
-        async resolveAuthenticatedUser(email, suggestedName, provider = 'email') {
-          const norm = PersistenceEngine.normalizeEmail(email);
-          PersistenceEngine.setActiveEmail(norm);
-          if (typeof SubscriptionEngine !== 'undefined') {
-            SubscriptionEngine.loadStore();
-            SubscriptionEngine.syncUI();
-            if (SubscriptionEngine.syncAccountAndAdminState) {
-              SubscriptionEngine.syncAccountAndAdminState(norm);
-            }
-          }
-          const profile = await PersistenceEngine.getProfile(norm);
-
-          if (!profile || !profile.name || !Number.isInteger(Number(profile.age))) {
-            // Module 3: First-Time User -> Animated Profile Setup (Name & Age)
-            this.pendingAuthUser = { email: norm, provider, suggestedName: suggestedName || '' };
-            const authEl = document.getElementById('fxFineAuthScreen');
-            const profEl = document.getElementById('fxFineProfileScreen');
-            const badge = document.getElementById('profileEmailBadge');
-            const nameInput = document.getElementById('profileNameInput');
-            const ageInput = document.getElementById('profileAgeInput');
-            const errEl = document.getElementById('profileErrorMsg');
-            if (authEl) authEl.classList.remove('active');
-            if (badge) badge.textContent = norm;
-            if (nameInput) nameInput.value = suggestedName || '';
-            if (ageInput) ageInput.value = '';
-            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
-            if (profEl) profEl.classList.add('active');
-            return;
-          }
-
-          // Module 4: Returning User -> Skip Profile Setup & Play 2.2s Welcome Back + Exact Workspace Restoration
-          await this.playWelcomeAndRestore(profile, provider);
         },
 
         async handleProfileSubmit() {
@@ -19726,19 +20893,43 @@ timestamp,open,high,low,close,volume
             return;
           }
 
-          const pending = this.pendingAuthUser || { email: PersistenceEngine.activeEmail, provider: 'email' };
-          const savedProfile = await PersistenceEngine.saveProfile(pending.email, name, age, pending.provider);
+          const pending = this.pendingAuthUser || {
+            email: PersistenceEngine.activeEmail || AppState.auth.email,
+            provider: 'gmail_otp',
+            phone: AppState.auth.phone,
+            countryCode: AppState.auth.countryCode,
+            countryIso: AppState.auth.countryIso,
+            sessionToken: AppState.auth.sessionToken
+          };
+          const savedProfile = await PersistenceEngine.saveProfile(
+            pending.email,
+            name,
+            age,
+            pending.provider || 'gmail_otp',
+            {
+              phone: pending.phone || AppState.auth.phone,
+              countryCode: pending.countryCode || AppState.auth.countryCode,
+              countryIso: pending.countryIso || AppState.auth.countryIso,
+              sessionToken: pending.sessionToken || AppState.auth.sessionToken
+            }
+          );
           this.pendingAuthUser = null;
 
           AppState.auth.email = savedProfile.email;
           AppState.auth.name = savedProfile.name;
           AppState.auth.age = savedProfile.age;
-          AppState.auth.provider = pending.provider || 'email';
+          AppState.auth.provider = pending.provider || 'gmail_otp';
           AppState.auth.createdAt = savedProfile.createdAt;
           PersistenceEngine.setActiveSession({
             email: savedProfile.email,
             provider: AppState.auth.provider,
-            uid: AppState.auth.uid
+            uid: AppState.auth.uid,
+            phone: AppState.auth.phone,
+            countryCode: AppState.auth.countryCode,
+            countryIso: AppState.auth.countryIso,
+            authMethod: AppState.auth.authMethod,
+            phoneVerified: AppState.auth.phoneVerified,
+            sessionToken: AppState.auth.sessionToken
           });
 
           await PersistenceEngine.restoreSessionForEmail(savedProfile.email);
@@ -19747,7 +20938,7 @@ timestamp,open,high,low,close,volume
           UIController.showToast(`Welcome to fxFine, ${savedProfile.name}`);
         },
 
-        async playWelcomeAndRestore(profile, provider = 'email') {
+        async playWelcomeAndRestore(profile, provider = 'gmail_otp') {
           const authEl = document.getElementById('fxFineAuthScreen');
           const profEl = document.getElementById('fxFineProfileScreen');
           const welEl = document.getElementById('fxFineWelcomeScreen');
@@ -19777,13 +20968,19 @@ timestamp,open,high,low,close,volume
           AppState.auth.email = profile.email;
           AppState.auth.name = profile.name;
           AppState.auth.age = Number(profile.age);
-          AppState.auth.provider = provider || profile.provider || 'email';
+          AppState.auth.provider = provider || profile.provider || 'gmail_otp';
           AppState.auth.createdAt = Number(profile.createdAt || Date.now());
 
           PersistenceEngine.setActiveSession({
             email: profile.email,
             provider: AppState.auth.provider,
-            uid: AppState.auth.uid
+            uid: AppState.auth.uid,
+            phone: AppState.auth.phone,
+            countryCode: AppState.auth.countryCode,
+            countryIso: AppState.auth.countryIso,
+            authMethod: AppState.auth.authMethod,
+            phoneVerified: AppState.auth.phoneVerified,
+            sessionToken: AppState.auth.sessionToken
           });
 
           const restorePromise = PersistenceEngine.restoreSessionForEmail(profile.email);
@@ -19802,13 +20999,33 @@ timestamp,open,high,low,close,volume
           if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.cancelScheduledTrigger) {
             FirstLaunchOfferEngine.cancelScheduledTrigger();
           }
+          this.clearOtpTimers();
+          if (typeof SharedSyncAdapter !== 'undefined' && SharedSyncAdapter.cancelUserStateSync) {
+            SharedSyncAdapter.cancelUserStateSync();
+          }
           PersistenceEngine.saveWorkspace(true);
           PersistenceEngine.clearActiveSession();
           PersistenceEngine.resetWorkspaceMemoryState();
           AppState.auth.email = '';
           AppState.auth.name = '';
           AppState.auth.age = null;
+          AppState.auth.phone = '';
+          AppState.auth.countryCode = '+91';
+          AppState.auth.countryIso = 'IN';
+          AppState.auth.authMethod = 'phone_otp';
+          AppState.auth.phoneVerified = false;
+          AppState.auth.sessionToken = '';
           AppState.auth.uid = '';
+          this.draftAuth = {
+            email: '',
+            suggestedName: '',
+            countryIso: 'IN',
+            countryCode: '+91',
+            countryFlag: '🇮🇳',
+            phoneRaw: '',
+            phoneE164: ''
+          };
+          this.applySelectedCountry(this.findCountryByIso('IN'));
           if (typeof SubscriptionEngine !== 'undefined') {
             if (SubscriptionEngine.handleSignOut) SubscriptionEngine.handleSignOut();
             else SubscriptionEngine.syncUI();
@@ -20415,6 +21632,8 @@ timestamp,open,high,low,close,volume
 
           const hasPro = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
           const isAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
+          const accessType = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getAccessType) ? SubscriptionEngine.getAccessType() : 'none';
+          const isTrialPass = !isAdmin && hasPro && accessType === 'trial';
           const pendingReq = (!hasPro && !isAdmin && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getLatestPendingRequestForUser)
             ? SubscriptionEngine.getLatestPendingRequestForUser()
             : null;
@@ -20422,20 +21641,23 @@ timestamp,open,high,low,close,volume
             ? SubscriptionEngine.getLatestDeniedRequestForUser()
             : null;
           const remLabel = (typeof SubscriptionEngine !== 'undefined') ? SubscriptionEngine.getRemainingLabel() : 'Locked';
+          const remShort = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getRemainingShortLabel) ? SubscriptionEngine.getRemainingShortLabel() : remLabel;
           const statusBannerText = isAdmin
             ? 'PERMANENT LIFETIME SUPER-ADMIN'
             : (hasPro
-              ? `INSTITUTIONAL PASS ACTIVE · ${remLabel}`
+              ? (isTrialPass ? `72-HOUR FREE TRIAL ACTIVE · ${remShort}` : `INSTITUTIONAL PASS ACTIVE · ${remLabel}`)
               : (pendingReq
                 ? 'VERIFYING · 12–24 HOURS'
                 : (deniedReq ? 'PREVIOUS UTR DENIED' : t.accessStatus)));
           const accessTitleText = hasPro
-            ? 'Institutional Suite Unlocked — Ready for Live Execution'
+            ? (isTrialPass ? '72-Hour Free Trial Active — Full Institutional Suite' : 'Institutional Suite Unlocked — Ready for Live Execution')
             : (pendingReq
               ? 'Verifying — UTR Submitted for Review'
               : t.accessTitle);
           const accessDescText = hasPro
-            ? 'Blind Chart, Prop-Firm Challenge Simulator, and 60FPS Live Candle Anatomy are active for your account. Launch the live suite below or directly from the chart quick menu.'
+            ? (isTrialPass
+              ? 'Your 72-hour welcome trial linked to this account and verified mobile number is active. Launch the live suite below or upgrade anytime to keep uninterrupted PRO access.'
+              : 'Blind Chart, Prop-Firm Challenge Simulator, and 60FPS Live Candle Anatomy are active for your account. Launch the live suite below or directly from the chart quick menu.')
             : (pendingReq
               ? 'Your UTR/reference number has been sent to the team. Once approved, your premium access will be unlocked (usually within 12 to 24 hours).'
               : t.accessDesc);
@@ -20499,7 +21721,7 @@ timestamp,open,high,low,close,volume
               ` : ''}
               <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
                 ${hasPro
-                  ? `<button type="button" class="st-unlock-cta" id="stOpenLiveDrawerBtn">Launch Live Special Tools</button>`
+                  ? `<button type="button" class="st-unlock-cta" id="stOpenLiveDrawerBtn">Launch Live Special Tools</button>${isTrialPass ? `<button type="button" class="st-seg-btn" id="stUnlockProBtn" style="height:42px;border-color:rgba(231,200,125,0.42);color:#FEF3C7;">Upgrade to Monthly PRO — ₹99 / Month</button>` : ''}`
                   : `<button type="button" class="st-unlock-cta" id="stUnlockProBtn">${unlockBtnText}</button>`
                 }
                 ${isAdmin
@@ -21238,6 +22460,8 @@ timestamp,open,high,low,close,volume
         OUTBOX_VAULT_KEY: 'fxFine_sync_outbox_vault_v1',
         REQUEST_TIMEOUT_MS: 8000,
         _flushInFlight: null,
+        _userStateSyncTimer: null,
+        _pendingUserState: null,
         serverClockOffsetMs: 0,
         lastServerNowMs: 0,
 
@@ -21607,6 +22831,128 @@ timestamp,open,high,low,close,volume
           return data;
         },
 
+        async sendAuthOtp({ email, phone, countryCode, countryIso, channel = 'phone' }) {
+          if (!this.getEndpoint()) {
+            return { ok: false, status: 0, data: null, error: 'Cloud server URL is not configured.' };
+          }
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            return { ok: false, status: 0, data: null, error: 'Internet connection is required to send OTP.' };
+          }
+          const res = await this.remoteFetchResult('/api/auth/send-otp', {
+            method: 'POST',
+            body: {
+              email: this.getAccountKey(email),
+              phone: String(phone || '').trim(),
+              countryCode: String(countryCode || '+91').trim(),
+              countryIso: String(countryIso || 'IN').trim().toUpperCase(),
+              channel: channel === 'email' ? 'email' : 'phone'
+            }
+          });
+          return {
+            ok: !!(res.ok && res.data && res.data.ok !== false),
+            status: res.status || 0,
+            data: res.data || null,
+            error: (res.data && res.data.error) || (res.ok ? '' : 'Unable to send verification code. Please check your connection.')
+          };
+        },
+
+        async verifyAuthOtp({ challengeId, email, phone, countryCode, countryIso, code }) {
+          if (!this.getEndpoint()) {
+            return { ok: false, status: 0, data: null, error: 'Cloud server URL is not configured.' };
+          }
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            return { ok: false, status: 0, data: null, error: 'Internet connection is required to verify OTP.' };
+          }
+          const res = await this.remoteFetchResult('/api/auth/verify-otp', {
+            method: 'POST',
+            body: {
+              challengeId: String(challengeId || '').trim(),
+              email: this.getAccountKey(email),
+              phone: String(phone || '').trim(),
+              countryCode: String(countryCode || '+91').trim(),
+              countryIso: String(countryIso || 'IN').trim().toUpperCase(),
+              code: String(code || '').trim()
+            }
+          });
+          return {
+            ok: !!(res.ok && res.data && res.data.ok !== false),
+            status: res.status || 0,
+            data: res.data || null,
+            error: (res.data && res.data.error) || (res.ok ? '' : 'Unable to verify OTP code. Please try again.')
+          };
+        },
+
+        async fetchUserState(email, sessionToken) {
+          const norm = this.getAccountKey(email);
+          const tok = String(sessionToken || '').trim();
+          if (!norm || !tok || !this.getEndpoint()) return { ok: false, status: 0, data: null };
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, status: 0, data: null };
+          return this.remoteFetchResult(`/api/user/state?email=${encodeURIComponent(norm)}`, {
+            method: 'GET',
+            headers: { 'X-Session-Token': tok }
+          });
+        },
+
+        async pushUserState({ email, sessionToken, profile, workspace }) {
+          const norm = this.getAccountKey(email);
+          const tok = String(sessionToken || '').trim();
+          if (!norm || !tok || !this.getEndpoint()) return { ok: false, status: 0, data: null };
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, status: 0, data: null };
+          const body = { email: norm };
+          if (profile && typeof profile === 'object') body.profile = profile;
+          if (workspace && typeof workspace === 'object') body.workspace = workspace;
+          return this.remoteFetchResult('/api/user/state', {
+            method: 'POST',
+            headers: { 'X-Session-Token': tok },
+            body
+          });
+        },
+
+        cancelUserStateSync() {
+          if (this._userStateSyncTimer !== null) {
+            clearTimeout(this._userStateSyncTimer);
+            this._userStateSyncTimer = null;
+          }
+          this._pendingUserState = null;
+        },
+
+        scheduleUserStateSync(payload, immediate = false) {
+          if (!payload || !payload.email || !payload.sessionToken) return;
+          if (!this._pendingUserState || this._pendingUserState.email !== payload.email) {
+            this._pendingUserState = { ...payload };
+          } else {
+            this._pendingUserState = {
+              ...this._pendingUserState,
+              ...payload,
+              profile: payload.profile || this._pendingUserState.profile,
+              workspace: payload.workspace || this._pendingUserState.workspace
+            };
+          }
+
+          if (immediate) {
+            if (this._userStateSyncTimer !== null) {
+              clearTimeout(this._userStateSyncTimer);
+              this._userStateSyncTimer = null;
+            }
+            const toPush = this._pendingUserState;
+            this._pendingUserState = null;
+            this.pushUserState(toPush).catch(() => {});
+            return;
+          }
+
+          if (this._userStateSyncTimer !== null) {
+            clearTimeout(this._userStateSyncTimer);
+          }
+          this._userStateSyncTimer = setTimeout(() => {
+            this._userStateSyncTimer = null;
+            const toPush = this._pendingUserState;
+            this._pendingUserState = null;
+            if (toPush) {
+              this.pushUserState(toPush).catch(() => {});
+            }
+          }, 1500);
+        },
+
         mergeRequests(localList, remoteList) {
           const byId = new Map();
           const rank = (r) => (r.status === 'approved' || r.status === 'denied') ? 2 : 1;
@@ -21866,7 +23212,7 @@ timestamp,open,high,low,close,volume
         UPI_PAYEE: 'fxFine Pro',
         UPI_AMOUNT_INR: 99,
         UPI_URI: 'upi://pay?pa=7817043652@ptyes&pn=fxFine%20Pro&am=99&cu=INR',
-        store: { grants: {}, requests: [] },
+        store: { grants: {}, trials: {}, requests: [] },
         adminModeLifetime: false,
         _copyResetTimer: null,
         _submittingUtr: false,
@@ -22233,15 +23579,29 @@ timestamp,open,high,low,close,volume
             if (vaultData && typeof vaultData === 'object') parsed = vaultData;
           } else {
             const vaultData = LocalVaultBridge.loadEntry(this.VAULT_KEY);
-            if (vaultData && typeof vaultData === 'object' && vaultData.grants && typeof vaultData.grants === 'object') {
-              const merged = { ...vaultData.grants };
-              const rawGrants = (parsed.grants && typeof parsed.grants === 'object') ? parsed.grants : {};
-              for (const k of Object.keys(rawGrants)) {
-                const normK = this.normalizeEmail(k);
-                if (!normK) continue;
-                merged[normK] = SharedSyncAdapter.mergeGrantRecord(merged[normK], rawGrants[k], this.MASTER_ADMIN_EMAIL);
+            if (vaultData && typeof vaultData === 'object') {
+              if (vaultData.grants && typeof vaultData.grants === 'object') {
+                const merged = { ...vaultData.grants };
+                const rawGrants = (parsed.grants && typeof parsed.grants === 'object') ? parsed.grants : {};
+                for (const k of Object.keys(rawGrants)) {
+                  const normK = this.normalizeEmail(k);
+                  if (!normK) continue;
+                  merged[normK] = SharedSyncAdapter.mergeGrantRecord(merged[normK], rawGrants[k], this.MASTER_ADMIN_EMAIL);
+                }
+                parsed.grants = merged;
               }
-              parsed.grants = merged;
+              if (vaultData.trials && typeof vaultData.trials === 'object') {
+                const mergedT = { ...vaultData.trials };
+                const rawTrials = (parsed.trials && typeof parsed.trials === 'object') ? parsed.trials : {};
+                for (const k of Object.keys(rawTrials)) {
+                  const normK = this.normalizeEmail(k);
+                  if (!normK) continue;
+                  const a = mergedT[normK];
+                  const b = rawTrials[k];
+                  mergedT[normK] = (!a || (Number(b?.expiresAtMs || 0) >= Number(a?.expiresAtMs || 0))) ? b : a;
+                }
+                parsed.trials = mergedT;
+              }
             }
           }
 
@@ -22251,22 +23611,43 @@ timestamp,open,high,low,close,volume
             const normK = this.normalizeEmail(k);
             const g = rawGrants[k];
             if (!normK || !g) continue;
-            // Anti-bypass sanitization: strip any unverified legacy self-checkout grants
-            if (normK !== this.MASTER_ADMIN_EMAIL && (g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.auditFlag === true)) {
+            // Anti-bypass sanitization: strip any unverified legacy self-checkout grants or trial leaks
+            if (normK !== this.MASTER_ADMIN_EMAIL && (g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.grantedBy === 'fxfine_cloud_trial' || g.auditFlag === true)) {
               continue;
             }
             const normalized = SharedSyncAdapter.normalizeGrant(g, normK);
             if (normalized) grants[normK] = normalized;
           }
 
+          const trials = {};
+          const rawTrials = (parsed && parsed.trials && typeof parsed.trials === 'object') ? parsed.trials : {};
+          for (const k of Object.keys(rawTrials)) {
+            const normK = this.normalizeEmail(k);
+            const t = rawTrials[k];
+            if (!normK || !t || typeof t !== 'object') continue;
+            const expMs = SharedSyncAdapter.parseEpochMs(t.expiresAtMs ?? t.expiresAt) || 0;
+            const startMs = SharedSyncAdapter.parseEpochMs(t.startedAtMs ?? t.startedAt) || 0;
+            trials[normK] = {
+              email: normK,
+              active: Boolean(t.active && !t.blockedByPhone && expMs > this.getNowMs()),
+              consumed: Boolean(t.consumed),
+              blockedByPhone: Boolean(t.blockedByPhone),
+              startedAtMs: startMs,
+              expiresAtMs: expMs,
+              grantedToEmail: t.grantedToEmail ? this.normalizeEmail(t.grantedToEmail) : null,
+              grantedBy: 'fxfine_cloud_trial'
+            };
+          }
+
           const requests = UtrApprovalStorage.loadRequests();
           this.reconcileApprovedRequestsIntoGrants(grants, requests);
-          this.store = { grants, requests };
+          this.store = { grants, trials, requests };
         },
 
         saveStore() {
           const payload = {
             grants: this.store.grants || {},
+            trials: this.store.trials || {},
             requests: Array.isArray(this.store.requests) ? this.store.requests : []
           };
           try {
@@ -22274,6 +23655,107 @@ timestamp,open,high,low,close,volume
           } catch (_) {}
           LocalVaultBridge.saveEntry(this.VAULT_KEY, payload);
           this.store.requests = UtrApprovalStorage.saveRequests(this.store.requests);
+        },
+
+        applyServerAccessSnapshot(email, accessPayload, opts = {}) {
+          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          if (!norm || !accessPayload || typeof accessPayload !== 'object') {
+            return { changed: false, authoritativeInactive: false };
+          }
+          if (accessPayload.serverNowMs !== undefined) {
+            SharedSyncAdapter.updateServerClock(accessPayload.serverNowMs);
+          }
+          if (!this.store.trials || typeof this.store.trials !== 'object') {
+            this.store.trials = {};
+          }
+
+          let changed = false;
+          let authoritativeInactive = false;
+
+          if (accessPayload.trial && typeof accessPayload.trial === 'object') {
+            const tr = accessPayload.trial;
+            const expMs = SharedSyncAdapter.parseEpochMs(tr.expiresAtMs ?? tr.expiresAt) || 0;
+            const startMs = SharedSyncAdapter.parseEpochMs(tr.startedAtMs ?? tr.startedAt) || 0;
+            this.store.trials[norm] = {
+              email: norm,
+              active: Boolean(tr.active && !tr.blockedByPhone && expMs > this.getNowMs()),
+              consumed: Boolean(tr.consumed),
+              blockedByPhone: Boolean(tr.blockedByPhone),
+              startedAtMs: startMs,
+              expiresAtMs: expMs,
+              grantedToEmail: tr.grantedToEmail ? this.normalizeEmail(tr.grantedToEmail) : null,
+              grantedBy: 'fxfine_cloud_trial'
+            };
+            changed = true;
+          }
+
+          if (norm !== this.MASTER_ADMIN_EMAIL) {
+            const hasPendingGrant = SharedSyncAdapter.hasPendingGrantOutboxFor(norm);
+            if (!hasPendingGrant) {
+              const entObj = (accessPayload.entitlement && typeof accessPayload.entitlement === 'object')
+                ? accessPayload.entitlement
+                : ((accessPayload.isPaidPremium === true && (accessPayload.approvedAt || accessPayload.premiumExpiresAt)) ? accessPayload : null);
+              const paidInactive = accessPayload.status === 'none'
+                || accessPayload.status === 'trial_active'
+                || accessPayload.status === 'trial_expired'
+                || accessPayload.isPaidPremium === false
+                || (entObj && (entObj.isActivePremium === false || entObj.isExpired === true || entObj.status === 'revoked' || entObj.status === 'expired'));
+
+              if (paidInactive) {
+                if (!(accessPayload.trial && accessPayload.trial.active) && accessPayload.isActivePremium !== true) {
+                  authoritativeInactive = true;
+                }
+                if (!entObj) {
+                  if (this.store.grants[norm]) {
+                    delete this.store.grants[norm];
+                    changed = true;
+                  }
+                } else {
+                  const normG = SharedSyncAdapter.normalizeGrant(
+                    {
+                      ...entObj,
+                      isPremium: false,
+                      isActivePremium: false,
+                      status: (accessPayload.status === 'revoked' || entObj.status === 'revoked') ? 'revoked' : 'expired'
+                    },
+                    norm
+                  );
+                  if (normG) {
+                    this.store.grants[norm] = normG;
+                    changed = true;
+                  }
+                }
+              } else if (entObj) {
+                const gSrc = entObj.grantedBy || entObj.approvedBy;
+                if (gSrc !== 'upi_self_checkout' && gSrc !== 'fxfine_cloud_trial' && entObj.auditFlag !== true) {
+                  this.store.grants[norm] = SharedSyncAdapter.mergeGrantRecord(
+                    this.store.grants[norm],
+                    entObj,
+                    this.MASTER_ADMIN_EMAIL
+                  );
+                  changed = true;
+                }
+              }
+            }
+          }
+
+          if (accessPayload.latestRequest && typeof accessPayload.latestRequest === 'object') {
+            this.store.requests = SharedSyncAdapter.mergeRequests(this.store.requests, [accessPayload.latestRequest]);
+            changed = true;
+          }
+
+          if (!opts.skipSave) {
+            this.reconcileApprovedRequestsIntoGrants(this.store.grants, this.store.requests, {
+              skipEmailIfInactive: authoritativeInactive ? norm : ''
+            });
+            if (changed) this.saveStore();
+            if (!opts.skipUiSync) {
+              this.syncUI();
+              this.scheduleExpiryWatcher();
+              this.startLiveSync();
+            }
+          }
+          return { changed, authoritativeInactive };
         },
 
         async syncAccountAndAdminState(emailOverride) {
@@ -22321,7 +23803,7 @@ timestamp,open,high,low,close,volume
                     const gKey = this.normalizeEmail(rawG.accountKey || rawG.email);
                     if (!gKey || gKey === this.MASTER_ADMIN_EMAIL) continue;
                     const gSrc = rawG.grantedBy || rawG.approvedBy;
-                    if (gSrc === 'upi_self_checkout' || rawG.auditFlag === true) continue;
+                    if (gSrc === 'upi_self_checkout' || gSrc === 'fxfine_cloud_trial' || rawG.auditFlag === true) continue;
                     if (!SharedSyncAdapter.hasPendingGrantOutboxFor(gKey) && (rawG.isActivePremium === false || rawG.status === 'expired' || rawG.status === 'revoked')) {
                       const normG = SharedSyncAdapter.normalizeGrant(rawG, gKey);
                       if (normG) {
@@ -22342,58 +23824,9 @@ timestamp,open,high,low,close,volume
             } else if (targetEmail) {
               const remoteEnt = await SharedSyncAdapter.fetchEntitlement(targetEmail);
               if (remoteEnt && typeof remoteEnt === 'object') {
-                const hasPendingGrant = SharedSyncAdapter.hasPendingGrantOutboxFor(targetEmail);
-                if (!hasPendingGrant) {
-                  const serverInactive = remoteEnt.status === 'none'
-                    || remoteEnt.isActivePremium === false
-                    || remoteEnt.isExpired === true
-                    || (remoteEnt.isPremium === false && (remoteEnt.status === 'expired' || remoteEnt.status === 'revoked'));
-                  if (serverInactive) {
-                    authoritativeInactiveFromServer = true;
-                    if (remoteEnt.status === 'none' && !remoteEnt.entitlement) {
-                      if (this.store.grants[targetEmail]) {
-                        delete this.store.grants[targetEmail];
-                        changed = true;
-                      }
-                    } else {
-                      const rawEnt = (remoteEnt.entitlement && typeof remoteEnt.entitlement === 'object')
-                        ? remoteEnt.entitlement
-                        : remoteEnt;
-                      const normG = SharedSyncAdapter.normalizeGrant(
-                        {
-                          ...rawEnt,
-                          isPremium: false,
-                          isActivePremium: false,
-                          status: remoteEnt.status === 'revoked' || rawEnt.status === 'revoked' ? 'revoked' : 'expired'
-                        },
-                        targetEmail
-                      );
-                      if (normG) {
-                        this.store.grants[targetEmail] = normG;
-                        changed = true;
-                      }
-                    }
-                  } else {
-                    const entObj = (remoteEnt.entitlement && typeof remoteEnt.entitlement === 'object')
-                      ? remoteEnt.entitlement
-                      : (remoteEnt.isPremium !== undefined || remoteEnt.approvedAt || remoteEnt.premiumExpiresAt ? remoteEnt : null);
-                    if (entObj) {
-                      const gSrc = entObj.grantedBy || entObj.approvedBy;
-                      if (gSrc !== 'upi_self_checkout' && entObj.auditFlag !== true) {
-                        this.store.grants[targetEmail] = SharedSyncAdapter.mergeGrantRecord(
-                          this.store.grants[targetEmail],
-                          entObj,
-                          this.MASTER_ADMIN_EMAIL
-                        );
-                        changed = true;
-                      }
-                    }
-                  }
-                }
-                if (remoteEnt.latestRequest && typeof remoteEnt.latestRequest === 'object') {
-                  this.store.requests = SharedSyncAdapter.mergeRequests(this.store.requests, [remoteEnt.latestRequest]);
-                  changed = true;
-                }
+                const snapRes = this.applyServerAccessSnapshot(targetEmail, remoteEnt, { skipSave: true, skipUiSync: true });
+                if (snapRes.changed) changed = true;
+                if (snapRes.authoritativeInactive) authoritativeInactiveFromServer = true;
               }
             }
 
@@ -22425,8 +23858,12 @@ timestamp,open,high,low,close,volume
               const nowPremium = this.isEntitlementActive(targetEmail);
               if (!nowPremium && (wasPremium || this.hasAnyPremiumFeatureRunning())) {
                 const g = this.store.grants[targetEmail];
+                const t = this.store.trials?.[targetEmail];
+                const reason = (g && g.status === 'revoked')
+                  ? 'revoked'
+                  : ((!g && t && t.consumed && !t.active) ? 'trial_expired' : 'expired');
                 this.enforceExpiryLockdown({
-                  reason: (g && g.status === 'revoked') ? 'revoked' : 'expired',
+                  reason,
                   notify: true,
                   forceNotify: true
                 });
@@ -22437,7 +23874,12 @@ timestamp,open,high,low,close,volume
                   this.closeUpiModal();
                 }
                 if (typeof UIController !== 'undefined' && UIController.showToast) {
-                  UIController.showToast('Payment approved! Premium access is now unlocked.');
+                  const accessType = this.getAccessType(targetEmail);
+                  UIController.showToast(
+                    accessType === 'trial'
+                      ? '72-Hour Special Tools trial is active!'
+                      : 'Payment approved! Premium access is now unlocked.'
+                  );
                 }
               } else {
                 const latestDenied = this.getLatestDeniedRequestForUser(targetEmail);
@@ -22506,26 +23948,60 @@ timestamp,open,high,low,close,volume
           return (numMs !== null && Number.isFinite(numMs)) ? numMs : 0;
         },
 
-        isEntitlementActive(email) {
+        isPaidGrantActive(email) {
           const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
           if (!norm) return false;
           if (norm === this.MASTER_ADMIN_EMAIL) return true;
           const g = this.store.grants[norm];
           if (!g || g.status !== 'active' || g.isPremium === false) return false;
-          // Strictly forbid self-checkout bypasses; only admin-approved grants unlock premium
-          if (g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.auditFlag === true) return false;
+          if (g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.grantedBy === 'fxfine_cloud_trial' || g.auditFlag === true) return false;
           if (g.lifetime) return true;
           const expMs = this.getGrantExpiryMs(g);
           const nowMs = this.getNowMs();
           if (Number.isFinite(expMs) && expMs > 0 && nowMs < expMs) {
             return true;
           }
-          // Automatic expiry transition when premiumExpiresAt has elapsed
           if (g.isPremium || g.status === 'active') {
             g.isPremium = false;
             g.status = 'expired';
           }
           return false;
+        },
+
+        isTrialActive(email) {
+          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          if (!norm || norm === this.MASTER_ADMIN_EMAIL) return false;
+          const t = this.store.trials && this.store.trials[norm];
+          if (!t || !t.active || t.blockedByPhone) return false;
+          if (t.grantedToEmail && this.normalizeEmail(t.grantedToEmail) !== norm) return false;
+          const expMs = SharedSyncAdapter.parseEpochMs(t.expiresAtMs ?? t.expiresAt) || 0;
+          const nowMs = this.getNowMs();
+          if (Number.isFinite(expMs) && expMs > 0 && nowMs < expMs) {
+            return true;
+          }
+          t.active = false;
+          t.consumed = true;
+          return false;
+        },
+
+        getAccessType(email) {
+          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          if (!norm) return 'none';
+          if (norm === this.MASTER_ADMIN_EMAIL) return 'admin';
+          if (this.isPaidGrantActive(norm)) return 'paid';
+          if (this.isTrialActive(norm)) return 'trial';
+          return 'none';
+        },
+
+        getTrialInfo(email) {
+          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          if (!norm || !this.store.trials) return null;
+          return this.store.trials[norm] || null;
+        },
+
+        isEntitlementActive(email) {
+          const kind = this.getAccessType(email);
+          return kind === 'admin' || kind === 'paid' || kind === 'trial';
         },
 
         hasPremiumAccess(email) {
@@ -22551,12 +24027,20 @@ timestamp,open,high,low,close,volume
           const subEl = document.getElementById('fxFineExpirySub');
           if (!banner) return;
           if (titleEl) {
-            titleEl.textContent = reason === 'revoked' ? 'Premium Access Revoked' : 'Premium Period Expired';
+            titleEl.textContent = reason === 'revoked'
+              ? 'Premium Access Revoked'
+              : (reason === 'trial_expired' ? '72-Hour Trial Expired' : 'Premium Period Expired');
           }
           if (subEl) {
-            subEl.textContent = featureName
-              ? `${featureName} was locked because your premium pass ${reason === 'revoked' ? 'was revoked' : 'expired'}. Renew to restore access.`
-              : `Your Special Tools access ${reason === 'revoked' ? 'was revoked' : 'has expired'} and active premium features were locked.`;
+            if (reason === 'trial_expired') {
+              subEl.textContent = featureName
+                ? `${featureName} was locked because your 72-hour free trial ended. Unlock PRO (₹99/mo) to continue.`
+                : 'Your 72-hour Special Tools trial ended and active tools were locked. Unlock PRO (₹99/mo) to continue.';
+            } else {
+              subEl.textContent = featureName
+                ? `${featureName} was locked because your premium pass ${reason === 'revoked' ? 'was revoked' : 'expired'}. Renew to restore access.`
+                : `Your Special Tools access ${reason === 'revoked' ? 'was revoked' : 'has expired'} and active premium features were locked.`;
+            }
           }
           banner.classList.add('open');
           if (this._expiryNoticeTimerId !== null) {
@@ -22582,7 +24066,11 @@ timestamp,open,high,low,close,volume
           try {
             const email = this.getCurrentEmail();
             const g = email ? this.store.grants[email] : null;
-            const reason = opts.reason || (g && g.status === 'revoked' ? 'revoked' : 'expired');
+            const t = (email && this.store.trials) ? this.store.trials[email] : null;
+            const defaultReason = (g && g.status === 'revoked')
+              ? 'revoked'
+              : ((!g && t && (t.active || t.consumed)) ? 'trial_expired' : 'expired');
+            const reason = opts.reason || defaultReason;
             let mutatedStore = false;
             if (email && email !== this.MASTER_ADMIN_EMAIL && g) {
               if (g.status === 'active' || g.isPremium === true) {
@@ -22590,6 +24078,11 @@ timestamp,open,high,low,close,volume
                 g.status = reason === 'revoked' ? 'revoked' : 'expired';
                 mutatedStore = true;
               }
+            }
+            if (email && email !== this.MASTER_ADMIN_EMAIL && t && t.active) {
+              t.active = false;
+              t.consumed = true;
+              mutatedStore = true;
             }
             if (mutatedStore) {
               this.saveStore();
@@ -22635,7 +24128,7 @@ timestamp,open,high,low,close,volume
                 UIController.showToast(
                   reason === 'revoked'
                     ? 'Premium access revoked · Active tools locked'
-                    : 'Premium expired · Special Tools locked',
+                    : (reason === 'trial_expired' ? '72-hour trial expired · Special Tools locked' : 'Premium expired · Special Tools locked'),
                   3200
                 );
               }
@@ -22687,13 +24180,17 @@ timestamp,open,high,low,close,volume
             return true;
           }
           const g = this.store.grants[email];
+          const t = this.store.trials ? this.store.trials[email] : null;
           const active = this.isEntitlementActive(email);
           const hadRunning = this.hasAnyPremiumFeatureRunning();
           const expiredTransition = this._lastKnownPremiumActive === true && !active;
 
           if (!active && (expiredTransition || hadRunning || opts.forceLockdownIfInactive)) {
+            const reason = (g && g.status === 'revoked')
+              ? 'revoked'
+              : ((!g && t && t.consumed && !t.active) ? 'trial_expired' : 'expired');
             this.enforceExpiryLockdown({
-              reason: (g && g.status === 'revoked') ? 'revoked' : 'expired',
+              reason,
               notify: opts.notify !== false,
               forceNotify: expiredTransition || hadRunning,
               featureName: opts.featureName || ''
@@ -22772,26 +24269,63 @@ timestamp,open,high,low,close,volume
         },
 
         getRemainingMs(email) {
-          const g = this.getGrant(email);
-          if (!g || g.status !== 'active' || g.isPremium === false || g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.auditFlag === true) return 0;
-          if (g.lifetime || this.isAdmin(email)) return Infinity;
-          const expMs = this.getGrantExpiryMs(g);
-          if (!Number.isFinite(expMs) || expMs <= 0) return 0;
-          return Math.max(0, expMs - this.getNowMs());
+          const kind = this.getAccessType(email);
+          if (kind === 'admin') return Infinity;
+          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          if (kind === 'paid') {
+            const g = this.getGrant(norm);
+            if (!g || g.status !== 'active' || g.isPremium === false || g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.auditFlag === true) return 0;
+            if (g.lifetime) return Infinity;
+            const expMs = this.getGrantExpiryMs(g);
+            if (!Number.isFinite(expMs) || expMs <= 0) return 0;
+            return Math.max(0, expMs - this.getNowMs());
+          }
+          if (kind === 'trial') {
+            const t = this.getTrialInfo(norm);
+            const expMs = t ? (SharedSyncAdapter.parseEpochMs(t.expiresAtMs ?? t.expiresAt) || 0) : 0;
+            if (!Number.isFinite(expMs) || expMs <= 0) return 0;
+            return Math.max(0, expMs - this.getNowMs());
+          }
+          return 0;
         },
 
-        getRemainingLabel(email) {
-          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
-          if (norm === this.MASTER_ADMIN_EMAIL) return 'LIFETIME';
-          const g = this.getGrant(norm);
-          if (!g || g.status !== 'active' || g.isPremium === false || g.grantedBy === 'upi_self_checkout' || g.auditFlag === true) return 'Locked';
-          if (g.lifetime) return 'Lifetime';
-          const rem = this.getRemainingMs(norm);
+        formatRemainingDuration(rem, preferHours = false) {
+          if (!Number.isFinite(rem)) return 'Lifetime';
           if (rem <= 0) return 'Expired';
           if (rem < 60000) return `${Math.max(1, Math.ceil(rem / 1000))}s left`;
           if (rem < 3600000) return `${Math.max(1, Math.ceil(rem / 60000))}m left`;
-          if (rem < 86400000) return `${Math.max(1, Math.ceil(rem / 3600000))}h left`;
+          if (preferHours || rem < 86400000) return `${Math.max(1, Math.ceil(rem / 3600000))}h left`;
           return `${Math.ceil(rem / 86400000)}d left`;
+        },
+
+        getRemainingShortLabel(email) {
+          const kind = this.getAccessType(email);
+          if (kind === 'admin') return 'LIFETIME';
+          if (kind === 'none') return 'Locked';
+          const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+          if (kind === 'paid') {
+            const g = this.getGrant(norm);
+            if (g && g.lifetime) return 'Lifetime';
+          }
+          const rem = this.getRemainingMs(norm);
+          return this.formatRemainingDuration(rem, kind === 'trial');
+        },
+
+        getRemainingLabel(email) {
+          const kind = this.getAccessType(email);
+          if (kind === 'admin') return 'LIFETIME';
+          if (kind === 'none') {
+            const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
+            const g = this.getGrant(norm);
+            const t = this.getTrialInfo(norm);
+            if (g && g.status === 'expired') return 'Expired';
+            if (t && t.consumed && !t.active) return 'Trial Ended';
+            return 'Locked';
+          }
+          if (kind === 'trial') {
+            return `Trial · ${this.getRemainingShortLabel(email)}`;
+          }
+          return this.getRemainingShortLabel(email);
         },
 
         getRequestsForUser(email) {
@@ -24748,7 +26282,9 @@ timestamp,open,high,low,close,volume
           const hmOn = (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.isOpen);
           const hmBadge = blindOn ? 'BLIND' : (AppState.replay.active ? 'CUT' : (AppState.candles.length ? 'LIQ' : 'LIQ'));
           const isAdmin = SubscriptionEngine.isAdmin();
+          const accessType = SubscriptionEngine.getAccessType ? SubscriptionEngine.getAccessType() : 'none';
           const remLabel = SubscriptionEngine.getRemainingLabel();
+          const passStatusTitle = accessType === 'trial' ? '72-Hour Free Trial' : 'Pass Status';
 
           body.innerHTML = `
             <div class="st-live-row">
@@ -24796,7 +26332,7 @@ timestamp,open,high,low,close,volume
             </div>
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;font-size:11.5px;color:#9BA7BA;">
-              <span>Pass Status: <b style="color:#F6D37F;">${remLabel}</b></span>
+              <span>${passStatusTitle}: <b style="color:#F6D37F;">${remLabel}</b></span>
               <div style="display:flex;gap:6px;">
                 <button type="button" class="st-chip-btn" id="stLiveShowcaseBtn">Showcase</button>
                 ${isAdmin ? `<button type="button" class="st-chip-btn gold" id="stLiveAdminBtn">Manage Premium</button>` : ''}
