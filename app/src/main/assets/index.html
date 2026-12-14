@@ -19134,6 +19134,9 @@ timestamp,open,high,low,close,volume
             SubscriptionEngine.loadStore();
             SubscriptionEngine.syncUI();
             SubscriptionEngine.maybeTriggerAdminPopup();
+            if (SubscriptionEngine.startLiveSync) {
+              SubscriptionEngine.startLiveSync();
+            }
             if (SubscriptionEngine.syncAccountAndAdminState) {
               SubscriptionEngine.syncAccountAndAdminState();
             }
@@ -21128,15 +21131,17 @@ timestamp,open,high,low,close,volume
       };
 
       const SharedSyncAdapter = {
-        // Developer Config: Set ENTITLEMENT_API_URL to your REST endpoint base URL
-        // (e.g. 'https://api.fxfine.app') so email entitlements & approvals persist globally across
-        // app deletes, phone resets, APK updates, and admin logouts. Zero external BaaS SDKs.
+        // Developer Config: Set CLOUDFLARE_API_BASE_URL to your deployed Cloudflare Worker URL
+        // (e.g. 'https://fxfine-api.your-subdomain.workers.dev') and optionally APP_SHARED_SECRET
+        // matching the Worker secret so UTR requests, live admin queue, and email entitlements sync globally.
+        CLOUDFLARE_API_BASE_URL: 'https://delicate-morning-fc08.singhkutta835.workers.dev',
+        APP_SHARED_SECRET: '',
         ENTITLEMENT_API_URL: '',
         DEFAULT_SYNC_API_BASE_URL: '',
         SYNC_ENDPOINT_LS_KEY: 'fxFine_sync_api_url_v1',
         OUTBOX_LS_KEY: 'fxFine_sync_outbox_v1',
         OUTBOX_VAULT_KEY: 'fxFine_sync_outbox_vault_v1',
-        REQUEST_TIMEOUT_MS: 6000,
+        REQUEST_TIMEOUT_MS: 8000,
         _flushInFlight: null,
 
         getAccountKey(email) {
@@ -21147,7 +21152,12 @@ timestamp,open,high,low,close,volume
           let raw = '';
           try {
             if (typeof window !== 'undefined') {
-              raw = String(window.FXFINE_ENTITLEMENT_API_URL || window.FXFINE_SYNC_API_BASE_URL || '').trim();
+              raw = String(
+                window.FXFINE_CLOUDFLARE_API_BASE_URL ||
+                window.FXFINE_ENTITLEMENT_API_URL ||
+                window.FXFINE_SYNC_API_BASE_URL ||
+                ''
+              ).trim();
             }
           } catch (_) {}
           if (!raw) {
@@ -21156,9 +21166,26 @@ timestamp,open,high,low,close,volume
           if (!raw) {
             const v = LocalVaultBridge.loadEntry(this.SYNC_ENDPOINT_LS_KEY);
             if (typeof v === 'string') raw = v.trim();
+            else if (v && typeof v.url === 'string') raw = v.url.trim();
           }
-          if (!raw) raw = String(this.ENTITLEMENT_API_URL || this.DEFAULT_SYNC_API_BASE_URL || '').trim();
+          if (!raw) {
+            raw = String(
+              this.CLOUDFLARE_API_BASE_URL ||
+              this.ENTITLEMENT_API_URL ||
+              this.DEFAULT_SYNC_API_BASE_URL ||
+              ''
+            ).trim();
+          }
           return raw.replace(/\/+$/, '');
+        },
+
+        getSharedSecret() {
+          try {
+            if (typeof window !== 'undefined' && window.FXFINE_APP_SHARED_SECRET) {
+              return String(window.FXFINE_APP_SHARED_SECRET).trim();
+            }
+          } catch (_) {}
+          return String(this.APP_SHARED_SECRET || '').trim();
         },
 
         getCustomTransport() {
@@ -21170,8 +21197,12 @@ timestamp,open,high,low,close,volume
           return null;
         },
 
-        hasRemoteBackend() {
+        isRemoteSyncConfigured() {
           return Boolean(this.getEndpoint() || this.getCustomTransport());
+        },
+
+        hasRemoteBackend() {
+          return this.isRemoteSyncConfigured();
         },
 
         getDeviceInfo() {
@@ -21221,79 +21252,129 @@ timestamp,open,high,low,close,volume
           this.saveOutbox(queue);
         },
 
-        async remoteFetchJson(path, options = {}) {
+        buildHeaders(extra = {}) {
+          const headers = {
+            'Content-Type': 'application/json',
+            ...extra
+          };
+          const secret = this.getSharedSecret();
+          if (secret) headers['X-App-Secret'] = secret;
+          return headers;
+        },
+
+        async remoteFetchResult(path, options = {}) {
           const endpoint = this.getEndpoint();
-          if (!endpoint || typeof fetch !== 'function') return null;
+          if (!endpoint || typeof fetch !== 'function') {
+            return { ok: false, permanent: false, status: 0, data: null };
+          }
           const url = `${endpoint}${path.startsWith('/') ? path : '/' + path}`;
           const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
           const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, this.REQUEST_TIMEOUT_MS) : null;
           try {
             const res = await fetch(url, {
               method: options.method || 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                ...(options.headers || {})
-              },
+              headers: this.buildHeaders(options.headers || {}),
               body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
               signal: ctrl ? ctrl.signal : undefined
             });
-            if (!res || !res.ok) return null;
+            if (!res) return { ok: false, permanent: false, status: 0, data: null };
             const ct = res.headers && res.headers.get ? String(res.headers.get('content-type') || '') : '';
-            if (ct.includes('application/json') || !ct) {
-              return await res.json().catch(() => null);
+            const data = (ct.includes('application/json') || !ct)
+              ? await res.json().catch(() => null)
+              : null;
+            if (!res.ok) {
+              const isPermanentClientErr = res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429;
+              return { ok: false, permanent: isPermanentClientErr, status: res.status, data };
             }
-            return { ok: true };
+            return { ok: true, permanent: false, status: res.status, data: data || { ok: true } };
           } catch (_) {
-            return null;
+            return { ok: false, permanent: false, status: 0, data: null };
           } finally {
             if (tid !== null) clearTimeout(tid);
           }
         },
 
+        async remoteFetchJson(path, options = {}) {
+          const res = await this.remoteFetchResult(path, options);
+          return res.ok ? res.data : null;
+        },
+
         async executeOp(op) {
-          if (!op || !op.type) return true;
+          if (!op || !op.type) return { ok: true, permanent: false };
           const transport = this.getCustomTransport();
           if (transport) {
             try {
               if (op.type === 'submit_request' && typeof transport.pushRequest === 'function') {
-                return !!(await transport.pushRequest(op.payload));
+                return { ok: !!(await transport.pushRequest(op.payload)), permanent: false };
               }
               if (op.type === 'review_request' && typeof transport.pushDecision === 'function') {
-                return !!(await transport.pushDecision(op.payload.request, op.payload.grant || null));
+                return { ok: !!(await transport.pushDecision(op.payload.request, op.payload.grant || null)), permanent: false };
               }
               if (op.type === 'upsert_grant' && typeof transport.pushGrant === 'function') {
-                return !!(await transport.pushGrant(op.payload));
+                return { ok: !!(await transport.pushGrant(op.payload)), permanent: false };
               }
             } catch (_) {
-              return false;
+              return { ok: false, permanent: false };
             }
           }
-          if (!this.getEndpoint()) return false;
+          if (!this.getEndpoint()) return { ok: false, permanent: false };
+
           if (op.type === 'submit_request') {
-            const res = await this.remoteFetchJson('/utr-requests', { method: 'POST', body: op.payload });
-            return !!res;
-          }
-          if (op.type === 'review_request') {
-            const req = op.payload.request;
-            const res = await this.remoteFetchJson(`/utr-requests/${encodeURIComponent(req.requestId)}/decision`, {
+            const req = op.payload || {};
+            const email = this.getAccountKey(req.email || req.userEmail || req.accountKey);
+            return this.remoteFetchResult('/api/utr/submit', {
               method: 'POST',
-              body: op.payload
+              body: {
+                requestId: req.requestId,
+                email,
+                utrNumber: req.utrNumber,
+                planDays: Number(req.planDays || req.planDurationDays || 30),
+                submittedAt: req.submittedAt,
+                deviceId: (req.deviceInfo && req.deviceInfo.deviceId) || req.userId || '',
+                deviceInfo: req.deviceInfo || null
+              }
             });
-            return !!res;
           }
+
+          if (op.type === 'review_request') {
+            const req = op.payload && op.payload.request ? op.payload.request : {};
+            const adminEmail = this.getAccountKey(req.reviewedBy || SubscriptionEngine.MASTER_ADMIN_EMAIL);
+            return this.remoteFetchResult('/api/admin/review', {
+              method: 'POST',
+              headers: { 'X-Admin-Email': adminEmail },
+              body: {
+                requestId: req.requestId,
+                action: req.status === 'approved' ? 'approve' : 'deny',
+                planDays: Number(req.planDurationDays || req.planDays || 30)
+              }
+            });
+          }
+
           if (op.type === 'upsert_grant') {
-            const g = op.payload;
-            const res = await this.remoteFetchJson(`/entitlements/${encodeURIComponent(g.email)}`, {
-              method: 'PUT',
-              body: g
+            const g = op.payload || {};
+            const adminEmail = this.getAccountKey(g.approvedBy || g.grantedBy || SubscriptionEngine.MASTER_ADMIN_EMAIL);
+            return this.remoteFetchResult('/api/admin/grant', {
+              method: 'POST',
+              headers: { 'X-Admin-Email': adminEmail },
+              body: {
+                email: this.getAccountKey(g.email || g.accountKey),
+                action: g.status === 'revoked' ? 'revoke' : 'grant',
+                plan: g.plan || 'admin_custom',
+                planDurationDays: g.planDurationDays || null,
+                lifetime: !!g.lifetime,
+                expiresAt: g.expiresAt || null,
+                premiumExpiresAt: g.premiumExpiresAt || null,
+                utrNumber: g.utrNumber || g.utr || '',
+                requestId: g.requestId || g.approvedRequestId || ''
+              }
             });
-            return !!res;
           }
-          return true;
+
+          return { ok: true, permanent: false };
         },
 
         async flushOutbox() {
-          if (!this.hasRemoteBackend()) return false;
+          if (!this.isRemoteSyncConfigured()) return false;
           if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
           if (this._flushInFlight) return this._flushInFlight;
           if (!this.loadOutbox().length) return true;
@@ -21304,8 +21385,8 @@ timestamp,open,high,low,close,volume
               const queue = this.loadOutbox().filter(op => op && !failedKeys.has(op.opKey));
               if (!queue.length) break;
               for (const op of queue) {
-                const ok = await this.executeOp(op);
-                if (ok) {
+                const res = await this.executeOp(op);
+                if (res.ok || res.permanent) {
                   const latest = this.loadOutbox();
                   this.saveOutbox(latest.filter(item => !(item && item.opKey === op.opKey && item.queuedAt === op.queuedAt)));
                 } else {
@@ -21339,13 +21420,6 @@ timestamp,open,high,low,close,volume
             type: 'review_request',
             payload: { request: req, grant: grant || null }
           });
-          if (grant && grant.email) {
-            this.enqueueOp({
-              opKey: `grant:${this.getAccountKey(grant.email)}`,
-              type: 'upsert_grant',
-              payload: grant
-            });
-          }
           return this.flushOutbox();
         },
 
@@ -21360,28 +21434,43 @@ timestamp,open,high,low,close,volume
           return this.flushOutbox();
         },
 
-        async fetchRequests(accountKey = '', isAdmin = false) {
-          if (!this.hasRemoteBackend()) return null;
+        async fetchAdminState(adminEmail) {
+          const normAdmin = this.getAccountKey(adminEmail);
+          if (!normAdmin || !this.isRemoteSyncConfigured()) return null;
           if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
           const transport = this.getCustomTransport();
           if (transport && typeof transport.fetchRequests === 'function') {
             try {
-              const items = await transport.fetchRequests({ accountKey: this.getAccountKey(accountKey), isAdmin: !!isAdmin });
-              return Array.isArray(items) ? items : null;
+              const items = await transport.fetchRequests({ accountKey: normAdmin, isAdmin: true });
+              const ents = typeof transport.fetchEntitlements === 'function' ? await transport.fetchEntitlements() : null;
+              return Array.isArray(items) ? { requests: items, entitlements: ents || null } : null;
             } catch (_) {
               return null;
             }
           }
-          const q = (!isAdmin && accountKey) ? `?accountKey=${encodeURIComponent(this.getAccountKey(accountKey))}` : '';
-          const data = await this.remoteFetchJson(`/utr-requests${q}`);
-          if (Array.isArray(data)) return data;
-          if (data && Array.isArray(data.requests)) return data.requests;
-          return null;
+          const data = await this.remoteFetchJson('/api/admin/requests', {
+            headers: { 'X-Admin-Email': normAdmin }
+          });
+          if (!data || typeof data !== 'object') return null;
+          return {
+            requests: Array.isArray(data.requests) ? data.requests : [],
+            entitlements: (data.entitlements && typeof data.entitlements === 'object') ? data.entitlements : null
+          };
+        },
+
+        async fetchRequests(accountKey = '', isAdmin = false) {
+          if (!this.isRemoteSyncConfigured()) return null;
+          if (isAdmin) {
+            const state = await this.fetchAdminState(accountKey);
+            return state ? state.requests : null;
+          }
+          const ent = await this.fetchEntitlement(accountKey);
+          return ent && ent.latestRequest ? [ent.latestRequest] : null;
         },
 
         async fetchEntitlement(accountKey) {
           const norm = this.getAccountKey(accountKey);
-          if (!norm || !this.hasRemoteBackend()) return null;
+          if (!norm || !this.isRemoteSyncConfigured()) return null;
           if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
           const transport = this.getCustomTransport();
           if (transport && typeof transport.fetchEntitlement === 'function') {
@@ -21392,9 +21481,9 @@ timestamp,open,high,low,close,volume
               return null;
             }
           }
-          const data = await this.remoteFetchJson(`/entitlements/${encodeURIComponent(norm)}`);
+          const data = await this.remoteFetchJson(`/api/entitlement?email=${encodeURIComponent(norm)}`);
           if (!data || typeof data !== 'object') return null;
-          return data.grant && typeof data.grant === 'object' ? data.grant : data;
+          return data;
         },
 
         mergeRequests(localList, remoteList) {
@@ -21412,9 +21501,11 @@ timestamp,open,high,low,close,volume
                 byId.set(norm.requestId, norm);
                 continue;
               }
+              const rNew = rank(norm);
+              const rPrev = rank(prev);
               const sNew = stamp(norm);
               const sPrev = stamp(prev);
-              if (sNew > sPrev || (sNew === sPrev && rank(norm) >= rank(prev))) {
+              if (rNew > rPrev || (rNew === rPrev && sNew >= sPrev)) {
                 byId.set(norm.requestId, norm);
               }
             }
@@ -21445,14 +21536,14 @@ timestamp,open,high,low,close,volume
           const rawExpiresMs = lifetime ? null : this.parseEpochMs(raw.premiumExpiresAt ?? raw.expiresAt);
           const expiresAt = lifetime ? null : (rawExpiresMs !== null ? rawExpiresMs : 0);
 
-          const rawDur = Number(raw.planDurationDays);
+          const rawDur = Number(raw.planDurationDays ?? raw.planDays);
           const planDurationDays = lifetime
             ? null
             : (Number.isFinite(rawDur) && rawDur > 0
               ? rawDur
               : (expiresAt > grantedAt ? Math.max(1, Math.round((expiresAt - grantedAt) / 86400000)) : 30));
 
-          const explicitlyRevoked = raw.status === 'revoked' || raw.isPremium === false;
+          const explicitlyRevoked = raw.status === 'revoked' || (raw.isPremium === false && raw.status !== 'expired');
           const expiredNow = !lifetime && (!Number.isFinite(expiresAt) || expiresAt <= 0 || Date.now() >= expiresAt);
           const status = explicitlyRevoked ? 'revoked' : (expiredNow ? 'expired' : (raw.status === 'active' || raw.isPremium === true ? 'active' : 'revoked'));
           const isPremium = status === 'active' && (lifetime || Date.now() < expiresAt);
@@ -21512,11 +21603,12 @@ timestamp,open,high,low,close,volume
           if (!id) {
             const v = LocalVaultBridge.loadEntry(this.DEVICE_ID_KEY);
             if (typeof v === 'string') id = v;
+            else if (v && typeof v.id === 'string') id = v.id;
           }
           if (!id) {
             id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
             try { localStorage.setItem(this.DEVICE_ID_KEY, id); } catch (_) {}
-            LocalVaultBridge.saveEntry(this.DEVICE_ID_KEY, id);
+            LocalVaultBridge.saveEntry(this.DEVICE_ID_KEY, { id });
           }
           return id;
         },
@@ -21611,6 +21703,8 @@ timestamp,open,high,low,close,volume
         VAULT_KEY: 'fxFine_subscriptions_vault_v1',
         MASTER_ADMIN_EMAIL: 'singhkutta835@gmail.com',
         ADMIN_POPUP_DURATION_MS: 7000,
+        ADMIN_POLL_INTERVAL_MS: 4000,
+        USER_PENDING_POLL_INTERVAL_MS: 10000,
         UPI_ID: '7817043652@ptyes',
         UPI_PAYEE: 'fxFine Pro',
         UPI_AMOUNT_INR: 99,
@@ -21621,15 +21715,21 @@ timestamp,open,high,low,close,volume
         _submittingUtr: false,
         _processingRequestIds: new Set(),
         _dismissedPopupIds: new Set(),
+        _seenPendingIds: new Set(),
         _adminPopupOpen: false,
         _activePopupRequestId: null,
         _popupTimeoutId: null,
         _popupIntervalId: null,
+        _livePollTimerId: null,
+        _livePollMode: '',
+        _syncInFlight: null,
+        _syncQueued: false,
 
         init() {
           this.loadStore();
           this.ensureMasterAdminRecord();
 
+          // Seed seen pending IDs only for already-cached requests after evaluating initial login popup
           // UPI Checkout Modal bindings
           const upiClose = document.getElementById('upiModalCloseBtn');
           if (upiClose) upiClose.addEventListener('click', () => this.closeUpiModal());
@@ -21739,16 +21839,71 @@ timestamp,open,high,low,close,volume
 
           window.addEventListener('online', () => {
             this.syncAccountAndAdminState();
+            this.startLiveSync();
+          });
+
+          window.addEventListener('focus', () => {
+            if (document.visibilityState !== 'hidden') {
+              this.syncAccountAndAdminState();
+              this.startLiveSync();
+            }
           });
 
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
               this.syncAccountAndAdminState();
+              this.startLiveSync();
+            } else {
+              this.stopLiveSync();
             }
           });
 
           this.syncUI();
+          this.startLiveSync();
           this.syncAccountAndAdminState();
+        },
+
+        stopLiveSync() {
+          if (this._livePollTimerId !== null) {
+            clearInterval(this._livePollTimerId);
+            this._livePollTimerId = null;
+          }
+          this._livePollMode = '';
+        },
+
+        startLiveSync() {
+          const email = this.getCurrentEmail();
+          if (!email || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) {
+            this.stopLiveSync();
+            return;
+          }
+          if (!SharedSyncAdapter.isRemoteSyncConfigured()) {
+            this.stopLiveSync();
+            return;
+          }
+
+          const isAdminUser = this.isAdmin(email);
+          const hasPending = !isAdminUser && !!this.getLatestPendingRequestForUser(email);
+          const targetMode = isAdminUser ? 'admin' : (hasPending ? 'pending_user' : '');
+
+          if (!targetMode) {
+            this.stopLiveSync();
+            return;
+          }
+          if (this._livePollMode === targetMode && this._livePollTimerId !== null) {
+            return;
+          }
+
+          this.stopLiveSync();
+          this._livePollMode = targetMode;
+          const intervalMs = targetMode === 'admin'
+            ? this.ADMIN_POLL_INTERVAL_MS
+            : this.USER_PENDING_POLL_INTERVAL_MS;
+
+          this._livePollTimerId = setInterval(() => {
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+            this.syncAccountAndAdminState();
+          }, intervalMs);
         },
 
         escapeHtml(str) {
@@ -21917,10 +22072,16 @@ timestamp,open,high,low,close,volume
         },
 
         async syncAccountAndAdminState(emailOverride) {
+          if (this._syncInFlight) {
+            this._syncQueued = true;
+            return this._syncInFlight;
+          }
+
           const targetEmail = this.normalizeEmail(emailOverride !== undefined ? emailOverride : this.getCurrentEmail());
-          if (!SharedSyncAdapter.hasRemoteBackend()) {
+          if (!SharedSyncAdapter.isRemoteSyncConfigured()) {
             this.loadStore();
             this.syncUI();
+            this.startLiveSync();
             if (this.isAdmin(targetEmail)) {
               this.refreshAdminViews();
               this.maybeTriggerAdminPopup();
@@ -21928,45 +22089,124 @@ timestamp,open,high,low,close,volume
             return false;
           }
 
-          try {
+          const run = (async () => {
+            const wasPremium = targetEmail ? this.hasPremiumAccess(targetEmail) : false;
+            const prevDeniedId = targetEmail ? (this.getLatestDeniedRequestForUser(targetEmail)?.requestId || null) : null;
+
             await SharedSyncAdapter.flushOutbox();
             this.loadStore();
 
             const isAdminUser = this.isAdmin(targetEmail);
-            const [remoteReqs, remoteGrant] = await Promise.all([
-              SharedSyncAdapter.fetchRequests(targetEmail, isAdminUser),
-              targetEmail ? SharedSyncAdapter.fetchEntitlement(targetEmail) : Promise.resolve(null)
-            ]);
-
             let changed = false;
-            if (Array.isArray(remoteReqs)) {
-              this.store.requests = SharedSyncAdapter.mergeRequests(this.store.requests, remoteReqs);
-              changed = true;
-            }
-            if (remoteGrant && targetEmail && targetEmail !== this.MASTER_ADMIN_EMAIL) {
-              const gSrc = remoteGrant.grantedBy || remoteGrant.approvedBy;
-              if (gSrc !== 'upi_self_checkout' && remoteGrant.auditFlag !== true) {
-                this.store.grants[targetEmail] = SharedSyncAdapter.mergeGrantRecord(
-                  this.store.grants[targetEmail],
-                  remoteGrant,
-                  this.MASTER_ADMIN_EMAIL
-                );
-                changed = true;
+
+            if (isAdminUser) {
+              const adminState = await SharedSyncAdapter.fetchAdminState(targetEmail);
+              if (adminState) {
+                if (Array.isArray(adminState.requests)) {
+                  this.store.requests = SharedSyncAdapter.mergeRequests(this.store.requests, adminState.requests);
+                  changed = true;
+                }
+                if (adminState.entitlements && typeof adminState.entitlements === 'object') {
+                  const entValues = Array.isArray(adminState.entitlements)
+                    ? adminState.entitlements
+                    : Object.values(adminState.entitlements);
+                  for (const rawG of entValues) {
+                    if (!rawG || typeof rawG !== 'object') continue;
+                    const gKey = this.normalizeEmail(rawG.accountKey || rawG.email);
+                    if (!gKey || gKey === this.MASTER_ADMIN_EMAIL) continue;
+                    const gSrc = rawG.grantedBy || rawG.approvedBy;
+                    if (gSrc === 'upi_self_checkout' || rawG.auditFlag === true) continue;
+                    this.store.grants[gKey] = SharedSyncAdapter.mergeGrantRecord(
+                      this.store.grants[gKey],
+                      rawG,
+                      this.MASTER_ADMIN_EMAIL
+                    );
+                    changed = true;
+                  }
+                }
+              }
+            } else if (targetEmail) {
+              const remoteEnt = await SharedSyncAdapter.fetchEntitlement(targetEmail);
+              if (remoteEnt && typeof remoteEnt === 'object') {
+                const entObj = (remoteEnt.entitlement && typeof remoteEnt.entitlement === 'object')
+                  ? remoteEnt.entitlement
+                  : (remoteEnt.isPremium !== undefined || remoteEnt.approvedAt || remoteEnt.premiumExpiresAt ? remoteEnt : null);
+                if (entObj) {
+                  const gSrc = entObj.grantedBy || entObj.approvedBy;
+                  if (gSrc !== 'upi_self_checkout' && entObj.auditFlag !== true) {
+                    this.store.grants[targetEmail] = SharedSyncAdapter.mergeGrantRecord(
+                      this.store.grants[targetEmail],
+                      entObj,
+                      this.MASTER_ADMIN_EMAIL
+                    );
+                    changed = true;
+                  }
+                }
+                if (remoteEnt.latestRequest && typeof remoteEnt.latestRequest === 'object') {
+                  this.store.requests = SharedSyncAdapter.mergeRequests(this.store.requests, [remoteEnt.latestRequest]);
+                  changed = true;
+                }
               }
             }
+
             this.reconcileApprovedRequestsIntoGrants(this.store.grants, this.store.requests);
             if (changed) {
               this.saveStore();
             }
 
             this.syncUI();
+
             if (isAdminUser) {
+              const pending = this.getPendingRequests();
+              let hasNewPending = false;
+              for (const req of pending) {
+                if (!this._seenPendingIds.has(req.requestId)) {
+                  this._seenPendingIds.add(req.requestId);
+                  if (!this._dismissedPopupIds.has(req.requestId)) {
+                    hasNewPending = true;
+                  }
+                }
+              }
               this.refreshAdminViews();
-              this.maybeTriggerAdminPopup();
+              if (hasNewPending || pending.some(r => !this._dismissedPopupIds.has(r.requestId))) {
+                this.maybeTriggerAdminPopup();
+              }
+            } else if (targetEmail) {
+              const nowPremium = this.hasPremiumAccess(targetEmail);
+              if (!wasPremium && nowPremium) {
+                const upiBackdrop = document.getElementById('upiPayModalBackdrop');
+                if (upiBackdrop && upiBackdrop.classList.contains('open')) {
+                  this.closeUpiModal();
+                }
+                if (typeof UIController !== 'undefined' && UIController.showToast) {
+                  UIController.showToast('Payment approved! Premium access is now unlocked.');
+                }
+              } else {
+                const latestDenied = this.getLatestDeniedRequestForUser(targetEmail);
+                if (latestDenied && latestDenied.requestId !== prevDeniedId) {
+                  const upiBackdrop = document.getElementById('upiPayModalBackdrop');
+                  if (upiBackdrop && upiBackdrop.classList.contains('open')) {
+                    this.openUpiModal();
+                  }
+                }
+              }
             }
+
+            this.startLiveSync();
             return true;
-          } catch (_) {
-            return false;
+          })().catch(() => false);
+
+          this._syncInFlight = run;
+          try {
+            return await run;
+          } finally {
+            if (this._syncInFlight === run) {
+              this._syncInFlight = null;
+            }
+            if (this._syncQueued) {
+              this._syncQueued = false;
+              this.syncAccountAndAdminState();
+            }
           }
         },
 
@@ -22206,13 +22446,13 @@ timestamp,open,high,low,close,volume
           if (!utr) {
             return { ok: false, error: 'Please enter your UTR / reference number.' };
           }
-          if (!/^[A-Za-z0-9-]{8,32}$/.test(utr) || (utr.replace(/-/g, '').length < 8) || /^(.)\1+$/.test(utr)) {
-            return { ok: false, error: 'Enter a valid UTR / reference number (8–32 letters or digits).' };
+          if (!/^[A-Za-z0-9\-_/.]{4,48}$/.test(utr) || (utr.replace(/[-_/.]/g, '').length < 4) || /^(.)\1+$/.test(utr)) {
+            return { ok: false, error: 'Enter a valid UTR / reference number (4–48 letters or digits).' };
           }
 
-          // Prevent submitting an already-logged UTR/reference number
+          // Prevent submitting an already-logged UTR/reference number (unless previous attempt was denied)
           const dupUtr = (this.store.requests || []).some(
-            r => r.utrNumber.toLowerCase() === utr.toLowerCase()
+            r => r.utrNumber.toLowerCase() === utr.toLowerCase() && r.status !== 'denied'
           );
           if (dupUtr) {
             return { ok: false, error: 'This UTR/reference number has already been submitted.' };
@@ -22239,6 +22479,7 @@ timestamp,open,high,low,close,volume
           SharedSyncAdapter.pushRequest(req);
           this.syncUI();
           this.refreshAdminViews();
+          this.startLiveSync();
 
           // Transition modal to "Verifying" screen cleanly
           this.openUpiModal();
@@ -22339,8 +22580,12 @@ timestamp,open,high,low,close,volume
         },
 
         handleSignOut() {
+          // Non-destructive sign-out: stops live sync timers & UI modals ONLY.
+          // NEVER wipes or resets requests, approved users, or remote entitlement history.
+          this.stopLiveSync();
           this.dismissAdminPopup(false);
           this._dismissedPopupIds.clear();
+          this._seenPendingIds.clear();
           this.closeAdminModal();
           this.closeUpiModal();
           this.syncUI();
@@ -22368,19 +22613,25 @@ timestamp,open,high,low,close,volume
             const targetEmail = this.normalizeEmail(req.accountKey || req.userEmail);
             let createdGrant = null;
             if (targetEmail && targetEmail !== this.MASTER_ADMIN_EMAIL) {
+              const existing = this.store.grants[targetEmail];
+              const existingExp = existing ? this.getGrantExpiryMs(existing) : 0;
+              const baseMs = (existing && existing.status === 'active' && !existing.lifetime && Number.isFinite(existingExp) && existingExp > now)
+                ? existingExp
+                : now;
+              const planDays = Number(req.planDays || req.planDurationDays || 30);
               createdGrant = this.buildEntitlementRecord({
                 email: targetEmail,
                 plan: 'monthly_upi_99',
-                planDurationDays: 30,
+                planDurationDays: planDays,
                 lifetime: false,
                 approvedMs: now,
-                expiresMs: now + 30 * 86400000,
+                expiresMs: baseMs + planDays * 86400000,
                 approvedBy: this.MASTER_ADMIN_EMAIL,
                 utrNumber: req.utrNumber,
                 requestId: req.requestId,
                 status: 'active'
               });
-              req.planDurationDays = 30;
+              req.planDurationDays = planDays;
               req.premiumExpiresAt = createdGrant.premiumExpiresAt;
               this.store.grants[targetEmail] = createdGrant;
             }
@@ -22396,6 +22647,7 @@ timestamp,open,high,low,close,volume
             return true;
           } finally {
             this._processingRequestIds.delete(requestId);
+            this.setRequestButtonsDisabled(requestId, false);
           }
         },
 
@@ -22448,6 +22700,7 @@ timestamp,open,high,low,close,volume
             return true;
           } finally {
             this._processingRequestIds.delete(requestId);
+            this.setRequestButtonsDisabled(requestId, false);
           }
         },
 
@@ -27319,8 +27572,9 @@ timestamp,open,high,low,close,volume
         window.__fxFineFlushSave = flushSave;
         const onTeardown = () => {
           flushSave();
-          if (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.clearAdminPopupTimers) {
-            SubscriptionEngine.clearAdminPopupTimers();
+          if (typeof SubscriptionEngine !== 'undefined') {
+            if (SubscriptionEngine.stopLiveSync) SubscriptionEngine.stopLiveSync();
+            if (SubscriptionEngine.clearAdminPopupTimers) SubscriptionEngine.clearAdminPopupTimers();
           }
           if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.clearSequenceTimersAndRaf) {
             FirstLaunchOfferEngine.clearSequenceTimersAndRaf();
