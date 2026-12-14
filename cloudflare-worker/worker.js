@@ -43,10 +43,27 @@ function trimTrailingSlashes(pathname) {
   return out || '/';
 }
 
+function parseEpochMs(val) {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'number') {
+    if (!Number.isFinite(val) || val <= 0) return null;
+    return val < 1e12 ? Math.round(val * 1000) : Math.round(val);
+  }
+  const str = String(val).trim();
+  if (!str) return null;
+  const num = Number(str);
+  if (Number.isFinite(num)) {
+    if (num <= 0) return null;
+    return num < 1e12 ? Math.round(num * 1000) : Math.round(num);
+  }
+  const parsed = Date.parse(str);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
 function clampPlanDays(rawDays, fallback = 30) {
   const n = Number(rawDays);
   if (!Number.isFinite(n) || n <= 0) return fallback;
-  return Math.min(3650, Math.max(1, Math.round(n)));
+  return Math.min(3650, Math.max(0.0001, n));
 }
 
 function checkSharedSecret(request, env) {
@@ -109,27 +126,59 @@ async function syncUserRequestsIndex(store, email, allRequests) {
 function evaluateEntitlement(entitlement, nowMs = Date.now()) {
   if (!entitlement || typeof entitlement !== 'object') {
     return {
-      isActive: false, status: 'none', lifetime: false, planDurationDays: null,
-      approvedAt: null, premiumExpiresAt: null, approvedBy: null, utrNumber: '', requestId: ''
+      isActive: false,
+      isExpired: true,
+      status: 'none',
+      lifetime: false,
+      planDurationDays: null,
+      approvedAt: null,
+      premiumExpiresAt: null,
+      expiresAt: null,
+      approvedBy: null,
+      utrNumber: '',
+      requestId: ''
     };
   }
   const lifetime = Boolean(entitlement.lifetime);
-  const expMs = entitlement.premiumExpiresAt ? Date.parse(entitlement.premiumExpiresAt) : NaN;
+  const expMs = lifetime
+    ? null
+    : (parseEpochMs(entitlement.premiumExpiresAt) ?? parseEpochMs(entitlement.expiresAt));
   const revoked = entitlement.status === 'revoked' || (entitlement.isPremium === false && entitlement.status !== 'expired');
-  const notExpired = lifetime || (Number.isFinite(expMs) && nowMs < expMs);
-  const isActive = !revoked && Boolean(entitlement.isPremium) && notExpired;
+  const isExpired = !lifetime && (expMs === null || !Number.isFinite(expMs) || expMs <= nowMs);
+  const isActive = !revoked && Boolean(entitlement.isPremium) && (lifetime || !isExpired);
   const status = revoked ? 'revoked' : (isActive ? 'active' : 'expired');
+  const normalizedIso = (!lifetime && expMs !== null && Number.isFinite(expMs)) ? new Date(expMs).toISOString() : null;
+  const durRaw = Number(entitlement.planDurationDays ?? entitlement.planDays);
 
   return {
     isActive,
+    isExpired: !lifetime && !revoked && isExpired,
     status,
     lifetime,
-    planDurationDays: lifetime ? null : (Number(entitlement.planDurationDays) > 0 ? Number(entitlement.planDurationDays) : 30),
+    planDurationDays: lifetime ? null : (Number.isFinite(durRaw) && durRaw > 0 ? durRaw : 30),
     approvedAt: entitlement.approvedAt || null,
-    premiumExpiresAt: lifetime ? null : (entitlement.premiumExpiresAt || null),
-    approvedBy: entitlement.approvedBy || null,
-    utrNumber: String(entitlement.utrNumber || ''),
-    requestId: String(entitlement.requestId || '')
+    premiumExpiresAt: normalizedIso,
+    expiresAt: lifetime ? null : (revoked ? 0 : expMs),
+    approvedBy: entitlement.approvedBy || entitlement.grantedBy || null,
+    utrNumber: String(entitlement.utrNumber || entitlement.utr || ''),
+    requestId: String(entitlement.requestId || entitlement.approvedRequestId || '')
+  };
+}
+
+function materializeEvaluatedEntitlement(raw, nowMs = Date.now()) {
+  if (!raw || typeof raw !== 'object') return null;
+  const ev = evaluateEntitlement(raw, nowMs);
+  return {
+    ...raw,
+    isPremium: ev.isActive,
+    isActivePremium: ev.isActive,
+    isExpired: ev.isExpired,
+    status: ev.status,
+    lifetime: ev.lifetime,
+    planDurationDays: ev.planDurationDays,
+    premiumExpiresAt: ev.premiumExpiresAt,
+    expiresAt: ev.expiresAt,
+    serverNowMs: nowMs
   };
 }
 
@@ -159,7 +208,7 @@ async function handleUtrSubmit(request, env) {
   const allRequests = await loadAllRequests(store);
 
   const existingById = allRequests.find((r) => r && r.requestId === requestId);
-  if (existingById) return jsonResponse({ ok: true, deduplicated: true, request: existingById }, 200);
+  if (existingById) return jsonResponse({ ok: true, deduplicated: true, serverNowMs: nowMs, request: existingById }, 200);
 
   const duplicateUtr = allRequests.find((r) => r && String(r.utrNumber || '').toLowerCase() === utrNumber.toLowerCase() && r.status !== 'denied');
   if (duplicateUtr) return jsonResponse({ ok: false, error: 'This UTR/reference number has already been submitted.' }, 409);
@@ -174,13 +223,14 @@ async function handleUtrSubmit(request, env) {
   allRequests.unshift(record);
   const updatedAll = await saveAllRequests(store, allRequests);
   await syncUserRequestsIndex(store, email, updatedAll);
-  return jsonResponse({ ok: true, request: record }, 200);
+  return jsonResponse({ ok: true, serverNowMs: nowMs, request: record }, 200);
 }
 
 async function handleAdminRequests(request, env) {
   if (!isAdminCaller(request)) return jsonResponse({ ok: false, error: 'Admin privileges required.' }, 403);
+  const nowMs = Date.now();
   const store = env.FXFINE_STORE;
-  const [requests, entitlements] = await Promise.all([loadAllRequests(store), loadAllEntitlementsMap(store)]);
+  const [requests, rawEntitlements] = await Promise.all([loadAllRequests(store), loadAllEntitlementsMap(store)]);
 
   let pendingCount = 0, approvedCount = 0, deniedCount = 0;
   for (const req of requests) {
@@ -190,7 +240,23 @@ async function handleAdminRequests(request, env) {
     else pendingCount++;
   }
 
-  return jsonResponse({ ok: true, requests, total: requests.length, pendingCount, approvedCount, deniedCount, entitlements }, 200);
+  const entitlements = {};
+  for (const [k, rawEnt] of Object.entries(rawEntitlements || {})) {
+    const emailKey = normalizeEmail(k);
+    if (!emailKey || !rawEnt || typeof rawEnt !== 'object') continue;
+    entitlements[emailKey] = materializeEvaluatedEntitlement(rawEnt, nowMs);
+  }
+
+  return jsonResponse({
+    ok: true,
+    serverNowMs: nowMs,
+    requests,
+    total: requests.length,
+    pendingCount,
+    approvedCount,
+    deniedCount,
+    entitlements
+  }, 200);
 }
 
 async function handleAdminReview(request, env) {
@@ -204,6 +270,8 @@ async function handleAdminReview(request, env) {
     return jsonResponse({ ok: false, error: 'Valid requestId and action ("approve" | "deny") are required.' }, 400);
   }
 
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
   const store = env.FXFINE_STORE;
   const allRequests = await loadAllRequests(store);
   const idx = allRequests.findIndex((r) => r && r.requestId === requestId);
@@ -215,24 +283,29 @@ async function handleAdminReview(request, env) {
 
   if (req.status === 'approved' && action === 'approve') {
     const existingEnt = await store.get(KV_KEYS.entitlement(email), 'json');
-    return jsonResponse({ ok: true, idempotent: true, request: req, entitlement: existingEnt || null }, 200);
+    return jsonResponse({
+      ok: true,
+      idempotent: true,
+      serverNowMs: nowMs,
+      request: req,
+      entitlement: materializeEvaluatedEntitlement(existingEnt, nowMs)
+    }, 200);
   }
   if (req.status === 'denied' && action === 'deny') {
-    return jsonResponse({ ok: true, idempotent: true, request: req, entitlement: null }, 200);
+    return jsonResponse({ ok: true, idempotent: true, serverNowMs: nowMs, request: req, entitlement: null }, 200);
   }
 
-  const nowMs = Date.now();
-  const nowIso = new Date(nowMs).toISOString();
   const reviewMs = Math.max(nowMs, Number(req.submittedAt || 0) + 1);
   const reviewIso = new Date(reviewMs).toISOString();
 
   if (action === 'approve') {
     const planDays = clampPlanDays(body.planDays || req.planDays || req.planDurationDays, 30);
     const existingEnt = await store.get(KV_KEYS.entitlement(email), 'json');
-    const existingExpMs = existingEnt && existingEnt.premiumExpiresAt ? Date.parse(existingEnt.premiumExpiresAt) : NaN;
-    const baseMs = (existingEnt && existingEnt.isPremium && existingEnt.status !== 'revoked' && Number.isFinite(existingExpMs) && existingExpMs > nowMs)
-      ? existingExpMs : nowMs;
-    const expiresMs = baseMs + planDays * 86400000;
+    const existingEval = evaluateEntitlement(existingEnt, nowMs);
+    const baseMs = (existingEval.isActive && !existingEval.lifetime && existingEval.expiresAt && existingEval.expiresAt > nowMs)
+      ? existingEval.expiresAt
+      : nowMs;
+    const expiresMs = baseMs + Math.round(planDays * 86400000);
     const premiumExpiresAt = new Date(expiresMs).toISOString();
 
     const updatedReq = {
@@ -243,16 +316,21 @@ async function handleAdminReview(request, env) {
     allRequests[idx] = updatedReq;
 
     const entitlementRecord = {
-      email, accountKey: email, isPremium: true, status: 'active', lifetime: false,
-      plan: 'monthly_upi_99', planDurationDays: planDays, approvedAt: nowIso,
-      premiumExpiresAt, grantedAt: nowMs, expiresAt: expiresMs,
+      email, accountKey: email, isPremium: true, isActivePremium: true, isExpired: false,
+      status: 'active', lifetime: false, plan: 'monthly_upi_99', planDurationDays: planDays,
+      approvedAt: nowIso, premiumExpiresAt, grantedAt: nowMs, expiresAt: expiresMs,
       approvedBy: MASTER_ADMIN_EMAIL, grantedBy: MASTER_ADMIN_EMAIL,
       requestId: updatedReq.requestId, utrNumber: String(updatedReq.utrNumber || ''), utr: String(updatedReq.utrNumber || '')
     };
 
     const updatedAll = await saveAllRequests(store, allRequests);
     await Promise.all([syncUserRequestsIndex(store, email, updatedAll), saveEntitlementEverywhere(store, email, entitlementRecord)]);
-    return jsonResponse({ ok: true, request: updatedReq, entitlement: entitlementRecord }, 200);
+    return jsonResponse({
+      ok: true,
+      serverNowMs: nowMs,
+      request: updatedReq,
+      entitlement: materializeEvaluatedEntitlement(entitlementRecord, nowMs)
+    }, 200);
   }
 
   const deniedReq = {
@@ -267,13 +345,19 @@ async function handleAdminReview(request, env) {
   let revokedEnt = null;
   if (existingEnt && (existingEnt.requestId === deniedReq.requestId || existingEnt.utrNumber === deniedReq.utrNumber)) {
     revokedEnt = {
-      ...existingEnt, isPremium: false, status: 'revoked', lifetime: false,
+      ...existingEnt, isPremium: false, isActivePremium: false, isExpired: false,
+      status: 'revoked', lifetime: false,
       premiumExpiresAt: null, expiresAt: 0, approvedAt: nowIso, grantedAt: nowMs,
       approvedBy: MASTER_ADMIN_EMAIL, grantedBy: MASTER_ADMIN_EMAIL
     };
     await saveEntitlementEverywhere(store, email, revokedEnt);
   }
-  return jsonResponse({ ok: true, request: deniedReq, entitlement: revokedEnt }, 200);
+  return jsonResponse({
+    ok: true,
+    serverNowMs: nowMs,
+    request: deniedReq,
+    entitlement: materializeEvaluatedEntitlement(revokedEnt, nowMs)
+  }, 200);
 }
 
 async function handleAdminGrant(request, env) {
@@ -293,50 +377,91 @@ async function handleAdminGrant(request, env) {
     if (email === MASTER_ADMIN_EMAIL) return jsonResponse({ ok: false, error: 'Cannot revoke Master Super-Admin.' }, 400);
     const prev = await store.get(KV_KEYS.entitlement(email), 'json');
     const revokedRecord = {
-      ...(prev || {}), email, accountKey: email, isPremium: false, status: 'revoked', lifetime: false,
-      planDurationDays: null, approvedAt: nowIso, premiumExpiresAt: null, grantedAt: nowMs, expiresAt: 0,
+      ...(prev || {}), email, accountKey: email, isPremium: false, isActivePremium: false, isExpired: false,
+      status: 'revoked', lifetime: false, planDurationDays: null, approvedAt: nowIso,
+      premiumExpiresAt: null, grantedAt: nowMs, expiresAt: 0,
       approvedBy: MASTER_ADMIN_EMAIL, grantedBy: MASTER_ADMIN_EMAIL,
       utrNumber: String((prev && prev.utrNumber) || body.utrNumber || ''),
       requestId: String((prev && prev.requestId) || body.requestId || '')
     };
     await saveEntitlementEverywhere(store, email, revokedRecord);
-    return jsonResponse({ ok: true, entitlement: revokedRecord }, 200);
+    return jsonResponse({
+      ok: true,
+      serverNowMs: nowMs,
+      entitlement: materializeEvaluatedEntitlement(revokedRecord, nowMs)
+    }, 200);
   }
 
   const lifetime = Boolean(body.lifetime) || email === MASTER_ADMIN_EMAIL;
-  const planDays = lifetime ? null : clampPlanDays(body.planDurationDays || body.planDays, 30);
+  const durationMinutes = Number(body.durationMinutes);
+  const rawDays = (Number.isFinite(durationMinutes) && durationMinutes > 0)
+    ? (durationMinutes / 1440)
+    : (body.planDurationDays ?? body.planDays);
+  const planDays = lifetime ? null : clampPlanDays(rawDays, 30);
+
   let expiresMs = null;
   if (!lifetime) {
-    const requestedExpMs = body.premiumExpiresAt
-      ? Date.parse(body.premiumExpiresAt)
-      : (Number.isFinite(Number(body.expiresAt)) ? Number(body.expiresAt) : NaN);
-    expiresMs = Number.isFinite(requestedExpMs) && requestedExpMs > nowMs ? requestedExpMs : (nowMs + planDays * 86400000);
+    const requestedExpMs = parseEpochMs(body.premiumExpiresAt) ?? parseEpochMs(body.expiresAt);
+    if (requestedExpMs !== null) {
+      expiresMs = requestedExpMs;
+    } else if (Number.isFinite(durationMinutes) && durationMinutes > 0) {
+      expiresMs = nowMs + Math.round(durationMinutes * 60000);
+    } else {
+      expiresMs = nowMs + Math.round(planDays * 86400000);
+    }
   }
 
+  const isAlreadyExpired = !lifetime && (expiresMs === null || expiresMs <= nowMs);
   const entitlementRecord = {
-    email, accountKey: email, isPremium: true, status: 'active', lifetime,
+    email, accountKey: email,
+    isPremium: lifetime || !isAlreadyExpired,
+    isActivePremium: lifetime || !isAlreadyExpired,
+    isExpired: isAlreadyExpired,
+    status: (lifetime || !isAlreadyExpired) ? 'active' : 'expired',
+    lifetime,
     plan: String(body.plan || (lifetime ? 'admin_lifetime' : 'admin_custom')),
-    planDurationDays: planDays, approvedAt: nowIso,
+    planDurationDays: planDays,
+    approvedAt: nowIso,
     premiumExpiresAt: lifetime ? null : new Date(expiresMs).toISOString(),
-    grantedAt: nowMs, expiresAt: expiresMs, approvedBy: MASTER_ADMIN_EMAIL, grantedBy: MASTER_ADMIN_EMAIL,
+    grantedAt: nowMs,
+    expiresAt: lifetime ? null : expiresMs,
+    approvedBy: MASTER_ADMIN_EMAIL,
+    grantedBy: MASTER_ADMIN_EMAIL,
     utrNumber: String(body.utrNumber || body.utr || 'ADMIN-GRANT'),
     utr: String(body.utrNumber || body.utr || 'ADMIN-GRANT'),
     requestId: String(body.requestId || `adm_${nowMs}`)
   };
 
   await saveEntitlementEverywhere(store, email, entitlementRecord);
-  return jsonResponse({ ok: true, entitlement: entitlementRecord }, 200);
+  return jsonResponse({
+    ok: true,
+    serverNowMs: nowMs,
+    entitlement: materializeEvaluatedEntitlement(entitlementRecord, nowMs)
+  }, 200);
 }
 
 async function handleGetEntitlement(request, env, url) {
   const email = normalizeEmail(url.searchParams.get('email') || '');
   if (!isValidEmail(email)) return jsonResponse({ ok: false, error: 'Valid email query parameter is required.' }, 400);
 
+  const nowMs = Date.now();
   if (email === MASTER_ADMIN_EMAIL) {
     return jsonResponse({
-      ok: true, email, isPremium: true, status: 'active', lifetime: true,
-      planDurationDays: null, approvedAt: null, premiumExpiresAt: null,
-      approvedBy: 'system', latestRequestStatus: null, latestRequest: null
+      ok: true,
+      serverNowMs: nowMs,
+      email,
+      isPremium: true,
+      isActivePremium: true,
+      isExpired: false,
+      status: 'active',
+      lifetime: true,
+      planDurationDays: null,
+      approvedAt: null,
+      premiumExpiresAt: null,
+      expiresAt: null,
+      approvedBy: 'system',
+      latestRequestStatus: null,
+      latestRequest: null
     }, 200);
   }
 
@@ -346,18 +471,29 @@ async function handleGetEntitlement(request, env, url) {
     store.get(KV_KEYS.userRequests(email), 'json')
   ]);
 
-  const evalRes = evaluateEntitlement(entitlement);
+  const evalRes = evaluateEntitlement(entitlement, nowMs);
   const reqList = Array.isArray(userRequests) ? userRequests : [];
   const latestRequest = reqList.length ? reqList[0] : null;
 
   return jsonResponse({
-    ok: true, email, isPremium: evalRes.isActive, status: evalRes.status, lifetime: evalRes.lifetime,
-    planDurationDays: evalRes.planDurationDays, approvedAt: evalRes.approvedAt,
-    premiumExpiresAt: evalRes.premiumExpiresAt, approvedBy: evalRes.approvedBy,
-    utrNumber: evalRes.utrNumber, requestId: evalRes.requestId,
+    ok: true,
+    serverNowMs: nowMs,
+    email,
+    isPremium: evalRes.isActive,
+    isActivePremium: evalRes.isActive,
+    isExpired: evalRes.isExpired,
+    status: evalRes.status,
+    lifetime: evalRes.lifetime,
+    planDurationDays: evalRes.planDurationDays,
+    approvedAt: evalRes.approvedAt,
+    premiumExpiresAt: evalRes.premiumExpiresAt,
+    expiresAt: evalRes.expiresAt,
+    approvedBy: evalRes.approvedBy,
+    utrNumber: evalRes.utrNumber,
+    requestId: evalRes.requestId,
     latestRequestStatus: latestRequest ? latestRequest.status : null,
     latestRequest,
-    entitlement: entitlement ? { ...entitlement, isPremium: evalRes.isActive, status: evalRes.status } : null
+    entitlement: materializeEvaluatedEntitlement(entitlement, nowMs)
   }, 200);
 }
 
@@ -378,7 +514,7 @@ export default {
 
     try {
       if (request.method === 'GET' && path === '/api/health') {
-        return jsonResponse({ ok: true, service: 'fxFine-entitlement-edge', timestamp: new Date().toISOString() }, 200);
+        return jsonResponse({ ok: true, service: 'fxFine-entitlement-edge', serverNowMs: Date.now(), timestamp: new Date().toISOString() }, 200);
       }
       if (request.method === 'POST' && path === '/api/utr/submit') {
         return await handleUtrSubmit(request, env);

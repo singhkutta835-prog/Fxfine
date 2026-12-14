@@ -300,6 +300,14 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  override fun onResume() {
+    super.onResume()
+    activeWebView?.evaluateJavascript(
+      "if(window.__fxFineOnAppResume){window.__fxFineOnAppResume();}",
+      null,
+    )
+  }
+
   override fun onPause() {
     activeWebView?.evaluateJavascript(
       "if(window.__fxFineFlushSave){window.__fxFineFlushSave();}",

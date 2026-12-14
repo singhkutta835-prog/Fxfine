@@ -5960,6 +5960,85 @@
         0 12px 26px -6px rgba(245, 158, 11, 0.50),
         inset 0 1px 0 rgba(255, 255, 255, 0.78);
     }
+
+    /* Non-Intrusive Premium Expiry Notice Banner */
+    .fx-expiry-banner {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 64px);
+      left: 12px;
+      right: 12px;
+      max-width: 440px;
+      margin: 0 auto;
+      z-index: 360;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15, 21, 35, 0.94);
+      border: 1px solid rgba(245, 158, 11, 0.52);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #F8FAFC;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, -14px, 0) scale(0.98);
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fx-expiry-banner.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .fx-expiry-banner-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .fx-expiry-banner-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #FDE68A;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+    .fx-expiry-banner-sub {
+      font-size: 11px;
+      color: #CBD5E1;
+      line-height: 1.3;
+    }
+    .fx-expiry-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .fx-expiry-renew-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(254, 240, 138, 0.65);
+      background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
+      color: #1A1204;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fx-expiry-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.6);
+      color: #CBD5E1;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
   </style>
 </head>
 <body>
@@ -6573,6 +6652,7 @@
         <select class="st-dark-select" id="adminDurUnitSelect">
           <option value="days">Days</option>
           <option value="months">Months</option>
+          <option value="minutes">Minutes</option>
         </select>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
@@ -6624,6 +6704,18 @@
         <button type="button" class="adm-btn-accept" id="adminPopupAcceptBtn">Accept</button>
         <button type="button" class="adm-btn-deny" id="adminPopupDenyBtn">Deny</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Non-Intrusive Real-Time Premium Expiry Notice -->
+  <div class="fx-expiry-banner" id="fxFineExpiryBanner" role="status" aria-live="polite" aria-label="Premium Expiry Notice">
+    <div class="fx-expiry-banner-meta">
+      <div class="fx-expiry-banner-title" id="fxFineExpiryTitle">Premium Period Expired</div>
+      <div class="fx-expiry-banner-sub" id="fxFineExpirySub">Your Special Tools access has expired and active tools have been locked.</div>
+    </div>
+    <div class="fx-expiry-banner-actions">
+      <button type="button" class="fx-expiry-renew-btn" id="fxFineExpiryRenewBtn">Renew</button>
+      <button type="button" class="fx-expiry-close-btn" id="fxFineExpiryCloseBtn" aria-label="Dismiss Notice">×</button>
     </div>
   </div>
 
@@ -7762,11 +7854,14 @@
             }
             if (ws.specialTools && typeof ws.specialTools === 'object') {
               const savedSt = ws.specialTools;
+              const allowPremiumRestore = (typeof SubscriptionEngine !== 'undefined' && typeof SubscriptionEngine.isEntitlementActive === 'function')
+                ? SubscriptionEngine.isEntitlementActive(norm)
+                : false;
               if (savedSt.propFirm && typeof savedSt.propFirm === 'object') {
                 const spf = savedSt.propFirm;
                 const dst = AppState.specialTools.propFirm;
-                dst.enabled = !!spf.enabled;
-                dst.phase = (spf.phase === 'running' || spf.phase === 'passed' || spf.phase === 'failed')
+                dst.enabled = allowPremiumRestore ? !!spf.enabled : false;
+                dst.phase = dst.enabled && (spf.phase === 'running' || spf.phase === 'passed' || spf.phase === 'failed')
                   ? spf.phase
                   : (dst.enabled ? 'running' : 'idle');
                 if (Number.isFinite(Number(spf.accountSize)) && Number(spf.accountSize) > 0) dst.accountSize = Number(spf.accountSize);
@@ -7784,14 +7879,14 @@
                 dst.dailyTradesCount = Number.isFinite(Number(spf.dailyTradesCount)) ? Number(spf.dailyTradesCount) : 0;
                 dst.dailyTradesDayKey = String(spf.dailyTradesDayKey || '');
                 dst.dailyRealizedPnlMap = (spf.dailyRealizedPnlMap && typeof spf.dailyRealizedPnlMap === 'object') ? { ...spf.dailyRealizedPnlMap } : {};
-                dst.breachReason = String(spf.breachReason || '');
+                dst.breachReason = dst.enabled ? String(spf.breachReason || '') : '';
                 dst.startedAt = Number(spf.startedAt) || 0;
                 dst.endedAt = Number(spf.endedAt) || 0;
               }
               if (savedSt.liveCandle && typeof savedSt.liveCandle === 'object') {
-                AppState.specialTools.liveCandle.enabled = !!savedSt.liveCandle.enabled;
+                AppState.specialTools.liveCandle.enabled = allowPremiumRestore ? !!savedSt.liveCandle.enabled : false;
               }
-              if (savedSt.blind && typeof savedSt.blind === 'object' && savedSt.blind.enabled) {
+              if (allowPremiumRestore && savedSt.blind && typeof savedSt.blind === 'object' && savedSt.blind.enabled) {
                 pendingBlindSpec = {
                   enabled: true,
                   priceOffset: Number(savedSt.blind.priceOffset) || 0,
@@ -21143,6 +21238,21 @@ timestamp,open,high,low,close,volume
         OUTBOX_VAULT_KEY: 'fxFine_sync_outbox_vault_v1',
         REQUEST_TIMEOUT_MS: 8000,
         _flushInFlight: null,
+        serverClockOffsetMs: 0,
+        lastServerNowMs: 0,
+
+        updateServerClock(serverNowMs) {
+          const srv = this.parseEpochMs(serverNowMs);
+          if (srv !== null && Number.isFinite(srv) && srv > 0) {
+            this.serverClockOffsetMs = srv - Date.now();
+            this.lastServerNowMs = srv;
+          }
+        },
+
+        getEffectiveNowMs() {
+          const off = Number.isFinite(this.serverClockOffsetMs) ? this.serverClockOffsetMs : 0;
+          return Date.now() + off;
+        },
 
         getAccountKey(email) {
           return PersistenceEngine.normalizeEmail(email || '');
@@ -21283,8 +21393,18 @@ timestamp,open,high,low,close,volume
               ? await res.json().catch(() => null)
               : null;
             if (!res.ok) {
+              if (data && typeof data === 'object' && data.serverNowMs !== undefined) {
+                this.updateServerClock(data.serverNowMs);
+              }
               const isPermanentClientErr = res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429;
               return { ok: false, permanent: isPermanentClientErr, status: res.status, data };
+            }
+            if (data && typeof data === 'object') {
+              if (data.serverNowMs !== undefined) {
+                this.updateServerClock(data.serverNowMs);
+              } else if (data.entitlement && typeof data.entitlement === 'object' && data.entitlement.serverNowMs !== undefined) {
+                this.updateServerClock(data.entitlement.serverNowMs);
+              }
             }
             return { ok: true, permanent: false, status: res.status, data: data || { ok: true } };
           } catch (_) {
@@ -21361,6 +21481,7 @@ timestamp,open,high,low,close,volume
                 action: g.status === 'revoked' ? 'revoke' : 'grant',
                 plan: g.plan || 'admin_custom',
                 planDurationDays: g.planDurationDays || null,
+                durationMinutes: Number(g.durationMinutes) > 0 ? Number(g.durationMinutes) : null,
                 lifetime: !!g.lifetime,
                 expiresAt: g.expiresAt || null,
                 premiumExpiresAt: g.premiumExpiresAt || null,
@@ -21516,24 +21637,53 @@ timestamp,open,high,low,close,volume
           return Array.from(byId.values()).sort((a, b) => b.submittedAt - a.submittedAt);
         },
 
-        parseEpochMs(val) {
-          if (val === null || val === undefined || val === '') return null;
-          if (typeof val === 'number') return Number.isFinite(val) ? val : null;
-          const num = Number(val);
-          if (Number.isFinite(num) && String(val).trim() !== '') return num;
-          const parsed = Date.parse(String(val));
-          return Number.isFinite(parsed) ? parsed : null;
+        hasPendingGrantOutboxFor(email) {
+          const norm = this.getAccountKey(email);
+          if (!norm) return false;
+          const queue = this.loadOutbox();
+          return queue.some(op => {
+            if (!op || !op.payload) return false;
+            if (op.type === 'upsert_grant') {
+              return this.getAccountKey(op.payload.email || op.payload.accountKey) === norm;
+            }
+            if (op.type === 'review_request' && op.payload.request) {
+              const req = op.payload.request;
+              return this.getAccountKey(req.accountKey || req.userEmail || req.email) === norm;
+            }
+            return false;
+          });
         },
 
-        normalizeGrant(raw, fallbackKey = '') {
+        parseEpochMs(val) {
+          if (val === null || val === undefined || val === '') return null;
+          if (typeof val === 'number') {
+            if (!Number.isFinite(val) || val <= 0) return null;
+            return val < 1e12 ? Math.round(val * 1000) : Math.round(val);
+          }
+          const str = String(val).trim();
+          if (!str) return null;
+          const num = Number(str);
+          if (Number.isFinite(num)) {
+            if (num <= 0) return null;
+            return num < 1e12 ? Math.round(num * 1000) : Math.round(num);
+          }
+          const parsed = Date.parse(str);
+          return (Number.isFinite(parsed) && parsed > 0) ? parsed : null;
+        },
+
+        normalizeGrant(raw, fallbackKey = '', nowMsOverride = null) {
           if (!raw || typeof raw !== 'object') return null;
           const accountKey = this.getAccountKey(raw.accountKey || raw.email || fallbackKey);
           if (!accountKey) return null;
+          if (raw.serverNowMs !== undefined) {
+            this.updateServerClock(raw.serverNowMs);
+          }
+          const nowMs = Number.isFinite(nowMsOverride) ? nowMsOverride : this.getEffectiveNowMs();
 
           const lifetime = !!raw.lifetime;
           const rawApprovedMs = this.parseEpochMs(raw.approvedAt ?? raw.grantedAt ?? raw.premiumUnlockedAt);
-          const grantedAt = rawApprovedMs !== null ? rawApprovedMs : Date.now();
-          const rawExpiresMs = lifetime ? null : this.parseEpochMs(raw.premiumExpiresAt ?? raw.expiresAt);
+          const grantedAt = rawApprovedMs !== null ? rawApprovedMs : nowMs;
+          const rawExpiresMs = lifetime ? null : (this.parseEpochMs(raw.premiumExpiresAt) ?? this.parseEpochMs(raw.expiresAt));
           const expiresAt = lifetime ? null : (rawExpiresMs !== null ? rawExpiresMs : 0);
 
           const rawDur = Number(raw.planDurationDays ?? raw.planDays);
@@ -21541,12 +21691,17 @@ timestamp,open,high,low,close,volume
             ? null
             : (Number.isFinite(rawDur) && rawDur > 0
               ? rawDur
-              : (expiresAt > grantedAt ? Math.max(1, Math.round((expiresAt - grantedAt) / 86400000)) : 30));
+              : (expiresAt > grantedAt ? Math.max(0.0001, (expiresAt - grantedAt) / 86400000) : 30));
 
-          const explicitlyRevoked = raw.status === 'revoked' || (raw.isPremium === false && raw.status !== 'expired');
-          const expiredNow = !lifetime && (!Number.isFinite(expiresAt) || expiresAt <= 0 || Date.now() >= expiresAt);
-          const status = explicitlyRevoked ? 'revoked' : (expiredNow ? 'expired' : (raw.status === 'active' || raw.isPremium === true ? 'active' : 'revoked'));
-          const isPremium = status === 'active' && (lifetime || Date.now() < expiresAt);
+          const explicitlyRevoked = raw.status === 'revoked' || (raw.isPremium === false && raw.status !== 'expired' && raw.isExpired !== true);
+          const serverDeniedActive = raw.isActivePremium === false || raw.isExpired === true;
+          const expiredNow = !lifetime && (serverDeniedActive || !Number.isFinite(expiresAt) || expiresAt <= 0 || nowMs >= expiresAt);
+          const status = explicitlyRevoked
+            ? 'revoked'
+            : (expiredNow
+              ? 'expired'
+              : ((raw.status === 'active' || raw.isPremium === true || raw.isActivePremium === true) ? 'active' : 'revoked'));
+          const isPremium = status === 'active' && (lifetime || nowMs < expiresAt);
 
           const approvedBy = raw.approvedBy
             ? PersistenceEngine.normalizeEmail(raw.approvedBy)
@@ -21560,6 +21715,7 @@ timestamp,open,high,low,close,volume
             isPremium,
             plan: String(raw.plan || 'monthly_upi_99'),
             planDurationDays,
+            durationMinutes: Number(raw.durationMinutes) > 0 ? Number(raw.durationMinutes) : null,
             lifetime,
             approvedAt: new Date(grantedAt).toISOString(),
             premiumExpiresAt: lifetime ? null : (expiresAt > 0 ? new Date(expiresAt).toISOString() : null),
@@ -21705,6 +21861,7 @@ timestamp,open,high,low,close,volume
         ADMIN_POPUP_DURATION_MS: 7000,
         ADMIN_POLL_INTERVAL_MS: 4000,
         USER_PENDING_POLL_INTERVAL_MS: 10000,
+        USER_ACTIVE_POLL_INTERVAL_MS: 15000,
         UPI_ID: '7817043652@ptyes',
         UPI_PAYEE: 'fxFine Pro',
         UPI_AMOUNT_INR: 99,
@@ -21722,6 +21879,11 @@ timestamp,open,high,low,close,volume
         _popupIntervalId: null,
         _livePollTimerId: null,
         _livePollMode: '',
+        _expiryWatchIntervalId: null,
+        _expiryExactTimeoutId: null,
+        _expiryNoticeTimerId: null,
+        _lockingDown: false,
+        _lastKnownPremiumActive: null,
         _syncInFlight: null,
         _syncQueued: false,
 
@@ -21828,37 +21990,58 @@ timestamp,open,high,low,close,volume
             });
           }
 
+          const expiryRenewBtn = document.getElementById('fxFineExpiryRenewBtn');
+          if (expiryRenewBtn) {
+            expiryRenewBtn.addEventListener('click', () => {
+              this.hideExpiryNotice();
+              this.openUpiModal();
+            });
+          }
+          const expiryCloseBtn = document.getElementById('fxFineExpiryCloseBtn');
+          if (expiryCloseBtn) {
+            expiryCloseBtn.addEventListener('click', () => this.hideExpiryNotice());
+          }
+
           window.addEventListener('storage', (e) => {
             if (!e || e.key === this.STORAGE_KEY || e.key === UtrApprovalStorage.REQUESTS_LS_KEY) {
               this.loadStore();
+              this.checkAndEnforceExpiry({ notify: true });
               this.syncUI();
               this.refreshAdminViews();
               this.maybeTriggerAdminPopup();
+              this.scheduleExpiryWatcher();
             }
           });
 
           window.addEventListener('online', () => {
-            this.syncAccountAndAdminState();
-            this.startLiveSync();
+            this.onAppResume();
           });
 
           window.addEventListener('focus', () => {
             if (document.visibilityState !== 'hidden') {
-              this.syncAccountAndAdminState();
-              this.startLiveSync();
+              this.onAppResume();
             }
+          });
+
+          window.addEventListener('pageshow', () => {
+            this.onAppResume();
           });
 
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
-              this.syncAccountAndAdminState();
-              this.startLiveSync();
+              this.onAppResume();
             } else {
               this.stopLiveSync();
+              this.stopExpiryWatcher();
             }
           });
 
+          if (typeof window !== 'undefined') {
+            window.__fxFineOnAppResume = () => this.onAppResume();
+          }
+
           this.syncUI();
+          this.scheduleExpiryWatcher();
           this.startLiveSync();
           this.syncAccountAndAdminState();
         },
@@ -21883,8 +22066,11 @@ timestamp,open,high,low,close,volume
           }
 
           const isAdminUser = this.isAdmin(email);
-          const hasPending = !isAdminUser && !!this.getLatestPendingRequestForUser(email);
-          const targetMode = isAdminUser ? 'admin' : (hasPending ? 'pending_user' : '');
+          const isActivePrem = !isAdminUser && this.isEntitlementActive(email);
+          const hasPending = !isAdminUser && !isActivePrem && !!this.getLatestPendingRequestForUser(email);
+          const targetMode = isAdminUser
+            ? 'admin'
+            : (hasPending ? 'pending_user' : (isActivePrem ? 'active_premium_user' : ''));
 
           if (!targetMode) {
             this.stopLiveSync();
@@ -21898,10 +22084,11 @@ timestamp,open,high,low,close,volume
           this._livePollMode = targetMode;
           const intervalMs = targetMode === 'admin'
             ? this.ADMIN_POLL_INTERVAL_MS
-            : this.USER_PENDING_POLL_INTERVAL_MS;
+            : (targetMode === 'pending_user' ? this.USER_PENDING_POLL_INTERVAL_MS : this.USER_ACTIVE_POLL_INTERVAL_MS);
 
           this._livePollTimerId = setInterval(() => {
             if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+            this.checkAndEnforceExpiry({ notify: true });
             this.syncAccountAndAdminState();
           }, intervalMs);
         },
@@ -21950,20 +22137,33 @@ timestamp,open,high,low,close,volume
           return target === this.MASTER_ADMIN_EMAIL;
         },
 
+        getNowMs() {
+          return SharedSyncAdapter.getEffectiveNowMs();
+        },
+
         buildEntitlementRecord(opts) {
           const email = this.normalizeEmail(opts.email);
           if (!email) return null;
+          const nowMs = this.getNowMs();
           const lifetime = !!opts.lifetime || email === this.MASTER_ADMIN_EMAIL;
-          const approvedMs = Number.isFinite(Number(opts.approvedMs)) ? Number(opts.approvedMs) : Date.now();
-          const planDurationDays = lifetime ? null : Math.max(1, Number(opts.planDurationDays || 30));
+          const approvedMs = Number.isFinite(Number(opts.approvedMs)) ? Number(opts.approvedMs) : nowMs;
+          const rawDays = Number(opts.planDurationDays);
           const expiresMs = lifetime
             ? null
-            : (Number.isFinite(Number(opts.expiresMs)) ? Number(opts.expiresMs) : (approvedMs + planDurationDays * 86400000));
+            : (Number.isFinite(Number(opts.expiresMs))
+              ? Number(opts.expiresMs)
+              : (approvedMs + Math.round((Number.isFinite(rawDays) && rawDays > 0 ? rawDays : 30) * 86400000)));
+          const planDurationDays = lifetime
+            ? null
+            : (Number.isFinite(rawDays) && rawDays > 0
+              ? rawDays
+              : (expiresMs > approvedMs ? Math.max(0.0001, (expiresMs - approvedMs) / 86400000) : 30));
           const approvedBy = this.normalizeEmail(opts.approvedBy || this.MASTER_ADMIN_EMAIL);
           const utrNumber = String(opts.utrNumber || '');
           const requestId = String(opts.requestId || '');
-          const status = opts.status === 'revoked' ? 'revoked' : ((!lifetime && Date.now() >= expiresMs) ? 'expired' : 'active');
-          const isPremium = status === 'active' && (lifetime || Date.now() < expiresMs);
+          const isExpired = !lifetime && (!Number.isFinite(expiresMs) || expiresMs <= 0 || nowMs >= expiresMs);
+          const status = opts.status === 'revoked' ? 'revoked' : (isExpired ? 'expired' : 'active');
+          const isPremium = status === 'active' && (lifetime || nowMs < expiresMs);
 
           return {
             email,
@@ -21971,6 +22171,7 @@ timestamp,open,high,low,close,volume
             isPremium,
             plan: String(opts.plan || 'monthly_upi_99'),
             planDurationDays,
+            durationMinutes: Number(opts.durationMinutes) > 0 ? Number(opts.durationMinutes) : null,
             lifetime,
             approvedAt: new Date(approvedMs).toISOString(),
             premiumExpiresAt: lifetime ? null : (expiresMs > 0 ? new Date(expiresMs).toISOString() : null),
@@ -21988,26 +22189,30 @@ timestamp,open,high,low,close,volume
           };
         },
 
-        reconcileApprovedRequestsIntoGrants(grantsMap, requestsList) {
+        reconcileApprovedRequestsIntoGrants(grantsMap, requestsList, opts = {}) {
           const grants = grantsMap || {};
           const list = Array.isArray(requestsList) ? requestsList : [];
+          const skipEmail = this.normalizeEmail(opts.skipEmailIfInactive || '');
           for (const req of list) {
             if (!req || req.status !== 'approved') continue;
             const accountKey = this.normalizeEmail(req.accountKey || req.userEmail);
             if (!accountKey || accountKey === this.MASTER_ADMIN_EMAIL) continue;
+            if (skipEmail && accountKey === skipEmail) continue;
             if (req.reviewedBy && req.reviewedBy !== this.MASTER_ADMIN_EMAIL) continue;
             const existing = grants[accountKey];
-            const revTs = Number(req.reviewedAt || req.submittedAt || Date.now());
-            // Skip if an explicit newer revocation exists for this account
-            if (existing && existing.status === 'revoked' && Number(existing.grantedAt || 0) > revTs) continue;
+            const revTs = Number(req.reviewedAt || req.submittedAt || this.getNowMs());
+            // Skip if an explicit newer/equal revocation or expiry evaluation exists for this account
+            if (existing && (existing.status === 'revoked' || existing.status === 'expired') && Number(existing.grantedAt || 0) >= revTs) continue;
             if (!existing || existing.status !== 'active' || Number(existing.grantedAt || 0) < revTs) {
+              const expParsed = SharedSyncAdapter.parseEpochMs(req.premiumExpiresAt);
+              const reqDays = Number(req.planDurationDays) > 0 ? Number(req.planDurationDays) : 30;
               grants[accountKey] = this.buildEntitlementRecord({
                 email: accountKey,
                 plan: 'monthly_upi_99',
-                planDurationDays: Number(req.planDurationDays) > 0 ? Number(req.planDurationDays) : 30,
+                planDurationDays: reqDays,
                 lifetime: false,
                 approvedMs: revTs,
-                expiresMs: req.premiumExpiresAt ? Date.parse(req.premiumExpiresAt) : (revTs + 30 * 86400000),
+                expiresMs: expParsed !== null ? expParsed : (revTs + Math.round(reqDays * 86400000)),
                 approvedBy: this.MASTER_ADMIN_EMAIL,
                 utrNumber: req.utrNumber,
                 requestId: req.requestId
@@ -22090,7 +22295,7 @@ timestamp,open,high,low,close,volume
           }
 
           const run = (async () => {
-            const wasPremium = targetEmail ? this.hasPremiumAccess(targetEmail) : false;
+            const wasPremium = targetEmail ? this.isEntitlementActive(targetEmail) : false;
             const prevDeniedId = targetEmail ? (this.getLatestDeniedRequestForUser(targetEmail)?.requestId || null) : null;
 
             await SharedSyncAdapter.flushOutbox();
@@ -22098,6 +22303,7 @@ timestamp,open,high,low,close,volume
 
             const isAdminUser = this.isAdmin(targetEmail);
             let changed = false;
+            let authoritativeInactiveFromServer = false;
 
             if (isAdminUser) {
               const adminState = await SharedSyncAdapter.fetchAdminState(targetEmail);
@@ -22116,30 +22322,72 @@ timestamp,open,high,low,close,volume
                     if (!gKey || gKey === this.MASTER_ADMIN_EMAIL) continue;
                     const gSrc = rawG.grantedBy || rawG.approvedBy;
                     if (gSrc === 'upi_self_checkout' || rawG.auditFlag === true) continue;
-                    this.store.grants[gKey] = SharedSyncAdapter.mergeGrantRecord(
-                      this.store.grants[gKey],
-                      rawG,
-                      this.MASTER_ADMIN_EMAIL
-                    );
-                    changed = true;
+                    if (!SharedSyncAdapter.hasPendingGrantOutboxFor(gKey) && (rawG.isActivePremium === false || rawG.status === 'expired' || rawG.status === 'revoked')) {
+                      const normG = SharedSyncAdapter.normalizeGrant(rawG, gKey);
+                      if (normG) {
+                        this.store.grants[gKey] = normG;
+                        changed = true;
+                      }
+                    } else {
+                      this.store.grants[gKey] = SharedSyncAdapter.mergeGrantRecord(
+                        this.store.grants[gKey],
+                        rawG,
+                        this.MASTER_ADMIN_EMAIL
+                      );
+                      changed = true;
+                    }
                   }
                 }
               }
             } else if (targetEmail) {
               const remoteEnt = await SharedSyncAdapter.fetchEntitlement(targetEmail);
               if (remoteEnt && typeof remoteEnt === 'object') {
-                const entObj = (remoteEnt.entitlement && typeof remoteEnt.entitlement === 'object')
-                  ? remoteEnt.entitlement
-                  : (remoteEnt.isPremium !== undefined || remoteEnt.approvedAt || remoteEnt.premiumExpiresAt ? remoteEnt : null);
-                if (entObj) {
-                  const gSrc = entObj.grantedBy || entObj.approvedBy;
-                  if (gSrc !== 'upi_self_checkout' && entObj.auditFlag !== true) {
-                    this.store.grants[targetEmail] = SharedSyncAdapter.mergeGrantRecord(
-                      this.store.grants[targetEmail],
-                      entObj,
-                      this.MASTER_ADMIN_EMAIL
-                    );
-                    changed = true;
+                const hasPendingGrant = SharedSyncAdapter.hasPendingGrantOutboxFor(targetEmail);
+                if (!hasPendingGrant) {
+                  const serverInactive = remoteEnt.status === 'none'
+                    || remoteEnt.isActivePremium === false
+                    || remoteEnt.isExpired === true
+                    || (remoteEnt.isPremium === false && (remoteEnt.status === 'expired' || remoteEnt.status === 'revoked'));
+                  if (serverInactive) {
+                    authoritativeInactiveFromServer = true;
+                    if (remoteEnt.status === 'none' && !remoteEnt.entitlement) {
+                      if (this.store.grants[targetEmail]) {
+                        delete this.store.grants[targetEmail];
+                        changed = true;
+                      }
+                    } else {
+                      const rawEnt = (remoteEnt.entitlement && typeof remoteEnt.entitlement === 'object')
+                        ? remoteEnt.entitlement
+                        : remoteEnt;
+                      const normG = SharedSyncAdapter.normalizeGrant(
+                        {
+                          ...rawEnt,
+                          isPremium: false,
+                          isActivePremium: false,
+                          status: remoteEnt.status === 'revoked' || rawEnt.status === 'revoked' ? 'revoked' : 'expired'
+                        },
+                        targetEmail
+                      );
+                      if (normG) {
+                        this.store.grants[targetEmail] = normG;
+                        changed = true;
+                      }
+                    }
+                  } else {
+                    const entObj = (remoteEnt.entitlement && typeof remoteEnt.entitlement === 'object')
+                      ? remoteEnt.entitlement
+                      : (remoteEnt.isPremium !== undefined || remoteEnt.approvedAt || remoteEnt.premiumExpiresAt ? remoteEnt : null);
+                    if (entObj) {
+                      const gSrc = entObj.grantedBy || entObj.approvedBy;
+                      if (gSrc !== 'upi_self_checkout' && entObj.auditFlag !== true) {
+                        this.store.grants[targetEmail] = SharedSyncAdapter.mergeGrantRecord(
+                          this.store.grants[targetEmail],
+                          entObj,
+                          this.MASTER_ADMIN_EMAIL
+                        );
+                        changed = true;
+                      }
+                    }
                   }
                 }
                 if (remoteEnt.latestRequest && typeof remoteEnt.latestRequest === 'object') {
@@ -22149,7 +22397,9 @@ timestamp,open,high,low,close,volume
               }
             }
 
-            this.reconcileApprovedRequestsIntoGrants(this.store.grants, this.store.requests);
+            this.reconcileApprovedRequestsIntoGrants(this.store.grants, this.store.requests, {
+              skipEmailIfInactive: authoritativeInactiveFromServer ? targetEmail : ''
+            });
             if (changed) {
               this.saveStore();
             }
@@ -22172,8 +22422,16 @@ timestamp,open,high,low,close,volume
                 this.maybeTriggerAdminPopup();
               }
             } else if (targetEmail) {
-              const nowPremium = this.hasPremiumAccess(targetEmail);
-              if (!wasPremium && nowPremium) {
+              const nowPremium = this.isEntitlementActive(targetEmail);
+              if (!nowPremium && (wasPremium || this.hasAnyPremiumFeatureRunning())) {
+                const g = this.store.grants[targetEmail];
+                this.enforceExpiryLockdown({
+                  reason: (g && g.status === 'revoked') ? 'revoked' : 'expired',
+                  notify: true,
+                  forceNotify: true
+                });
+              } else if (!wasPremium && nowPremium) {
+                this.hideExpiryNotice();
                 const upiBackdrop = document.getElementById('upiPayModalBackdrop');
                 if (upiBackdrop && upiBackdrop.classList.contains('open')) {
                   this.closeUpiModal();
@@ -22192,6 +22450,7 @@ timestamp,open,high,low,close,volume
               }
             }
 
+            this.scheduleExpiryWatcher();
             this.startLiveSync();
             return true;
           })().catch(() => false);
@@ -22218,7 +22477,7 @@ timestamp,open,high,low,close,volume
               email: admin,
               plan: 'master_admin_lifetime',
               lifetime: true,
-              approvedMs: cur?.grantedAt || Date.now(),
+              approvedMs: cur?.grantedAt || this.getNowMs(),
               approvedBy: 'system',
               utrNumber: 'MASTER-ADMIN',
               requestId: 'MASTER-ADMIN',
@@ -22241,23 +22500,24 @@ timestamp,open,high,low,close,volume
         getGrantExpiryMs(g) {
           if (!g) return 0;
           if (g.lifetime) return Infinity;
-          const isoMs = g.premiumExpiresAt ? Date.parse(g.premiumExpiresAt) : NaN;
-          if (Number.isFinite(isoMs) && isoMs > 0) return isoMs;
-          const numMs = Number(g.expiresAt);
-          return Number.isFinite(numMs) ? numMs : 0;
+          const isoMs = SharedSyncAdapter.parseEpochMs(g.premiumExpiresAt);
+          if (isoMs !== null && Number.isFinite(isoMs) && isoMs > 0) return isoMs;
+          const numMs = SharedSyncAdapter.parseEpochMs(g.expiresAt);
+          return (numMs !== null && Number.isFinite(numMs)) ? numMs : 0;
         },
 
-        hasPremiumAccess(email) {
+        isEntitlementActive(email) {
           const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
           if (!norm) return false;
           if (norm === this.MASTER_ADMIN_EMAIL) return true;
           const g = this.store.grants[norm];
-          if (!g || g.status !== 'active') return false;
+          if (!g || g.status !== 'active' || g.isPremium === false) return false;
           // Strictly forbid self-checkout bypasses; only admin-approved grants unlock premium
           if (g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.auditFlag === true) return false;
           if (g.lifetime) return true;
           const expMs = this.getGrantExpiryMs(g);
-          if (Number.isFinite(expMs) && Date.now() < expMs) {
+          const nowMs = this.getNowMs();
+          if (Number.isFinite(expMs) && expMs > 0 && nowMs < expMs) {
             return true;
           }
           // Automatic expiry transition when premiumExpiresAt has elapsed
@@ -22268,27 +22528,270 @@ timestamp,open,high,low,close,volume
           return false;
         },
 
+        hasPremiumAccess(email) {
+          return this.isEntitlementActive(email);
+        },
+
+        hasAnyPremiumFeatureRunning() {
+          const st = (typeof AppState !== 'undefined' && AppState.specialTools) ? AppState.specialTools : {};
+          const blindOn = !!(st.blind && (st.blind.enabled || st.blind.animating));
+          const propOn = !!(st.propFirm && st.propFirm.enabled);
+          const liveOn = !!(st.liveCandle && st.liveCandle.enabled);
+          const hmOpen = (typeof HeatmapEngine !== 'undefined' && !!HeatmapEngine.isOpen);
+          const drawerOpen = !!document.getElementById('stLiveDrawerBackdrop')?.classList.contains('open');
+          const pfSetupOpen = !!document.getElementById('propFirmSetupPage')?.classList.contains('open');
+          const pfResOpen = !!document.getElementById('propFirmResultBackdrop')?.classList.contains('open');
+          const blindModalOpen = !!document.getElementById('blindReadyModalBackdrop')?.classList.contains('open');
+          return blindOn || propOn || liveOn || hmOpen || drawerOpen || pfSetupOpen || pfResOpen || blindModalOpen;
+        },
+
+        showExpiryNotice(reason = 'expired', featureName = '') {
+          const banner = document.getElementById('fxFineExpiryBanner');
+          const titleEl = document.getElementById('fxFineExpiryTitle');
+          const subEl = document.getElementById('fxFineExpirySub');
+          if (!banner) return;
+          if (titleEl) {
+            titleEl.textContent = reason === 'revoked' ? 'Premium Access Revoked' : 'Premium Period Expired';
+          }
+          if (subEl) {
+            subEl.textContent = featureName
+              ? `${featureName} was locked because your premium pass ${reason === 'revoked' ? 'was revoked' : 'expired'}. Renew to restore access.`
+              : `Your Special Tools access ${reason === 'revoked' ? 'was revoked' : 'has expired'} and active premium features were locked.`;
+          }
+          banner.classList.add('open');
+          if (this._expiryNoticeTimerId !== null) {
+            clearTimeout(this._expiryNoticeTimerId);
+          }
+          this._expiryNoticeTimerId = setTimeout(() => {
+            this.hideExpiryNotice();
+          }, 9000);
+        },
+
+        hideExpiryNotice() {
+          if (this._expiryNoticeTimerId !== null) {
+            clearTimeout(this._expiryNoticeTimerId);
+            this._expiryNoticeTimerId = null;
+          }
+          const banner = document.getElementById('fxFineExpiryBanner');
+          if (banner) banner.classList.remove('open');
+        },
+
+        enforceExpiryLockdown(opts = {}) {
+          if (this._lockingDown) return false;
+          this._lockingDown = true;
+          try {
+            const email = this.getCurrentEmail();
+            const g = email ? this.store.grants[email] : null;
+            const reason = opts.reason || (g && g.status === 'revoked' ? 'revoked' : 'expired');
+            let mutatedStore = false;
+            if (email && email !== this.MASTER_ADMIN_EMAIL && g) {
+              if (g.status === 'active' || g.isPremium === true) {
+                g.isPremium = false;
+                g.status = reason === 'revoked' ? 'revoked' : 'expired';
+                mutatedStore = true;
+              }
+            }
+            if (mutatedStore) {
+              this.saveStore();
+            }
+
+            const hadRunning = this.hasAnyPremiumFeatureRunning();
+
+            if (typeof BlindChartEngine !== 'undefined') {
+              if (typeof BlindChartEngine.closeReadyModal === 'function') BlindChartEngine.closeReadyModal();
+              if (typeof BlindChartEngine.disable === 'function') BlindChartEngine.disable(true);
+            }
+            if (typeof PropFirmEngine !== 'undefined') {
+              if (typeof PropFirmEngine.closeSetupPage === 'function') PropFirmEngine.closeSetupPage();
+              if (typeof PropFirmEngine.closeResultModal === 'function') PropFirmEngine.closeResultModal();
+              if (typeof PropFirmEngine.disable === 'function') PropFirmEngine.disable(true);
+            }
+            if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.disable === 'function') {
+              LiveCandleEngine.disable(true);
+            }
+            if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.isOpen && typeof HeatmapEngine.close === 'function') {
+              HeatmapEngine.close();
+            }
+            if (typeof SpecialToolsLiveEngine !== 'undefined' && typeof SpecialToolsLiveEngine.closeDrawer === 'function') {
+              SpecialToolsLiveEngine.closeDrawer();
+            }
+
+            this._lastKnownPremiumActive = false;
+            this.stopExpiryWatcher();
+            this.syncUI();
+            if (typeof UIController !== 'undefined' && typeof UIController.updateHUD === 'function') {
+              UIController.updateHUD();
+            }
+            if (typeof TradingEngine !== 'undefined' && typeof TradingEngine.syncUI === 'function') {
+              TradingEngine.syncUI();
+            }
+            if (typeof PersistenceEngine !== 'undefined' && typeof PersistenceEngine.saveWorkspace === 'function') {
+              PersistenceEngine.saveWorkspace(true);
+            }
+
+            if (opts.notify !== false && (hadRunning || opts.forceNotify || mutatedStore)) {
+              this.showExpiryNotice(reason, opts.featureName || '');
+              if (typeof UIController !== 'undefined' && UIController.showToast) {
+                UIController.showToast(
+                  reason === 'revoked'
+                    ? 'Premium access revoked · Active tools locked'
+                    : 'Premium expired · Special Tools locked',
+                  3200
+                );
+              }
+            }
+            return true;
+          } finally {
+            this._lockingDown = false;
+          }
+        },
+
+        assertPremiumAccess(featureName = 'Special Tools', opts = {}) {
+          if (this.isEntitlementActive()) {
+            return true;
+          }
+          this.enforceExpiryLockdown({
+            notify: opts.notify !== false,
+            forceNotify: false,
+            featureName
+          });
+          if (opts.openUpgrade !== false) {
+            if (typeof UIController !== 'undefined' && UIController.showToast) {
+              UIController.showToast(`Unlock Special Tools to use ${featureName}`);
+            }
+            this.openUpiModal();
+          }
+          return false;
+        },
+
+        stopExpiryWatcher() {
+          if (this._expiryExactTimeoutId !== null) {
+            clearTimeout(this._expiryExactTimeoutId);
+            this._expiryExactTimeoutId = null;
+          }
+          if (this._expiryWatchIntervalId !== null) {
+            clearInterval(this._expiryWatchIntervalId);
+            this._expiryWatchIntervalId = null;
+          }
+        },
+
+        checkAndEnforceExpiry(opts = {}) {
+          const email = this.getCurrentEmail();
+          if (!email) {
+            this._lastKnownPremiumActive = false;
+            this.stopExpiryWatcher();
+            return false;
+          }
+          if (this.isAdmin(email)) {
+            this._lastKnownPremiumActive = true;
+            return true;
+          }
+          const g = this.store.grants[email];
+          const active = this.isEntitlementActive(email);
+          const hadRunning = this.hasAnyPremiumFeatureRunning();
+          const expiredTransition = this._lastKnownPremiumActive === true && !active;
+
+          if (!active && (expiredTransition || hadRunning || opts.forceLockdownIfInactive)) {
+            this.enforceExpiryLockdown({
+              reason: (g && g.status === 'revoked') ? 'revoked' : 'expired',
+              notify: opts.notify !== false,
+              forceNotify: expiredTransition || hadRunning,
+              featureName: opts.featureName || ''
+            });
+            return false;
+          }
+          this._lastKnownPremiumActive = active;
+          if (!active) {
+            this.stopExpiryWatcher();
+            this.syncBrandLogoUI();
+          }
+          return active;
+        },
+
+        scheduleExpiryWatcher() {
+          this.stopExpiryWatcher();
+          const email = this.getCurrentEmail();
+          if (!email || this.isAdmin(email)) {
+            this._lastKnownPremiumActive = !!email && this.isAdmin(email);
+            return;
+          }
+          const g = this.store.grants[email];
+          if (!this.isEntitlementActive(email)) {
+            if (this._lastKnownPremiumActive === true || this.hasAnyPremiumFeatureRunning()) {
+              this.enforceExpiryLockdown({
+                reason: (g && g.status === 'revoked') ? 'revoked' : 'expired',
+                notify: true,
+                forceNotify: true
+              });
+            } else {
+              this._lastKnownPremiumActive = false;
+            }
+            return;
+          }
+
+          this._lastKnownPremiumActive = true;
+          if (g && g.lifetime) return;
+
+          const remMs = this.getRemainingMs(email);
+          if (!Number.isFinite(remMs)) return;
+
+          const delayMs = Math.min(2147480000, Math.max(25, remMs + 40));
+          this._expiryExactTimeoutId = setTimeout(() => {
+            if (remMs > 2147480000) {
+              this.scheduleExpiryWatcher();
+              return;
+            }
+            this.enforceExpiryLockdown({ reason: 'expired', notify: true, forceNotify: true });
+            if (SharedSyncAdapter.isRemoteSyncConfigured()) {
+              this.syncAccountAndAdminState();
+            }
+          }, delayMs);
+
+          this._expiryWatchIntervalId = setInterval(() => {
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+            if (!this.isEntitlementActive(this.getCurrentEmail())) {
+              this.enforceExpiryLockdown({ reason: 'expired', notify: true, forceNotify: true });
+              if (SharedSyncAdapter.isRemoteSyncConfigured()) {
+                this.syncAccountAndAdminState();
+              }
+              return;
+            }
+            const stLiveOpen = document.getElementById('stLiveDrawerBackdrop')?.classList.contains('open');
+            if (stLiveOpen && typeof SpecialToolsLiveEngine !== 'undefined' && SpecialToolsLiveEngine.renderDrawer) {
+              SpecialToolsLiveEngine.renderDrawer();
+            }
+          }, 1000);
+        },
+
+        onAppResume() {
+          this.checkAndEnforceExpiry({ notify: true });
+          if (typeof document === 'undefined' || document.visibilityState !== 'hidden') {
+            this.syncAccountAndAdminState();
+            this.startLiveSync();
+          }
+        },
+
         getRemainingMs(email) {
           const g = this.getGrant(email);
-          if (!g || g.status !== 'active' || g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.auditFlag === true) return 0;
+          if (!g || g.status !== 'active' || g.isPremium === false || g.grantedBy === 'upi_self_checkout' || g.approvedBy === 'upi_self_checkout' || g.auditFlag === true) return 0;
           if (g.lifetime || this.isAdmin(email)) return Infinity;
           const expMs = this.getGrantExpiryMs(g);
           if (!Number.isFinite(expMs) || expMs <= 0) return 0;
-          return Math.max(0, expMs - Date.now());
+          return Math.max(0, expMs - this.getNowMs());
         },
 
         getRemainingLabel(email) {
           const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
           if (norm === this.MASTER_ADMIN_EMAIL) return 'LIFETIME';
           const g = this.getGrant(norm);
-          if (!g || g.status !== 'active' || g.grantedBy === 'upi_self_checkout' || g.auditFlag === true) return 'Locked';
+          if (!g || g.status !== 'active' || g.isPremium === false || g.grantedBy === 'upi_self_checkout' || g.auditFlag === true) return 'Locked';
           if (g.lifetime) return 'Lifetime';
           const rem = this.getRemainingMs(norm);
           if (rem <= 0) return 'Expired';
-          const days = Math.ceil(rem / 86400000);
-          if (days > 1) return `${days}d left`;
-          const hrs = Math.max(1, Math.ceil(rem / 3600000));
-          return `${hrs}h left`;
+          if (rem < 60000) return `${Math.max(1, Math.ceil(rem / 1000))}s left`;
+          if (rem < 3600000) return `${Math.max(1, Math.ceil(rem / 60000))}m left`;
+          if (rem < 86400000) return `${Math.max(1, Math.ceil(rem / 3600000))}h left`;
+          return `${Math.ceil(rem / 86400000)}d left`;
         },
 
         getRequestsForUser(email) {
@@ -22583,6 +23086,9 @@ timestamp,open,high,low,close,volume
           // Non-destructive sign-out: stops live sync timers & UI modals ONLY.
           // NEVER wipes or resets requests, approved users, or remote entitlement history.
           this.stopLiveSync();
+          this.stopExpiryWatcher();
+          this.hideExpiryNotice();
+          this._lastKnownPremiumActive = null;
           this.dismissAdminPopup(false);
           this._dismissedPopupIds.clear();
           this._seenPendingIds.clear();
@@ -22875,16 +23381,28 @@ timestamp,open,high,low,close,volume
         grantAccess(targetEmail, opts = {}) {
           const norm = this.normalizeEmail(targetEmail);
           if (!PersistenceEngine.isValidEmail(norm)) return false;
-          const now = Date.now();
+          const now = this.getNowMs();
           const lifetime = !!opts.lifetime || norm === this.MASTER_ADMIN_EMAIL;
+          const durUnit = String(opts.durationUnit || 'days').toLowerCase();
           const num = Math.max(1, Number(opts.durationNum || 30));
-          const daysCount = opts.durationUnit === 'months' ? num * 30 : num;
-          const expiresAt = lifetime ? null : (now + daysCount * 86400000);
+          let durationMs = num * 86400000;
+          let daysCount = num;
+          let durationMinutes = null;
+          if (durUnit === 'minutes') {
+            durationMs = num * 60000;
+            daysCount = Number((num / 1440).toFixed(6));
+            durationMinutes = num;
+          } else if (durUnit === 'months') {
+            durationMs = num * 30 * 86400000;
+            daysCount = num * 30;
+          }
+          const expiresAt = lifetime ? null : (now + durationMs);
 
           const grant = this.buildEntitlementRecord({
             email: norm,
             plan: lifetime ? 'admin_lifetime' : 'admin_custom',
             planDurationDays: lifetime ? null : daysCount,
+            durationMinutes: lifetime ? null : durationMinutes,
             lifetime,
             approvedMs: now,
             expiresMs: expiresAt,
@@ -22898,6 +23416,8 @@ timestamp,open,high,low,close,volume
           SharedSyncAdapter.pushGrant(grant);
           this.renderAdminGrantList();
           this.syncUI();
+          this.scheduleExpiryWatcher();
+          this.startLiveSync();
           return true;
         },
 
@@ -22906,7 +23426,7 @@ timestamp,open,high,low,close,volume
           const g = this.store.grants[norm];
           if (!g) return false;
           if (g.lifetime || norm === this.MASTER_ADMIN_EMAIL) return true;
-          const now = Date.now();
+          const now = this.getNowMs();
           const curExp = this.getGrantExpiryMs(g);
           const base = Math.max(now, Number.isFinite(curExp) ? curExp : now);
           const nextExp = base + addDays * 86400000;
@@ -22927,6 +23447,8 @@ timestamp,open,high,low,close,volume
           SharedSyncAdapter.pushGrant(updated);
           this.renderAdminGrantList();
           this.syncUI();
+          this.scheduleExpiryWatcher();
+          this.startLiveSync();
           UIController.showToast(`Extended ${norm} by +${addDays} days`);
           return true;
         },
@@ -22939,7 +23461,7 @@ timestamp,open,high,low,close,volume
           }
           const g = this.store.grants[norm];
           if (!g) return false;
-          const now = Date.now();
+          const now = this.getNowMs();
           g.isPremium = false;
           g.status = 'revoked';
           g.lifetime = false;
@@ -22953,7 +23475,11 @@ timestamp,open,high,low,close,volume
           this.saveStore();
           SharedSyncAdapter.pushGrant(g);
           this.renderAdminGrantList();
-          this.syncUI();
+          if (norm === this.getCurrentEmail()) {
+            this.enforceExpiryLockdown({ reason: 'revoked', notify: true, forceNotify: true });
+          } else {
+            this.syncUI();
+          }
           UIController.showToast(`Revoked access for ${norm}`);
           return true;
         },
@@ -23061,6 +23587,9 @@ timestamp,open,high,low,close,volume
         },
 
         isActive() {
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+            return false;
+          }
           return !!(AppState.specialTools && AppState.specialTools.blind && AppState.specialTools.blind.enabled);
         },
 
@@ -23070,6 +23599,9 @@ timestamp,open,high,low,close,volume
         },
 
         requestEnable() {
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.assertPremiumAccess('Blind Chart')) {
+            return;
+          }
           if (!AppState.fullCandles.length || AppState.fullCandles.length < 10) {
             UIController.showToast('Import CSV dataset first to use Blind Chart');
             return;
@@ -23099,6 +23631,10 @@ timestamp,open,high,low,close,volume
         },
 
         applyCutSlice(cutoffIdx, priceOffset) {
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+            SubscriptionEngine.enforceExpiryLockdown({ reason: 'expired', featureName: 'Blind Chart' });
+            return;
+          }
           const full = AppState.fullCandles;
           if (!full.length) return;
           const clampedIdx = Math.max(4, Math.min(full.length - 1, cutoffIdx));
@@ -23132,6 +23668,9 @@ timestamp,open,high,low,close,volume
         },
 
         startCutTransition() {
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.assertPremiumAccess('Blind Chart')) {
+            return;
+          }
           const full = AppState.fullCandles;
           if (!full.length || AppState.specialTools.blind.animating) return;
           if (this.smokeRaf) {
@@ -23202,6 +23741,14 @@ timestamp,open,high,low,close,volume
           };
 
           const frame = (now) => {
+            if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+              if (this.smokeRaf) {
+                cancelAnimationFrame(this.smokeRaf);
+                this.smokeRaf = null;
+              }
+              SubscriptionEngine.enforceExpiryLockdown({ reason: 'expired', featureName: 'Blind Chart' });
+              return;
+            }
             const elapsed = now - startTs;
             const tSec = elapsed * 0.001;
 
@@ -23308,7 +23855,7 @@ timestamp,open,high,low,close,volume
           const overlay = document.getElementById('blindSmokeOverlay');
           if (overlay) overlay.classList.remove('active');
 
-          const wasEnabled = this.isActive();
+          const wasEnabled = !!(AppState.specialTools && AppState.specialTools.blind && AppState.specialTools.blind.enabled);
           AppState.specialTools.blind.enabled = false;
           AppState.specialTools.blind.animating = false;
           AppState.specialTools.blind.priceOffset = 0;
@@ -23340,6 +23887,9 @@ timestamp,open,high,low,close,volume
         },
 
         openSetupPage() {
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.assertPremiumAccess('Prop-Firm Challenge')) {
+            return;
+          }
           const page = document.getElementById('propFirmSetupPage');
           this.renderSetupPage();
           if (page) {
@@ -23538,6 +24088,9 @@ timestamp,open,high,low,close,volume
         },
 
         startChallenge() {
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.assertPremiumAccess('Prop-Firm Challenge')) {
+            return;
+          }
           const pf = AppState.specialTools.propFirm;
           const cap = pf.accountSize || 100000;
 
@@ -23590,9 +24143,15 @@ timestamp,open,high,low,close,volume
           }
         },
 
-        canExecuteOrder({ size, bar }) {
+        canExecuteOrder(arg1, arg2, arg3, arg4) {
           const pf = AppState.specialTools.propFirm;
           if (!pf.enabled) return { allowed: true };
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+            SubscriptionEngine.enforceExpiryLockdown({ reason: 'expired', featureName: 'Prop-Firm Challenge' });
+            return { allowed: true };
+          }
+          const size = (arg1 && typeof arg1 === 'object') ? arg1.size : arg2;
+          const bar = (arg1 && typeof arg1 === 'object') ? arg1.bar : arg4;
           if (pf.phase === 'passed' || pf.phase === 'failed') {
             return { allowed: false, reason: `Prop-Firm Challenge ${pf.phase.toUpperCase()}. Restart or exit challenge.` };
           }
@@ -23637,7 +24196,12 @@ timestamp,open,high,low,close,volume
 
         onOrderExecuted(pos, bar) {
           const pf = AppState.specialTools.propFirm;
-          if (!pf.enabled || pf.phase !== 'running') return;
+          if (!pf.enabled) return;
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+            SubscriptionEngine.enforceExpiryLockdown({ reason: 'expired', featureName: 'Prop-Firm Challenge' });
+            return;
+          }
+          if (pf.phase !== 'running') return;
           this.syncBarDay(bar);
           const dayKey = this.getBarDayKey(bar);
           if (!pf.tradingDays.includes(dayKey)) pf.tradingDays.push(dayKey);
@@ -23649,6 +24213,10 @@ timestamp,open,high,low,close,volume
         onTradeClosed(tradeRecord, bar) {
           const pf = AppState.specialTools.propFirm;
           if (!pf.enabled) return;
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+            SubscriptionEngine.enforceExpiryLockdown({ reason: 'expired', featureName: 'Prop-Firm Challenge' });
+            return;
+          }
           const dayKey = this.getBarDayKey(bar);
           pf.dailyRealizedPnlMap[dayKey] = (pf.dailyRealizedPnlMap[dayKey] || 0) + (Number(tradeRecord.pnl) || 0);
           if (!pf.tradingDays.includes(dayKey)) pf.tradingDays.push(dayKey);
@@ -23659,6 +24227,10 @@ timestamp,open,high,low,close,volume
         evaluate(bar) {
           const pf = AppState.specialTools.propFirm;
           if (!pf.enabled) return;
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+            SubscriptionEngine.enforceExpiryLockdown({ reason: 'expired', featureName: 'Prop-Firm Challenge' });
+            return;
+          }
           if (pf.phase !== 'running') {
             this.renderHud();
             return;
@@ -23810,6 +24382,11 @@ timestamp,open,high,low,close,volume
             bar.style.display = 'none';
             return;
           }
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+            bar.style.display = 'none';
+            SubscriptionEngine.enforceExpiryLockdown({ reason: 'expired', featureName: 'Prop-Firm Challenge' });
+            return;
+          }
 
           bar.style.display = 'flex';
           const metrics = TradingEngine.getAccountMetrics();
@@ -23864,6 +24441,9 @@ timestamp,open,high,low,close,volume
         init() {},
 
         isEnabled() {
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+            return false;
+          }
           return !!(AppState.specialTools && AppState.specialTools.liveCandle && AppState.specialTools.liveCandle.enabled);
         },
 
@@ -23886,6 +24466,9 @@ timestamp,open,high,low,close,volume
         },
 
         enable() {
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.assertPremiumAccess('Live Candle')) {
+            return;
+          }
           if (!AppState.candles.length) {
             UIController.showToast('Load CSV dataset first to animate Live Candle');
             return;
@@ -24054,13 +24637,18 @@ timestamp,open,high,low,close,volume
         },
 
         advanceDiscreteTick() {
+          const lc = AppState.specialTools.liveCandle;
+          if (lc.enabled && typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+            this.haltTickLoop();
+            SubscriptionEngine.enforceExpiryLockdown({ reason: 'expired', featureName: 'Live Candle' });
+            return false;
+          }
           // Strict freeze guard: NEVER tick when Live Candle is off or Replay is stopped/paused
           if (!this.isEnabled() || !this.isReplayPlaying() || !AppState.candles.length) {
             this.haltTickLoop();
             return false;
           }
 
-          const lc = AppState.specialTools.liveCandle;
           const last = AppState.candles[AppState.candles.length - 1];
           const key = `${last.time}_${AppState.candles.length}`;
           if (lc.barKey !== key || !Array.isArray(lc.ticks) || !lc.ticks.length) {
@@ -24135,9 +24723,13 @@ timestamp,open,high,low,close,volume
         },
 
         openDrawer() {
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.assertPremiumAccess('Special Tools')) {
+            return false;
+          }
           this.renderDrawer();
           const backdrop = document.getElementById('stLiveDrawerBackdrop');
           if (backdrop) backdrop.classList.add('open');
+          return true;
         },
 
         closeDrawer() {
@@ -24373,6 +24965,10 @@ timestamp,open,high,low,close,volume
           const loop = (now) => {
             requestAnimationFrame(loop);
             if (!this.isOpen || document.hidden) return;
+            if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.isEntitlementActive()) {
+              SubscriptionEngine.enforceExpiryLockdown({ reason: 'expired', featureName: 'Heatmap' });
+              return;
+            }
             if (!this.animStartTs) this.animStartTs = now;
             this.tickInertia(now);
             const hasZones = this.activeZones && this.activeZones.length > 0;
@@ -24401,6 +24997,9 @@ timestamp,open,high,low,close,volume
         },
 
         open() {
+          if (typeof SubscriptionEngine !== 'undefined' && !SubscriptionEngine.assertPremiumAccess('Heatmap')) {
+            return false;
+          }
           const page = document.getElementById('heatmapPage');
           if (!page) return false;
           this.isOpen = true;
@@ -27574,6 +28173,7 @@ timestamp,open,high,low,close,volume
           flushSave();
           if (typeof SubscriptionEngine !== 'undefined') {
             if (SubscriptionEngine.stopLiveSync) SubscriptionEngine.stopLiveSync();
+            if (SubscriptionEngine.stopExpiryWatcher) SubscriptionEngine.stopExpiryWatcher();
             if (SubscriptionEngine.clearAdminPopupTimers) SubscriptionEngine.clearAdminPopupTimers();
           }
           if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.clearSequenceTimersAndRaf) {
