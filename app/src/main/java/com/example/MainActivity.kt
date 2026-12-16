@@ -18,6 +18,16 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -50,6 +60,22 @@ class MainActivity : ComponentActivity() {
   private var pendingExportContent: String? = null
   private var activeWebView: WebView? = null
   private val isLightSurfaceState = mutableStateOf(true)
+  @Volatile private var httpClientInstance: OkHttpClient? = null
+
+  private fun getHttpClient(): OkHttpClient {
+    return httpClientInstance ?: synchronized(this) {
+      httpClientInstance ?: OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
+        .callTimeout(25, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .retryOnConnectionFailure(true)
+        .build()
+        .also { httpClientInstance = it }
+    }
+  }
 
   private val vaultPrefs by lazy {
     applicationContext.getSharedPreferences(VAULT_PREFS_NAME, Context.MODE_PRIVATE)
@@ -186,6 +212,129 @@ class MainActivity : ComponentActivity() {
         activeWebView?.setBackgroundColor(if (isLight) Color.WHITE else Color.BLACK)
       }
     }
+
+    @JavascriptInterface
+    fun httpRequest(
+      requestId: String,
+      urlString: String,
+      method: String,
+      headersJson: String,
+      body: String?,
+    ) {
+      val cleanReqId = requestId.trim()
+      if (cleanReqId.isEmpty()) return
+
+      val parsedUrl = urlString.trim().toHttpUrlOrNull()
+      if (
+        parsedUrl == null ||
+          parsedUrl.scheme != "https" ||
+          !parsedUrl.host.equals(ALLOWED_SUPABASE_HOST, ignoreCase = true) ||
+          parsedUrl.port != 443 ||
+          parsedUrl.username.isNotEmpty() ||
+          parsedUrl.password.isNotEmpty() ||
+          parsedUrl.encodedPath.isEmpty()
+      ) {
+        postNativeHttpResult(cleanReqId, 0, "", "SecurityException: Blocked disallowed URL host")
+        return
+      }
+
+      val upperMethod = method.trim().uppercase().ifBlank { "GET" }
+      if (upperMethod !in ALLOWED_HTTP_METHODS) {
+        postNativeHttpResult(cleanReqId, 0, "", "IllegalArgumentException: Unsupported HTTP method $upperMethod")
+        return
+      }
+
+      val reqBuilder = Request.Builder().url(parsedUrl)
+      var contentType = "application/json; charset=utf-8"
+      var hasAccept = false
+      if (headersJson.isNotBlank()) {
+        try {
+          val hObj = JSONObject(headersJson)
+          val keys = hObj.keys()
+          while (keys.hasNext()) {
+            val k = keys.next().trim()
+            val lowerK = k.lowercase()
+            if (lowerK !in ALLOWED_HTTP_HEADERS) continue
+            val v = hObj.optString(k, "").replace("\r", "").replace("\n", "")
+            if (lowerK == "content-type" && v.isNotBlank()) {
+              contentType = v
+            }
+            if (lowerK == "accept") hasAccept = true
+            reqBuilder.header(k, v)
+          }
+        } catch (e: Exception) {
+          postNativeHttpResult(cleanReqId, 0, "", "Invalid request headers: ${e.message ?: "parse error"}")
+          return
+        }
+      }
+      if (!hasAccept) {
+        reqBuilder.header("Accept", "application/json")
+      }
+
+      val bodyText = body ?: ""
+      if (upperMethod == "GET" || upperMethod == "HEAD" || (upperMethod == "DELETE" && bodyText.isEmpty())) {
+        reqBuilder.method(upperMethod, null)
+      } else {
+        val mediaType =
+          try {
+            contentType.toMediaType()
+          } catch (_: Exception) {
+            "application/json; charset=utf-8".toMediaType()
+          }
+        reqBuilder.method(upperMethod, bodyText.toRequestBody(mediaType))
+      }
+
+      getHttpClient().newCall(reqBuilder.build()).enqueue(
+        object : Callback {
+          override fun onFailure(call: Call, e: IOException) {
+            val detail = "${e.javaClass.simpleName}: ${e.message ?: "request failed"}"
+            postNativeHttpResult(cleanReqId, 0, "", detail)
+          }
+
+          override fun onResponse(call: Call, response: Response) {
+            response.use { res ->
+              val respBody =
+                try {
+                  res.body?.string() ?: ""
+                } catch (e: Exception) {
+                  postNativeHttpResult(
+                    cleanReqId,
+                    0,
+                    "",
+                    "${e.javaClass.simpleName}: ${e.message ?: "failed reading response"}",
+                  )
+                  return
+                }
+              postNativeHttpResult(cleanReqId, res.code, respBody, "")
+            }
+          }
+        }
+      )
+    }
+  }
+
+  private fun postNativeHttpResult(
+    requestId: String,
+    status: Int,
+    responseText: String,
+    errorText: String,
+  ) {
+    val qId = escapeJsQuoted(requestId)
+    val qBody = escapeJsQuoted(responseText)
+    val qErr = escapeJsQuoted(errorText)
+    runOnUiThread {
+      if (isDestroyed || isFinishing) return@runOnUiThread
+      activeWebView?.evaluateJavascript(
+        "if(window.__fxFineNativeHttpCallback){window.__fxFineNativeHttpCallback($qId,$status,$qBody,$qErr);}",
+        null,
+      )
+    }
+  }
+
+  private fun escapeJsQuoted(raw: String): String {
+    return JSONObject.quote(raw)
+      .replace("\u2028", "\\u2028")
+      .replace("\u2029", "\\u2029")
   }
 
   @SuppressLint("SetJavaScriptEnabled")
@@ -329,10 +478,20 @@ class MainActivity : ComponentActivity() {
     pendingFileCallback = null
     pendingExportContent = null
     activeWebView = null
+    httpClientInstance?.let { client ->
+      client.dispatcher.cancelAll()
+      client.dispatcher.executorService.shutdown()
+      client.connectionPool.evictAll()
+    }
+    httpClientInstance = null
     super.onDestroy()
   }
 
   companion object {
     private const val VAULT_PREFS_NAME = "fxFine_local_vault"
+    private const val ALLOWED_SUPABASE_HOST = "zhgyooxbisocdgcnqizd.supabase.co"
+    private val ALLOWED_HTTP_METHODS = setOf("GET", "POST", "PATCH", "PUT", "DELETE", "HEAD")
+    private val ALLOWED_HTTP_HEADERS =
+      setOf("apikey", "authorization", "content-type", "accept", "prefer", "range")
   }
 }
