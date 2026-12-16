@@ -44,10 +44,16 @@ CREATE TABLE IF NOT EXISTS public.app_users (
   plan               text        NOT NULL DEFAULT 'trial',
   trial_expires_at   timestamptz NULL,
   premium_expires_at timestamptz NULL,
-  revoked            boolean     NOT NULL DEFAULT false,
-  last_seen_at       timestamptz NULL,
-  created_at         timestamptz NOT NULL DEFAULT now(),
-  updated_at         timestamptz NOT NULL DEFAULT now(),
+  revoked              boolean     NOT NULL DEFAULT false,
+  last_seen_at         timestamptz NULL,
+  last_active_at       timestamptz NULL,
+  active_device_id     text        NULL,
+  active_session_token text        NULL,
+  login_count          integer     NOT NULL DEFAULT 0,
+  abuse_flag           boolean     NOT NULL DEFAULT false,
+  abuse_reason         text        NULL,
+  created_at           timestamptz NOT NULL DEFAULT now(),
+  updated_at           timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT app_users_email_unique UNIQUE (email),
   CONSTRAINT app_users_phone_unique UNIQUE (phone),
   CONSTRAINT app_users_full_name_nonempty CHECK (btrim(full_name) <> ''),
@@ -57,15 +63,25 @@ CREATE TABLE IF NOT EXISTS public.app_users (
 
 -- Safe column additions when migrating an existing pre-direct-auth table
 ALTER TABLE public.app_users
-  ADD COLUMN IF NOT EXISTS full_name          text        NULL,
-  ADD COLUMN IF NOT EXISTS phone              text        NULL,
-  ADD COLUMN IF NOT EXISTS plan               text        NOT NULL DEFAULT 'trial',
-  ADD COLUMN IF NOT EXISTS trial_expires_at   timestamptz NULL,
-  ADD COLUMN IF NOT EXISTS premium_expires_at timestamptz NULL,
-  ADD COLUMN IF NOT EXISTS revoked            boolean     NOT NULL DEFAULT false,
-  ADD COLUMN IF NOT EXISTS last_seen_at       timestamptz NULL,
-  ADD COLUMN IF NOT EXISTS created_at         timestamptz NOT NULL DEFAULT now(),
-  ADD COLUMN IF NOT EXISTS updated_at         timestamptz NOT NULL DEFAULT now();
+  ADD COLUMN IF NOT EXISTS full_name            text        NULL,
+  ADD COLUMN IF NOT EXISTS phone                text        NULL,
+  ADD COLUMN IF NOT EXISTS plan                 text        NOT NULL DEFAULT 'trial',
+  ADD COLUMN IF NOT EXISTS trial_expires_at     timestamptz NULL,
+  ADD COLUMN IF NOT EXISTS premium_expires_at   timestamptz NULL,
+  ADD COLUMN IF NOT EXISTS revoked              boolean     NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS last_seen_at         timestamptz NULL,
+  ADD COLUMN IF NOT EXISTS last_active_at       timestamptz NULL,
+  ADD COLUMN IF NOT EXISTS active_device_id     text        NULL,
+  ADD COLUMN IF NOT EXISTS active_session_token text        NULL,
+  ADD COLUMN IF NOT EXISTS login_count          integer     NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS abuse_flag           boolean     NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS abuse_reason         text        NULL,
+  ADD COLUMN IF NOT EXISTS created_at           timestamptz NOT NULL DEFAULT now(),
+  ADD COLUMN IF NOT EXISTS updated_at           timestamptz NOT NULL DEFAULT now();
+
+UPDATE public.app_users
+SET last_active_at = last_seen_at
+WHERE last_active_at IS NULL AND last_seen_at IS NOT NULL;
 
 -- Backfill missing full_name & normalize existing email/phone rows safely
 UPDATE public.app_users
@@ -176,6 +192,13 @@ CREATE INDEX IF NOT EXISTS idx_app_users_trial_expiry
   ON public.app_users (plan, trial_expires_at)
   WHERE plan = 'trial';
 
+CREATE INDEX IF NOT EXISTS idx_app_users_last_active_at
+  ON public.app_users (last_active_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_app_users_abuse_flag
+  ON public.app_users (abuse_flag)
+  WHERE abuse_flag = true;
+
 -- 2. public.premium_requests
 CREATE TABLE IF NOT EXISTS public.premium_requests (
   id             uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -240,6 +263,28 @@ CREATE TABLE IF NOT EXISTS public.user_workspace (
 
 CREATE INDEX IF NOT EXISTS idx_user_workspace_updated_at
   ON public.user_workspace (updated_at DESC);
+
+-- 3b. public.app_events (lightweight milestone telemetry — strictly 3 event types)
+CREATE TABLE IF NOT EXISTS public.app_events (
+  id          uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_type  text        NOT NULL,
+  user_id     uuid        NULL REFERENCES public.app_users(id) ON DELETE SET NULL,
+  email       text        NULL,
+  phone       text        NULL,
+  actor_email text        NULL,
+  details     jsonb       NOT NULL DEFAULT '{}'::jsonb,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT app_events_type_check CHECK (event_type IN ('user_registered', 'premium_approved', 'premium_revoked'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_app_events_created_at
+  ON public.app_events (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_app_events_type_created
+  ON public.app_events (event_type, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_app_events_user_id
+  ON public.app_events (user_id);
 
 -- 4. Normalization & updated_at trigger helpers
 CREATE OR REPLACE FUNCTION public.fxfine_normalize_user_and_touch()
@@ -318,12 +363,14 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.app_users TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.premium_requests TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_workspace TO anon, authenticated;
+GRANT SELECT, INSERT ON public.app_events TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_server_now() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.fxfine_normalize_phone(text) TO anon, authenticated;
 
 ALTER TABLE public.app_users DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.premium_requests DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_workspace DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.app_events DISABLE ROW LEVEL SECURITY;
 
 -- Refresh PostgREST schema cache
 NOTIFY pgrst, 'reload schema';

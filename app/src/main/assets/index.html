@@ -5231,10 +5231,149 @@
     }
     .adm-user-dir-actions {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       margin-top: 4px;
       justify-content: flex-end;
     }
+    .adm-seg-4 {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .adm-seg-4 .st-seg-btn {
+      padding: 6px 2px;
+      font-size: 10.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .adm-status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 10px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 0.5px solid rgba(255, 255, 255, 0.1);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #94A3B8;
+    }
+    .adm-status-strip strong { color: #E2E8F0; font-weight: 700; }
+    .adm-error-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 0.5px solid rgba(248, 113, 113, 0.5);
+      color: #FECACA;
+      font-size: 11px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .adm-error-banner.visible { display: block; }
+    .adm-req-badge.abuse {
+      background: rgba(239, 68, 68, 0.22);
+      border: 0.5px solid rgba(248, 113, 113, 0.65);
+      color: #FCA5A5;
+    }
+    .adm-req-badge.registered {
+      background: rgba(59, 130, 246, 0.18);
+      border: 0.5px solid rgba(96, 165, 250, 0.5);
+      color: #93C5FD;
+    }
+    .adm-abuse-note {
+      font-size: 10.5px;
+      color: #FCA5A5;
+      background: rgba(239, 68, 68, 0.12);
+      border-radius: 7px;
+      padding: 4px 7px;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .adm-event-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .adm-event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .adm-event-row {
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 0.5px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .adm-event-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tv-ds-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .tv-ds-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--tv-panel-soft, rgba(127, 127, 127, 0.08));
+      border: 1px solid var(--tv-border, rgba(127, 127, 127, 0.18));
+    }
+    .tv-ds-row.active {
+      border-color: rgba(41, 98, 255, 0.65);
+      background: rgba(41, 98, 255, 0.10);
+    }
+    .tv-ds-meta { min-width: 0; flex: 1; }
+    .tv-ds-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--tv-text-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tv-ds-sub {
+      font-size: 10.5px;
+      color: var(--tv-muted);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+    .tv-cloud-restore-hint {
+      margin-top: 10px;
+      max-width: 300px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 0.5px solid rgba(147, 197, 253, 0.35);
+      color: #E2E8F0;
+      font-size: 11px;
+      line-height: 1.4;
+      text-align: center;
+    }
+    .tv-cloud-restore-hint b { color: #93C5FD; }
     .adm-req-ss-link {
       display: inline-block;
       margin-top: 4px;
@@ -6798,6 +6937,7 @@
           </button>
           <button type="button" class="tv-launch-guide-link" id="emptyWhatIsCsvBtn">What is CSV?</button>
           <div id="restoreStatusText" style="font-size:11px;color:#93C5FD;min-height:16px;display:none;"></div>
+          <div id="cloudRestoreHintHost" class="tv-cloud-restore-hint" style="display:none;"></div>
         </div>
       </section>
     </main>
@@ -6976,13 +7116,6 @@
       </button>
 
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="st-pill-btn gold-edge" id="stAdminHeaderBtn" style="display:none;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 18h20L19 7l-4.5 5L12 4l-2.5 8L5 7l-3 11z"></path>
-          </svg>
-          <span>Manage Premium</span>
-        </button>
-
         <div class="st-lang-wrap" id="stLangWrap">
           <button type="button" class="st-pill-btn gold-edge" id="stLangBtn" aria-expanded="false" aria-controls="stLangMenu">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F7D788" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -7104,21 +7237,31 @@
     </div>
   </div>
 
-  <!-- Master Admin "Manage Premium" Dashboard (singhkutta835@gmail.com ONLY) -->
-  <div class="st-modal-backdrop" id="adminPremiumModalBackdrop" role="dialog" aria-modal="true" aria-label="Manage Premium Admin Panel">
-    <div class="st-modal-card" style="max-width:460px;">
+  <!-- Master Admin "Users Managed" Dashboard (singhkutta835@gmail.com ONLY — single source of truth) -->
+  <div class="st-modal-backdrop" id="adminPremiumModalBackdrop" role="dialog" aria-modal="true" aria-label="Users Managed Admin Panel">
+    <div class="st-modal-card" style="max-width:480px;">
       <div class="st-modal-head">
         <div>
-          <span class="st-hero-badge" style="margin-bottom:4px;">Master Admin</span>
-          <h3 class="st-modal-title">Manage Premium &amp; Users</h3>
+          <span class="st-hero-badge" style="margin-bottom:4px;">Master Admin · Settings Hub</span>
+          <h3 class="st-modal-title">Users Managed</h3>
         </div>
-        <button type="button" class="st-modal-close" id="adminModalCloseBtn" aria-label="Close Admin Panel">×</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="st-chip-btn" id="adminRefreshBtn" title="Refresh live server data" aria-label="Refresh Admin Data">Refresh</button>
+          <button type="button" class="st-modal-close" id="adminModalCloseBtn" aria-label="Close Admin Panel">×</button>
+        </div>
       </div>
 
-      <div class="st-seg-row" role="tablist" aria-label="Admin Views" style="margin-bottom:12px;">
+      <div class="adm-status-strip" id="adminStatusStrip">
+        <span>App <strong id="adminAppVersionLbl">v2.4.0</strong> · Schema <strong>v3</strong></span>
+        <span id="adminServerSyncLbl">Syncing live data...</span>
+      </div>
+      <div class="adm-error-banner" id="adminErrorBanner" role="alert"></div>
+
+      <div class="st-seg-row adm-seg-4" role="tablist" aria-label="Users Managed Views" style="margin-bottom:12px;">
         <button type="button" class="st-seg-btn active" id="adminTabPendingBtn" data-admin-tab="pending" role="tab" aria-selected="true">Pending (0)</button>
         <button type="button" class="st-seg-btn" id="adminTabUsersBtn" data-admin-tab="users" role="tab" aria-selected="false">Users (0)</button>
         <button type="button" class="st-seg-btn" id="adminTabPremiumBtn" data-admin-tab="premium" role="tab" aria-selected="false">Premium (0)</button>
+        <button type="button" class="st-seg-btn" id="adminTabEventsBtn" data-admin-tab="events" role="tab" aria-selected="false">Events (0)</button>
       </div>
 
       <!-- TAB 1: Pending UTR Verification Requests Only -->
@@ -7130,11 +7273,11 @@
         <div id="adminModalRequestsHost"></div>
       </div>
 
-      <!-- TAB 2: Overview & Registered Users / Mobile Numbers -->
+      <!-- TAB 2: Live Overview, DAU, Users, Device & Abuse Controls -->
       <div class="adm-tab-pane" id="adminPaneUsers" role="tabpanel">
         <div id="adminOverviewStatsHost"></div>
         <label class="st-field-lbl" for="adminUserSearchInput">Search Registered Users</label>
-        <input type="search" class="st-dark-input" id="adminUserSearchInput" placeholder="Filter by name, email, or mobile..." style="margin-bottom:4px;" />
+        <input type="search" class="st-dark-input" id="adminUserSearchInput" placeholder="Filter by name, email, mobile, or device..." style="margin-bottom:4px;" />
         <div id="adminUsersHost"></div>
       </div>
 
@@ -7167,6 +7310,17 @@
           <span id="adminGrantCountBadge" style="font-family:var(--font-mono);font-size:11px;color:#E7C87D;font-weight:700;">0 active</span>
         </div>
         <div class="st-grant-list" id="adminGrantList"></div>
+      </div>
+
+      <!-- TAB 4: Lightweight Server Events Feed (app_events) -->
+      <div class="adm-tab-pane" id="adminPaneEvents" role="tabpanel">
+        <div class="adm-event-filters" id="adminEventFilters">
+          <button type="button" class="st-chip-btn active" data-admin-event-filter="all">All</button>
+          <button type="button" class="st-chip-btn" data-admin-event-filter="user_registered">Registered</button>
+          <button type="button" class="st-chip-btn" data-admin-event-filter="premium_approved">Approved</button>
+          <button type="button" class="st-chip-btn" data-admin-event-filter="premium_revoked">Revoked</button>
+        </div>
+        <div id="adminEventsHost"></div>
       </div>
     </div>
   </div>
@@ -7368,6 +7522,8 @@
       const AppState = {
         symbol: 'XAUUSD',
         fileName: '',
+        activeDatasetId: '',
+        datasetsById: {},
         sourceIntervalSec: 60,
         rawCandles: [],
         resampledCache: new Map(), // tfId -> Candle[]
@@ -7400,7 +7556,7 @@
         },
 
         // Drawing Tools Engine State (Phase 2 & Tool Defaults Persistence)
-        activeTool: null,            // null | 'trendline' | 'hline' | 'hray' | 'rect' | 'fib' | 'text' | 'long' | 'short'
+        activeTool: null,            // null | 'trendline' | 'hline' | 'hray' | 'rect' | 'fib' | 'text' | 'long' | 'short' | 'infoline' | 'channel' | 'measure' | 'callout' | 'brush'
         drawings: [],                // Persisted time/price-anchored drawings
         draftDrawing: null,          // Currently dragged preview drawing
         drawSnapPoint: null,         // Active magnet snap indicator { x, y, price, kind, isSwing }
@@ -7415,7 +7571,12 @@
           fib:       { color: '#2962FF', width: 1.5, lineStyle: 'solid', showLabels: true, levels: [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1] },
           text:      { color: '#FFFFFF', bgColor: '#2962FF', bgAlpha: 0.22, fontSize: 13 },
           long:      { spanBars: 16, rrRatio: 2.0 },
-          short:     { spanBars: 16, rrRatio: 2.0 }
+          short:     { spanBars: 16, rrRatio: 2.0 },
+          infoline:  { color: '#00BCD4', width: 2, lineStyle: 'solid' },
+          channel:   { color: '#AB47BC', fillColor: '#AB47BC', fillAlpha: 0.12, width: 1.5, lineStyle: 'solid', showMidline: true },
+          measure:   { bullColor: '#089981', bearColor: '#F23645', fillAlpha: 0.16 },
+          callout:   { color: '#FFFFFF', bgColor: '#FF9800', bgAlpha: 0.90, lineColor: '#FF9800', fontSize: 12 },
+          brush:     { color: '#FFEB3B', width: 2.5 }
         },
 
         // Bar Replay Engine State (Phase 3)
@@ -7499,7 +7660,11 @@
           provider: 'direct_db',
           createdAt: 0,
           uid: '',
+          deviceId: '',
+          abuseFlag: false,
+          abuseReason: '',
           syncStatus: 'idle',
+          lastSyncError: '',
           lastSyncedAt: 0
         },
 
@@ -7603,6 +7768,10 @@
 
       /* ==================== MODULE 3B: 100% LOCAL-FIRST PERSISTENCE ENGINE (IDB + LOCALSTORAGE + VAULT) ==================== */
       const PersistenceEngine = {
+        SCHEMA_VERSION: 3,
+        COMPACT_CANDLE_LIMIT: 2000,
+        MAX_SAVED_DATASETS: 12,
+        INACTIVITY_SAVE_MS: 60000,
         DB_NAME: 'fxfine_backtest_db_v1',
         DB_VERSION: 3,
         STORE_NAME: 'datasets',
@@ -7619,6 +7788,8 @@
         activeEmail: '',
         dbPromise: null,
         saveTimer: null,
+        inactivityTimer: null,
+        dirty: false,
         lastPlaySaveAt: 0,
         hasSavedDataset: false,
 
@@ -7664,6 +7835,31 @@
         getDatasetKey(email) {
           const norm = this.normalizeEmail(email || this.activeEmail);
           return norm ? `dataset_${norm}` : this.DATASET_KEY;
+        },
+
+        getDatasetEntryKey(email, datasetId) {
+          const norm = this.normalizeEmail(email || this.activeEmail) || 'guest';
+          const safeId = String(datasetId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+          return `ds_${norm}_${safeId || 'default'}`;
+        },
+
+        getDeviceId() {
+          if (typeof UtrApprovalStorage !== 'undefined' && typeof UtrApprovalStorage.getDeviceId === 'function') {
+            return UtrApprovalStorage.getDeviceId();
+          }
+          const k = 'fxFine_device_id_v1';
+          let id = '';
+          try { id = localStorage.getItem(k) || ''; } catch (_) {}
+          if (!id && typeof LocalVaultBridge !== 'undefined') {
+            const v = LocalVaultBridge.loadEntry(k);
+            id = typeof v === 'string' ? v : (v && typeof v.id === 'string' ? v.id : '');
+          }
+          if (!id) {
+            id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+            try { localStorage.setItem(k, id); } catch (_) {}
+            if (typeof LocalVaultBridge !== 'undefined') LocalVaultBridge.saveEntry(k, { id });
+          }
+          return id;
         },
 
         getDatasetFallbackKey(email) {
@@ -8053,18 +8249,25 @@
 
         serializeDrawing(d) {
           if (!d || typeof d !== 'object') return null;
+          const firstPt = (d.type === 'brush' && Array.isArray(d.points) && d.points[0]) ? d.points[0] : null;
           const anchorTimestamp = Number.isFinite(d.t1)
             ? Number(d.t1)
-            : (Number.isFinite(d.placedTime) ? Number(d.placedTime) : (Number.isFinite(d.anchorTimestamp) ? Number(d.anchorTimestamp) : null));
+            : (firstPt && Number.isFinite(firstPt.t)
+              ? Number(firstPt.t)
+              : (Number.isFinite(d.placedTime) ? Number(d.placedTime) : (Number.isFinite(d.anchorTimestamp) ? Number(d.anchorTimestamp) : null)));
           const anchorPrice = Number.isFinite(d.entryPrice)
             ? Number(d.entryPrice)
-            : (Number.isFinite(d.p1) ? Number(d.p1) : (Number.isFinite(d.price) ? Number(d.price) : (Number.isFinite(d.anchorPrice) ? Number(d.anchorPrice) : null)));
+            : (Number.isFinite(d.p1)
+              ? Number(d.p1)
+              : (firstPt && Number.isFinite(firstPt.p)
+                ? Number(firstPt.p)
+                : (Number.isFinite(d.price) ? Number(d.price) : (Number.isFinite(d.anchorPrice) ? Number(d.anchorPrice) : null))));
           let candleIndex = Number.isFinite(d.candleIndex) ? Math.round(d.candleIndex) : null;
-          if (anchorTimestamp !== null && AppState.candles.length) {
+          if (anchorTimestamp !== null && AppState.candles.length && typeof CanvasEngine !== 'undefined' && typeof CanvasEngine.timeToBarIndex === 'function') {
             candleIndex = Math.round(CanvasEngine.timeToBarIndex(anchorTimestamp));
           }
           const isLocked = !!(d.isLocked ?? d.locked);
-          return {
+          const out = {
             ...d,
             anchorTimestamp,
             anchorPrice,
@@ -8074,6 +8277,17 @@
             isLocked,
             locked: isLocked
           };
+          if (d.type === 'brush') {
+            out.points = Array.isArray(d.points)
+              ? d.points
+                  .filter(pt => pt && Number.isFinite(Number(pt.t)) && Number.isFinite(Number(pt.p)))
+                  .map(pt => ({ t: Number(pt.t), p: Number(pt.p) }))
+              : [];
+          }
+          if (d.type === 'channel' && !Number.isFinite(Number(out.p3Offset))) {
+            out.p3Offset = 0;
+          }
+          return out;
         },
 
         deserializeDrawing(d) {
@@ -8089,33 +8303,137 @@
           if ((copy.type === 'hray' || copy.type === 'text') && !Number.isFinite(copy.price) && Number.isFinite(copy.anchorPrice)) {
             copy.price = copy.anchorPrice;
           }
-          if ((copy.type === 'trendline' || copy.type === 'rect' || copy.type === 'fib') && !Number.isFinite(copy.t1) && Number.isFinite(copy.anchorTimestamp)) {
+          if ((copy.type === 'trendline' || copy.type === 'rect' || copy.type === 'fib' || copy.type === 'infoline' || copy.type === 'channel' || copy.type === 'measure' || copy.type === 'callout') && !Number.isFinite(copy.t1) && Number.isFinite(copy.anchorTimestamp)) {
             copy.t1 = copy.anchorTimestamp;
           }
-          if ((copy.type === 'trendline' || copy.type === 'rect' || copy.type === 'fib') && !Number.isFinite(copy.p1) && Number.isFinite(copy.anchorPrice)) {
+          if ((copy.type === 'trendline' || copy.type === 'rect' || copy.type === 'fib' || copy.type === 'infoline' || copy.type === 'channel' || copy.type === 'measure' || copy.type === 'callout') && !Number.isFinite(copy.p1) && Number.isFinite(copy.anchorPrice)) {
             copy.p1 = copy.anchorPrice;
           }
+          if (copy.type === 'channel') {
+            copy.p3Offset = Number.isFinite(Number(copy.p3Offset)) ? Number(copy.p3Offset) : 0;
+            if (copy.showMidline === undefined) copy.showMidline = true;
+          }
+          if (copy.type === 'callout' && !copy.text) {
+            copy.text = 'Callout';
+          }
+          if (copy.type === 'brush') {
+            copy.points = Array.isArray(copy.points)
+              ? copy.points
+                  .filter(pt => pt && Number.isFinite(Number(pt.t)) && Number.isFinite(Number(pt.p)))
+                  .map(pt => ({ t: Number(pt.t), p: Number(pt.p) }))
+              : [];
+            if (copy.points.length < 2) return null;
+          }
           return copy;
+        },
+
+        computeDatasetId(fileName, symbol, candles) {
+          const list = Array.isArray(candles) ? candles : [];
+          const symClean = String(symbol || 'CSV').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14) || 'CSV';
+          const len = list.length;
+          const first = len > 0 ? list[0] : null;
+          const mid = len > 0 ? list[Math.floor(len / 2)] : null;
+          const last = len > 0 ? list[len - 1] : null;
+          const q1 = len > 3 ? list[Math.floor(len * 0.25)] : first;
+          const q3 = len > 3 ? list[Math.floor(len * 0.75)] : last;
+          const sig = [
+            symClean,
+            len,
+            first ? `${first.time}|${first.open}|${first.close}` : '0',
+            q1 ? `${q1.time}|${q1.close}` : '0',
+            mid ? `${mid.time}|${mid.high}|${mid.low}` : '0',
+            q3 ? `${q3.time}|${q3.close}` : '0',
+            last ? `${last.time}|${last.close}` : '0',
+            len === 0 ? String(fileName || '').toLowerCase() : ''
+          ].join('#');
+          let h = 0x811c9dc5;
+          for (let i = 0; i < sig.length; i++) {
+            h ^= sig.charCodeAt(i);
+            h = Math.imul(h, 0x01000193);
+          }
+          const hex = (h >>> 0).toString(16).padStart(8, '0');
+          return `ds_${symClean.toLowerCase()}_${hex}_${len}`;
+        },
+
+        packCompactCandles(candles) {
+          if (!Array.isArray(candles) || candles.length === 0 || candles.length > this.COMPACT_CANDLE_LIMIT) return null;
+          return candles.map(c => [
+            Number(c.time) || 0,
+            Number(c.open) || 0,
+            Number(c.high) || 0,
+            Number(c.low) || 0,
+            Number(c.close) || 0,
+            Number(c.volume) || 0
+          ]);
+        },
+
+        unpackCompactCandles(packed) {
+          if (!Array.isArray(packed) || packed.length === 0) return null;
+          const out = [];
+          for (const row of packed) {
+            if (!Array.isArray(row) || row.length < 5) continue;
+            out.push({
+              time: Number(row[0]) || 0,
+              open: Number(row[1]) || 0,
+              high: Number(row[2]) || 0,
+              low: Number(row[3]) || 0,
+              close: Number(row[4]) || 0,
+              volume: Number(row[5]) || 0
+            });
+          }
+          return out.length ? out : null;
+        },
+
+        async saveDatasetEntry(email, datasetId, datasetObj) {
+          if (!datasetId || !datasetObj) return false;
+          const key = this.getDatasetEntryKey(email, datasetId);
+          return this.idbPut(this.STORE_NAME, key, { ...datasetObj, datasetId });
+        },
+
+        async loadDatasetEntry(email, datasetId) {
+          if (!datasetId) return null;
+          const key = this.getDatasetEntryKey(email, datasetId);
+          const data = await this.idbGet(this.STORE_NAME, key);
+          return (data && Array.isArray(data.rawCandles) && data.rawCandles.length > 0) ? data : null;
+        },
+
+        async hasLocalDatasetEntry(email, datasetId) {
+          if (!datasetId) return false;
+          if (AppState.activeDatasetId === datasetId && Array.isArray(AppState.rawCandles) && AppState.rawCandles.length > 0) return true;
+          const entry = await this.loadDatasetEntry(email, datasetId);
+          return !!entry;
         },
 
         async saveDataset(datasetObj) {
           this.hasSavedDataset = !!(datasetObj && Array.isArray(datasetObj.rawCandles) && datasetObj.rawCandles.length > 0);
           const key = this.getDatasetKey();
           const fbKey = this.getDatasetFallbackKey();
-          const savedOk = await this.idbPut(this.STORE_NAME, key, datasetObj);
+          const dsId = datasetObj?.datasetId || AppState.activeDatasetId || '';
+          const payload = dsId ? { ...datasetObj, datasetId: dsId } : datasetObj;
+          const savedOk = await this.idbPut(this.STORE_NAME, key, payload);
+          if (dsId && this.hasSavedDataset) {
+            await this.saveDatasetEntry(this.activeEmail, dsId, payload);
+          }
           if (savedOk) {
             try { localStorage.removeItem(fbKey); } catch (_) {}
           } else {
             try {
               if (datasetObj && datasetObj.rawCandles && datasetObj.rawCandles.length <= 12000) {
-                localStorage.setItem(fbKey, JSON.stringify(datasetObj));
+                localStorage.setItem(fbKey, JSON.stringify(payload));
               }
             } catch (_) {}
           }
         },
 
-        async loadDataset(email) {
+        async loadDataset(email, preferredDatasetId = '') {
           const norm = this.normalizeEmail(email || this.activeEmail);
+          if (preferredDatasetId) {
+            const byId = await this.loadDatasetEntry(norm, preferredDatasetId);
+            if (byId) {
+              this.hasSavedDataset = true;
+              return byId;
+            }
+          }
           const key = this.getDatasetKey(norm);
           const fbKey = this.getDatasetFallbackKey(norm);
 
@@ -8146,28 +8464,26 @@
           return null;
         },
 
-        buildWorkspacePayload() {
-          const serializedDrawings = AppState.drawings
+        captureCurrentDatasetSnapshot() {
+          const serializedDrawings = (AppState.drawings || [])
             .map(d => this.serializeDrawing(d))
             .filter(Boolean);
           const st = AppState.specialTools || {};
           const pf = st.propFirm || {};
           const bl = st.blind || {};
           const lc = st.liveCandle || {};
+          const nowMs = (typeof SharedSyncAdapter !== 'undefined' && typeof SharedSyncAdapter.getEffectiveNowMs === 'function')
+            ? SharedSyncAdapter.getEffectiveNowMs()
+            : Date.now();
+          const viewRightTime = (AppState.candles.length && typeof CanvasEngine !== 'undefined' && typeof CanvasEngine.barIndexToTime === 'function')
+            ? CanvasEngine.barIndexToTime(AppState.rightBarIndex)
+            : null;
           return {
-            version: 2,
-            email: this.activeEmail || AppState.auth.email || '',
-            savedAt: (typeof SharedSyncAdapter !== 'undefined' && typeof SharedSyncAdapter.getEffectiveNowMs === 'function')
-              ? SharedSyncAdapter.getEffectiveNowMs()
-              : Date.now(),
-            symbol: AppState.symbol,
-            fileName: AppState.fileName,
+            updatedAt: nowMs,
             activeTf: AppState.activeTf,
             mt5QuickTradeActive: !!AppState.mt5QuickTradeActive,
-            pricePrecision: AppState.pricePrecision,
-            sourceIntervalSec: AppState.sourceIntervalSec,
             rightBarIndex: AppState.rightBarIndex,
-            viewRightTime: AppState.candles.length ? CanvasEngine.barIndexToTime(AppState.rightBarIndex) : null,
+            viewRightTime,
             barSpacing: AppState.barSpacing,
             autoScale: AppState.autoScale,
             manualScrollActive: !!AppState.manualScrollActive,
@@ -8176,7 +8492,6 @@
             priceMax: AppState.priceMax,
             drawings: serializedDrawings,
             nextDrawingSeq: AppState.nextDrawingSeq,
-            toolDefaults: JSON.parse(JSON.stringify(AppState.toolDefaults)),
             settings: { ...AppState.settings },
             replay: {
               active: !!AppState.replay.active,
@@ -8189,12 +8504,12 @@
             trading: {
               initialBalance: AppState.trading.initialBalance,
               balance: AppState.trading.balance,
-              leverage: TradingEngine.getActiveLeverage(),
-              openPositions: AppState.trading.openPositions,
-              history: AppState.trading.history,
+              leverage: (typeof TradingEngine !== 'undefined' && typeof TradingEngine.getActiveLeverage === 'function') ? TradingEngine.getActiveLeverage() : (AppState.trading.leverage || 100),
+              openPositions: JSON.parse(JSON.stringify(AppState.trading.openPositions || [])),
+              history: JSON.parse(JSON.stringify(AppState.trading.history || [])),
               nextPosSeq: AppState.trading.nextPosSeq,
               activeDrawerTab: AppState.trading.activeDrawerTab,
-              ticket: { ...AppState.trading.ticket }
+              ticket: { ...(AppState.trading.ticket || {}) }
             },
             specialTools: {
               blind: {
@@ -8229,6 +8544,120 @@
           };
         },
 
+        upsertActiveDatasetRegistry(nowMs) {
+          if (!AppState.datasetsById || typeof AppState.datasetsById !== 'object') {
+            AppState.datasetsById = {};
+          }
+          const hasCandles = Array.isArray(AppState.rawCandles) && AppState.rawCandles.length > 0;
+          if (!hasCandles) return;
+          if (!AppState.activeDatasetId) {
+            AppState.activeDatasetId = this.computeDatasetId(AppState.fileName, AppState.symbol, AppState.rawCandles);
+          }
+          const dsId = AppState.activeDatasetId;
+          const prev = (AppState.datasetsById[dsId] && typeof AppState.datasetsById[dsId] === 'object') ? AppState.datasetsById[dsId] : null;
+          const first = AppState.rawCandles[0];
+          const last = AppState.rawCandles[AppState.rawCandles.length - 1];
+          const snap = this.captureCurrentDatasetSnapshot();
+          snap.updatedAt = nowMs;
+          const compact = prev?.candlesCompact && Array.isArray(prev.candlesCompact) && prev.candlesCompact.length === AppState.rawCandles.length
+            ? prev.candlesCompact
+            : this.packCompactCandles(AppState.rawCandles);
+          const entry = {
+            id: dsId,
+            fileName: AppState.fileName || prev?.fileName || `${AppState.symbol}.csv`,
+            symbol: AppState.symbol || prev?.symbol || 'XAUUSD',
+            sourceIntervalSec: AppState.sourceIntervalSec || prev?.sourceIntervalSec || 60,
+            pricePrecision: Number.isFinite(Number(AppState.pricePrecision)) ? Number(AppState.pricePrecision) : (prev?.pricePrecision ?? 2),
+            barCount: AppState.rawCandles.length,
+            firstTime: first ? Number(first.time) || 0 : (prev?.firstTime || 0),
+            lastTime: last ? Number(last.time) || 0 : (prev?.lastTime || 0),
+            uploadedAt: prev?.uploadedAt || nowMs,
+            updatedAt: nowMs,
+            hasCompactCandles: !!compact,
+            state: snap
+          };
+          if (compact) entry.candlesCompact = compact;
+          AppState.datasetsById[dsId] = entry;
+          AppState.datasetsById = this.pruneDatasetsMap(AppState.datasetsById, dsId);
+        },
+
+        pruneDatasetsMap(map, keepId = '') {
+          if (!map || typeof map !== 'object') return {};
+          const entries = Object.entries(map).filter(([k, v]) => k && v && typeof v === 'object');
+          if (entries.length <= this.MAX_SAVED_DATASETS) {
+            return Object.fromEntries(entries);
+          }
+          entries.sort((a, b) => {
+            if (a[0] === keepId) return -1;
+            if (b[0] === keepId) return 1;
+            return Number(b[1].updatedAt || 0) - Number(a[1].updatedAt || 0);
+          });
+          return Object.fromEntries(entries.slice(0, this.MAX_SAVED_DATASETS));
+        },
+
+        mergeDatasetsById(localMap, cloudMap, keepId = '') {
+          const merged = {};
+          const ingest = (src) => {
+            if (!src || typeof src !== 'object') return;
+            for (const [id, entry] of Object.entries(src)) {
+              if (!id || !entry || typeof entry !== 'object') continue;
+              const prev = merged[id];
+              const nextTs = Number(entry.updatedAt || entry.state?.updatedAt || 0);
+              const prevTs = prev ? Number(prev.updatedAt || prev.state?.updatedAt || 0) : -1;
+              if (!prev || nextTs >= prevTs) {
+                merged[id] = {
+                  ...entry,
+                  id,
+                  candlesCompact: entry.candlesCompact || prev?.candlesCompact || undefined,
+                  hasCompactCandles: Boolean(entry.candlesCompact || prev?.candlesCompact || entry.hasCompactCandles)
+                };
+              } else if (!prev.candlesCompact && entry.candlesCompact) {
+                merged[id] = { ...prev, candlesCompact: entry.candlesCompact, hasCompactCandles: true };
+              }
+            }
+          };
+          ingest(cloudMap);
+          ingest(localMap);
+          return this.pruneDatasetsMap(merged, keepId || AppState.activeDatasetId || '');
+        },
+
+        buildWorkspacePayload() {
+          const nowMs = (typeof SharedSyncAdapter !== 'undefined' && typeof SharedSyncAdapter.getEffectiveNowMs === 'function')
+            ? SharedSyncAdapter.getEffectiveNowMs()
+            : Date.now();
+          this.upsertActiveDatasetRegistry(nowMs);
+          const snap = this.captureCurrentDatasetSnapshot();
+          return {
+            schemaVersion: this.SCHEMA_VERSION,
+            version: 2,
+            email: this.activeEmail || AppState.auth.email || '',
+            savedAt: nowMs,
+            activeDatasetId: AppState.activeDatasetId || '',
+            datasetsById: (AppState.datasetsById && typeof AppState.datasetsById === 'object') ? AppState.datasetsById : {},
+            symbol: AppState.symbol,
+            fileName: AppState.fileName,
+            activeTf: snap.activeTf,
+            mt5QuickTradeActive: snap.mt5QuickTradeActive,
+            pricePrecision: AppState.pricePrecision,
+            sourceIntervalSec: AppState.sourceIntervalSec,
+            rightBarIndex: snap.rightBarIndex,
+            viewRightTime: snap.viewRightTime,
+            barSpacing: snap.barSpacing,
+            autoScale: snap.autoScale,
+            manualScrollActive: snap.manualScrollActive,
+            lockToLatest: snap.lockToLatest,
+            priceMin: snap.priceMin,
+            priceMax: snap.priceMax,
+            drawings: snap.drawings,
+            nextDrawingSeq: snap.nextDrawingSeq,
+            toolDefaults: JSON.parse(JSON.stringify(AppState.toolDefaults)),
+            settings: snap.settings,
+            replay: snap.replay,
+            trading: snap.trading,
+            specialTools: snap.specialTools
+          };
+        },
+
         saveWorkspace(immediateVault = false) {
           if (this.saveTimer !== null) {
             clearTimeout(this.saveTimer);
@@ -8243,8 +8672,21 @@
               this.idbPut(this.WORKSPACES_STORE, this.activeEmail, payload);
             }
             if (immediateVault || this.activeEmail) {
-              LocalVaultBridge.saveEntry(wsKey, rawJson);
+              if (rawJson.length <= 450000) {
+                LocalVaultBridge.saveEntry(wsKey, rawJson);
+              } else {
+                // Keep lightweight copy in SharedPreferences vault (strip inline compact candles already stored in IDB/cloud)
+                const slimDs = {};
+                for (const [k, v] of Object.entries(payload.datasetsById || {})) {
+                  if (v && typeof v === 'object') {
+                    const { candlesCompact: _omit, ...rest } = v;
+                    slimDs[k] = rest;
+                  }
+                }
+                LocalVaultBridge.saveEntry(wsKey, JSON.stringify({ ...payload, datasetsById: slimDs }));
+              }
             }
+            this.dirty = false;
             AppState.auth.lastSyncedAt = payload.savedAt;
             const canCloudSync = Boolean(
               this.activeEmail &&
@@ -8254,7 +8696,7 @@
               SharedSyncAdapter.isRemoteSyncConfigured() &&
               typeof SharedSyncAdapter.scheduleUserStateSync === 'function'
             );
-            AppState.auth.syncStatus = canCloudSync ? 'cloud' : 'local';
+            AppState.auth.syncStatus = canCloudSync ? 'syncing' : 'local';
             if (canCloudSync) {
               SharedSyncAdapter.scheduleUserStateSync({
                 email: this.activeEmail,
@@ -8263,12 +8705,28 @@
                 workspace: payload
               }, !!immediateVault);
             }
+            return payload;
           } catch (_) {
-            // Ignore storage quota errors cleanly
+            return null;
           }
         },
 
+        async flushWorkspaceSyncNow(timeoutMs = 5000) {
+          if (typeof TradingEngine !== 'undefined' && TradingEngine && TradingEngine.saveTimer !== null && typeof TradingEngine.saveState === 'function') {
+            TradingEngine.saveState();
+          }
+          if (this.activeEmail || AppState.candles.length || AppState.drawings.length || AppState.trading.openPositions.length || AppState.trading.history.length) {
+            this.saveWorkspace(true);
+          }
+          if (typeof SharedSyncAdapter !== 'undefined' && typeof SharedSyncAdapter.flushUserStateSync === 'function') {
+            return SharedSyncAdapter.flushUserStateSync(timeoutMs);
+          }
+          return { ok: true, skipped: true };
+        },
+
         scheduleWorkspaceSave(delayMs = 400) {
+          this.dirty = true;
+          this.noteUserActivity();
           if (this.saveTimer !== null) clearTimeout(this.saveTimer);
           this.saveTimer = setTimeout(() => {
             this.saveTimer = null;
@@ -8276,7 +8734,18 @@
           }, delayMs);
         },
 
+        noteUserActivity() {
+          if (this.inactivityTimer !== null) clearTimeout(this.inactivityTimer);
+          this.inactivityTimer = setTimeout(() => {
+            this.inactivityTimer = null;
+            if (this.dirty || (typeof SharedSyncAdapter !== 'undefined' && SharedSyncAdapter._pendingUserState)) {
+              this.saveWorkspace(true);
+            }
+          }, this.INACTIVITY_SAVE_MS);
+        },
+
         saveDuringReplayTick() {
+          this.dirty = true;
           const now = Date.now();
           if (now - this.lastPlaySaveAt >= 500) {
             this.lastPlaySaveAt = now;
@@ -8313,89 +8782,192 @@
           return localWs;
         },
 
+        applyDatasetSnapshotToRuntime(snap, opts = {}) {
+          if (!snap || typeof snap !== 'object') return false;
+          const norm = this.normalizeEmail(opts.email || this.activeEmail || AppState.auth.email);
+          if (snap.settings && typeof snap.settings === 'object') {
+            Object.assign(AppState.settings, snap.settings);
+            if (typeof UIController !== 'undefined' && UIController.applyTheme) UIController.applyTheme();
+          }
+          AppState.mt5QuickTradeActive = !!snap.mt5QuickTradeActive;
+          if (typeof UIController !== 'undefined' && UIController.syncMt5QuickTradeUI) UIController.syncMt5QuickTradeUI();
+          if (snap.trading && typeof snap.trading === 'object' && typeof TradingEngine !== 'undefined' && TradingEngine.applySavedTradingState) {
+            TradingEngine.applySavedTradingState(snap.trading);
+          }
+          if (snap.specialTools && typeof snap.specialTools === 'object' && AppState.specialTools) {
+            const savedSt = snap.specialTools;
+            const allowPremiumRestore = (typeof SubscriptionEngine !== 'undefined' && typeof SubscriptionEngine.isEntitlementActive === 'function')
+              ? SubscriptionEngine.isEntitlementActive(norm)
+              : false;
+            if (savedSt.propFirm && typeof savedSt.propFirm === 'object' && AppState.specialTools.propFirm) {
+              const spf = savedSt.propFirm;
+              const dst = AppState.specialTools.propFirm;
+              dst.enabled = allowPremiumRestore ? !!spf.enabled : false;
+              dst.phase = dst.enabled && (spf.phase === 'running' || spf.phase === 'passed' || spf.phase === 'failed')
+                ? spf.phase
+                : (dst.enabled ? 'running' : 'idle');
+              if (Number.isFinite(Number(spf.accountSize)) && Number(spf.accountSize) > 0) dst.accountSize = Number(spf.accountSize);
+              if (Number.isFinite(Number(spf.profitTargetPct)) && Number(spf.profitTargetPct) > 0) dst.profitTargetPct = Number(spf.profitTargetPct);
+              if (Number.isFinite(Number(spf.dailyDdPct)) && Number(spf.dailyDdPct) > 0) dst.dailyDdPct = Number(spf.dailyDdPct);
+              if (Number.isFinite(Number(spf.maxDdPct)) && Number(spf.maxDdPct) > 0) dst.maxDdPct = Number(spf.maxDdPct);
+              dst.ddType = spf.ddType === 'static' ? 'static' : 'trailing';
+              if (spf.hiddenRules && typeof spf.hiddenRules === 'object') Object.assign(dst.hiddenRules, spf.hiddenRules);
+              if (Number.isFinite(Number(spf.peakEquity)) && Number(spf.peakEquity) > 0) dst.peakEquity = Number(spf.peakEquity);
+              if (Number.isFinite(Number(spf.dayStartEquity)) && Number(spf.dayStartEquity) > 0) dst.dayStartEquity = Number(spf.dayStartEquity);
+              dst.currentDayKey = String(spf.currentDayKey || '');
+              dst.tradingDays = Array.isArray(spf.tradingDays) ? [...spf.tradingDays] : [];
+              dst.dailyTradesCount = Number.isFinite(Number(spf.dailyTradesCount)) ? Number(spf.dailyTradesCount) : 0;
+              dst.dailyTradesDayKey = String(spf.dailyTradesDayKey || '');
+              dst.dailyRealizedPnlMap = (spf.dailyRealizedPnlMap && typeof spf.dailyRealizedPnlMap === 'object') ? { ...spf.dailyRealizedPnlMap } : {};
+              dst.breachReason = dst.enabled ? String(spf.breachReason || '') : '';
+              dst.startedAt = Number(spf.startedAt) || 0;
+              dst.endedAt = Number(spf.endedAt) || 0;
+            }
+            if (savedSt.liveCandle && typeof savedSt.liveCandle === 'object' && AppState.specialTools.liveCandle) {
+              AppState.specialTools.liveCandle.enabled = allowPremiumRestore ? !!savedSt.liveCandle.enabled : false;
+            }
+            if (savedSt.blind && typeof savedSt.blind === 'object' && AppState.specialTools.blind) {
+              if (allowPremiumRestore && savedSt.blind.enabled && AppState.fullCandles.length > 0) {
+                AppState.specialTools.blind.enabled = true;
+                AppState.specialTools.blind.priceOffset = Number(savedSt.blind.priceOffset) || 0;
+                AppState.specialTools.blind.cutoffIdx = Number.isFinite(Number(savedSt.blind.cutoffIdx)) ? Number(savedSt.blind.cutoffIdx) : null;
+              } else {
+                AppState.specialTools.blind.enabled = false;
+              }
+            }
+          }
+          if (Array.isArray(snap.drawings)) {
+            AppState.drawings = snap.drawings.map(d => this.deserializeDrawing(d)).filter(Boolean);
+          }
+          if (typeof snap.nextDrawingSeq === 'number' && snap.nextDrawingSeq >= 1) {
+            AppState.nextDrawingSeq = snap.nextDrawingSeq;
+          }
+          AppState.selectedDrawingId = null;
+          AppState.activeDrawingConfirm = null;
+
+          if (snap.activeTf && typeof TF_MAP !== 'undefined' && TF_MAP[snap.activeTf]) {
+            const validTf = TF_MAP[snap.activeTf].sec >= (AppState.sourceIntervalSec || 60)
+              ? snap.activeTf
+              : (TIMEFRAMES.find(t => t.sec >= (AppState.sourceIntervalSec || 60)) || TIMEFRAMES[TIMEFRAMES.length - 1]).id;
+            if (AppState.rawCandles.length > 0 && typeof CSVEngine !== 'undefined' && typeof CSVEngine.buildSeriesForTimeframe === 'function') {
+              AppState.activeTf = validTf;
+              const series = AppState.resampledCache.get(validTf) || CSVEngine.buildSeriesForTimeframe(AppState.rawCandles, AppState.sourceIntervalSec, TF_MAP[validTf].sec);
+              AppState.resampledCache.set(validTf, series);
+              AppState.fullCandles = series;
+            } else {
+              AppState.activeTf = validTf;
+            }
+          }
+
+          if (snap.replay && typeof snap.replay === 'object') {
+            if (typeof ReplayEngine !== 'undefined' && typeof ReplayEngine.stopPlay === 'function') ReplayEngine.stopPlay();
+            AppState.replay.active = !!snap.replay.active;
+            AppState.replay.awaitingCut = !!snap.replay.awaitingCut;
+            AppState.replay.cutoffTime = snap.replay.cutoffTime ?? null;
+            AppState.replay.playing = false;
+            if (typeof ReplayEngine !== 'undefined' && Array.isArray(ReplayEngine.SPEEDS) && ReplayEngine.SPEEDS.includes(snap.replay.speed)) {
+              AppState.replay.speed = snap.replay.speed;
+            } else if (Number.isFinite(Number(snap.replay.speed)) && Number(snap.replay.speed) > 0) {
+              AppState.replay.speed = Number(snap.replay.speed);
+            }
+          }
+
+          if (AppState.fullCandles.length > 0) {
+            const series = AppState.fullCandles;
+            if (snap.replay && typeof snap.replay === 'object') {
+              AppState.replay.hoverCutIdx = Number.isFinite(snap.replay.hoverCutIdx)
+                ? Math.max(0, Math.min(series.length - 1, snap.replay.hoverCutIdx))
+                : Math.max(0, series.length - 1);
+            }
+            if (AppState.replay.active && !AppState.replay.awaitingCut && AppState.replay.cutoffTime !== null && typeof ReplayEngine !== 'undefined' && typeof ReplayEngine.findCutoffIndex === 'function') {
+              const idx = ReplayEngine.findCutoffIndex(series, AppState.replay.cutoffTime);
+              AppState.replay.cutoffIdx = idx;
+              AppState.candles = series.slice(0, idx + 1);
+            } else {
+              AppState.candles = series;
+            }
+            if (typeof CanvasEngine !== 'undefined' && typeof CanvasEngine.clampSnapBarSpacing === 'function') {
+              if (Number.isFinite(snap.barSpacing)) {
+                AppState.barSpacing = CanvasEngine.clampSnapBarSpacing(snap.barSpacing);
+              }
+              if (Number.isFinite(snap.viewRightTime) || Number.isFinite(snap.rightBarIndex)) {
+                AppState.rightBarIndex = Number.isFinite(snap.viewRightTime)
+                  ? CanvasEngine.timeToBarIndex(snap.viewRightTime)
+                  : snap.rightBarIndex;
+                if (typeof GestureEngine !== 'undefined' && typeof GestureEngine.clampPan === 'function') GestureEngine.clampPan();
+                const defaultManual = AppState.rightBarIndex < AppState.candles.length - 1;
+                AppState.manualScrollActive = (typeof snap.manualScrollActive === 'boolean') ? snap.manualScrollActive : defaultManual;
+                AppState.lockToLatest = (typeof snap.lockToLatest === 'boolean') ? snap.lockToLatest : !AppState.manualScrollActive;
+              }
+              if (typeof snap.autoScale === 'boolean') AppState.autoScale = snap.autoScale;
+              const preserveSavedRange = Number.isFinite(snap.priceMin) && Number.isFinite(snap.priceMax) && snap.priceMax > snap.priceMin && (!AppState.autoScale || (AppState.replay.active && !AppState.replay.awaitingCut));
+              if (preserveSavedRange) {
+                AppState.priceMin = snap.priceMin;
+                AppState.priceMax = snap.priceMax;
+              } else if (AppState.autoScale && typeof CanvasEngine.fitVisiblePriceRange === 'function') {
+                CanvasEngine.fitVisiblePriceRange();
+              }
+            }
+          }
+
+          if (!opts.skipUiSync) {
+            const tfEl = document.getElementById('headerTfLabel');
+            if (tfEl) tfEl.textContent = AppState.activeTf;
+            const bcEl = document.getElementById('barCountMeta');
+            if (bcEl) bcEl.textContent = `${AppState.candles.length.toLocaleString()} bars`;
+            if (typeof UIController !== 'undefined') {
+              if (typeof UIController.updateTimeframeAvailability === 'function') UIController.updateTimeframeAvailability();
+              if (typeof UIController.updateJumpLatestVisibility === 'function') UIController.updateJumpLatestVisibility();
+              if (typeof UIController.updateHUD === 'function') UIController.updateHUD(null);
+              if (typeof UIController.syncDrawingUI === 'function') UIController.syncDrawingUI();
+            }
+            if (typeof ReplayEngine !== 'undefined' && typeof ReplayEngine.syncUI === 'function') ReplayEngine.syncUI();
+            if (typeof TradingEngine !== 'undefined' && typeof TradingEngine.syncUI === 'function') TradingEngine.syncUI();
+            if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.syncPlaybackState === 'function') LiveCandleEngine.syncPlaybackState();
+            if (typeof PropFirmEngine !== 'undefined' && typeof PropFirmEngine.renderHud === 'function') PropFirmEngine.renderHud();
+            if (typeof CanvasEngine !== 'undefined' && typeof CanvasEngine.renderNow === 'function') CanvasEngine.renderNow();
+          }
+          return true;
+        },
+
         async applyCloudWorkspaceIfNewer(email, cloudWs, applyToRuntime = true) {
           const norm = this.normalizeEmail(email || this.activeEmail);
           if (!norm || !cloudWs || typeof cloudWs !== 'object') return false;
           const localWs = await this.loadWorkspaceForEmail(norm);
           const cloudTs = Number(cloudWs.savedAt || 0);
           const localTs = Number(localWs?.savedAt || 0);
-          if (localWs && localTs > cloudTs) return false;
+          const mergedDatasets = this.mergeDatasetsById(localWs?.datasetsById, cloudWs.datasetsById, cloudTs >= localTs ? (cloudWs.activeDatasetId || '') : (localWs?.activeDatasetId || ''));
 
-          const merged = { ...cloudWs, email: norm };
+          if (localWs && localTs > cloudTs) {
+            // Preserve newer local workspace while merging any extra cloud datasets non-destructively
+            AppState.datasetsById = mergedDatasets;
+            const updatedLocal = { ...localWs, schemaVersion: this.SCHEMA_VERSION, datasetsById: mergedDatasets };
+            const wsKey = this.getWorkspaceStorageKey(norm);
+            try { localStorage.setItem(wsKey, JSON.stringify(updatedLocal)); } catch (_) {}
+            await this.idbPut(this.WORKSPACES_STORE, norm, updatedLocal);
+            return false;
+          }
+
+          const merged = {
+            ...cloudWs,
+            schemaVersion: this.SCHEMA_VERSION,
+            email: norm,
+            activeDatasetId: cloudWs.activeDatasetId || localWs?.activeDatasetId || '',
+            datasetsById: mergedDatasets
+          };
           const wsKey = this.getWorkspaceStorageKey(norm);
           const rawJson = JSON.stringify(merged);
           try { localStorage.setItem(wsKey, rawJson); } catch (_) {}
           await this.idbPut(this.WORKSPACES_STORE, norm, merged);
-          LocalVaultBridge.saveEntry(wsKey, rawJson);
+          if (rawJson.length <= 450000) LocalVaultBridge.saveEntry(wsKey, rawJson);
 
           if (applyToRuntime && this.activeEmail === norm) {
+            AppState.datasetsById = mergedDatasets;
+            if (merged.activeDatasetId) AppState.activeDatasetId = merged.activeDatasetId;
             if (merged.symbol && merged.symbol !== 'NO CSV LOADED') {
               AppState.symbol = merged.symbol;
               const symEl = document.getElementById('headerSymbol');
               if (symEl) symEl.textContent = merged.symbol;
-            }
-            if (merged.activeTf && typeof TF_MAP !== 'undefined' && TF_MAP[merged.activeTf] && AppState.activeTf !== merged.activeTf) {
-              AppState.activeTf = merged.activeTf;
-              if (AppState.rawCandles.length > 0 && typeof UIController !== 'undefined') {
-                if (typeof UIController.updateTimeframeAvailability === 'function') UIController.updateTimeframeAvailability();
-                if (typeof UIController.applyTimeframe === 'function') UIController.applyTimeframe(merged.activeTf, true);
-              }
-            }
-            if (merged.replay && typeof merged.replay === 'object' && Number.isFinite(Number(merged.replay.speed)) && Number(merged.replay.speed) > 0) {
-              AppState.replay.speed = Number(merged.replay.speed);
-            }
-            if (merged.settings && typeof merged.settings === 'object') {
-              Object.assign(AppState.settings, merged.settings);
-              if (typeof UIController !== 'undefined' && UIController.applyTheme) UIController.applyTheme();
-            }
-            AppState.mt5QuickTradeActive = !!merged.mt5QuickTradeActive;
-            if (typeof UIController !== 'undefined' && UIController.syncMt5QuickTradeUI) UIController.syncMt5QuickTradeUI();
-            if (merged.trading && typeof merged.trading === 'object' && typeof TradingEngine !== 'undefined' && TradingEngine.applySavedTradingState) {
-              TradingEngine.applySavedTradingState(merged.trading);
-            }
-            if (merged.specialTools && typeof merged.specialTools === 'object' && AppState.specialTools) {
-              const savedSt = merged.specialTools;
-              const allowPremiumRestore = (typeof SubscriptionEngine !== 'undefined' && typeof SubscriptionEngine.isEntitlementActive === 'function')
-                ? SubscriptionEngine.isEntitlementActive(norm)
-                : false;
-              if (savedSt.propFirm && typeof savedSt.propFirm === 'object' && AppState.specialTools.propFirm) {
-                const spf = savedSt.propFirm;
-                const dst = AppState.specialTools.propFirm;
-                dst.enabled = allowPremiumRestore ? !!spf.enabled : false;
-                dst.phase = dst.enabled && (spf.phase === 'running' || spf.phase === 'passed' || spf.phase === 'failed')
-                  ? spf.phase
-                  : (dst.enabled ? 'running' : 'idle');
-                if (Number.isFinite(Number(spf.accountSize)) && Number(spf.accountSize) > 0) dst.accountSize = Number(spf.accountSize);
-                if (Number.isFinite(Number(spf.profitTargetPct)) && Number(spf.profitTargetPct) > 0) dst.profitTargetPct = Number(spf.profitTargetPct);
-                if (Number.isFinite(Number(spf.dailyDdPct)) && Number(spf.dailyDdPct) > 0) dst.dailyDdPct = Number(spf.dailyDdPct);
-                if (Number.isFinite(Number(spf.maxDdPct)) && Number(spf.maxDdPct) > 0) dst.maxDdPct = Number(spf.maxDdPct);
-                dst.ddType = spf.ddType === 'static' ? 'static' : 'trailing';
-                if (spf.hiddenRules && typeof spf.hiddenRules === 'object') {
-                  Object.assign(dst.hiddenRules, spf.hiddenRules);
-                }
-                if (Number.isFinite(Number(spf.peakEquity)) && Number(spf.peakEquity) > 0) dst.peakEquity = Number(spf.peakEquity);
-                if (Number.isFinite(Number(spf.dayStartEquity)) && Number(spf.dayStartEquity) > 0) dst.dayStartEquity = Number(spf.dayStartEquity);
-                dst.currentDayKey = String(spf.currentDayKey || '');
-                dst.tradingDays = Array.isArray(spf.tradingDays) ? [...spf.tradingDays] : [];
-                dst.dailyTradesCount = Number.isFinite(Number(spf.dailyTradesCount)) ? Number(spf.dailyTradesCount) : 0;
-                dst.dailyTradesDayKey = String(spf.dailyTradesDayKey || '');
-                dst.dailyRealizedPnlMap = (spf.dailyRealizedPnlMap && typeof spf.dailyRealizedPnlMap === 'object') ? { ...spf.dailyRealizedPnlMap } : {};
-                dst.breachReason = dst.enabled ? String(spf.breachReason || '') : '';
-                dst.startedAt = Number(spf.startedAt) || 0;
-                dst.endedAt = Number(spf.endedAt) || 0;
-              }
-              if (savedSt.liveCandle && typeof savedSt.liveCandle === 'object' && AppState.specialTools.liveCandle) {
-                AppState.specialTools.liveCandle.enabled = allowPremiumRestore ? !!savedSt.liveCandle.enabled : false;
-              }
-              if (savedSt.blind && typeof savedSt.blind === 'object' && AppState.specialTools.blind) {
-                if (allowPremiumRestore && savedSt.blind.enabled && AppState.fullCandles.length > 0) {
-                  AppState.specialTools.blind.enabled = true;
-                  AppState.specialTools.blind.priceOffset = Number(savedSt.blind.priceOffset) || 0;
-                  AppState.specialTools.blind.cutoffIdx = Number.isFinite(Number(savedSt.blind.cutoffIdx)) ? Number(savedSt.blind.cutoffIdx) : null;
-                } else {
-                  AppState.specialTools.blind.enabled = false;
-                }
-              }
             }
             if (merged.toolDefaults && typeof merged.toolDefaults === 'object') {
               for (const k of Object.keys(AppState.toolDefaults)) {
@@ -8404,31 +8976,67 @@
                 }
               }
             }
-            if (Array.isArray(merged.drawings)) {
-              AppState.drawings = merged.drawings.map(d => this.deserializeDrawing(d)).filter(Boolean);
+            // Hydrate compact candles automatically on a fresh device/reinstall if none loaded yet
+            const activeEntry = merged.activeDatasetId ? mergedDatasets[merged.activeDatasetId] : null;
+            if (!AppState.rawCandles.length && activeEntry && Array.isArray(activeEntry.candlesCompact)) {
+              const unpacked = this.unpackCompactCandles(activeEntry.candlesCompact);
+              if (unpacked && unpacked.length && typeof UIController !== 'undefined' && typeof UIController.loadCSVText === 'function') {
+                await this.saveDatasetEntry(norm, activeEntry.id, {
+                  datasetId: activeEntry.id,
+                  symbol: activeEntry.symbol,
+                  fileName: activeEntry.fileName,
+                  pricePrecision: activeEntry.pricePrecision,
+                  sourceIntervalSec: activeEntry.sourceIntervalSec,
+                  rawCandles: unpacked
+                });
+                await this.restoreSessionForEmail(norm);
+                AppState.auth.syncStatus = 'cloud';
+                AppState.auth.lastSyncedAt = cloudTs || Date.now();
+                return true;
+              }
             }
-            if (typeof merged.nextDrawingSeq === 'number' && merged.nextDrawingSeq >= 1) {
-              AppState.nextDrawingSeq = merged.nextDrawingSeq;
-            }
-            if (typeof CanvasEngine !== 'undefined' && CanvasEngine.renderNow) {
-              CanvasEngine.renderNow();
-            }
-            if (typeof TradingEngine !== 'undefined' && TradingEngine.syncUI) {
-              TradingEngine.syncUI();
-            }
-            if (typeof UIController !== 'undefined' && typeof UIController.updateHUD === 'function') {
-              UIController.updateHUD(null);
-            }
-            if (typeof ReplayEngine !== 'undefined' && typeof ReplayEngine.syncUI === 'function') {
-              ReplayEngine.syncUI();
+            const snapSource = (AppState.activeDatasetId && mergedDatasets[AppState.activeDatasetId]?.state)
+              ? { ...merged, ...mergedDatasets[AppState.activeDatasetId].state }
+              : merged;
+            this.applyDatasetSnapshotToRuntime(snapSource, { email: norm });
+            if (!AppState.rawCandles.length) {
+              this.renderCloudRestoreHint();
             }
             AppState.auth.syncStatus = 'cloud';
+            AppState.auth.lastSyncError = '';
             AppState.auth.lastSyncedAt = cloudTs || Date.now();
           }
           return true;
         },
 
+        renderCloudRestoreHint() {
+          const host = document.getElementById('cloudRestoreHintHost');
+          if (!host) return;
+          const entries = Object.values(AppState.datasetsById || {})
+            .filter(e => e && typeof e === 'object' && e.id)
+            .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+          if (!entries.length || AppState.rawCandles.length > 0) {
+            host.style.display = 'none';
+            host.innerHTML = '';
+            return;
+          }
+          const esc = (v) => (typeof SubscriptionEngine !== 'undefined' && typeof SubscriptionEngine.escapeHtml === 'function')
+            ? SubscriptionEngine.escapeHtml(v)
+            : String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+          const top = entries[0];
+          const drwCount = Array.isArray(top.state?.drawings) ? top.state.drawings.length : 0;
+          const cutTag = top.state?.replay?.active ? ' · replay cut saved' : '';
+          const extra = entries.length > 1 ? ` (+${entries.length - 1} more in Dataset menu)` : '';
+          host.innerHTML = `Cloud workspace saved for <b>${esc(top.symbol || 'CSV')}</b> (${esc(top.fileName || '')}, ${Number(top.barCount || 0).toLocaleString()} bars, ${drwCount} drawings${cutTag}). Re-upload the CSV to restore it automatically.${esc(extra)}`;
+          host.style.display = 'block';
+        },
+
         resetWorkspaceMemoryState() {
+          if (this.inactivityTimer !== null) {
+            clearTimeout(this.inactivityTimer);
+            this.inactivityTimer = null;
+          }
+          this.dirty = false;
           if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.cancelScheduledTrigger) {
             FirstLaunchOfferEngine.cancelScheduledTrigger();
           }
@@ -8442,6 +9050,8 @@
           AppState.candles = [];
           AppState.symbol = 'XAUUSD';
           AppState.fileName = '';
+          AppState.activeDatasetId = '';
+          AppState.datasetsById = {};
           AppState.mt5QuickTradeActive = false;
           AppState.drawings = [];
           AppState.draftDrawing = null;
@@ -8472,6 +9082,8 @@
           if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.disable === 'function') {
             LiveCandleEngine.disable(true);
           }
+          const hintHost = document.getElementById('cloudRestoreHintHost');
+          if (hintHost) { hintHost.style.display = 'none'; hintHost.innerHTML = ''; }
           this.hasSavedDataset = false;
         },
 
@@ -8524,6 +9136,12 @@
           const ws = await this.loadWorkspaceForEmail(norm);
           let pendingBlindSpec = null;
           if (ws) {
+            if (ws.datasetsById && typeof ws.datasetsById === 'object') {
+              AppState.datasetsById = { ...ws.datasetsById };
+            }
+            if (ws.activeDatasetId) {
+              AppState.activeDatasetId = String(ws.activeDatasetId);
+            }
             if (ws.symbol && ws.symbol !== 'NO CSV LOADED') {
               AppState.symbol = ws.symbol;
             }
@@ -8613,7 +9231,22 @@
             UIController.syncMt5QuickTradeUI();
           }
 
-          const dataset = await this.loadDataset(norm);
+          let dataset = await this.loadDataset(norm, AppState.activeDatasetId || '');
+          if ((!dataset || !Array.isArray(dataset.rawCandles) || !dataset.rawCandles.length) && AppState.activeDatasetId && AppState.datasetsById[AppState.activeDatasetId]?.candlesCompact) {
+            const entry = AppState.datasetsById[AppState.activeDatasetId];
+            const unpacked = this.unpackCompactCandles(entry.candlesCompact);
+            if (unpacked && unpacked.length) {
+              dataset = {
+                datasetId: entry.id,
+                symbol: entry.symbol,
+                fileName: entry.fileName,
+                pricePrecision: entry.pricePrecision,
+                sourceIntervalSec: entry.sourceIntervalSec,
+                rawCandles: unpacked
+              };
+              await this.saveDatasetEntry(norm, entry.id, dataset);
+            }
+          }
           let restored = false;
 
           if (dataset && Array.isArray(dataset.rawCandles) && dataset.rawCandles.length > 0) {
@@ -8623,6 +9256,7 @@
             AppState.symbol = (dataset.symbol && dataset.symbol !== 'NO CSV LOADED')
               ? dataset.symbol
               : ((ws && ws.symbol && ws.symbol !== 'NO CSV LOADED') ? ws.symbol : 'XAUUSD');
+            AppState.activeDatasetId = dataset.datasetId || AppState.activeDatasetId || this.computeDatasetId(AppState.fileName, AppState.symbol, candles);
             AppState.pricePrecision = Number.isFinite(Number(dataset.pricePrecision))
               ? Number(dataset.pricePrecision)
               : CSVEngine.inferPricePrecision(candles);
@@ -8761,6 +9395,7 @@
               HeatmapEngine.invalidateCache();
               HeatmapEngine.syncFromChart(true);
             }
+            this.renderCloudRestoreHint();
           }
 
           if (statusEl) {
@@ -10856,6 +11491,331 @@
               ctx.restore();
             } else if (d.type === 'long' || d.type === 'short') {
               this.renderPositionBox(ctx, d, isSelected);
+            } else if (d.type === 'infoline') {
+              const x1 = this.timeToX(d.t1);
+              const y1 = this.priceToY(d.p1);
+              const x2 = this.timeToX(d.t2);
+              const y2 = this.priceToY(d.p2);
+              const col = d.color || '#00BCD4';
+              const lw = d.width || 2;
+              const effLw = isSelected ? Math.max(2.2, lw) : lw;
+              const dx = x2 - x1;
+              const dy = y2 - y1;
+              const segLen = Math.hypot(dx, dy);
+
+              ctx.save();
+              if (segLen >= 34) {
+                const arcR = 22;
+                ctx.strokeStyle = this.hexToRgba(col, 0.45);
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x1 + Math.max(28, Math.min(54, Math.abs(dx) * 0.5)) * (dx >= 0 ? 1 : -1), y1);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                const rawAng = Math.atan2(dy, dx);
+                const refAng = dx >= 0 ? 0 : Math.PI;
+                ctx.beginPath();
+                ctx.arc(x1, y1, arcR, refAng, rawAng, dx >= 0 ? rawAng < 0 : rawAng > 0);
+                ctx.stroke();
+              }
+
+              ctx.strokeStyle = col;
+              ctx.lineWidth = effLw;
+              this.applyLineDash(ctx, d.lineStyle || 'solid', effLw);
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              const dp = (d.p2 || 0) - (d.p1 || 0);
+              const sign = dp >= 0 ? '+' : '-';
+              const pct = d.p1 ? (Math.abs(dp) / Math.abs(d.p1)) * 100 : 0;
+              const bars = Math.abs(Math.round(this.timeToBarIndex(d.t2) - this.timeToBarIndex(d.t1)));
+              const durSec = Math.abs((d.t2 || 0) - (d.t1 || 0));
+              const durStr = durSec < 60
+                ? `${Math.round(durSec)}s`
+                : (durSec < 3600
+                  ? `${Math.round(durSec / 60)}m`
+                  : (durSec < 86400
+                    ? `${Math.floor(durSec / 3600)}h ${Math.floor((durSec % 3600) / 60)}m`
+                    : `${Math.floor(durSec / 86400)}d ${Math.floor((durSec % 86400) / 3600)}h`));
+              const angleDeg = Math.round(-Math.atan2(dy, dx) * (180 / Math.PI));
+              const label = `${sign}${this.formatDisplayPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%) · ${angleDeg}° · ${bars}b · ${durStr}`;
+
+              ctx.font = `600 11px ${this.UI_FONT}`;
+              const tw = ctx.measureText(label).width;
+              const pillW = tw + 16;
+              const pillH = 22;
+              const midX = (x1 + x2) * 0.5;
+              const midY = (y1 + y2) * 0.5;
+              const px = Math.max(6, Math.min(plotWidth - pillW - 6, midX - pillW * 0.5));
+              const py = Math.max(6, Math.min(plotHeight - pillH - 6, midY - pillH - 10));
+
+              ctx.fillStyle = 'rgba(18, 20, 26, 0.90)';
+              ctx.beginPath();
+              if (typeof ctx.roundRect === 'function') ctx.roundRect(px, py, pillW, pillH, 6);
+              else ctx.rect(px, py, pillW, pillH);
+              ctx.fill();
+              ctx.strokeStyle = this.hexToRgba(col, 0.85);
+              ctx.lineWidth = 1;
+              ctx.stroke();
+
+              ctx.fillStyle = '#FFFFFF';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(label, px + pillW * 0.5, py + pillH * 0.5 + 0.5);
+
+              if (isSelected) {
+                this.drawAnchorHandle(ctx, x1, y1, col);
+                this.drawAnchorHandle(ctx, x2, y2, col);
+              }
+              ctx.restore();
+            } else if (d.type === 'channel') {
+              const x1 = this.timeToX(d.t1);
+              const y1 = this.priceToY(d.p1);
+              const x2 = this.timeToX(d.t2);
+              const y2 = this.priceToY(d.p2);
+              const off = Number.isFinite(d.p3Offset) ? d.p3Offset : 0;
+              const y3 = this.priceToY(d.p1 + off);
+              const y4 = this.priceToY(d.p2 + off);
+              const col = d.color || '#AB47BC';
+              const fillCol = d.fillColor || col;
+              const fillAlpha = d.fillAlpha !== undefined ? d.fillAlpha : 0.12;
+              const lw = d.width || 1.5;
+              const effLw = isSelected ? Math.max(2, lw) : lw;
+
+              ctx.save();
+              ctx.fillStyle = this.hexToRgba(fillCol, fillAlpha);
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.lineTo(x2, y4);
+              ctx.lineTo(x1, y3);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.strokeStyle = col;
+              ctx.lineWidth = effLw;
+              this.applyLineDash(ctx, d.lineStyle || 'solid', effLw);
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.moveTo(x1, y3);
+              ctx.lineTo(x2, y4);
+              ctx.stroke();
+
+              if (d.showMidline !== false) {
+                ctx.strokeStyle = this.hexToRgba(col, 0.72);
+                ctx.lineWidth = Math.max(1, effLw * 0.75);
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(x1, (y1 + y3) * 0.5);
+                ctx.lineTo(x2, (y2 + y4) * 0.5);
+                ctx.stroke();
+              }
+              ctx.setLineDash([]);
+
+              if (isSelected) {
+                this.drawAnchorHandle(ctx, x1, y1, col);
+                this.drawAnchorHandle(ctx, x2, y2, col);
+                this.drawAnchorHandle(ctx, (x1 + x2) * 0.5, (y3 + y4) * 0.5, col);
+              }
+              ctx.restore();
+            } else if (d.type === 'measure') {
+              const x1 = this.timeToX(d.t1);
+              const y1 = this.priceToY(d.p1);
+              const x2 = this.timeToX(d.t2);
+              const y2 = this.priceToY(d.p2);
+              const left = Math.min(x1, x2);
+              const right = Math.max(x1, x2);
+              const top = Math.min(y1, y2);
+              const bottom = Math.max(y1, y2);
+              const w = right - left;
+              const h = bottom - top;
+              const dp = (d.p2 || 0) - (d.p1 || 0);
+              const isBull = dp >= 0;
+              const accent = isBull ? (d.bullColor || '#089981') : (d.bearColor || '#F23645');
+              const fillAlpha = d.fillAlpha !== undefined ? d.fillAlpha : 0.16;
+
+              ctx.save();
+              ctx.fillStyle = this.hexToRgba(accent, fillAlpha);
+              ctx.fillRect(left, top, w, h);
+              ctx.strokeStyle = this.hexToRgba(accent, isSelected ? 0.95 : 0.65);
+              ctx.lineWidth = isSelected ? 1.5 : 1;
+              ctx.strokeRect(left, top, w, h);
+
+              const midX = (left + right) * 0.5;
+              const midY = (top + bottom) * 0.5;
+              ctx.strokeStyle = this.hexToRgba(accent, 0.9);
+              ctx.lineWidth = 1.2;
+              if (w >= 14) {
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(x1, midY);
+                ctx.lineTo(x2, midY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                const dirX = x2 >= x1 ? 1 : -1;
+                ctx.beginPath();
+                ctx.moveTo(x2 - dirX * 6, midY - 4);
+                ctx.lineTo(x2, midY);
+                ctx.lineTo(x2 - dirX * 6, midY + 4);
+                ctx.stroke();
+              }
+              if (h >= 14) {
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(midX, y1);
+                ctx.lineTo(midX, y2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                const dirY = y2 >= y1 ? 1 : -1;
+                ctx.beginPath();
+                ctx.moveTo(midX - 4, y2 - dirY * 6);
+                ctx.lineTo(midX, y2);
+                ctx.lineTo(midX + 4, y2 - dirY * 6);
+                ctx.stroke();
+              }
+
+              const sign = isBull ? '+' : '-';
+              const pct = d.p1 ? (Math.abs(dp) / Math.abs(d.p1)) * 100 : 0;
+              let pipSize = Math.abs(d.p1 || 0) >= 100 ? 0.1 : 0.0001;
+              try {
+                if (typeof TradingEngine !== 'undefined' && TradingEngine.getSensibleDefaultSlTpPips) {
+                  const info = TradingEngine.getSensibleDefaultSlTpPips(Math.abs(d.p1) || 1);
+                  if (info && Number.isFinite(info.pipSize) && info.pipSize > 0) pipSize = info.pipSize;
+                }
+              } catch (_) {}
+              const pips = Math.round((Math.abs(dp) / pipSize) * 10) / 10;
+              const bars = Math.abs(Math.round(this.timeToBarIndex(d.t2) - this.timeToBarIndex(d.t1)));
+              const durSec = Math.abs((d.t2 || 0) - (d.t1 || 0));
+              const durStr = durSec < 60
+                ? `${Math.round(durSec)}s`
+                : (durSec < 3600
+                  ? `${Math.round(durSec / 60)}m`
+                  : (durSec < 86400
+                    ? `${Math.floor(durSec / 3600)}h ${Math.floor((durSec % 3600) / 60)}m`
+                    : `${Math.floor(durSec / 86400)}d ${Math.floor((durSec % 86400) / 3600)}h`));
+              const line1 = `${sign}${this.formatDisplayPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%) · ${pips} pips`;
+              const line2 = `${bars} bars · ${durStr}`;
+
+              ctx.font = `600 11px ${this.UI_FONT}`;
+              const tw1 = ctx.measureText(line1).width;
+              const tw2 = ctx.measureText(line2).width;
+              const boxW = Math.max(tw1, tw2) + 18;
+              const boxH = 34;
+              const bx = Math.max(6, Math.min(plotWidth - boxW - 6, midX - boxW * 0.5));
+              const preferBelow = bottom + boxH + 10 <= plotHeight;
+              const by = preferBelow
+                ? Math.max(6, bottom + 6)
+                : Math.max(6, Math.min(plotHeight - boxH - 6, top - boxH - 6));
+
+              ctx.fillStyle = accent;
+              ctx.beginPath();
+              if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, boxW, boxH, 7);
+              else ctx.rect(bx, by, boxW, boxH);
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+
+              ctx.fillStyle = '#FFFFFF';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(line1, bx + boxW * 0.5, by + 11.5);
+              ctx.font = `500 10px ${this.UI_FONT}`;
+              ctx.fillText(line2, bx + boxW * 0.5, by + 24);
+
+              if (isSelected) {
+                this.drawAnchorHandle(ctx, x1, y1, accent);
+                this.drawAnchorHandle(ctx, x2, y2, accent);
+              }
+              ctx.restore();
+            } else if (d.type === 'callout') {
+              const x1 = this.timeToX(d.t1);
+              const y1 = this.priceToY(d.p1);
+              const x2 = this.timeToX(d.t2);
+              const y2 = this.priceToY(d.p2);
+              const label = String(d.text || 'Callout');
+              const fs = d.fontSize || 12;
+              const textCol = d.color || '#FFFFFF';
+              const bgCol = d.bgColor || '#FF9800';
+              const bgAlpha = d.bgAlpha !== undefined ? d.bgAlpha : 0.90;
+              const lineCol = d.lineColor || bgCol;
+
+              ctx.save();
+              ctx.font = `600 ${fs}px ${this.UI_FONT}`;
+              const tw = ctx.measureText(label).width;
+              const boxW = Math.max(54, tw + 20);
+              const boxH = fs + 14;
+              const boxX = x2 - boxW * 0.5;
+              const boxY = y2 - boxH * 0.5;
+
+              ctx.strokeStyle = lineCol;
+              ctx.lineWidth = isSelected ? 2 : 1.6;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.stroke();
+
+              ctx.fillStyle = lineCol;
+              ctx.beginPath();
+              ctx.arc(x1, y1, 3.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = this.hexToRgba(bgCol, bgAlpha);
+              ctx.beginPath();
+              if (typeof ctx.roundRect === 'function') ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+              else ctx.rect(boxX, boxY, boxW, boxH);
+              ctx.fill();
+              ctx.strokeStyle = isSelected ? '#FFFFFF' : this.hexToRgba(lineCol, 0.95);
+              ctx.lineWidth = isSelected ? 1.8 : 1;
+              ctx.stroke();
+
+              ctx.fillStyle = textCol;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(label, x2, y2 + 0.5);
+
+              if (isSelected) {
+                this.drawAnchorHandle(ctx, x1, y1, lineCol);
+                this.drawAnchorHandle(ctx, x2, boxY, lineCol);
+              }
+              ctx.restore();
+            } else if (d.type === 'brush') {
+              const pts = Array.isArray(d.points) ? d.points : [];
+              if (pts.length < 2) continue;
+              const col = d.color || '#FFEB3B';
+              const lw = d.width || 2.5;
+              const screenPts = pts.map(pt => ({ x: this.timeToX(pt.t), y: this.priceToY(pt.p) }));
+
+              ctx.save();
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              ctx.moveTo(screenPts[0].x, screenPts[0].y);
+              for (let pi = 1; pi < screenPts.length; pi++) {
+                ctx.lineTo(screenPts[pi].x, screenPts[pi].y);
+              }
+              if (isSelected) {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
+                ctx.lineWidth = lw + 4;
+                ctx.stroke();
+              }
+              ctx.strokeStyle = col;
+              ctx.lineWidth = lw;
+              ctx.stroke();
+
+              if (isSelected) {
+                const first = screenPts[0];
+                const last = screenPts[screenPts.length - 1];
+                this.drawAnchorHandle(ctx, first.x, first.y, col);
+                this.drawAnchorHandle(ctx, last.x, last.y, col);
+              }
+              ctx.restore();
             }
           }
 
@@ -12166,7 +13126,12 @@
           fib:       { color: '#2962FF', width: 1.5, lineStyle: 'solid', showLabels: true, levels: [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1] },
           text:      { color: '#FFFFFF', bgColor: '#2962FF', bgAlpha: 0.22, fontSize: 13 },
           long:      { spanBars: 16, rrRatio: 2.0 },
-          short:     { spanBars: 16, rrRatio: 2.0 }
+          short:     { spanBars: 16, rrRatio: 2.0 },
+          infoline:  { color: '#00BCD4', width: 2, lineStyle: 'solid' },
+          channel:   { color: '#AB47BC', fillColor: '#AB47BC', fillAlpha: 0.12, width: 1.5, lineStyle: 'solid', showMidline: true },
+          measure:   { bullColor: '#089981', bearColor: '#F23645', fillAlpha: 0.16 },
+          callout:   { color: '#FFFFFF', bgColor: '#FF9800', bgAlpha: 0.90, lineColor: '#FF9800', fontSize: 12 },
+          brush:     { color: '#FFEB3B', width: 2.5 }
         },
 
         getToolDefaults(tool) {
@@ -12220,6 +13185,26 @@
               const rr = Number((reward / risk).toFixed(2));
               if (rr >= 0.2 && rr <= 20) target.rrRatio = rr;
             }
+          } else if (d.type === 'infoline') {
+            if (d.color) target.color = d.color;
+            if (Number.isFinite(d.width)) target.width = d.width;
+            if (d.lineStyle) target.lineStyle = d.lineStyle;
+          } else if (d.type === 'channel') {
+            if (d.color) target.color = d.color;
+            if (d.fillColor) target.fillColor = d.fillColor;
+            if (d.fillAlpha !== undefined) target.fillAlpha = d.fillAlpha;
+            if (Number.isFinite(d.width)) target.width = d.width;
+            if (d.lineStyle) target.lineStyle = d.lineStyle;
+            target.showMidline = d.showMidline !== false;
+          } else if (d.type === 'callout') {
+            if (d.color) target.color = d.color;
+            if (d.bgColor) target.bgColor = d.bgColor;
+            if (d.lineColor) target.lineColor = d.lineColor;
+            if (d.bgAlpha !== undefined) target.bgAlpha = d.bgAlpha;
+            if (Number.isFinite(d.fontSize)) target.fontSize = d.fontSize;
+          } else if (d.type === 'brush') {
+            if (d.color) target.color = d.color;
+            if (Number.isFinite(d.width)) target.width = d.width;
           }
         },
 
@@ -12264,6 +13249,10 @@
           }
           if (d.type === 'hline') {
             return d.placedTime == null || d.placedTime <= rpl.cutoffTime;
+          }
+          if (d.type === 'brush') {
+            const firstT = Array.isArray(d.points) && d.points.length ? d.points[0].t : Infinity;
+            return firstT <= rpl.cutoffTime;
           }
           const startT = Math.min(d.t1 ?? Infinity, d.t2 ?? Infinity);
           return startT <= rpl.cutoffTime;
@@ -12512,6 +13501,89 @@
               if (x >= left && x <= effectiveRight && y >= top && y <= bottom) {
                 return { drawing: d, handle: 'body' };
               }
+            } else if (d.type === 'infoline') {
+              const x1 = CanvasEngine.timeToX(d.t1);
+              const y1 = CanvasEngine.priceToY(d.p1);
+              const x2 = CanvasEngine.timeToX(d.t2);
+              const y2 = CanvasEngine.priceToY(d.p2);
+              if (d.id === AppState.selectedDrawingId) {
+                if (Math.hypot(x - x1, y - y1) <= handleRadius) return { drawing: d, handle: 'p1' };
+                if (Math.hypot(x - x2, y - y2) <= handleRadius) return { drawing: d, handle: 'p2' };
+              }
+              if (this.distToSegment(x, y, x1, y1, x2, y2) <= lineTolerance) {
+                return { drawing: d, handle: 'body' };
+              }
+            } else if (d.type === 'channel') {
+              const x1 = CanvasEngine.timeToX(d.t1);
+              const y1 = CanvasEngine.priceToY(d.p1);
+              const x2 = CanvasEngine.timeToX(d.t2);
+              const y2 = CanvasEngine.priceToY(d.p2);
+              const off = Number.isFinite(d.p3Offset) ? d.p3Offset : 0;
+              const y3 = CanvasEngine.priceToY(d.p1 + off);
+              const y4 = CanvasEngine.priceToY(d.p2 + off);
+              const p3x = (x1 + x2) * 0.5;
+              const p3y = (y3 + y4) * 0.5;
+              if (d.id === AppState.selectedDrawingId) {
+                if (Math.hypot(x - x1, y - y1) <= handleRadius) return { drawing: d, handle: 'p1' };
+                if (Math.hypot(x - x2, y - y2) <= handleRadius) return { drawing: d, handle: 'p2' };
+                if (Math.hypot(x - p3x, y - p3y) <= handleRadius) return { drawing: d, handle: 'p3' };
+              }
+              if (
+                this.distToSegment(x, y, x1, y1, x2, y2) <= lineTolerance ||
+                this.distToSegment(x, y, x1, y3, x2, y4) <= lineTolerance ||
+                this.distToSegment(x, y, x1, (y1 + y3) * 0.5, x2, (y2 + y4) * 0.5) <= lineTolerance
+              ) {
+                return { drawing: d, handle: 'body' };
+              }
+              const minX = Math.min(x1, x2);
+              const maxX = Math.max(x1, x2);
+              if (x >= minX && x <= maxX && Math.abs(x2 - x1) > 1) {
+                const u = (x - x1) / (x2 - x1);
+                const yb = y1 + u * (y2 - y1);
+                const yt = y3 + u * (y4 - y3);
+                if (y >= Math.min(yb, yt) - 6 && y <= Math.max(yb, yt) + 6) {
+                  return { drawing: d, handle: 'body' };
+                }
+              }
+            } else if (d.type === 'measure') {
+              const x1 = CanvasEngine.timeToX(d.t1);
+              const y1 = CanvasEngine.priceToY(d.p1);
+              const x2 = CanvasEngine.timeToX(d.t2);
+              const y2 = CanvasEngine.priceToY(d.p2);
+              if (d.id === AppState.selectedDrawingId) {
+                if (Math.hypot(x - x1, y - y1) <= handleRadius) return { drawing: d, handle: 'p1' };
+                if (Math.hypot(x - x2, y - y2) <= handleRadius) return { drawing: d, handle: 'p2' };
+              }
+              if (x >= Math.min(x1, x2) - 8 && x <= Math.max(x1, x2) + 8 && y >= Math.min(y1, y2) - 8 && y <= Math.max(y1, y2) + 8) {
+                return { drawing: d, handle: 'body' };
+              }
+            } else if (d.type === 'callout') {
+              const x1 = CanvasEngine.timeToX(d.t1);
+              const y1 = CanvasEngine.priceToY(d.p1);
+              const x2 = CanvasEngine.timeToX(d.t2);
+              const y2 = CanvasEngine.priceToY(d.p2);
+              const boxW = Math.max(54, String(d.text || 'Callout').length * 7.5 + 22);
+              const boxH = (d.fontSize || 12) + 16;
+              if (Math.hypot(x - x1, y - y1) <= handleRadius) {
+                return { drawing: d, handle: 'p1' };
+              }
+              if (x >= x2 - boxW * 0.5 - 8 && x <= x2 + boxW * 0.5 + 8 && y >= y2 - boxH * 0.5 - 8 && y <= y2 + boxH * 0.5 + 8) {
+                return { drawing: d, handle: 'p2' };
+              }
+              if (this.distToSegment(x, y, x1, y1, x2, y2) <= lineTolerance) {
+                return { drawing: d, handle: 'body' };
+              }
+            } else if (d.type === 'brush') {
+              const pts = Array.isArray(d.points) ? d.points : [];
+              for (let pi = 1; pi < pts.length; pi++) {
+                const px1 = CanvasEngine.timeToX(pts[pi - 1].t);
+                const py1 = CanvasEngine.priceToY(pts[pi - 1].p);
+                const px2 = CanvasEngine.timeToX(pts[pi].t);
+                const py2 = CanvasEngine.priceToY(pts[pi].p);
+                if (this.distToSegment(x, y, px1, py1, px2, py2) <= lineTolerance) {
+                  return { drawing: d, handle: 'body' };
+                }
+              }
             }
           }
           return null;
@@ -12566,6 +13638,46 @@
               const boxW = Math.max(54, String(d.text || 'Note').length * 8 + 20);
               const boxH = (d.fontSize || 13) + 16;
               if (x >= tx - 10 && x <= tx + boxW + 10 && y >= ty - boxH * 0.5 - 8 && y <= ty + boxH * 0.5 + 8) return d;
+            } else if (d.type === 'infoline') {
+              const x1 = CanvasEngine.timeToX(d.t1), y1 = CanvasEngine.priceToY(d.p1);
+              const x2 = CanvasEngine.timeToX(d.t2), y2 = CanvasEngine.priceToY(d.p2);
+              if (this.distToSegment(x, y, x1, y1, x2, y2) <= lineTolerance) return d;
+            } else if (d.type === 'channel') {
+              const x1 = CanvasEngine.timeToX(d.t1), y1 = CanvasEngine.priceToY(d.p1);
+              const x2 = CanvasEngine.timeToX(d.t2), y2 = CanvasEngine.priceToY(d.p2);
+              const off = Number.isFinite(d.p3Offset) ? d.p3Offset : 0;
+              const y3 = CanvasEngine.priceToY(d.p1 + off), y4 = CanvasEngine.priceToY(d.p2 + off);
+              if (
+                this.distToSegment(x, y, x1, y1, x2, y2) <= lineTolerance ||
+                this.distToSegment(x, y, x1, y3, x2, y4) <= lineTolerance
+              ) return d;
+              if (x >= Math.min(x1, x2) && x <= Math.max(x1, x2) && Math.abs(x2 - x1) > 1) {
+                const u = (x - x1) / (x2 - x1);
+                const yb = y1 + u * (y2 - y1);
+                const yt = y3 + u * (y4 - y3);
+                if (y >= Math.min(yb, yt) - 6 && y <= Math.max(yb, yt) + 6) return d;
+              }
+            } else if (d.type === 'measure') {
+              const x1 = CanvasEngine.timeToX(d.t1), y1 = CanvasEngine.priceToY(d.p1);
+              const x2 = CanvasEngine.timeToX(d.t2), y2 = CanvasEngine.priceToY(d.p2);
+              if (x >= Math.min(x1, x2) - 8 && x <= Math.max(x1, x2) + 8 && y >= Math.min(y1, y2) - 8 && y <= Math.max(y1, y2) + 8) return d;
+            } else if (d.type === 'callout') {
+              const x1 = CanvasEngine.timeToX(d.t1), y1 = CanvasEngine.priceToY(d.p1);
+              const x2 = CanvasEngine.timeToX(d.t2), y2 = CanvasEngine.priceToY(d.p2);
+              const boxW = Math.max(54, String(d.text || 'Callout').length * 7.5 + 22);
+              const boxH = (d.fontSize || 12) + 16;
+              if (
+                Math.hypot(x - x1, y - y1) <= lineTolerance ||
+                (x >= x2 - boxW * 0.5 - 8 && x <= x2 + boxW * 0.5 + 8 && y >= y2 - boxH * 0.5 - 8 && y <= y2 + boxH * 0.5 + 8) ||
+                this.distToSegment(x, y, x1, y1, x2, y2) <= lineTolerance
+              ) return d;
+            } else if (d.type === 'brush') {
+              const pts = Array.isArray(d.points) ? d.points : [];
+              for (let pi = 1; pi < pts.length; pi++) {
+                const px1 = CanvasEngine.timeToX(pts[pi - 1].t), py1 = CanvasEngine.priceToY(pts[pi - 1].p);
+                const px2 = CanvasEngine.timeToX(pts[pi].t), py2 = CanvasEngine.priceToY(pts[pi].p);
+                if (this.distToSegment(x, y, px1, py1, px2, py2) <= lineTolerance) return d;
+              }
             }
           }
           return null;
@@ -12627,6 +13739,18 @@
           UIController.showToast(`${isLong ? 'Long' : 'Short'} Position placed — drag handles & tap ✔ to lock`);
         },
 
+        cloneDrawingSnapshot(d) {
+          if (!d || typeof d !== 'object') return null;
+          const copy = { ...d };
+          if (Array.isArray(d.points)) {
+            copy.points = d.points.map(pt => ({ ...pt }));
+          }
+          if (Array.isArray(d.levels)) {
+            copy.levels = [...d.levels];
+          }
+          return copy;
+        },
+
         selectDrawing(d, handle = 'entry') {
           if (!d) return;
           if (d.locked || d.isLocked) return;
@@ -12635,7 +13759,7 @@
             id: d.id,
             activeHandle: handle === 'body' ? 'entry' : handle,
             isNew: false,
-            snapshot: { ...d }
+            snapshot: this.cloneDrawingSnapshot(d)
           };
           UIController.syncDrawingUI();
           CanvasEngine.renderNow();
@@ -12739,7 +13863,7 @@
             AppState.drawings = AppState.drawings.filter(d => d.id !== sel.id);
             UIController.showToast('Position cancelled');
           } else if (conf && conf.snapshot && sel) {
-            Object.assign(sel, conf.snapshot);
+            Object.assign(sel, this.cloneDrawingSnapshot(conf.snapshot));
             UIController.showToast('Changes reverted');
           }
           AppState.selectedDrawingId = null;
@@ -13301,6 +14425,73 @@
             AppState.draftDrawing = d;
             this.mode = 'drawCreate';
             CanvasEngine.requestRender();
+            return;
+          }
+
+          if (tool === 'infoline' || tool === 'channel' || tool === 'measure' || tool === 'callout') {
+            const defs = DrawingEngine.getToolDefaults(tool);
+            const snap = DrawingEngine.snapToCandleWick(clampedX, clampedY);
+            const rpl = AppState.replay;
+            const d = {
+              id: DrawingEngine.createId(),
+              type: tool,
+              t1: snap.time,
+              p1: snap.price,
+              t2: snap.time,
+              p2: snap.price,
+              isLocked: false,
+              locked: false,
+              replayAnchorTime: (rpl.active && !rpl.awaitingCut && rpl.cutoffTime !== null) ? Math.min(snap.time, rpl.cutoffTime) : null
+            };
+            if (tool === 'infoline') {
+              d.color = defs.color;
+              d.width = defs.width;
+              d.lineStyle = defs.lineStyle;
+            } else if (tool === 'channel') {
+              const pSpan = Math.max(0.0001, AppState.priceMax - AppState.priceMin);
+              d.color = defs.color;
+              d.fillColor = defs.fillColor;
+              d.fillAlpha = defs.fillAlpha;
+              d.width = defs.width;
+              d.lineStyle = defs.lineStyle;
+              d.showMidline = defs.showMidline !== false;
+              d.p3Offset = pSpan * 0.08;
+            } else if (tool === 'measure') {
+              d.bullColor = defs.bullColor;
+              d.bearColor = defs.bearColor;
+              d.fillAlpha = defs.fillAlpha;
+            } else if (tool === 'callout') {
+              d.text = 'Callout';
+              d.color = defs.color;
+              d.bgColor = defs.bgColor;
+              d.bgAlpha = defs.bgAlpha;
+              d.lineColor = defs.lineColor;
+              d.fontSize = defs.fontSize;
+            }
+            AppState.draftDrawing = d;
+            this.mode = 'drawCreate';
+            CanvasEngine.requestRender();
+            return;
+          }
+
+          if (tool === 'brush') {
+            const defs = DrawingEngine.getToolDefaults('brush');
+            const startT = CanvasEngine.xToTime(clampedX);
+            const startP = CanvasEngine.yToPrice(clampedY);
+            const rpl = AppState.replay;
+            AppState.drawSnapPoint = null;
+            AppState.draftDrawing = {
+              id: DrawingEngine.createId(),
+              type: 'brush',
+              points: [{ t: startT, p: startP }],
+              color: defs.color,
+              width: defs.width,
+              isLocked: false,
+              locked: false,
+              replayAnchorTime: (rpl.active && !rpl.awaitingCut && rpl.cutoffTime !== null) ? Math.min(startT, rpl.cutoffTime) : null
+            };
+            this.mode = 'drawCreate';
+            CanvasEngine.requestRender();
           }
         },
 
@@ -13321,6 +14512,21 @@
             const snap = DrawingEngine.snapToCandleWick(clampedX, clampedY);
             draft.t2 = snap.time;
             draft.p2 = snap.price;
+          } else if (draft.type === 'infoline' || draft.type === 'channel' || draft.type === 'measure' || draft.type === 'callout') {
+            const snap = DrawingEngine.snapToCandleWick(clampedX, clampedY);
+            draft.t2 = snap.time;
+            draft.p2 = snap.price;
+          } else if (draft.type === 'brush') {
+            AppState.drawSnapPoint = null;
+            if (!Array.isArray(draft.points)) draft.points = [];
+            const last = draft.points[draft.points.length - 1];
+            const dist = last ? Math.hypot(clampedX - CanvasEngine.timeToX(last.t), clampedY - CanvasEngine.priceToY(last.p)) : Infinity;
+            if (dist >= 4 && draft.points.length < 1200) {
+              draft.points.push({
+                t: CanvasEngine.xToTime(clampedX),
+                p: CanvasEngine.yToPrice(clampedY)
+              });
+            }
           }
           CanvasEngine.requestRender();
         },
@@ -13340,6 +14546,59 @@
             PersistenceEngine.scheduleWorkspaceSave(500);
             const label = draft.type === 'hray' ? 'Horizontal Ray' : 'Horizontal Line';
             UIController.showToast(`${label} placed at ${CanvasEngine.formatPrice(draft.price)}`);
+            return;
+          }
+
+          if (draft.type === 'brush') {
+            if (!Array.isArray(draft.points) || draft.points.length < 2) {
+              CanvasEngine.requestRender();
+              UIController.showToast('Drag to draw freehand');
+              return;
+            }
+            AppState.drawings.push(draft);
+            AppState.selectedDrawingId = draft.id;
+            AppState.activeTool = null;
+            UIController.syncDrawingUI();
+            CanvasEngine.requestRender();
+            PersistenceEngine.scheduleWorkspaceSave(500);
+            UIController.showToast('Brush stroke created');
+            return;
+          }
+
+          if (draft.type === 'callout') {
+            const calloutDrag = Math.hypot(pt.x - this.startX, pt.y - this.startY);
+            if (calloutDrag < 8) {
+              const tfSec = TF_MAP[AppState.activeTf]?.sec || 60;
+              const pSpan = Math.max(0.0001, AppState.priceMax - AppState.priceMin);
+              draft.t2 = draft.t1 + tfSec * 8;
+              draft.p2 = draft.p1 + pSpan * 0.08;
+            }
+            AppState.drawings.push(draft);
+            AppState.selectedDrawingId = draft.id;
+            AppState.activeTool = null;
+            UIController.syncDrawingUI();
+            CanvasEngine.requestRender();
+            PersistenceEngine.scheduleWorkspaceSave(500);
+            DrawingEngine.openTextModal(draft);
+            return;
+          }
+
+          if (draft.type === 'infoline' || draft.type === 'channel' || draft.type === 'measure') {
+            const extDrag = Math.hypot(pt.x - this.startX, pt.y - this.startY);
+            const extLabels = { infoline: 'Info Line', channel: 'Parallel Channel', measure: 'Measure Ruler' };
+            const extLabel = extLabels[draft.type];
+            if (extDrag < 8) {
+              CanvasEngine.requestRender();
+              UIController.showToast(`Tap and drag to draw ${extLabel}`);
+              return;
+            }
+            AppState.drawings.push(draft);
+            AppState.selectedDrawingId = draft.id;
+            AppState.activeTool = null;
+            UIController.syncDrawingUI();
+            CanvasEngine.requestRender();
+            PersistenceEngine.scheduleWorkspaceSave(500);
+            UIController.showToast(`${extLabel} created`);
             return;
           }
 
@@ -13371,7 +14630,7 @@
               id: d.id,
               activeHandle: hit.handle,
               isNew: false,
-              snapshot: { ...d }
+              snapshot: DrawingEngine.cloneDrawingSnapshot(d)
             };
           }
           this.editSession = {
@@ -13379,7 +14638,7 @@
             handle: hit.handle,
             startTime: CanvasEngine.xToTime(pt.x),
             startPrice: CanvasEngine.yToPrice(pt.y),
-            snapshot: { ...d }
+            snapshot: DrawingEngine.cloneDrawingSnapshot(d)
           };
           CanvasEngine.requestRender();
         },
@@ -13483,6 +14742,63 @@
               d.entryPrice = snapshot.entryPrice + dp;
               d.tpPrice = snapshot.tpPrice + dp;
               d.slPrice = snapshot.slPrice + dp;
+            }
+          } else if (d.type === 'infoline' || d.type === 'measure') {
+            if (handle === 'p1') {
+              const snap = DrawingEngine.snapToCandleWick(clampedX, clampedY);
+              d.t1 = snap.time;
+              d.p1 = snap.price;
+            } else if (handle === 'p2') {
+              const snap = DrawingEngine.snapToCandleWick(clampedX, clampedY);
+              d.t2 = snap.time;
+              d.p2 = snap.price;
+            } else {
+              AppState.drawSnapPoint = null;
+              d.t1 = snapshot.t1 + dt;
+              d.t2 = snapshot.t2 + dt;
+              d.p1 = snapshot.p1 + dp;
+              d.p2 = snapshot.p2 + dp;
+            }
+          } else if (d.type === 'callout') {
+            if (handle === 'p1') {
+              const snap = DrawingEngine.snapToCandleWick(clampedX, clampedY);
+              d.t1 = snap.time;
+              d.p1 = snap.price;
+            } else if (handle === 'p2') {
+              AppState.drawSnapPoint = null;
+              d.t2 = snapshot.t2 + dt;
+              d.p2 = snapshot.p2 + dp;
+            } else {
+              AppState.drawSnapPoint = null;
+              d.t1 = snapshot.t1 + dt;
+              d.t2 = snapshot.t2 + dt;
+              d.p1 = snapshot.p1 + dp;
+              d.p2 = snapshot.p2 + dp;
+            }
+          } else if (d.type === 'channel') {
+            if (handle === 'p1') {
+              const snap = DrawingEngine.snapToCandleWick(clampedX, clampedY);
+              d.t1 = snap.time;
+              d.p1 = snap.price;
+            } else if (handle === 'p2') {
+              const snap = DrawingEngine.snapToCandleWick(clampedX, clampedY);
+              d.t2 = snap.time;
+              d.p2 = snap.price;
+            } else if (handle === 'p3') {
+              AppState.drawSnapPoint = null;
+              const baseOff = Number.isFinite(snapshot.p3Offset) ? snapshot.p3Offset : 0;
+              d.p3Offset = baseOff + dp;
+            } else {
+              AppState.drawSnapPoint = null;
+              d.t1 = snapshot.t1 + dt;
+              d.t2 = snapshot.t2 + dt;
+              d.p1 = snapshot.p1 + dp;
+              d.p2 = snapshot.p2 + dp;
+            }
+          } else if (d.type === 'brush') {
+            AppState.drawSnapPoint = null;
+            if (Array.isArray(snapshot.points)) {
+              d.points = snapshot.points.map(sPt => ({ t: sPt.t + dt, p: sPt.p + dp }));
             }
           }
 
@@ -16729,7 +18045,12 @@
           fib:       { name: 'Fib Retracement', hint: 'Drag swing high to low · magnetic snap' },
           text:      { name: 'Text Annotation', hint: 'Tap chart to drop note' },
           long:      { name: 'Long Position', hint: 'Tap candle to anchor R:R box' },
-          short:     { name: 'Short Position', hint: 'Tap candle to anchor R:R box' }
+          short:     { name: 'Short Position', hint: 'Tap candle to anchor R:R box' },
+          infoline:  { name: 'Info Line', hint: 'Drag 2 points · price, angle & bars' },
+          channel:   { name: 'Parallel Channel', hint: 'Drag baseline · adjust parallel handle' },
+          measure:   { name: 'Measure Ruler', hint: 'Drag range · pips, % & duration' },
+          callout:   { name: 'Callout Note', hint: 'Tap or drag anchor to place note' },
+          brush:     { name: 'Brush', hint: 'Drag freely to sketch on chart' }
         },
 
         PALETTE_GRAYSCALE: ['#FFFFFF', '#E0E3EB', '#B2B5BE', '#868993', '#5D606B', '#434651', '#1C1C1E', '#121214', '#0A0A0C', '#000000'],
@@ -17452,6 +18773,16 @@ timestamp,open,high,low,close,volume
             const sym = CSVEngine.deriveSymbolFromFilename(fileName) || 'XAUUSD';
             const pricePrecision = CSVEngine.inferPricePrecision(parsed);
             const sourceIntervalSec = CSVEngine.detectSourceInterval(parsed);
+            const nextDatasetId = PersistenceEngine.computeDatasetId(fileName, sym, parsed);
+            const prevDatasetId = AppState.activeDatasetId || '';
+            const nowMs = (typeof SharedSyncAdapter !== 'undefined' && typeof SharedSyncAdapter.getEffectiveNowMs === 'function')
+              ? SharedSyncAdapter.getEffectiveNowMs()
+              : Date.now();
+
+            // Snapshot the outgoing CSV before switching so its drawings/cut/viewport are preserved
+            if (AppState.rawCandles.length > 0 && prevDatasetId && prevDatasetId !== nextDatasetId) {
+              PersistenceEngine.upsertActiveDatasetRegistry(nowMs);
+            }
 
             if (typeof ReplayEngine !== 'undefined' && ReplayEngine) {
               if (typeof ReplayEngine.stopPlay === 'function') ReplayEngine.stopPlay();
@@ -17466,6 +18797,15 @@ timestamp,open,high,low,close,volume
               AppState.replay.cutoffIdx = 0;
             }
 
+            const existingEntry = (AppState.datasetsById && AppState.datasetsById[nextDatasetId]) ? AppState.datasetsById[nextDatasetId] : null;
+            const hasSavedState = !!(existingEntry && existingEntry.state && typeof existingEntry.state === 'object');
+            const isDifferentDataset = prevDatasetId && prevDatasetId !== nextDatasetId;
+            if (isDifferentDataset && !hasSavedState) {
+              AppState.drawings = [];
+              AppState.nextDrawingSeq = 1;
+            }
+
+            AppState.activeDatasetId = nextDatasetId;
             AppState.symbol = sym;
             AppState.fileName = fileName;
             AppState.rawCandles = parsed;
@@ -17488,7 +18828,15 @@ timestamp,open,high,low,close,volume
             this.updateTimeframeAvailability();
             this.applyTimeframe(AppState.activeTf, true);
 
+            let restoredSavedState = false;
+            if (hasSavedState && (isDifferentDataset || !prevDatasetId || AppState.drawings.length === 0)) {
+              PersistenceEngine.applyDatasetSnapshotToRuntime(existingEntry.state, { email: PersistenceEngine.activeEmail });
+              restoredSavedState = true;
+            }
+
             document.getElementById('emptyState')?.classList.add('hidden');
+            const hintHost = document.getElementById('cloudRestoreHintHost');
+            if (hintHost) { hintHost.style.display = 'none'; hintHost.innerHTML = ''; }
             const hudEl = document.getElementById('ohlcvHud');
             if (hudEl) hudEl.style.display = 'flex';
             const fltEl = document.getElementById('floatingControls');
@@ -17500,6 +18848,7 @@ timestamp,open,high,low,close,volume
             if (typeof TradingEngine !== 'undefined' && typeof TradingEngine.syncUI === 'function') TradingEngine.syncUI();
 
             await PersistenceEngine.saveDataset({
+              datasetId: nextDatasetId,
               symbol: sym,
               fileName,
               pricePrecision,
@@ -17511,12 +18860,50 @@ timestamp,open,high,low,close,volume
               HeatmapEngine.syncFromChart(true);
             }
             PersistenceEngine.saveWorkspace(true);
-            this.showToast(`Loaded ${parsed.length.toLocaleString()} bars (${sym})`);
+            if (restoredSavedState) {
+              const drwCnt = AppState.drawings.length;
+              const cutMsg = AppState.replay.active ? ' · replay cut' : '';
+              this.showToast(`Restored ${sym} (${parsed.length.toLocaleString()} bars · ${drwCnt} drawings${cutMsg})`);
+            } else {
+              this.showToast(`Loaded ${parsed.length.toLocaleString()} bars (${sym})`);
+            }
             if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.scheduleAfterChartOpen) {
               FirstLaunchOfferEngine.scheduleAfterChartOpen();
             }
           } catch (err) {
             this.showToast(err.message || 'Failed to parse CSV file');
+          }
+        },
+
+        async switchSavedDataset(datasetId) {
+          if (!datasetId) return;
+          if (datasetId === AppState.activeDatasetId && AppState.rawCandles.length > 0) {
+            this.closeDrawer();
+            return;
+          }
+          const entry = AppState.datasetsById?.[datasetId];
+          let localDs = await PersistenceEngine.loadDatasetEntry(PersistenceEngine.activeEmail, datasetId);
+          if (!localDs && entry && Array.isArray(entry.candlesCompact)) {
+            const unpacked = PersistenceEngine.unpackCompactCandles(entry.candlesCompact);
+            if (unpacked && unpacked.length) {
+              localDs = {
+                datasetId: entry.id,
+                symbol: entry.symbol,
+                fileName: entry.fileName,
+                pricePrecision: entry.pricePrecision,
+                sourceIntervalSec: entry.sourceIntervalSec,
+                rawCandles: unpacked
+              };
+            }
+          }
+          if (localDs && Array.isArray(localDs.rawCandles) && localDs.rawCandles.length > 0) {
+            this.closeDrawer();
+            await this.loadCSVText('', localDs.fileName || entry?.fileName || `${entry?.symbol || 'dataset'}.csv`, localDs.rawCandles);
+          } else {
+            const label = entry?.fileName || entry?.symbol || 'this CSV';
+            this.showToast(`Re-upload ${label} to restore its saved drawings & replay state.`, 3400);
+            this.closeDrawer();
+            document.getElementById('csvFileInput')?.click();
           }
         },
 
@@ -17820,7 +19207,12 @@ timestamp,open,high,low,close,volume
             fib: 'Fib Retrace',
             text: 'Text Note',
             long: 'Long R:R',
-            short: 'Short R:R'
+            short: 'Short R:R',
+            infoline: 'Info Line',
+            channel: 'Channel',
+            measure: 'Measure',
+            callout: 'Callout',
+            brush: 'Brush'
           };
 
           const styleLabels = { solid: 'Solid', dashed: 'Dash', dotted: 'Dot' };
@@ -17881,6 +19273,47 @@ timestamp,open,high,low,close,volume
               <button type="button" class="tv-sel-chip-btn ${borderOn ? '' : 'muted'}" id="selRectBorderWidthBtn" title="Border Thickness">${borderW}px</button>
               <button type="button" class="tv-sel-chip-btn ${borderOn ? '' : 'muted'}" id="selRectBorderStyleBtn" title="Border Style">${styleLabels[borderStyle] || 'Solid'}</button>
             `;
+          }
+
+          if (sel.type === 'infoline' || sel.type === 'channel' || sel.type === 'brush') {
+            const safeHex = (v, fb) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v.trim()) ? v.trim() : fb);
+            const defCol = sel.type === 'channel' ? '#AB47BC' : (sel.type === 'brush' ? '#FFEB3B' : '#00BCD4');
+            const extCol = safeHex(sel.color, defCol);
+            const extW = Number.isFinite(sel.width) ? sel.width : (sel.type === 'brush' ? 2.5 : (sel.type === 'channel' ? 1.5 : 2));
+            const extStyle = sel.lineStyle || 'solid';
+            extraControls += `
+              <div class="tv-sel-divider"></div>
+              <button type="button" class="tv-sel-prop-btn" id="selExtColorBtn" title="Color">
+                <span class="tv-sel-swatch-sq" style="background:${extCol};"></span>
+                <span>Color</span>
+              </button>
+              <button type="button" class="tv-sel-chip-btn" id="selExtWidthBtn" title="Line Thickness">${extW}px</button>
+              ${sel.type !== 'brush' ? `<button type="button" class="tv-sel-chip-btn" id="selExtStyleBtn" title="Line Style">${styleLabels[extStyle] || 'Solid'}</button>` : ''}
+              ${sel.type === 'channel' ? `<button type="button" class="tv-sel-prop-btn ${sel.showMidline !== false ? 'active' : ''}" id="selChannelMidBtn" title="Toggle Midline"><span>${sel.showMidline !== false ? 'Mid On' : 'Mid Off'}</span></button>` : ''}
+              ${sel.type === 'channel' ? `<button type="button" class="tv-sel-prop-btn" id="selChannelFillBtn" title="Channel Fill &amp; Opacity"><span class="tv-sel-swatch-sq" style="background:${CanvasEngine.hexToRgba(safeHex(sel.fillColor, extCol), Math.max(0.15, sel.fillAlpha !== undefined ? sel.fillAlpha : 0.12))};"></span><span>Fill ${Math.round((sel.fillAlpha !== undefined ? sel.fillAlpha : 0.12) * 100)}%</span></button>` : ''}
+            `;
+          }
+
+          if (sel.type === 'callout') {
+            const safeHex = (v, fb) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v.trim()) ? v.trim() : fb);
+            const accentCol = safeHex(sel.bgColor || sel.lineColor, '#FF9800');
+            extraControls += `
+              <div class="tv-sel-divider"></div>
+              <button type="button" class="tv-sel-prop-btn" id="selCalloutEditBtn" title="Edit Callout Text">
+                <span>Edit Text</span>
+              </button>
+              <button type="button" class="tv-sel-prop-btn" id="selCalloutAccentBtn" title="Callout Accent Color">
+                <span class="tv-sel-swatch-sq" style="background:${accentCol};"></span>
+                <span>Accent</span>
+              </button>
+            `;
+          }
+
+          if (sel.type === 'measure') {
+            const dp = (sel.p2 || 0) - (sel.p1 || 0);
+            const sign = dp >= 0 ? '+' : '-';
+            const pct = sel.p1 ? (Math.abs(dp) / Math.abs(sel.p1)) * 100 : 0;
+            extraControls += `<div class="tv-sel-divider"></div><span class="tv-sel-label muted-text" id="selMeasureMetric">${sign}${CanvasEngine.formatDisplayPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%)</span>`;
           }
 
           if (sel.type === 'long' || sel.type === 'short') {
@@ -18093,12 +19526,120 @@ timestamp,open,high,low,close,volume
             }
           }
 
+          if (sel.type === 'infoline' || sel.type === 'channel' || sel.type === 'brush') {
+            const defCol = sel.type === 'channel' ? '#AB47BC' : (sel.type === 'brush' ? '#FFEB3B' : '#00BCD4');
+            const extColBtn = document.getElementById('selExtColorBtn');
+            if (extColBtn) {
+              extColBtn.addEventListener('click', () => {
+                this.openColorPalette({
+                  title: `${titleMap[sel.type] || 'Drawing'} Color`,
+                  defaultColor: defCol,
+                  showOpacitySlider: false,
+                  getColor: () => sel.color || defCol,
+                  setColor: (hex) => {
+                    sel.color = hex;
+                    if (sel.type === 'channel') sel.fillColor = hex;
+                    DrawingEngine.syncToolDefaultsFromDrawing(sel);
+                  },
+                  onChange: () => this.syncDrawingUI()
+                });
+              });
+            }
+
+            const extWBtn = document.getElementById('selExtWidthBtn');
+            if (extWBtn) {
+              extWBtn.addEventListener('click', () => {
+                const widths = sel.type === 'brush' ? [1.5, 2.5, 4, 6] : [1, 1.5, 2, 3, 4];
+                const cur = Number.isFinite(sel.width) ? sel.width : widths[1];
+                const idx = widths.findIndex(v => Math.abs(v - cur) < 0.1);
+                sel.width = widths[(idx + 1) % widths.length];
+                commitStyleChange();
+              });
+            }
+
+            const extStyleBtn = document.getElementById('selExtStyleBtn');
+            if (extStyleBtn) {
+              extStyleBtn.addEventListener('click', () => {
+                const styles = ['solid', 'dashed', 'dotted'];
+                const cur = sel.lineStyle || 'solid';
+                const idx = styles.indexOf(cur);
+                sel.lineStyle = styles[(idx + 1) % styles.length];
+                commitStyleChange();
+              });
+            }
+
+            const midBtn = document.getElementById('selChannelMidBtn');
+            if (midBtn) {
+              midBtn.addEventListener('click', () => {
+                sel.showMidline = sel.showMidline === false;
+                commitStyleChange();
+              });
+            }
+
+            const chFillBtn = document.getElementById('selChannelFillBtn');
+            if (chFillBtn) {
+              chFillBtn.addEventListener('click', () => {
+                this.openColorPalette({
+                  title: 'Channel Fill & Opacity',
+                  defaultColor: sel.color || '#AB47BC',
+                  defaultAlpha: 0.12,
+                  minAlpha: 0,
+                  showOpacitySlider: true,
+                  showOpacityPresets: true,
+                  getColor: () => sel.fillColor || sel.color || '#AB47BC',
+                  setColor: (hex) => {
+                    sel.fillColor = hex;
+                    DrawingEngine.syncToolDefaultsFromDrawing(sel);
+                  },
+                  getAlpha: () => (sel.fillAlpha !== undefined ? sel.fillAlpha : 0.12),
+                  setAlpha: (a) => {
+                    sel.fillAlpha = a;
+                    DrawingEngine.syncToolDefaultsFromDrawing(sel);
+                  },
+                  onChange: () => this.syncDrawingUI()
+                });
+              });
+            }
+          }
+
+          if (sel.type === 'callout') {
+            const editBtn = document.getElementById('selCalloutEditBtn');
+            if (editBtn) editBtn.addEventListener('click', () => DrawingEngine.openTextModal(sel));
+            const accBtn = document.getElementById('selCalloutAccentBtn');
+            if (accBtn) {
+              accBtn.addEventListener('click', () => {
+                this.openColorPalette({
+                  title: 'Callout Accent',
+                  defaultColor: '#FF9800',
+                  showOpacitySlider: false,
+                  getColor: () => sel.bgColor || sel.lineColor || '#FF9800',
+                  setColor: (hex) => {
+                    sel.bgColor = hex;
+                    sel.lineColor = hex;
+                    DrawingEngine.syncToolDefaultsFromDrawing(sel);
+                  },
+                  onChange: () => this.syncDrawingUI()
+                });
+              });
+            }
+          }
+
           document.getElementById('selLockToggleBtn').addEventListener('click', () => DrawingEngine.lockSelected());
           document.getElementById('selDeleteBtn').addEventListener('click', () => DrawingEngine.deleteSelected());
           document.getElementById('selDoneBtn').addEventListener('click', () => DrawingEngine.confirmSelected());
         },
 
         updateSelectionBarMetrics() {
+          const measureEl = document.getElementById('selMeasureMetric');
+          if (measureEl) {
+            const cur = DrawingEngine.getSelectedDrawing();
+            if (cur && cur.type === 'measure') {
+              const dp = (cur.p2 || 0) - (cur.p1 || 0);
+              const sign = dp >= 0 ? '+' : '-';
+              const pct = cur.p1 ? (Math.abs(dp) / Math.abs(cur.p1)) * 100 : 0;
+              measureEl.textContent = `${sign}${CanvasEngine.formatDisplayPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%)`;
+            }
+          }
           const el = document.getElementById('selRrMetric');
           if (!el) return;
           const sel = DrawingEngine.getSelectedDrawing();
@@ -18134,9 +19675,10 @@ timestamp,open,high,low,close,volume
             const s = AppState.settings;
             const themeDef = this.THEME_DEFAULTS[s.themeMode === 'light' ? 'light' : 'dark'];
             const defAlpha = themeDef.gridOpacity;
+            const savedDsCount = Object.keys(AppState.datasetsById || {}).length;
             const sessionSummary = AppState.rawCandles.length
-              ? `${AppState.symbol} · ${AppState.rawCandles.length.toLocaleString()} bars · Auto-saved offline`
-              : 'No CSV loaded · Account & settings auto-saved';
+              ? `${AppState.symbol} · ${AppState.rawCandles.length.toLocaleString()} bars · ${savedDsCount} CSV snapshot${savedDsCount === 1 ? '' : 's'} synced`
+              : (savedDsCount > 0 ? `No CSV open · ${savedDsCount} cloud CSV snapshot${savedDsCount === 1 ? '' : 's'} saved` : 'No CSV loaded · Account & settings auto-saved');
 
             const checkSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
@@ -18150,7 +19692,12 @@ timestamp,open,high,low,close,volume
             const aPhone = AppState.auth.phone ? escHtml(AppState.auth.phone) : '';
             const aEmail = escHtml(AppState.auth.email || PersistenceEngine.activeEmail || 'Offline Guest');
             const aSubLine = aPhone ? `${aEmail} · ${aPhone}` : aEmail;
-            const syncBadge = AppState.auth.sessionToken ? 'Cloud Sync Active' : 'Local Vault Active';
+            const syncBadge = AppState.auth.syncStatus === 'error'
+              ? 'Sync Error'
+              : (AppState.auth.syncStatus === 'syncing'
+                ? 'Syncing...'
+                : (AppState.auth.sessionToken ? 'Cloud Sync Active' : 'Local Vault Active'));
+            const syncErrLine = AppState.auth.lastSyncError ? escHtml(AppState.auth.lastSyncError) : '';
             const isMasterAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
             const hasProPass = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
             const accessType = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getAccessType) ? SubscriptionEngine.getAccessType() : 'none';
@@ -18164,12 +19711,6 @@ timestamp,open,high,low,close,volume
                   ? ('TRIAL · ' + SubscriptionEngine.getRemainingShortLabel())
                   : ('PRO · ' + SubscriptionEngine.getRemainingLabel()))
                 : (pendingUtrReq ? 'VERIFYING' : '₹99/MO · UNLOCK'));
-            const adminActiveCount = (isMasterAdmin && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.getActivePremiumUsers)
-              ? SubscriptionEngine.getActivePremiumUsers().length
-              : 0;
-            const adminActiveUsersHtml = (isMasterAdmin && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.renderActivePremiumUsersHtml)
-              ? SubscriptionEngine.renderActivePremiumUsersHtml()
-              : '';
 
             body.innerHTML = `
               <div class="tv-drawer-header">
@@ -18203,7 +19744,7 @@ timestamp,open,high,low,close,volume
               </button>
 
               ${isMasterAdmin ? `
-              <!-- 0A-ADMIN. Master Super-Admin Panel Entry (singhkutta835@gmail.com ONLY) -->
+              <!-- 0A-ADMIN. Consolidated "Users Managed" Single-Source-of-Truth Entry (singhkutta835@gmail.com ONLY) -->
               <button type="button" class="st-settings-entry" id="adminManagePremiumBtn" style="border-color:rgba(255,214,10,0.65);">
                 <div class="st-settings-entry-left">
                   <div class="st-settings-diamond" aria-hidden="true">
@@ -18213,10 +19754,10 @@ timestamp,open,high,low,close,volume
                   </div>
                   <div class="st-settings-meta">
                     <div class="st-settings-title-row">
-                      <span class="st-settings-title">Manage Premium</span>
-                      <span class="st-pro-pill">SUPER ADMIN</span>
+                      <span class="st-settings-title">Users Managed</span>
+                      <span class="st-pro-pill">ADMIN HUB</span>
                     </div>
-                    <div class="st-settings-sub">Grant Lifetime or Custom Pass · Review UTR Approvals</div>
+                    <div class="st-settings-sub">Users · DAU · UTR Approvals · Device &amp; Abuse · Events</div>
                   </div>
                 </div>
                 <span class="st-settings-arrow" aria-hidden="true">
@@ -18224,21 +19765,12 @@ timestamp,open,high,low,close,volume
                     <polyline points="9 18 15 12 9 6"></polyline>
                   </svg>
                 </span>
-              </button>
-
-              <!-- 0A-PREMIUM-USER. Settings Active Premium Users Directory (singhkutta835@gmail.com ONLY) -->
-              <div class="tv-settings-card" id="settingsUtrApprovalsCard" style="margin-bottom:12px;">
-                <div class="tv-settings-card-title" style="margin-bottom:8px;">
-                  <span>Premium User</span>
-                  <span class="tv-phase-badge" id="settingsUtrPendingBadge">${adminActiveCount} Active</span>
-                </div>
-                <div id="settingsUtrApprovalsHost">${adminActiveUsersHtml}</div>
-              </div>` : ''}
+              </button>` : ''}
 
               <!-- 0B. Account & Local Vault Profile Card -->
               <div class="tv-settings-card" style="margin-bottom:12px;">
                 <div class="tv-settings-card-title" style="margin-bottom:6px;">
-                  <span>Account &amp; Local Vault</span>
+                  <span>Account &amp; Sync</span>
                   <span class="tv-phase-badge">${syncBadge}</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
@@ -18248,6 +19780,7 @@ timestamp,open,high,low,close,volume
                     <div style="font-size:11.5px;color:var(--tv-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aSubLine}</div>
                   </div>
                 </div>
+                ${syncErrLine ? `<div style="font-size:10.5px;color:#F87171;margin-bottom:8px;word-break:break-word;">Last sync error: ${syncErrLine}</div>` : ''}
                 <button type="button" class="tv-btn-ghost" id="setSignOutBtn" style="width:100%;height:34px;font-size:11.5px;color:var(--tv-danger-text);border-color:rgba(255,59,48,0.4);">Switch Account / Sign Out</button>
               </div>
 
@@ -18722,6 +20255,75 @@ timestamp,open,high,low,close,volume
                     <div class="tv-tool-sub">Risk:Reward tool</div>
                   </div>
                 </button>
+
+                <button class="tv-tool-card ${AppState.activeTool === 'infoline' ? 'active' : ''}" data-tool="infoline">
+                  <div class="tv-tool-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="4" y1="19" x2="20" y2="5"></line>
+                      <circle cx="4" cy="19" r="2"></circle>
+                      <circle cx="20" cy="5" r="2"></circle>
+                      <rect x="11" y="13" width="9" height="6" rx="1.5" stroke-width="1.6"></rect>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="tv-tool-title">Info Line</div>
+                    <div class="tv-tool-sub">Price delta, angle &amp; bars</div>
+                  </div>
+                </button>
+
+                <button class="tv-tool-card ${AppState.activeTool === 'channel' ? 'active' : ''}" data-tool="channel">
+                  <div class="tv-tool-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="3" y1="15" x2="18" y2="4"></line>
+                      <line x1="6" y1="20" x2="21" y2="9"></line>
+                      <line x1="4.5" y1="17.5" x2="19.5" y2="6.5" stroke-dasharray="2.5 2.5" stroke-width="1.4"></line>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="tv-tool-title">Parallel Channel</div>
+                    <div class="tv-tool-sub">Trend corridor with midline</div>
+                  </div>
+                </button>
+
+                <button class="tv-tool-card ${AppState.activeTool === 'measure' ? 'active' : ''}" data-tool="measure">
+                  <div class="tv-tool-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="4" y="5" width="16" height="14" rx="1.5" stroke-dasharray="3 2"></rect>
+                      <line x1="12" y1="7" x2="12" y2="17"></line>
+                      <line x1="6" y1="12" x2="18" y2="12"></line>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="tv-tool-title">Measure Ruler</div>
+                    <div class="tv-tool-sub">Range, pips, % &amp; bars</div>
+                  </div>
+                </button>
+
+                <button class="tv-tool-card ${AppState.activeTool === 'callout' ? 'active' : ''}" data-tool="callout">
+                  <div class="tv-tool-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="4" width="12" height="9" rx="2.5"></rect>
+                      <line x1="4" y1="20" x2="11" y2="13"></line>
+                      <circle cx="4" cy="20" r="1.8" fill="currentColor"></circle>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="tv-tool-title">Callout Note</div>
+                    <div class="tv-tool-sub">Pointer tag &amp; label box</div>
+                  </div>
+                </button>
+
+                <button class="tv-tool-card ${AppState.activeTool === 'brush' ? 'active' : ''}" data-tool="brush">
+                  <div class="tv-tool-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 17c2.5-5 5-9 7-6s2.5 5 5 1 2.5-6 4-7"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="tv-tool-title">Brush</div>
+                    <div class="tv-tool-sub">Freehand chart markup</div>
+                  </div>
+                </button>
               </div>
               <p class="tv-setting-desc" style="margin-top:12px;">
                 Tip: Tap any placed drawing on the chart to select, edit color/handles, drag TP/SL levels, or delete.
@@ -18769,18 +20371,48 @@ timestamp,open,high,low,close,volume
             const firstBar = AppState.candles[0];
             const lastBar = AppState.candles[AppState.candles.length - 1];
             const tfSec = TF_MAP[AppState.activeTf]?.sec || 60;
+            const escHtml = (v) => (typeof SubscriptionEngine !== 'undefined' && typeof SubscriptionEngine.escapeHtml === 'function')
+              ? SubscriptionEngine.escapeHtml(v)
+              : String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            const savedEntries = Object.values(AppState.datasetsById || {})
+              .filter(e => e && typeof e === 'object' && e.id)
+              .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+            const savedListHtml = savedEntries.length
+              ? `<div class="tv-ds-list" id="savedDatasetsList">${savedEntries.map(e => {
+                  const isActive = e.id === AppState.activeDatasetId && AppState.rawCandles.length > 0;
+                  const drwCnt = Array.isArray(e.state?.drawings) ? e.state.drawings.length : 0;
+                  const cutTag = e.state?.replay?.active ? ' · CUT' : '';
+                  const safeId = escHtml(e.id);
+                  const safeSym = escHtml(e.symbol || 'CSV');
+                  const safeFile = escHtml(e.fileName || '');
+                  const tfTag = escHtml(e.state?.activeTf || '');
+                  return `
+                    <div class="tv-ds-row ${isActive ? 'active' : ''}" data-ds-row="${safeId}">
+                      <div class="tv-ds-meta">
+                        <div class="tv-ds-title">${safeSym}${tfTag ? ` · ${tfTag}` : ''}</div>
+                        <div class="tv-ds-sub">${safeFile || 'CSV'} · ${Number(e.barCount || 0).toLocaleString()} bars · ${drwCnt} drw${cutTag}</div>
+                      </div>
+                      ${isActive
+                        ? `<span class="tv-phase-badge">Active</span>`
+                        : `<button type="button" class="tv-btn-ghost" data-ds-switch="${safeId}" style="height:28px;padding:0 10px;font-size:11px;">${e.hasCompactCandles ? 'Switch' : 'Open'}</button>`
+                      }
+                    </div>
+                  `;
+                }).join('')}</div>`
+              : `<div class="tv-setting-desc" style="margin-top:6px;">No other CSV snapshots saved yet.</div>`;
+
             body.innerHTML = `
               <div class="tv-drawer-header">
                 <span class="tv-drawer-title">Dataset Overview</span>
-                <button class="tv-btn-ghost tv-btn-upload" id="datasetLoadBtn">Replace CSV</button>
+                <button class="tv-btn-ghost tv-btn-upload" id="datasetLoadBtn">Upload CSV</button>
               </div>
               <div class="tv-setting-row">
                 <span class="tv-setting-label">Symbol</span>
-                <span class="muted-text">${AppState.symbol}</span>
+                <span class="muted-text">${escHtml(AppState.symbol)}</span>
               </div>
               <div class="tv-setting-row">
                 <span class="tv-setting-label">Source File</span>
-                <span class="muted-text">${AppState.fileName || 'None'}</span>
+                <span class="muted-text">${escHtml(AppState.fileName || 'None')}</span>
               </div>
               <div class="tv-setting-row">
                 <span class="tv-setting-label">Raw / Active Bars</span>
@@ -18790,10 +20422,27 @@ timestamp,open,high,low,close,volume
                 <span class="tv-setting-label">Range (UTC)</span>
                 <span class="muted-text" style="font-size:11.5px;">${firstBar && lastBar ? `${CanvasEngine.formatTimeLabel(firstBar.time, tfSec, true)} → ${CanvasEngine.formatTimeLabel(lastBar.time, tfSec, true)}` : '--'}</span>
               </div>
+              <div class="tv-settings-card" style="margin-top:12px;">
+                <div class="tv-settings-card-title" style="margin-bottom:2px;">
+                  <span>Saved CSV Workspaces</span>
+                  <span class="tv-phase-badge">${savedEntries.length}</span>
+                </div>
+                <div class="tv-setting-desc">Each CSV keeps its own drawings, candle colors, replay cut, and viewport.</div>
+                ${savedListHtml}
+              </div>
             `;
             document.getElementById('datasetLoadBtn').addEventListener('click', () => {
               this.closeDrawer();
               document.getElementById('csvFileInput').click();
+            });
+            body.querySelectorAll('[data-ds-switch]').forEach(btn => {
+              const dsId = btn.getAttribute('data-ds-switch');
+              btn.addEventListener('click', () => this.switchSavedDataset(dsId));
+              PersistenceEngine.hasLocalDatasetEntry(PersistenceEngine.activeEmail, dsId).then((cached) => {
+                if (!btn.isConnected) return;
+                const entry = AppState.datasetsById?.[dsId];
+                btn.textContent = (cached || entry?.hasCompactCandles) ? 'Switch' : 'Re-upload';
+              }).catch(() => {});
             });
           }
 
@@ -19958,6 +21607,10 @@ timestamp,open,high,low,close,volume
           AppState.auth.emailVerified = true;
           AppState.auth.sessionToken = sessionToken;
           AppState.auth.provider = 'direct_db';
+          AppState.auth.deviceId = PersistenceEngine.getDeviceId();
+          AppState.auth.abuseFlag = Boolean(u.abuseFlag || u.abuse_flag);
+          AppState.auth.abuseReason = String(u.abuseReason || u.abuse_reason || '');
+          AppState.auth.lastSyncError = '';
 
           const existingLocal = await PersistenceEngine.getProfile(email);
           const cloudProf = (u.profile && typeof u.profile === 'object') ? u.profile : null;
@@ -20037,12 +21690,34 @@ timestamp,open,high,low,close,volume
           this._lastCloudHydrateAt = now;
 
           const res = await SharedSyncAdapter.fetchUserState(email, tok, uid);
+          if (res && (res.abuseBlocked || res.sessionInvalidated)) {
+            await this.signOut({
+              skipCloudFlush: true,
+              authError: res.error || (res.abuseBlocked ? 'This account has been suspended.' : 'Signed out because this account was opened on another device.')
+            });
+            return false;
+          }
           if (!res || !res.ok || !res.data) {
+            if (res && res.error) AppState.auth.lastSyncError = res.error;
             return false;
           }
 
           const d = res.data;
           if (PersistenceEngine.normalizeEmail(AppState.auth.email) !== email) return false;
+
+          if (d.upgradedSessionToken) {
+            AppState.auth.sessionToken = String(d.upgradedSessionToken);
+            PersistenceEngine.setActiveSession({
+              email,
+              name: AppState.auth.name,
+              phone: AppState.auth.phone,
+              provider: 'direct_db',
+              uid: d.user?.id || AppState.auth.uid,
+              authMethod: 'direct_db',
+              emailVerified: true,
+              sessionToken: AppState.auth.sessionToken
+            });
+          }
 
           if (d.user && d.user.id && !AppState.auth.uid) {
             AppState.auth.uid = d.user.id;
@@ -20098,6 +21773,7 @@ timestamp,open,high,low,close,volume
             SubscriptionEngine.checkAndEnforceExpiry({ notify: true });
           }
           AppState.auth.syncStatus = 'cloud';
+          AppState.auth.lastSyncError = '';
           return true;
         },
 
@@ -20123,6 +21799,7 @@ timestamp,open,high,low,close,volume
             AppState.auth.sessionToken = String(session.sessionToken || session.uid || '');
             AppState.auth.provider = session.provider || profile?.provider || 'direct_db';
             AppState.auth.uid = session.uid || '';
+            AppState.auth.deviceId = PersistenceEngine.getDeviceId();
             await PersistenceEngine.restoreSessionForEmail(normEmail);
             this.unlockWorkspaceShell();
             this.hydrateCloudUserState(true).catch(() => {});
@@ -20616,36 +22293,55 @@ timestamp,open,high,low,close,volume
           }
         },
 
-        signOut() {
-          if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.cancelScheduledTrigger) {
-            FirstLaunchOfferEngine.cancelScheduledTrigger();
+        async signOut(opts = {}) {
+          if (this._signingOut) return;
+          this._signingOut = true;
+          try {
+            if (typeof FirstLaunchOfferEngine !== 'undefined' && FirstLaunchOfferEngine.cancelScheduledTrigger) {
+              FirstLaunchOfferEngine.cancelScheduledTrigger();
+            }
+            this.pendingAuthUser = null;
+            this._submittingAuth = false;
+
+            if (!opts.skipCloudFlush && (PersistenceEngine.activeEmail || AppState.auth.email)) {
+              const syncRes = await PersistenceEngine.flushWorkspaceSyncNow(5000).catch((err) => ({ ok: false, error: err?.message || 'Sync failed.' }));
+              if (syncRes && syncRes.ok === false && !syncRes.skipped && typeof UIController !== 'undefined' && UIController.showToast) {
+                UIController.showToast(`Signed out (cloud save warning: ${syncRes.error || 'offline'}). Local copy kept.`, 3800);
+              }
+            } else if (typeof SharedSyncAdapter !== 'undefined' && SharedSyncAdapter.cancelUserStateSync) {
+              SharedSyncAdapter.cancelUserStateSync();
+            }
+
+            PersistenceEngine.clearActiveSession();
+            PersistenceEngine.resetWorkspaceMemoryState();
+            if (typeof SharedSyncAdapter !== 'undefined' && typeof SharedSyncAdapter.resetUserCaches === 'function') {
+              SharedSyncAdapter.resetUserCaches();
+            }
+            AppState.auth.email = '';
+            AppState.auth.name = '';
+            AppState.auth.phone = '';
+            AppState.auth.age = null;
+            AppState.auth.authMethod = 'direct_db';
+            AppState.auth.provider = 'direct_db';
+            AppState.auth.emailVerified = false;
+            AppState.auth.sessionToken = '';
+            AppState.auth.uid = '';
+            AppState.auth.abuseFlag = false;
+            AppState.auth.abuseReason = '';
+            AppState.auth.syncStatus = 'idle';
+            AppState.auth.lastSyncError = '';
+            if (typeof SubscriptionEngine !== 'undefined') {
+              if (SubscriptionEngine.handleSignOut) SubscriptionEngine.handleSignOut();
+              else SubscriptionEngine.syncUI();
+            }
+            this.lockWorkspaceShell();
+            this.showAuthScreen();
+            if (opts.authError) {
+              this.setStepError('authErrorMsg', String(opts.authError));
+            }
+          } finally {
+            this._signingOut = false;
           }
-          this.pendingAuthUser = null;
-          this._submittingAuth = false;
-          if (typeof SharedSyncAdapter !== 'undefined' && SharedSyncAdapter.cancelUserStateSync) {
-            SharedSyncAdapter.cancelUserStateSync();
-          }
-          PersistenceEngine.saveWorkspace(true);
-          PersistenceEngine.clearActiveSession();
-          PersistenceEngine.resetWorkspaceMemoryState();
-          if (typeof SharedSyncAdapter !== 'undefined' && typeof SharedSyncAdapter.resetUserCaches === 'function') {
-            SharedSyncAdapter.resetUserCaches();
-          }
-          AppState.auth.email = '';
-          AppState.auth.name = '';
-          AppState.auth.phone = '';
-          AppState.auth.age = null;
-          AppState.auth.authMethod = 'direct_db';
-          AppState.auth.provider = 'direct_db';
-          AppState.auth.emailVerified = false;
-          AppState.auth.sessionToken = '';
-          AppState.auth.uid = '';
-          if (typeof SubscriptionEngine !== 'undefined') {
-            if (SubscriptionEngine.handleSignOut) SubscriptionEngine.handleSignOut();
-            else SubscriptionEngine.syncUI();
-          }
-          this.lockWorkspaceShell();
-          this.showAuthScreen();
         }
       };
 
@@ -21040,11 +22736,6 @@ timestamp,open,high,low,close,volume
             backBtn.addEventListener('click', () => this.closePage());
           }
 
-          const adminHeaderBtn = document.getElementById('stAdminHeaderBtn');
-          if (adminHeaderBtn) {
-            adminHeaderBtn.addEventListener('click', () => SubscriptionEngine.openAdminModal());
-          }
-
           const langBtn = document.getElementById('stLangBtn');
           const langMenu = document.getElementById('stLangMenu');
           const langWrap = document.getElementById('stLangWrap');
@@ -21344,10 +23035,6 @@ timestamp,open,high,low,close,volume
                   ? `<button type="button" class="st-unlock-cta" id="stOpenLiveDrawerBtn">Launch Live Special Tools</button>${isTrialPass ? `<button type="button" class="st-seg-btn" id="stUnlockProBtn" style="height:42px;border-color:rgba(231,200,125,0.42);color:#FEF3C7;">Upgrade to Monthly PRO — ₹99 / Month</button>` : ''}`
                   : `<button type="button" class="st-unlock-cta" id="stUnlockProBtn">${unlockBtnText}</button>`
                 }
-                ${isAdmin
-                  ? `<button type="button" class="st-seg-btn" id="stBannerAdminBtn" style="height:44px;border-color:rgba(231,200,125,0.48);color:#FEF3C7;">Manage Premium (Admin Dashboard)</button>`
-                  : ''
-                }
               </div>
             </section>
           `;
@@ -21381,10 +23068,6 @@ timestamp,open,high,low,close,volume
               this.closePage();
               SpecialToolsLiveEngine.openDrawer();
             });
-          }
-          const bannerAdminBtn = document.getElementById('stBannerAdminBtn');
-          if (bannerAdminBtn) {
-            bannerAdminBtn.addEventListener('click', () => SubscriptionEngine.openAdminModal());
           }
         },
 
@@ -22068,6 +23751,8 @@ timestamp,open,high,low,close,volume
       };
 
       const SharedSyncAdapter = {
+        APP_VERSION: '2.4.0',
+        ALLOWED_EVENT_TYPES: ['user_registered', 'premium_approved', 'premium_revoked'],
         SUPABASE_URL: 'https://zhgyooxbisocdqcnqlzd.supabase.co',
         SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_FUb1glqtV-0S346_9zpZyQ_7kvx6LyR',
         TRIAL_DURATION_MS: 72 * 3600 * 1000,
@@ -22077,7 +23762,9 @@ timestamp,open,high,low,close,volume
         REQUEST_TIMEOUT_MS: 28000,
         _flushInFlight: null,
         _userStateSyncTimer: null,
+        _userStatePushInFlight: null,
         _pendingUserState: null,
+        _lastActivityTouchAt: 0,
         _cachedUserIds: {},
         _cachedStateJson: {},
         _knownServerUserIds: {},
@@ -22747,6 +24434,11 @@ timestamp,open,high,low,close,volume
             const approve = req.status === 'approved';
             const nextStatus = approve ? 'approved' : 'rejected';
 
+            let approvedUserId = null;
+            let approvedEmail = '';
+            let approvedPhone = null;
+            let approvedUtr = '';
+            let approvedPlanDays = 30;
             if (approve) {
               const curReqRes = await this.supabaseFetch(`/rest/v1/premium_requests?id=eq.${encodeURIComponent(reqId)}&select=*`);
               if (!curReqRes.ok) return curReqRes;
@@ -22762,9 +24454,13 @@ timestamp,open,high,low,close,volume
               }
 
               const targetEmail = this.getAccountKey(reqRow.email || req.userEmail || req.accountKey);
+              approvedEmail = targetEmail;
+              approvedPhone = reqRow.phone || req.phone || null;
+              approvedUtr = String(reqRow.utr || req.utrNumber || '').trim();
+              approvedPlanDays = Math.min(3650, Math.max(1, Math.round(Number(reqRow.plan_days || req.planDurationDays || req.planDays || 30))));
               if (targetEmail && targetEmail !== SubscriptionEngine.MASTER_ADMIN_EMAIL) {
                 const existingUser = await this.fetchAppUserByEmail(targetEmail);
-                const planDays = Math.min(3650, Math.max(1, Math.round(Number(reqRow.plan_days || req.planDurationDays || req.planDays || 30))));
+                const planDays = approvedPlanDays;
                 const existingPremExpMs = existingUser && existingUser.plan === 'premium' && !existingUser.revoked
                   ? (this.parseEpochMs(existingUser.premium_expires_at) || 0)
                   : 0;
@@ -22773,6 +24469,7 @@ timestamp,open,high,low,close,volume
 
                 let userUpdateRes;
                 if (existingUser && this.isValidUuid(existingUser.id)) {
+                  approvedUserId = existingUser.id;
                   const patchBody = {
                     plan: 'premium',
                     revoked: false,
@@ -22788,6 +24485,7 @@ timestamp,open,high,low,close,volume
                     return { ok: false, permanent: true, status: 400, error: 'User account not found and payment request has no mobile number.' };
                   }
                   const userId = await this.resolveUserUuid(targetEmail, reqRow.user_id || req.userId);
+                  approvedUserId = userId;
                   userUpdateRes = await this.upsertAppUserRow({
                     id: userId,
                     full_name: String(reqRow.full_name || req.fullName || '').trim() || targetEmail.split('@')[0] || 'Trader',
@@ -22798,6 +24496,7 @@ timestamp,open,high,low,close,volume
                     trial_expires_at: null,
                     premium_expires_at: nextPremExpIso,
                     last_seen_at: serverNowIso,
+                    last_active_at: serverNowIso,
                     created_at: serverNowIso,
                     updated_at: serverNowIso
                   });
@@ -22815,6 +24514,16 @@ timestamp,open,high,low,close,volume
               }
             });
             if (!patchReq.ok) return patchReq;
+            if (approve && approvedEmail) {
+              await this.logAppEvent('premium_approved', {
+                userId: approvedUserId,
+                email: approvedEmail,
+                phone: approvedPhone,
+                actorEmail: SubscriptionEngine.MASTER_ADMIN_EMAIL,
+                details: { source: 'request', requestId: reqId, utr: approvedUtr, planDays: approvedPlanDays },
+                serverNowIso
+              }).catch(() => {});
+            }
             return { ok: true, permanent: false, data: patchReq.data };
           }
 
@@ -22828,12 +24537,23 @@ timestamp,open,high,low,close,volume
               if (!existingUser || !this.isValidUuid(existingUser.id)) {
                 return { ok: false, permanent: true, status: 404, error: `No registered user found for ${targetEmail}.` };
               }
-              return this.patchAppUserById(existingUser.id, {
+              const revRes = await this.patchAppUserById(existingUser.id, {
                 plan: 'revoked',
                 revoked: true,
                 premium_expires_at: null,
                 updated_at: serverNowIso
               });
+              if (revRes && revRes.ok) {
+                await this.logAppEvent('premium_revoked', {
+                  userId: existingUser.id,
+                  email: targetEmail,
+                  phone: existingUser.phone || null,
+                  actorEmail: SubscriptionEngine.MASTER_ADMIN_EMAIL,
+                  details: { source: 'admin_revoke' },
+                  serverNowIso
+                }).catch(() => {});
+              }
+              return revRes;
             }
 
             let premExpIso;
@@ -22851,19 +24571,30 @@ timestamp,open,high,low,close,volume
             }
 
             if (existingUser && this.isValidUuid(existingUser.id)) {
-              return this.patchAppUserById(existingUser.id, {
+              const grantRes = await this.patchAppUserById(existingUser.id, {
                 plan: 'premium',
                 revoked: false,
                 premium_expires_at: premExpIso,
                 updated_at: serverNowIso
               });
+              if (grantRes && grantRes.ok) {
+                await this.logAppEvent('premium_approved', {
+                  userId: existingUser.id,
+                  email: targetEmail,
+                  phone: existingUser.phone || null,
+                  actorEmail: SubscriptionEngine.MASTER_ADMIN_EMAIL,
+                  details: { source: g.addDays ? 'admin_extend' : 'direct_grant', lifetime: !!g.lifetime, addDays: g.addDays || null, premiumExpiresAt: premExpIso },
+                  serverNowIso
+                }).catch(() => {});
+              }
+              return grantRes;
             }
             const cleanPhone = PersistenceEngine.normalizePhone(g.phone || '');
             if (!PersistenceEngine.isValidPhone(cleanPhone)) {
               return { ok: false, permanent: true, status: 404, error: `${targetEmail} has not registered yet. Ask them to sign in with their mobile number first.` };
             }
             const userId = await this.resolveUserUuid(targetEmail);
-            return this.upsertAppUserRow({
+            const upsertRes = await this.upsertAppUserRow({
               id: userId,
               full_name: String(g.fullName || g.full_name || '').trim() || targetEmail.split('@')[0] || 'Trader',
               email: targetEmail,
@@ -22873,9 +24604,21 @@ timestamp,open,high,low,close,volume
               trial_expires_at: null,
               premium_expires_at: premExpIso,
               last_seen_at: serverNowIso,
+              last_active_at: serverNowIso,
               created_at: serverNowIso,
               updated_at: serverNowIso
             });
+            if (upsertRes && upsertRes.ok) {
+              await this.logAppEvent('premium_approved', {
+                userId,
+                email: targetEmail,
+                phone: cleanPhone,
+                actorEmail: SubscriptionEngine.MASTER_ADMIN_EMAIL,
+                details: { source: 'direct_grant', lifetime: !!g.lifetime, premiumExpiresAt: premExpIso },
+                serverNowIso
+              }).catch(() => {});
+            }
+            return upsertRes;
           }
 
           return { ok: true, permanent: false };
@@ -22968,6 +24711,127 @@ timestamp,open,high,low,close,volume
           return Boolean(res.ok && Array.isArray(res.data) && res.data.length > 0);
         },
 
+        getSessionGuardResult(userRow, localSessionToken, normEmail) {
+          if (!userRow || typeof userRow !== 'object') {
+            return { blocked: false, invalidated: false, needsTokenUpgrade: false, error: '' };
+          }
+          if (normEmail && normEmail === SubscriptionEngine.MASTER_ADMIN_EMAIL) {
+            return { blocked: false, invalidated: false, needsTokenUpgrade: false, error: '' };
+          }
+          if (userRow.abuse_flag === true) {
+            const reason = String(userRow.abuse_reason || '').trim();
+            return {
+              blocked: true,
+              invalidated: false,
+              needsTokenUpgrade: false,
+              error: reason ? `Account suspended: ${reason}` : 'Account suspended for abuse. Please contact support.'
+            };
+          }
+          const tok = String(localSessionToken || '').trim();
+          const serverTok = String(userRow.active_session_token || '').trim();
+          if (tok && tok.startsWith('sess_') && serverTok && serverTok !== tok) {
+            return {
+              blocked: false,
+              invalidated: true,
+              needsTokenUpgrade: false,
+              error: 'Signed out because this account was opened on another device or reset by an administrator.'
+            };
+          }
+          if (tok && tok.startsWith('sess_') && !serverTok && userRow.active_device_id === null && Number(userRow.login_count || 0) > 0) {
+            return {
+              blocked: false,
+              invalidated: true,
+              needsTokenUpgrade: false,
+              error: 'Your device session was reset by an administrator. Please sign in again.'
+            };
+          }
+          if (tok && !tok.startsWith('sess_')) {
+            return { blocked: false, invalidated: false, needsTokenUpgrade: true, error: '' };
+          }
+          return { blocked: false, invalidated: false, needsTokenUpgrade: false, error: '' };
+        },
+
+        async touchLastActive(userId, serverNowIso, force = false) {
+          if (!this.isValidUuid(userId) || !serverNowIso || !this.isRemoteSyncConfigured() || this.isDefinitelyOffline()) return;
+          const now = Date.now();
+          if (!force && (now - this._lastActivityTouchAt) < 60000) return;
+          this._lastActivityTouchAt = now;
+          await this.patchAppUserById(userId, {
+            last_seen_at: serverNowIso,
+            last_active_at: serverNowIso
+          }).catch(() => {});
+        },
+
+        async logAppEvent(eventType, { userId = null, email = null, phone = null, actorEmail = null, details = {}, serverNowIso = null } = {}) {
+          if (!this.ALLOWED_EVENT_TYPES.includes(eventType)) {
+            return { ok: false, status: 400, error: `Disallowed event_type: ${eventType}` };
+          }
+          if (!this.isRemoteSyncConfigured() || this.isDefinitelyOffline()) {
+            return { ok: false, status: 0, error: 'Offline or unconfigured.' };
+          }
+          const body = {
+            event_type: eventType,
+            user_id: this.isValidUuid(userId) ? userId : null,
+            email: email ? this.getAccountKey(email) : null,
+            phone: phone ? (PersistenceEngine.normalizePhone(phone) || String(phone).trim()) : null,
+            actor_email: actorEmail ? this.getAccountKey(actorEmail) : null,
+            details: (details && typeof details === 'object') ? details : {}
+          };
+          if (serverNowIso) body.created_at = serverNowIso;
+          return this.supabaseFetch('/rest/v1/app_events', {
+            method: 'POST',
+            headers: { 'Prefer': 'return=minimal' },
+            body
+          });
+        },
+
+        async adminSetAbuseFlag({ email, userId, flagged, reason = '' }) {
+          if (!this.isRemoteSyncConfigured()) return { ok: false, status: 0, error: 'Supabase backend is not configured.' };
+          if (this.isDefinitelyOffline()) return { ok: false, status: 0, error: 'Internet connection is required.' };
+          const norm = this.getAccountKey(email);
+          if (norm === SubscriptionEngine.MASTER_ADMIN_EMAIL) {
+            return { ok: false, status: 403, error: 'Cannot flag Master Super-Admin.' };
+          }
+          let targetId = this.isValidUuid(userId) ? userId : '';
+          if (!targetId && norm) {
+            const row = await this.fetchAppUserByEmail(norm);
+            if (row && this.isValidUuid(row.id)) targetId = row.id;
+          }
+          if (!targetId) return { ok: false, status: 404, error: `No registered user found for ${norm || 'id'}.` };
+          const serverNowMs = (await this.fetchServerNowMs()) || this.getEffectiveNowMs();
+          const serverNowIso = new Date(serverNowMs).toISOString();
+          const isFlagged = !!flagged;
+          const cleanReason = isFlagged ? (String(reason || '').trim().slice(0, 240) || 'Flagged by administrator') : null;
+          const patch = {
+            abuse_flag: isFlagged,
+            abuse_reason: cleanReason,
+            updated_at: serverNowIso
+          };
+          if (isFlagged) {
+            patch.active_session_token = null;
+          }
+          return this.patchAppUserById(targetId, patch);
+        },
+
+        async adminResetDevice({ email, userId }) {
+          if (!this.isRemoteSyncConfigured()) return { ok: false, status: 0, error: 'Supabase backend is not configured.' };
+          if (this.isDefinitelyOffline()) return { ok: false, status: 0, error: 'Internet connection is required.' };
+          const norm = this.getAccountKey(email);
+          let targetId = this.isValidUuid(userId) ? userId : '';
+          if (!targetId && norm) {
+            const row = await this.fetchAppUserByEmail(norm);
+            if (row && this.isValidUuid(row.id)) targetId = row.id;
+          }
+          if (!targetId) return { ok: false, status: 404, error: `No registered user found for ${norm || 'id'}.` };
+          const serverNowMs = (await this.fetchServerNowMs()) || this.getEffectiveNowMs();
+          const serverNowIso = new Date(serverNowMs).toISOString();
+          return this.patchAppUserById(targetId, {
+            active_device_id: null,
+            active_session_token: null,
+            updated_at: serverNowIso
+          });
+        },
+
         async fetchAdminState(adminEmail) {
           const normAdmin = this.getAccountKey(adminEmail);
           if (!normAdmin || !this.isRemoteSyncConfigured()) return null;
@@ -22977,7 +24841,7 @@ timestamp,open,high,low,close,volume
             try {
               const items = await transport.fetchRequests({ accountKey: normAdmin, isAdmin: true });
               const ents = typeof transport.fetchEntitlements === 'function' ? await transport.fetchEntitlements() : null;
-              return Array.isArray(items) ? { requests: items, entitlements: ents || null } : null;
+              return Array.isArray(items) ? { requests: items, entitlements: ents || null, events: [] } : null;
             } catch (_) {
               return null;
             }
@@ -22999,32 +24863,55 @@ timestamp,open,high,low,close,volume
             })
           ]).catch(() => {});
 
-          const [pendingRes, allUsersRes] = await Promise.all([
+          const [pendingRes, allUsersRes, eventsRes] = await Promise.all([
             this.supabaseFetch('/rest/v1/premium_requests?status=eq.pending&order=created_at.desc&select=*'),
-            this.supabaseFetch('/rest/v1/app_users?order=created_at.desc&select=*')
+            this.supabaseFetch('/rest/v1/app_users?order=created_at.desc&select=*'),
+            this.supabaseFetch('/rest/v1/app_events?order=created_at.desc&limit=150&select=*')
           ]);
 
+          const errorParts = [];
+          if (!pendingRes.ok) errorParts.push(`Pending requests: ${pendingRes.error || 'HTTP ' + (pendingRes.status || 0)}`);
+          if (!allUsersRes.ok) errorParts.push(`Users: ${allUsersRes.error || 'HTTP ' + (allUsersRes.status || 0)}`);
+          if (!eventsRes.ok) errorParts.push(`Events: ${eventsRes.error || 'HTTP ' + (eventsRes.status || 0)}`);
+
           if (!pendingRes.ok && !allUsersRes.ok) {
-            try { console.error('[Supabase][admin] fetchAdminState failed:', pendingRes.error || allUsersRes.error); } catch (_) {}
+            try { console.error('[Supabase][admin] fetchAdminState failed:', errorParts.join(' | ')); } catch (_) {}
             return null;
           }
 
           const requests = Array.isArray(pendingRes.data)
             ? pendingRes.data.map(r => UtrApprovalStorage.normalizeRequest(r)).filter(Boolean)
             : [];
-
+          const events = (eventsRes.ok && Array.isArray(eventsRes.data)) ? eventsRes.data : [];
           const allUsers = Array.isArray(allUsersRes.data) ? allUsersRes.data : [];
+
           const entitlements = {};
           const phoneSet = new Set();
           let activeTrials = 0;
           let activePremium = 0;
           let expiredOrRevoked = 0;
+          let flaggedCount = 0;
+          let dauUtc = 0;
+          let dauIst = 0;
+
+          const utcDate = new Date(serverNowMs);
+          const utcDayStartMs = Date.UTC(utcDate.getUTCFullYear(), utcDate.getUTCMonth(), utcDate.getUTCDate());
+          const istOffsetMs = 330 * 60000;
+          const istShifted = new Date(serverNowMs + istOffsetMs);
+          const istDayStartMs = Date.UTC(istShifted.getUTCFullYear(), istShifted.getUTCMonth(), istShifted.getUTCDate()) - istOffsetMs;
 
           for (const row of allUsers) {
             if (!row || typeof row !== 'object') continue;
             const normEmail = this.getAccountKey(row.email);
             const normPhone = PersistenceEngine.normalizePhone(row.phone || '');
             if (normPhone) phoneSet.add(normPhone);
+            if (row.abuse_flag === true) flaggedCount++;
+
+            const activeMs = this.parseEpochMs(row.last_active_at) ?? this.parseEpochMs(row.last_seen_at);
+            if (activeMs !== null) {
+              if (activeMs >= utcDayStartMs) dauUtc++;
+              if (activeMs >= istDayStartMs) dauIst++;
+            }
 
             const g = this.normalizeAppUserToGrant(row, serverNowMs);
             if (g && g.email) entitlements[g.email] = g;
@@ -23044,15 +24931,21 @@ timestamp,open,high,low,close,volume
 
           return {
             serverNowMs,
+            serverNowIso,
             requests,
             entitlements,
             users: allUsers,
+            events,
+            error: errorParts.join(' | '),
             stats: {
               totalUsers: allUsers.length,
               registeredPhones: phoneSet.size,
               activeTrials,
               activePremium,
-              expiredOrRevoked
+              expiredOrRevoked,
+              flaggedCount,
+              dauUtc,
+              dauIst
             }
           };
         },
@@ -23135,7 +25028,21 @@ timestamp,open,high,low,close,volume
             }
           }
 
-          return this.buildAccessSnapshotFromRow(userRow, serverNowMs, latestRequest);
+          const snap = this.buildAccessSnapshotFromRow(userRow, serverNowMs, latestRequest);
+          const isCurrentUser = this.getAccountKey(AppState?.auth?.email || '') === norm;
+          if (isCurrentUser) {
+            const guard = this.getSessionGuardResult(userRow, AppState?.auth?.sessionToken || '', norm);
+            if (guard.blocked) {
+              snap.abuseBlocked = true;
+              snap.guardError = guard.error;
+            } else if (guard.invalidated) {
+              snap.sessionInvalidated = true;
+              snap.guardError = guard.error;
+            } else if (this.isValidUuid(userRow.id)) {
+              this.touchLastActive(userRow.id, serverNowIso);
+            }
+          }
+          return snap;
         },
 
         async authenticateDirectUser({ fullName, email, phone }) {
@@ -23202,6 +25109,18 @@ timestamp,open,high,low,close,volume
           }
 
           const isMaster = cleanEmail === SubscriptionEngine.MASTER_ADMIN_EMAIL;
+          if (emailUser && !isMaster && emailUser.abuse_flag === true) {
+            const reason = String(emailUser.abuse_reason || '').trim();
+            return {
+              ok: false,
+              status: 403,
+              data: null,
+              error: reason ? `Account suspended: ${reason}` : 'Account suspended for abuse. Please contact support.'
+            };
+          }
+
+          const deviceId = PersistenceEngine.getDeviceId();
+          const sessionToken = 'sess_' + this.generateUuid();
           let savedUserRow = null;
           let trialNewlyGranted = false;
           const isNewUser = !emailUser;
@@ -23242,7 +25161,11 @@ timestamp,open,high,low,close,volume
               plan: nextPlan,
               revoked: nextRevoked,
               premium_expires_at: nextPremExpIso,
+              active_device_id: deviceId,
+              active_session_token: sessionToken,
+              login_count: Math.max(0, Number(emailUser.login_count) || 0) + 1,
               last_seen_at: serverNowIso,
+              last_active_at: serverNowIso,
               updated_at: serverNowIso
             };
             if (!storedPhone || storedPhone !== cleanPhone) {
@@ -23284,7 +25207,13 @@ timestamp,open,high,low,close,volume
                 trial_expires_at: nextTrialExpIso,
                 premium_expires_at: nextPremExpIso,
                 revoked: false,
+                active_device_id: deviceId,
+                active_session_token: sessionToken,
+                login_count: 1,
+                abuse_flag: false,
+                abuse_reason: null,
                 last_seen_at: serverNowIso,
+                last_active_at: serverNowIso,
                 created_at: serverNowIso,
                 updated_at: serverNowIso
               }
@@ -23316,6 +25245,14 @@ timestamp,open,high,low,close,volume
             if (!savedUserRow) {
               return { ok: false, status: 500, data: null, error: 'Failed to load newly created user account.' };
             }
+            await this.logAppEvent('user_registered', {
+              userId: savedUserRow.id,
+              email: cleanEmail,
+              phone: cleanPhone,
+              actorEmail: cleanEmail,
+              details: { deviceId, plan: nextPlan },
+              serverNowIso
+            }).catch(() => {});
           }
 
           const finalUserId = savedUserRow.id;
@@ -23348,7 +25285,8 @@ timestamp,open,high,low,close,volume
             ok: true,
             status: 200,
             data: {
-              sessionToken: finalUserId,
+              sessionToken,
+              deviceId,
               trialNewlyGranted,
               isNewUser,
               user: {
@@ -23357,6 +25295,8 @@ timestamp,open,high,low,close,volume
                 email: cleanEmail,
                 phone: PersistenceEngine.normalizePhone(savedUserRow.phone || cleanPhone) || cleanPhone,
                 authMethod: 'direct_db',
+                abuseFlag: Boolean(savedUserRow.abuse_flag),
+                abuseReason: String(savedUserRow.abuse_reason || ''),
                 createdAt: this.parseEpochMs(savedUserRow.created_at) || serverNowMs,
                 profile
               },
@@ -23367,7 +25307,7 @@ timestamp,open,high,low,close,volume
           };
         },
 
-        async fetchUserState(email, _sessionToken = '', preferredUid = '') {
+        async fetchUserState(email, sessionToken = '', preferredUid = '') {
           const norm = this.getAccountKey(email);
           if (!norm || !this.isRemoteSyncConfigured()) return { ok: false, status: 0, data: null };
           if (this.isDefinitelyOffline()) return { ok: false, status: 0, data: null };
@@ -23378,13 +25318,37 @@ timestamp,open,high,low,close,volume
             : (this.isValidUuid(preferredUid) ? preferredUid : (this._cachedUserIds[norm] || ''));
           if (!userId) return { ok: false, status: 404, data: null };
 
+          const localTok = String(sessionToken || AppState?.auth?.sessionToken || '').trim();
+          const guard = this.getSessionGuardResult(userRow, localTok, norm);
+          if (guard.blocked || guard.invalidated) {
+            return {
+              ok: false,
+              status: 403,
+              abuseBlocked: !!guard.blocked,
+              sessionInvalidated: !!guard.invalidated,
+              error: guard.error,
+              data: null
+            };
+          }
+
           const [wsRes, access] = await Promise.all([
             this.supabaseFetch(`/rest/v1/user_workspace?user_id=eq.${encodeURIComponent(userId)}&select=*`),
             this.fetchEntitlement(norm)
           ]);
 
+          let upgradedSessionToken = '';
           if (userRow && this.isValidUuid(userRow.id) && access && access.serverNowIso) {
-            this.patchAppUserById(userRow.id, { last_seen_at: access.serverNowIso }).catch(() => {});
+            if (guard.needsTokenUpgrade) {
+              upgradedSessionToken = 'sess_' + this.generateUuid();
+              await this.patchAppUserById(userRow.id, {
+                active_device_id: PersistenceEngine.getDeviceId(),
+                active_session_token: upgradedSessionToken,
+                last_seen_at: access.serverNowIso,
+                last_active_at: access.serverNowIso
+              }).catch(() => { upgradedSessionToken = ''; });
+            } else {
+              this.touchLastActive(userRow.id, access.serverNowIso);
+            }
           }
 
           const wsRow = (wsRes.ok && Array.isArray(wsRes.data) && wsRes.data[0]) ? wsRes.data[0] : null;
@@ -23401,6 +25365,7 @@ timestamp,open,high,low,close,volume
             ok: true,
             status: 200,
             data: {
+              upgradedSessionToken: upgradedSessionToken || undefined,
               user: {
                 id: userId,
                 fullName: String(userRow?.full_name || '').trim(),
@@ -23416,21 +25381,27 @@ timestamp,open,high,low,close,volume
 
         async pushUserState({ email, uid, profile, workspace }) {
           const norm = this.getAccountKey(email);
-          if (!norm || !this.isRemoteSyncConfigured()) return { ok: false, status: 0, data: null };
-          if (this.isDefinitelyOffline()) return { ok: false, status: 0, data: null };
+          if (!norm || !this.isRemoteSyncConfigured()) return { ok: false, status: 0, data: null, error: 'Supabase not configured.' };
+          if (this.isDefinitelyOffline()) return { ok: false, status: 0, data: null, error: 'Device is offline.' };
 
           const ensured = await this.ensureAppUserExists(norm, uid, {
             fullName: profile?.name || '',
             phone: profile?.phone || ''
           });
           if (!ensured.ok || !this.isValidUuid(ensured.userId)) {
-            return { ok: false, status: 400, data: null, error: ensured.error || 'Unable to verify user record.' };
+            const errMsg = ensured.error || 'Unable to verify user record.';
+            if (AppState?.auth && this.getAccountKey(AppState.auth.email) === norm) {
+              AppState.auth.syncStatus = 'error';
+              AppState.auth.lastSyncError = errMsg;
+            }
+            return { ok: false, status: 400, data: null, error: errMsg };
           }
           const userId = ensured.userId;
 
           const serverNowMs = (!this._lastServerNowFetchedAt || (Date.now() - this._lastServerNowFetchedAt) > 30000)
             ? ((await this.fetchServerNowMs()) || this.getEffectiveNowMs())
             : this.getEffectiveNowMs();
+          const serverNowIso = new Date(serverNowMs).toISOString();
 
           let baseState = this._cachedStateJson[userId];
           if (!baseState || typeof baseState !== 'object') {
@@ -23442,22 +25413,49 @@ timestamp,open,high,low,close,volume
           }
 
           if (profile && typeof profile === 'object') baseState.profile = profile;
-          if (workspace && typeof workspace === 'object') baseState.workspace = { ...workspace, savedAt: serverNowMs };
+          if (workspace && typeof workspace === 'object') {
+            const prevDs = baseState.workspace && typeof baseState.workspace.datasetsById === 'object' ? baseState.workspace.datasetsById : null;
+            const mergedDs = (typeof PersistenceEngine !== 'undefined' && typeof PersistenceEngine.mergeDatasetsById === 'function')
+              ? PersistenceEngine.mergeDatasetsById(workspace.datasetsById, prevDs, workspace.activeDatasetId || '')
+              : (workspace.datasetsById || prevDs || {});
+            baseState.workspace = {
+              ...workspace,
+              schemaVersion: PersistenceEngine.SCHEMA_VERSION,
+              datasetsById: mergedDs,
+              savedAt: serverNowMs
+            };
+          }
+          baseState.schemaVersion = PersistenceEngine.SCHEMA_VERSION;
           baseState.email = norm;
           baseState.savedAt = serverNowMs;
           if (!AppState?.auth?.email || this.getAccountKey(AppState.auth.email) === norm) {
             this._cachedStateJson[userId] = baseState;
           }
 
-          return this.supabaseFetch('/rest/v1/user_workspace?on_conflict=user_id', {
+          const res = await this.supabaseFetch('/rest/v1/user_workspace?on_conflict=user_id', {
             method: 'POST',
             headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
             body: {
               user_id: userId,
               state_json: baseState,
-              updated_at: new Date(serverNowMs).toISOString()
+              updated_at: serverNowIso
             }
           });
+          if (AppState?.auth && this.getAccountKey(AppState.auth.email) === norm) {
+            if (res && res.ok) {
+              AppState.auth.syncStatus = 'cloud';
+              AppState.auth.lastSyncError = '';
+              AppState.auth.lastSyncedAt = serverNowMs;
+            } else {
+              AppState.auth.syncStatus = 'error';
+              AppState.auth.lastSyncError = (res && res.error) ? res.error : `Workspace sync failed (HTTP ${res?.status || 0})`;
+              try { console.error('[Supabase][workspace] pushUserState failed:', AppState.auth.lastSyncError); } catch (_) {}
+            }
+          }
+          if (res && res.ok) {
+            this.touchLastActive(userId, serverNowIso);
+          }
+          return res;
         },
 
         cancelUserStateSync() {
@@ -23466,6 +25464,45 @@ timestamp,open,high,low,close,volume
             this._userStateSyncTimer = null;
           }
           this._pendingUserState = null;
+        },
+
+        _dispatchUserStatePush(payload) {
+          const run = this.pushUserState(payload).catch((err) => ({ ok: false, error: err?.message || 'Workspace sync failed.' }));
+          this._userStatePushInFlight = run;
+          run.finally(() => {
+            if (this._userStatePushInFlight === run) {
+              this._userStatePushInFlight = null;
+            }
+          });
+          return run;
+        },
+
+        async flushUserStateSync(timeoutMs = 5000) {
+          if (this._userStateSyncTimer !== null) {
+            clearTimeout(this._userStateSyncTimer);
+            this._userStateSyncTimer = null;
+          }
+          let targetPromise = this._userStatePushInFlight;
+          if (this._pendingUserState) {
+            const toPush = this._pendingUserState;
+            this._pendingUserState = null;
+            targetPromise = this._dispatchUserStatePush(toPush);
+          }
+          if (!targetPromise) {
+            return { ok: true, skipped: true };
+          }
+          let timer = null;
+          try {
+            const res = await Promise.race([
+              targetPromise,
+              new Promise((resolve) => {
+                timer = setTimeout(() => resolve({ ok: false, timedOut: true, error: 'Cloud save timed out.' }), Math.max(500, Number(timeoutMs) || 5000));
+              })
+            ]);
+            return res || { ok: false, error: 'Unknown sync result.' };
+          } finally {
+            if (timer !== null) clearTimeout(timer);
+          }
         },
 
         scheduleUserStateSync(payload, immediate = false) {
@@ -23489,7 +25526,7 @@ timestamp,open,high,low,close,volume
             }
             const toPush = this._pendingUserState;
             this._pendingUserState = null;
-            this.pushUserState(toPush).catch(() => {});
+            this._dispatchUserStatePush(toPush);
             return;
           }
 
@@ -23501,7 +25538,7 @@ timestamp,open,high,low,close,volume
             const toPush = this._pendingUserState;
             this._pendingUserState = null;
             if (toPush) {
-              this.pushUserState(toPush).catch(() => {});
+              this._dispatchUserStatePush(toPush);
             }
           }, 1500);
         },
@@ -23804,7 +25841,11 @@ timestamp,open,high,low,close,volume
         UPI_URI: 'upi://pay?pa=7817043652@ptyes&pn=fxFine%20Pro&am=99&cu=INR',
         store: { grants: {}, trials: {}, requests: [] },
         adminUsers: [],
+        adminEvents: [],
+        adminEventFilter: 'all',
         adminStats: null,
+        adminLastError: '',
+        adminServerNowIso: '',
         adminActiveTab: 'pending',
         adminUserSearch: '',
         adminModeLifetime: false,
@@ -23901,6 +25942,26 @@ timestamp,open,high,low,close,volume
               this.setAdminTab(btn.dataset.adminTab || 'pending');
             });
           });
+          document.querySelectorAll('[data-admin-event-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              this.adminEventFilter = String(btn.dataset.adminEventFilter || 'all');
+              document.querySelectorAll('[data-admin-event-filter]').forEach(b => {
+                b.classList.toggle('active', b === btn);
+              });
+              this.renderAdminEvents();
+            });
+          });
+          const adminRefreshBtn = document.getElementById('adminRefreshBtn');
+          if (adminRefreshBtn) {
+            adminRefreshBtn.addEventListener('click', () => {
+              adminRefreshBtn.disabled = true;
+              adminRefreshBtn.textContent = '...';
+              this.syncAccountAndAdminState().finally(() => {
+                adminRefreshBtn.disabled = false;
+                adminRefreshBtn.textContent = 'Refresh';
+              });
+            });
+          }
           const adminSearchIn = document.getElementById('adminUserSearchInput');
           if (adminSearchIn) {
             adminSearchIn.addEventListener('input', () => {
@@ -24483,13 +26544,27 @@ timestamp,open,high,low,close,volume
                 if (Array.isArray(adminState.users)) {
                   this.adminUsers = adminState.users;
                 }
+                if (Array.isArray(adminState.events)) {
+                  this.adminEvents = adminState.events;
+                }
                 if (adminState.stats && typeof adminState.stats === 'object') {
                   this.adminStats = adminState.stats;
                 }
+                this.adminServerNowIso = String(adminState.serverNowIso || '');
+                this.adminLastError = String(adminState.error || '');
+              } else {
+                this.adminLastError = 'Failed to fetch live server data from Supabase. Check network or schema and tap Refresh.';
               }
             } else if (targetEmail) {
               const remoteEnt = await SharedSyncAdapter.fetchEntitlement(targetEmail);
               if (remoteEnt && typeof remoteEnt === 'object') {
+                if ((remoteEnt.abuseBlocked || remoteEnt.sessionInvalidated) && typeof OnboardingAuthEngine !== 'undefined' && typeof OnboardingAuthEngine.signOut === 'function') {
+                  OnboardingAuthEngine.signOut({
+                    skipCloudFlush: true,
+                    authError: remoteEnt.guardError || (remoteEnt.abuseBlocked ? 'This account has been suspended.' : 'Signed out because this account was opened on another device.')
+                  });
+                  return false;
+                }
                 const snapRes = this.applyServerAccessSnapshot(targetEmail, remoteEnt, { skipSave: true, skipUiSync: true });
                 if (snapRes.changed) changed = true;
                 if (snapRes.authoritativeInactive) authoritativeInactiveFromServer = true;
@@ -25428,7 +27503,11 @@ timestamp,open,high,low,close,volume
           this._dismissedPopupIds.clear();
           this._seenPendingIds.clear();
           this.adminUsers = [];
+          this.adminEvents = [];
+          this.adminEventFilter = 'all';
           this.adminStats = null;
+          this.adminLastError = '';
+          this.adminServerNowIso = '';
           this.adminUserSearch = '';
           this.closeAdminModal();
           this.closeUpiModal();
@@ -25688,7 +27767,7 @@ timestamp,open,high,low,close,volume
         },
 
         setAdminTab(tab) {
-          const valid = (tab === 'users' || tab === 'premium') ? tab : 'pending';
+          const valid = (tab === 'users' || tab === 'premium' || tab === 'events') ? tab : 'pending';
           this.adminActiveTab = valid;
           document.querySelectorAll('[data-admin-tab]').forEach(btn => {
             const active = btn.dataset.adminTab === valid;
@@ -25698,10 +27777,36 @@ timestamp,open,high,low,close,volume
           const paneMap = {
             pending: document.getElementById('adminPanePending'),
             users: document.getElementById('adminPaneUsers'),
-            premium: document.getElementById('adminPanePremium')
+            premium: document.getElementById('adminPanePremium'),
+            events: document.getElementById('adminPaneEvents')
           };
           for (const k of Object.keys(paneMap)) {
             if (paneMap[k]) paneMap[k].classList.toggle('active', k === valid);
+          }
+          if (valid === 'events') this.renderAdminEvents();
+        },
+
+        renderAdminStatusStrip() {
+          const verEl = document.getElementById('adminAppVersionLbl');
+          if (verEl) verEl.textContent = `v${SharedSyncAdapter.APP_VERSION || '2.4.0'}`;
+          const syncEl = document.getElementById('adminServerSyncLbl');
+          if (syncEl) {
+            if (this.adminServerNowIso) {
+              const ms = SharedSyncAdapter.parseEpochMs(this.adminServerNowIso);
+              syncEl.textContent = ms ? `Live UTC: ${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')}Z` : 'Synced';
+            } else {
+              syncEl.textContent = this.adminLastError ? 'Sync failed' : 'Syncing live data...';
+            }
+          }
+          const errEl = document.getElementById('adminErrorBanner');
+          if (errEl) {
+            if (this.adminLastError) {
+              errEl.textContent = this.adminLastError;
+              errEl.classList.add('visible');
+            } else {
+              errEl.textContent = '';
+              errEl.classList.remove('visible');
+            }
           }
         },
 
@@ -25715,10 +27820,16 @@ timestamp,open,high,low,close,volume
             registeredPhones: new Set(users.map(u => PersistenceEngine.normalizePhone(u?.phone || '')).filter(Boolean)).size,
             activeTrials: 0,
             activePremium: this.getActivePremiumUsers().length,
-            expiredOrRevoked: 0
+            expiredOrRevoked: 0,
+            flaggedCount: users.filter(u => u && u.abuse_flag === true).length,
+            dauUtc: 0,
+            dauIst: 0
           };
 
           if (statsHost) {
+            const dauUtc = Number(stats.dauUtc || 0);
+            const dauIst = Number(stats.dauIst || 0);
+            const flagged = Number(stats.flaggedCount || 0);
             statsHost.innerHTML = `
               <div class="adm-overview-grid">
                 <div class="adm-overview-card">
@@ -25729,17 +27840,21 @@ timestamp,open,high,low,close,volume
                   <div class="adm-overview-num" style="color:#93C5FD;">${stats.registeredPhones}</div>
                   <div class="adm-overview-lbl">Mobile Nos</div>
                 </div>
-                <div class="adm-overview-card">
-                  <div class="adm-overview-num" style="color:#60A5FA;">${stats.activeTrials}</div>
-                  <div class="adm-overview-lbl">Active Trials</div>
+                <div class="adm-overview-card" title="UTC today: ${dauUtc} · IST today: ${dauIst}">
+                  <div class="adm-overview-num" style="color:#38BDF8;">${dauUtc}</div>
+                  <div class="adm-overview-lbl">DAU (UTC) · IST ${dauIst}</div>
                 </div>
                 <div class="adm-overview-card">
                   <div class="adm-overview-num" style="color:#10B981;">${stats.activePremium}</div>
                   <div class="adm-overview-lbl">Active Prem</div>
                 </div>
-                <div class="adm-overview-card" style="grid-column:span 2;">
-                  <div class="adm-overview-num" style="color:#F87171;">${stats.expiredOrRevoked}</div>
-                  <div class="adm-overview-lbl">Expired / Revoked</div>
+                <div class="adm-overview-card">
+                  <div class="adm-overview-num" style="color:#60A5FA;">${stats.activeTrials}</div>
+                  <div class="adm-overview-lbl">Active Trials</div>
+                </div>
+                <div class="adm-overview-card">
+                  <div class="adm-overview-num" style="color:${flagged > 0 ? '#F87171' : '#94A3B8'};">${flagged}</div>
+                  <div class="adm-overview-lbl">Flagged · Exp ${stats.expiredOrRevoked}</div>
                 </div>
               </div>
             `;
@@ -25752,7 +27867,9 @@ timestamp,open,high,low,close,volume
                 const name = String(u?.full_name || '').toLowerCase();
                 const email = String(u?.email || '').toLowerCase();
                 const phone = String(u?.phone || '').toLowerCase();
-                return name.includes(q) || email.includes(q) || phone.includes(q);
+                const dev = String(u?.active_device_id || '').toLowerCase();
+                const reason = String(u?.abuse_reason || '').toLowerCase();
+                return name.includes(q) || email.includes(q) || phone.includes(q) || dev.includes(q) || reason.includes(q);
               })
             : users;
 
@@ -25770,8 +27887,9 @@ timestamp,open,high,low,close,volume
             const safePhone = this.escapeHtml(String(u.phone || '').trim() || 'Not set');
             const trialMs = SharedSyncAdapter.parseEpochMs(u.trial_expires_at);
             const premMs = SharedSyncAdapter.parseEpochMs(u.premium_expires_at);
-            const seenMs = SharedSyncAdapter.parseEpochMs(u.last_seen_at);
+            const activeMs = SharedSyncAdapter.parseEpochMs(u.last_active_at) ?? SharedSyncAdapter.parseEpochMs(u.last_seen_at);
             const isRevoked = !isMaster && (u.revoked === true || u.plan === 'revoked');
+            const isFlagged = !isMaster && u.abuse_flag === true;
             const isLifetime = isMaster || (premMs !== null && new Date(premMs).getUTCFullYear() >= 2090);
             const isPrem = !isRevoked && u.plan === 'premium' && (isLifetime || (premMs !== null && nowMs < premMs));
             const isTrial = !isMaster && !isRevoked && u.plan === 'trial' && trialMs !== null && nowMs < trialMs;
@@ -25785,27 +27903,125 @@ timestamp,open,high,low,close,volume
 
             const trialText = trialMs ? `Trial: ${this.escapeHtml(this.formatDateTime(trialMs))}` : '';
             const premText = premMs ? `Prem: ${isLifetime ? 'Lifetime' : this.escapeHtml(this.formatDateTime(premMs))}` : '';
-            const seenText = seenMs ? `Seen: ${this.escapeHtml(this.formatDateTime(seenMs))}` : '';
+            const seenText = activeMs ? `Active: ${this.escapeHtml(this.formatDateTime(activeMs))}` : '';
             const metaParts = [premText, trialText, seenText].filter(Boolean).join(' · ');
+
+            const rawDev = String(u.active_device_id || '').trim();
+            const shortDev = rawDev ? (rawDev.length > 18 ? `${rawDev.slice(0, 10)}…${rawDev.slice(-5)}` : rawDev) : 'None';
+            const loginCnt = Math.max(0, Number(u.login_count) || 0);
+            const safeReason = isFlagged ? this.escapeHtml(String(u.abuse_reason || 'Flagged by admin')) : '';
 
             return `
               <div class="adm-user-dir-card">
                 <div class="adm-user-dir-top">
                   <span class="adm-user-dir-name">${safeName}</span>
-                  <span class="adm-req-badge ${badgeCls}">${badgeText}</span>
+                  <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                    ${isFlagged ? `<span class="adm-req-badge abuse">Flagged</span>` : ''}
+                    <span class="adm-req-badge ${badgeCls}">${badgeText}</span>
+                  </div>
                 </div>
                 <div class="adm-user-dir-line">${safeEmail}</div>
-                <div class="adm-user-dir-meta">Mobile: ${safePhone}${isRevoked ? ' · revoked=true' : ''}</div>
+                <div class="adm-user-dir-meta">Mobile: ${safePhone} · Dev: ${this.escapeHtml(shortDev)} · Logins: ${loginCnt}${isRevoked ? ' · revoked' : ''}</div>
                 ${metaParts ? `<div class="adm-user-dir-meta">${metaParts}</div>` : ''}
+                ${isFlagged ? `<div class="adm-abuse-note">Abuse flag: ${safeReason}</div>` : ''}
                 ${!isMaster ? `
                   <div class="adm-user-dir-actions">
                     <button type="button" class="st-chip-btn" data-admin-adjust="${safeEmail}">Grant / Adjust</button>
                     ${(isPrem || isTrial) ? `<button type="button" class="st-chip-btn danger" data-admin-revoke="${safeEmail}">Revoke</button>` : ''}
+                    <button type="button" class="st-chip-btn ${isFlagged ? '' : 'danger'}" data-admin-abuse-toggle="${safeEmail}" data-abuse-next="${isFlagged ? '0' : '1'}">${isFlagged ? 'Unflag' : 'Flag Abuse'}</button>
+                    <button type="button" class="st-chip-btn" data-admin-reset-device="${safeEmail}">Reset Device</button>
                   </div>
                 ` : ''}
               </div>
             `;
           }).join('')}</div>`;
+        },
+
+        renderAdminEvents() {
+          if (!this.isAdmin()) return;
+          const host = document.getElementById('adminEventsHost');
+          if (!host) return;
+          const all = Array.isArray(this.adminEvents) ? this.adminEvents : [];
+          const filter = String(this.adminEventFilter || 'all');
+          const rows = (filter === 'all') ? all : all.filter(ev => ev && ev.event_type === filter);
+          if (!rows.length) {
+            host.innerHTML = `<div style="padding:14px;text-align:center;color:#94A3B8;font-size:12px;">No server events recorded${filter === 'all' ? '' : ' for this filter'}.</div>`;
+            return;
+          }
+          host.innerHTML = `<div class="adm-event-list">${rows.map(ev => {
+            const type = String(ev.event_type || '');
+            let cls = 'registered';
+            let label = 'Registered';
+            if (type === 'premium_approved') { cls = 'approved'; label = 'Approved'; }
+            else if (type === 'premium_revoked') { cls = 'denied'; label = 'Revoked'; }
+            const tsMs = SharedSyncAdapter.parseEpochMs(ev.created_at);
+            const tsText = tsMs ? this.escapeHtml(this.formatDateTime(tsMs)) : '--';
+            const userText = [ev.email, ev.phone].filter(Boolean).map(v => this.escapeHtml(v)).join(' · ') || 'Unknown user';
+            const actorText = ev.actor_email ? `by ${this.escapeHtml(ev.actor_email)}` : '';
+            let detailSummary = '';
+            if (ev.details && typeof ev.details === 'object') {
+              const parts = [];
+              if (ev.details.source) parts.push(String(ev.details.source));
+              if (ev.details.plan) parts.push(String(ev.details.plan));
+              if (ev.details.planDays) parts.push(`${ev.details.planDays}d`);
+              if (ev.details.addDays) parts.push(`+${ev.details.addDays}d`);
+              if (ev.details.lifetime) parts.push('lifetime');
+              if (ev.details.utr) parts.push(`UTR ${ev.details.utr}`);
+              detailSummary = parts.length ? this.escapeHtml(parts.join(' · ')) : '';
+            }
+            return `
+              <div class="adm-event-row">
+                <div class="adm-event-top">
+                  <span class="adm-req-badge ${cls}">${label}</span>
+                  <span class="adm-user-dir-meta">${tsText}</span>
+                </div>
+                <div class="adm-user-dir-line">${userText}</div>
+                <div class="adm-user-dir-meta">${[detailSummary, actorText].filter(Boolean).join(' · ') || '—'}</div>
+              </div>
+            `;
+          }).join('')}</div>`;
+        },
+
+        async toggleUserAbuse(targetEmail, nextFlagged) {
+          if (!this.isAdmin()) return;
+          const norm = this.normalizeEmail(targetEmail);
+          if (!norm) return;
+          let reason = '';
+          if (nextFlagged) {
+            const entered = (typeof window !== 'undefined' && typeof window.prompt === 'function')
+              ? window.prompt(`Reason for flagging ${norm} (blocks sign-in & ends active session):`, 'Suspicious activity / abuse')
+              : 'Flagged by administrator';
+            if (entered === null) return;
+            reason = String(entered || '').trim() || 'Flagged by administrator';
+          }
+          const user = (this.adminUsers || []).find(u => this.normalizeEmail(u?.email) === norm);
+          const res = await SharedSyncAdapter.adminSetAbuseFlag({ email: norm, userId: user?.id || '', flagged: nextFlagged, reason });
+          if (res && res.ok) {
+            UIController.showToast(nextFlagged ? `Flagged & suspended ${norm}` : `Cleared abuse flag for ${norm}`);
+            await this.syncAccountAndAdminState();
+          } else {
+            const msg = (res && res.error) ? res.error : 'Server error updating abuse flag.';
+            this.adminLastError = msg;
+            this.renderAdminStatusStrip();
+            UIController.showToast(`Abuse update failed: ${msg}`, 4200);
+          }
+        },
+
+        async resetUserDevice(targetEmail) {
+          if (!this.isAdmin()) return;
+          const norm = this.normalizeEmail(targetEmail);
+          if (!norm) return;
+          const user = (this.adminUsers || []).find(u => this.normalizeEmail(u?.email) === norm);
+          const res = await SharedSyncAdapter.adminResetDevice({ email: norm, userId: user?.id || '' });
+          if (res && res.ok) {
+            UIController.showToast(`Reset bound device & active session for ${norm}`);
+            await this.syncAccountAndAdminState();
+          } else {
+            const msg = (res && res.error) ? res.error : 'Server error resetting device.';
+            this.adminLastError = msg;
+            this.renderAdminStatusStrip();
+            UIController.showToast(`Reset device failed: ${msg}`, 4200);
+          }
         },
 
         bindRequestActionContainer(container) {
@@ -25835,6 +28051,16 @@ timestamp,open,high,low,close,volume
             const adjustBtn = e.target.closest('[data-admin-adjust]');
             if (adjustBtn) {
               this.openAdminAdjustForEmail(adjustBtn.getAttribute('data-admin-adjust'));
+              return;
+            }
+            const abuseBtn = e.target.closest('[data-admin-abuse-toggle]');
+            if (abuseBtn) {
+              this.toggleUserAbuse(abuseBtn.getAttribute('data-admin-abuse-toggle'), abuseBtn.getAttribute('data-abuse-next') === '1');
+              return;
+            }
+            const resetDevBtn = e.target.closest('[data-admin-reset-device]');
+            if (resetDevBtn) {
+              this.resetUserDevice(resetDevBtn.getAttribute('data-admin-reset-device'));
             }
           });
         },
@@ -25873,11 +28099,7 @@ timestamp,open,high,low,close,volume
             }, delayMs);
           }
 
-          const hasOpenAdminSurface = () => {
-            const modalOpen = !!document.getElementById('adminPremiumModalBackdrop')?.classList.contains('open');
-            const settingsCard = !!document.getElementById('settingsUtrApprovalsCard');
-            return modalOpen || settingsCard;
-          };
+          const hasOpenAdminSurface = () => !!document.getElementById('adminPremiumModalBackdrop')?.classList.contains('open');
           if (hasOpenAdminSurface()) {
             this._adminTickIntervalId = setInterval(() => {
               if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
@@ -25902,13 +28124,16 @@ timestamp,open,high,low,close,volume
           const pendingCount = this.getPendingRequests().length;
           const activeUsersCount = this.getActivePremiumUsers().length;
           const totalUsersCount = Array.isArray(this.adminUsers) ? this.adminUsers.length : 0;
+          const eventsCount = Array.isArray(this.adminEvents) ? this.adminEvents.length : 0;
 
           const tabPending = document.getElementById('adminTabPendingBtn');
           const tabUsers = document.getElementById('adminTabUsersBtn');
           const tabPremium = document.getElementById('adminTabPremiumBtn');
+          const tabEvents = document.getElementById('adminTabEventsBtn');
           if (tabPending) tabPending.textContent = `Pending (${pendingCount})`;
           if (tabUsers) tabUsers.textContent = `Users (${totalUsersCount})`;
           if (tabPremium) tabPremium.textContent = `Premium (${activeUsersCount})`;
+          if (tabEvents) tabEvents.textContent = `Events (${eventsCount})`;
 
           const modalHost = document.getElementById('adminModalRequestsHost');
           const modalBadge = document.getElementById('adminModalPendingBadge');
@@ -25920,8 +28145,10 @@ timestamp,open,high,low,close,volume
           if (settingsBadge) settingsBadge.textContent = `${activeUsersCount} Active`;
           if (settingsHost) settingsHost.innerHTML = this.renderActivePremiumUsersHtml();
 
+          this.renderAdminStatusStrip();
           this.renderAdminUsersDirectory();
           this.renderAdminGrantList();
+          this.renderAdminEvents();
           this.scheduleAdminGrantExpiryWatcher();
         },
 
@@ -26259,11 +28486,6 @@ timestamp,open,high,low,close,volume
 
         syncUI() {
           this.syncBrandLogoUI();
-          const isAdminUser = this.isAdmin();
-          const stAdminBtn = document.getElementById('stAdminHeaderBtn');
-          if (stAdminBtn) {
-            stAdminBtn.style.display = isAdminUser ? 'inline-flex' : 'none';
-          }
           if (typeof UIController !== 'undefined' && UIController.syncQuickMenuUI) {
             UIController.syncQuickMenuUI();
           }
@@ -27511,7 +29733,6 @@ timestamp,open,high,low,close,volume
               <span>${passStatusTitle}: <b style="color:#F6D37F;">${remLabel}</b></span>
               <div style="display:flex;gap:6px;">
                 <button type="button" class="st-chip-btn" id="stLiveShowcaseBtn">Showcase</button>
-                ${isAdmin ? `<button type="button" class="st-chip-btn gold" id="stLiveAdminBtn">Manage Premium</button>` : ''}
               </div>
             </div>
           `;
@@ -27547,11 +29768,6 @@ timestamp,open,high,low,close,volume
           document.getElementById('stLiveShowcaseBtn')?.addEventListener('click', () => {
             this.closeDrawer();
             SpecialToolsEngine.launchWithBlackholeWarp();
-          });
-
-          document.getElementById('stLiveAdminBtn')?.addEventListener('click', () => {
-            this.closeDrawer();
-            SubscriptionEngine.openAdminModal();
           });
         }
       };
@@ -30895,6 +33111,20 @@ timestamp,open,high,low,close,volume
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'hidden') flushSave();
         });
+        window.addEventListener('blur', () => {
+          if (PersistenceEngine.dirty || (typeof SharedSyncAdapter !== 'undefined' && SharedSyncAdapter._pendingUserState)) {
+            flushSave();
+          }
+        });
+        let lastActivityPing = 0;
+        const onUserActivity = () => {
+          const now = Date.now();
+          if (now - lastActivityPing < 5000) return;
+          lastActivityPing = now;
+          PersistenceEngine.noteUserActivity();
+        };
+        document.addEventListener('pointerdown', onUserActivity, { passive: true });
+        document.addEventListener('keydown', onUserActivity, { passive: true });
         window.addEventListener('pagehide', onTeardown);
         window.addEventListener('beforeunload', onTeardown);
       });
