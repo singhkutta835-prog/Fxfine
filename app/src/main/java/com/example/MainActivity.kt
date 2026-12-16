@@ -19,7 +19,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLException
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -234,7 +237,8 @@ class MainActivity : ComponentActivity() {
           parsedUrl.password.isNotEmpty() ||
           parsedUrl.encodedPath.isEmpty()
       ) {
-        postNativeHttpResult(cleanReqId, 0, "", "SecurityException: Blocked disallowed URL host")
+        val blockedHost = parsedUrl?.host ?: urlString.trim().take(80)
+        postNativeHttpResult(cleanReqId, 0, "", "SecurityException: Blocked disallowed URL host ($blockedHost)")
         return
       }
 
@@ -287,7 +291,13 @@ class MainActivity : ComponentActivity() {
       getHttpClient().newCall(reqBuilder.build()).enqueue(
         object : Callback {
           override fun onFailure(call: Call, e: IOException) {
-            val detail = "${e.javaClass.simpleName}: ${e.message ?: "request failed"}"
+            val host = parsedUrl.host
+            val detail = when (e) {
+              is UnknownHostException -> "UnknownHostException: Unable to resolve host \"$host\" (${e.message ?: "DNS lookup failed"})"
+              is SocketTimeoutException -> "SocketTimeoutException: Connection to \"$host\" timed out (${e.message ?: "timeout"})"
+              is SSLException -> "SSLException: TLS/SSL handshake failed for \"$host\" (${e.message ?: "SSL error"})"
+              else -> "${e.javaClass.simpleName}: ${e.message ?: "request failed"} (host: $host)"
+            }
             postNativeHttpResult(cleanReqId, 0, "", detail)
           }
 
@@ -365,7 +375,7 @@ class MainActivity : ComponentActivity() {
         val wv = webViewHolder[0]
         if (wv != null) {
           wv.evaluateJavascript(
-            "(function(){ if(typeof window.__fxFineCloseHeatmap==='function' && window.__fxFineCloseHeatmap()){ return true; } var pfp = document.getElementById('propFirmSetupPage'); if(pfp && pfp.classList.contains('open')){ pfp.classList.remove('open'); return true; } var st = document.getElementById('specialToolsPage'); if(st && st.classList.contains('open')){ st.classList.remove('open'); return true; } var cpb = document.getElementById('countryPickerBackdrop'); if(cpb && cpb.classList.contains('open')){ cpb.classList.remove('open'); return true; } var ac = document.getElementById('authChooserBackdrop'); if(ac && ac.classList.contains('open')){ ac.classList.remove('open'); return true; } var em = document.getElementById('exportModalBackdrop'); if(em && em.classList.contains('open')){ em.classList.remove('open'); return true; } var cp = document.getElementById('colorPaletteBackdrop'); if(cp && cp.classList.contains('open')){ cp.classList.remove('open'); return true; } var bd = document.getElementById('drawerBackdrop'); if(bd && bd.classList.contains('open')){ bd.classList.remove('open'); return true; } return false; })()"
+            "(function(){ if(typeof window.__fxFineCloseHeatmap==='function' && window.__fxFineCloseHeatmap()){ return true; } var pfp = document.getElementById('propFirmSetupPage'); if(pfp && pfp.classList.contains('open')){ pfp.classList.remove('open'); return true; } var st = document.getElementById('specialToolsPage'); if(st && st.classList.contains('open')){ st.classList.remove('open'); return true; } var ac = document.getElementById('authChooserBackdrop'); if(ac && ac.classList.contains('open')){ ac.classList.remove('open'); return true; } var em = document.getElementById('exportModalBackdrop'); if(em && em.classList.contains('open')){ em.classList.remove('open'); return true; } var cp = document.getElementById('colorPaletteBackdrop'); if(cp && cp.classList.contains('open')){ cp.classList.remove('open'); return true; } var bd = document.getElementById('drawerBackdrop'); if(bd && bd.classList.contains('open')){ bd.classList.remove('open'); return true; } return false; })()"
           ) { result ->
             if (result != "true") {
               finish()

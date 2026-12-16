@@ -6772,18 +6772,18 @@
     <canvas class="fxf-intro-canvas" id="intro3dCanvas"></canvas>
   </section>
 
-  <!-- Module 2: 3-Step Cloud Authentication Screen (Gmail -> Mobile -> OTP / Email OTP Fallback) -->
+  <!-- Module 2: 2-Step Cloud Authentication Screen (Gmail -> Email OTP) -->
   <section class="fxf-screen-shell" id="fxFineAuthScreen" role="dialog" aria-modal="true" aria-label="fxFine Sign In">
     <div class="fxf-glass-card">
       <div class="fxf-auth-brand-row">
         <span class="tv-brand-pill liquid-glass-curved" data-fx-brand-pill aria-label="fx Fine"><img class="fx-brand-emblem fx-brand-emblem-sm" data-fx-brand-img src="fx_logo_normal.png" alt="" width="21" height="21" /><span class="tv-brand-fx">fx</span><span class="tv-brand-pill-accent">Fine</span></span>
-        <span class="fxf-step-pill" id="authStepPill">Step 1 of 3</span>
+        <span class="fxf-step-pill" id="authStepPill">Step 1 of 2</span>
       </div>
 
       <!-- STEP 1: Login with Gmail -->
       <div class="fxf-auth-step active" id="authStepGmail">
         <h1 class="fxf-auth-title">Sign in to fxFine</h1>
-        <p class="fxf-auth-sub">Continue with your Gmail account to keep your charts, drawings, and access synced across updates.</p>
+        <p class="fxf-auth-sub">Continue with your Gmail account to start your 3-day free trial and keep your charts, drawings, and access synced.</p>
 
         <button type="button" class="fxf-google-btn" id="authLoginGmailBtn">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -6806,45 +6806,14 @@
 
         <div class="fxf-inline-err" id="authErrorMsg"></div>
 
-        <button type="button" class="fxf-primary-glass-btn" id="authGmailContinueBtn">Continue</button>
+        <button type="button" class="fxf-primary-glass-btn" id="authGmailContinueBtn">Send Verification Code</button>
       </div>
 
-      <!-- STEP 2: Mobile Number + Searchable Country Code -->
-      <div class="fxf-auth-step" id="authStepPhone">
-        <div class="fxf-step-context-row">
-          <span class="fxf-step-context-val" id="authSelectedGmailChip">yourname@gmail.com</span>
-          <button type="button" class="fxf-link-action-btn" id="authBackToGmailBtn">Change</button>
-        </div>
-
-        <h2 class="fxf-auth-title">Enter mobile number</h2>
-        <p class="fxf-auth-sub">Used to lock your 72-hour Special Tools trial to one device number. Your 6-digit code will be sent to your Gmail.</p>
-
-        <div class="fxf-field-group">
-          <label class="fxf-field-label" for="authPhoneInput">Phone Number</label>
-          <div class="fxf-phone-row">
-            <button type="button" class="fxf-country-btn" id="authCountryCodeBtn" aria-label="Select country calling code">
-              <span id="authCountryFlag">🇮🇳</span>
-              <span id="authCountryDial">+91</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-            <div class="fxf-input-wrap" style="flex:1;">
-              <input type="tel" class="fxf-input" id="authPhoneInput" placeholder="98765 43210" autocomplete="tel-national" inputmode="tel" maxlength="20" />
-            </div>
-          </div>
-        </div>
-
-        <div class="fxf-inline-err" id="authPhoneErrorMsg"></div>
-
-        <button type="button" class="fxf-primary-glass-btn" id="authSendOtpBtn">Send Verification Code</button>
-      </div>
-
-      <!-- STEP 3: Email OTP Verification -->
+      <!-- STEP 2: Email OTP Verification -->
       <div class="fxf-auth-step" id="authStepOtp">
         <div class="fxf-step-context-row">
           <span class="fxf-step-context-val" id="authOtpTargetChip">yourname@gmail.com</span>
-          <button type="button" class="fxf-link-action-btn" id="authBackToPhoneBtn">Edit</button>
+          <button type="button" class="fxf-link-action-btn" id="authBackToGmailBtn">Change</button>
         </div>
 
         <h2 class="fxf-auth-title" id="authOtpTitle">Enter verification code</h2>
@@ -6895,23 +6864,9 @@
           <div class="fxf-input-wrap" style="flex:1;">
             <input type="email" class="fxf-input" id="authQuickEmailInput" placeholder="yourname@gmail.com" inputmode="email" style="height:44px;" />
           </div>
-          <button type="button" class="fxf-primary-glass-btn" id="authQuickEmailBtn" style="width:auto;padding:0 16px;height:44px;min-height:44px;">Next</button>
+          <button type="button" class="fxf-primary-glass-btn" id="authQuickEmailBtn" style="width:auto;padding:0 16px;height:44px;min-height:44px;">Send OTP</button>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- Module 2C: Searchable All-Countries Dial Code Selector Sheet -->
-  <div class="fxf-chooser-backdrop" id="countryPickerBackdrop" role="dialog" aria-modal="true" aria-label="Select Country Code">
-    <div class="fxf-chooser-sheet" id="countryPickerSheet">
-      <div class="tv-drawer-header" style="margin-bottom:8px;">
-        <span class="tv-drawer-title">Select country code</span>
-        <button type="button" class="tv-btn-ghost" id="countryPickerCloseBtn" style="height:28px;padding:0 10px;">Close</button>
-      </div>
-      <div class="fxf-input-wrap">
-        <input type="search" class="fxf-input" id="countrySearchInput" placeholder="Search country, ISO, or +code" autocomplete="off" style="height:44px;" />
-      </div>
-      <div class="fxf-country-list" id="countryPickerList"></div>
     </div>
   </div>
 
@@ -7473,13 +7428,10 @@
           email: '',
           name: '',
           age: null,
-          phone: '',
-          countryCode: '+91',
-          countryIso: 'IN',
           authMethod: 'email_otp',
-          phoneVerified: false,
+          emailVerified: false,
           sessionToken: '',
-          provider: 'email',
+          provider: 'gmail_otp',
           createdAt: 0,
           uid: '',
           syncStatus: 'idle',
@@ -7917,9 +7869,6 @@
             email: norm,
             name: String(profile.name || '').trim(),
             age: Number(profile.age),
-            phone: String(profile.phone || AppState.auth.phone || '').trim(),
-            countryCode: String(profile.countryCode || AppState.auth.countryCode || '+91').trim(),
-            countryIso: String(profile.countryIso || AppState.auth.countryIso || 'IN').trim().toUpperCase(),
             createdAt: Number(profile.createdAt || Date.now()),
             provider: profile.provider || 'gmail_otp'
           };
@@ -7931,9 +7880,6 @@
             email: norm,
             name: clean.name,
             age: clean.age,
-            phone: clean.phone,
-            countryCode: clean.countryCode,
-            countryIso: clean.countryIso,
             provider: clean.provider
           });
         },
@@ -7944,9 +7890,6 @@
             email: norm,
             name: String(name || '').trim(),
             age: Math.round(Number(age)),
-            phone: String(extra.phone || AppState.auth.phone || '').trim(),
-            countryCode: String(extra.countryCode || AppState.auth.countryCode || '+91').trim(),
-            countryIso: String(extra.countryIso || AppState.auth.countryIso || 'IN').trim().toUpperCase(),
             createdAt: Number(extra.createdAt || Date.now()),
             provider
           };
@@ -7979,11 +7922,8 @@
               email: this.normalizeEmail(sessionObj.email),
               provider: sessionObj.provider || 'gmail_otp',
               uid: sessionObj.uid || '',
-              phone: String(sessionObj.phone || '').trim(),
-              countryCode: String(sessionObj.countryCode || '+91').trim(),
-              countryIso: String(sessionObj.countryIso || 'IN').trim().toUpperCase(),
               authMethod: String(sessionObj.authMethod || 'email_otp'),
-              phoneVerified: !!sessionObj.phoneVerified,
+              emailVerified: !!sessionObj.emailVerified,
               sessionToken: String(sessionObj.sessionToken || '').trim(),
               signedInAt: Date.now()
             };
@@ -18103,7 +18043,6 @@ timestamp,open,high,low,close,volume
             const aName = escHtml(aNameRaw);
             const aAge = AppState.auth.age ? escHtml(`Age ${AppState.auth.age}`) : '';
             const aEmail = escHtml(AppState.auth.email || PersistenceEngine.activeEmail || 'Offline Guest');
-            const aPhone = escHtml(AppState.auth.phone || '');
             const syncBadge = AppState.auth.sessionToken ? 'Cloud Sync Active' : 'Local Vault Active';
             const isMasterAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
             const hasProPass = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
@@ -18199,7 +18138,7 @@ timestamp,open,high,low,close,volume
                   <div class="fxf-acc-avatar" style="width:40px;height:40px;font-size:15px;">${aInitial}</div>
                   <div style="min-width:0;flex:1;">
                     <div style="font-size:14px;font-weight:700;color:var(--tv-text-bright);">${aName} ${aAge ? `<span class="muted-text" style="font-weight:500;font-size:12px;">· ${aAge}</span>` : ''}</div>
-                    <div style="font-size:11.5px;color:var(--tv-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aEmail}${aPhone ? ` · ${aPhone}` : ''}</div>
+                    <div style="font-size:11.5px;color:var(--tv-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aEmail}</div>
                   </div>
                 </div>
                 <button type="button" class="tv-btn-ghost" id="setSignOutBtn" style="width:100%;height:34px;font-size:11.5px;color:var(--tv-danger-text);border-color:rgba(255,59,48,0.4);">Switch Account / Sign Out</button>
@@ -19785,230 +19724,7 @@ timestamp,open,high,low,close,volume
         }
       };
 
-      /* ==================== MODULE 10: 3.2s 3D BLACKHOLE INTRO, 3-STEP CLOUD AUTH, PROFILE & WELCOME ENGINE ==================== */
-      const COUNTRY_DIAL_TUPLES = [
-        ['IN', '+91', '🇮🇳', 'India'],
-        ['US', '+1', '🇺🇸', 'United States'],
-        ['GB', '+44', '🇬🇧', 'United Kingdom'],
-        ['AE', '+971', '🇦🇪', 'United Arab Emirates'],
-        ['CA', '+1', '🇨🇦', 'Canada'],
-        ['AU', '+61', '🇦🇺', 'Australia'],
-        ['SG', '+65', '🇸🇬', 'Singapore'],
-        ['DE', '+49', '🇩🇪', 'Germany'],
-        ['FR', '+33', '🇫🇷', 'France'],
-        ['AF', '+93', '🇦🇫', 'Afghanistan'],
-        ['AL', '+355', '🇦🇱', 'Albania'],
-        ['DZ', '+213', '🇩🇿', 'Algeria'],
-        ['AD', '+376', '🇦🇩', 'Andorra'],
-        ['AO', '+244', '🇦🇴', 'Angola'],
-        ['AG', '+1268', '🇦🇬', 'Antigua and Barbuda'],
-        ['AR', '+54', '🇦🇷', 'Argentina'],
-        ['AM', '+374', '🇦🇲', 'Armenia'],
-        ['AW', '+297', '🇦🇼', 'Aruba'],
-        ['AT', '+43', '🇦🇹', 'Austria'],
-        ['AZ', '+994', '🇦🇿', 'Azerbaijan'],
-        ['BS', '+1242', '🇧🇸', 'Bahamas'],
-        ['BH', '+973', '🇧🇭', 'Bahrain'],
-        ['BD', '+880', '🇧🇩', 'Bangladesh'],
-        ['BB', '+1246', '🇧🇧', 'Barbados'],
-        ['BY', '+375', '🇧🇾', 'Belarus'],
-        ['BE', '+32', '🇧🇪', 'Belgium'],
-        ['BZ', '+501', '🇧🇿', 'Belize'],
-        ['BJ', '+229', '🇧🇯', 'Benin'],
-        ['BM', '+1441', '🇧🇲', 'Bermuda'],
-        ['BT', '+975', '🇧🇹', 'Bhutan'],
-        ['BO', '+591', '🇧🇴', 'Bolivia'],
-        ['BA', '+387', '🇧🇦', 'Bosnia and Herzegovina'],
-        ['BW', '+267', '🇧🇼', 'Botswana'],
-        ['BR', '+55', '🇧🇷', 'Brazil'],
-        ['BN', '+673', '🇧🇳', 'Brunei'],
-        ['BG', '+359', '🇧🇬', 'Bulgaria'],
-        ['BF', '+226', '🇧🇫', 'Burkina Faso'],
-        ['BI', '+257', '🇧🇮', 'Burundi'],
-        ['KH', '+855', '🇰🇭', 'Cambodia'],
-        ['CM', '+237', '🇨🇲', 'Cameroon'],
-        ['CV', '+238', '🇨🇻', 'Cape Verde'],
-        ['KY', '+1345', '🇰🇾', 'Cayman Islands'],
-        ['CF', '+236', '🇨🇫', 'Central African Republic'],
-        ['TD', '+235', '🇹🇩', 'Chad'],
-        ['CL', '+56', '🇨🇱', 'Chile'],
-        ['CN', '+86', '🇨🇳', 'China'],
-        ['CO', '+57', '🇨🇴', 'Colombia'],
-        ['KM', '+269', '🇰🇲', 'Comoros'],
-        ['CG', '+242', '🇨🇬', 'Congo'],
-        ['CD', '+243', '🇨🇩', 'Congo (DRC)'],
-        ['CR', '+506', '🇨🇷', 'Costa Rica'],
-        ['CI', '+225', '🇨🇮', "Cote d'Ivoire"],
-        ['HR', '+385', '🇭🇷', 'Croatia'],
-        ['CU', '+53', '🇨🇺', 'Cuba'],
-        ['CY', '+357', '🇨🇾', 'Cyprus'],
-        ['CZ', '+420', '🇨🇿', 'Czech Republic'],
-        ['DK', '+45', '🇩🇰', 'Denmark'],
-        ['DJ', '+253', '🇩🇯', 'Djibouti'],
-        ['DM', '+1767', '🇩🇲', 'Dominica'],
-        ['DO', '+1809', '🇩🇴', 'Dominican Republic'],
-        ['EC', '+593', '🇪🇨', 'Ecuador'],
-        ['EG', '+20', '🇪🇬', 'Egypt'],
-        ['SV', '+503', '🇸🇻', 'El Salvador'],
-        ['GQ', '+240', '🇬🇶', 'Equatorial Guinea'],
-        ['ER', '+291', '🇪🇷', 'Eritrea'],
-        ['EE', '+372', '🇪🇪', 'Estonia'],
-        ['SZ', '+268', '🇸🇿', 'Eswatini'],
-        ['ET', '+251', '🇪🇹', 'Ethiopia'],
-        ['FJ', '+679', '🇫🇯', 'Fiji'],
-        ['FI', '+358', '🇫🇮', 'Finland'],
-        ['GF', '+594', '🇬🇫', 'French Guiana'],
-        ['PF', '+689', '🇵🇫', 'French Polynesia'],
-        ['GA', '+241', '🇬🇦', 'Gabon'],
-        ['GM', '+220', '🇬🇲', 'Gambia'],
-        ['GE', '+995', '🇬🇪', 'Georgia'],
-        ['GH', '+233', '🇬🇭', 'Ghana'],
-        ['GI', '+350', '🇬🇮', 'Gibraltar'],
-        ['GR', '+30', '🇬🇷', 'Greece'],
-        ['GL', '+299', '🇬🇱', 'Greenland'],
-        ['GD', '+1473', '🇬🇩', 'Grenada'],
-        ['GU', '+1671', '🇬🇺', 'Guam'],
-        ['GT', '+502', '🇬🇹', 'Guatemala'],
-        ['GN', '+224', '🇬🇳', 'Guinea'],
-        ['GW', '+245', '🇬🇼', 'Guinea-Bissau'],
-        ['GY', '+592', '🇬🇾', 'Guyana'],
-        ['HT', '+509', '🇭🇹', 'Haiti'],
-        ['HN', '+504', '🇭🇳', 'Honduras'],
-        ['HK', '+852', '🇭🇰', 'Hong Kong'],
-        ['HU', '+36', '🇭🇺', 'Hungary'],
-        ['IS', '+354', '🇮🇸', 'Iceland'],
-        ['ID', '+62', '🇮🇩', 'Indonesia'],
-        ['IR', '+98', '🇮🇷', 'Iran'],
-        ['IQ', '+964', '🇮🇶', 'Iraq'],
-        ['IE', '+353', '🇮🇪', 'Ireland'],
-        ['IL', '+972', '🇮🇱', 'Israel'],
-        ['IT', '+39', '🇮🇹', 'Italy'],
-        ['JM', '+1876', '🇯🇲', 'Jamaica'],
-        ['JP', '+81', '🇯🇵', 'Japan'],
-        ['JO', '+962', '🇯🇴', 'Jordan'],
-        ['KZ', '+7', '🇰🇿', 'Kazakhstan'],
-        ['KE', '+254', '🇰🇪', 'Kenya'],
-        ['KI', '+686', '🇰🇮', 'Kiribati'],
-        ['KW', '+965', '🇰🇼', 'Kuwait'],
-        ['KG', '+996', '🇰🇬', 'Kyrgyzstan'],
-        ['LA', '+856', '🇱🇦', 'Laos'],
-        ['LV', '+371', '🇱🇻', 'Latvia'],
-        ['LB', '+961', '🇱🇧', 'Lebanon'],
-        ['LS', '+266', '🇱🇸', 'Lesotho'],
-        ['LR', '+231', '🇱🇷', 'Liberia'],
-        ['LY', '+218', '🇱🇾', 'Libya'],
-        ['LI', '+423', '🇱🇮', 'Liechtenstein'],
-        ['LT', '+370', '🇱🇹', 'Lithuania'],
-        ['LU', '+352', '🇱🇺', 'Luxembourg'],
-        ['MO', '+853', '🇲🇴', 'Macau'],
-        ['MG', '+261', '🇲🇬', 'Madagascar'],
-        ['MW', '+265', '🇲🇼', 'Malawi'],
-        ['MY', '+60', '🇲🇾', 'Malaysia'],
-        ['MV', '+960', '🇲🇻', 'Maldives'],
-        ['ML', '+223', '🇲🇱', 'Mali'],
-        ['MT', '+356', '🇲🇹', 'Malta'],
-        ['MH', '+692', '🇲🇭', 'Marshall Islands'],
-        ['MQ', '+596', '🇲🇶', 'Martinique'],
-        ['MR', '+222', '🇲🇷', 'Mauritania'],
-        ['MU', '+230', '🇲🇺', 'Mauritius'],
-        ['MX', '+52', '🇲🇽', 'Mexico'],
-        ['FM', '+691', '🇫🇲', 'Micronesia'],
-        ['MD', '+373', '🇲🇩', 'Moldova'],
-        ['MC', '+377', '🇲🇨', 'Monaco'],
-        ['MN', '+976', '🇲🇳', 'Mongolia'],
-        ['ME', '+382', '🇲🇪', 'Montenegro'],
-        ['MA', '+212', '🇲🇦', 'Morocco'],
-        ['MZ', '+258', '🇲🇿', 'Mozambique'],
-        ['MM', '+95', '🇲🇲', 'Myanmar'],
-        ['NA', '+264', '🇳🇦', 'Namibia'],
-        ['NR', '+674', '🇳🇷', 'Nauru'],
-        ['NP', '+977', '🇳🇵', 'Nepal'],
-        ['NL', '+31', '🇳🇱', 'Netherlands'],
-        ['NC', '+687', '🇳🇨', 'New Caledonia'],
-        ['NZ', '+64', '🇳🇿', 'New Zealand'],
-        ['NI', '+505', '🇳🇮', 'Nicaragua'],
-        ['NE', '+227', '🇳🇪', 'Niger'],
-        ['NG', '+234', '🇳🇬', 'Nigeria'],
-        ['KP', '+850', '🇰🇵', 'North Korea'],
-        ['MK', '+389', '🇲🇰', 'North Macedonia'],
-        ['NO', '+47', '🇳🇴', 'Norway'],
-        ['OM', '+968', '🇴🇲', 'Oman'],
-        ['PK', '+92', '🇵🇰', 'Pakistan'],
-        ['PW', '+680', '🇵🇼', 'Palau'],
-        ['PS', '+970', '🇵🇸', 'Palestine'],
-        ['PA', '+507', '🇵🇦', 'Panama'],
-        ['PG', '+675', '🇵🇬', 'Papua New Guinea'],
-        ['PY', '+595', '🇵🇾', 'Paraguay'],
-        ['PE', '+51', '🇵🇪', 'Peru'],
-        ['PH', '+63', '🇵🇭', 'Philippines'],
-        ['PL', '+48', '🇵🇱', 'Poland'],
-        ['PT', '+351', '🇵🇹', 'Portugal'],
-        ['PR', '+1787', '🇵🇷', 'Puerto Rico'],
-        ['QA', '+974', '🇶🇦', 'Qatar'],
-        ['RE', '+262', '🇷🇪', 'Reunion'],
-        ['RO', '+40', '🇷🇴', 'Romania'],
-        ['RU', '+7', '🇷🇺', 'Russia'],
-        ['RW', '+250', '🇷🇼', 'Rwanda'],
-        ['KN', '+1869', '🇰🇳', 'Saint Kitts and Nevis'],
-        ['LC', '+1758', '🇱🇨', 'Saint Lucia'],
-        ['VC', '+1784', '🇻🇨', 'Saint Vincent and the Grenadines'],
-        ['WS', '+685', '🇼🇸', 'Samoa'],
-        ['SM', '+378', '🇸🇲', 'San Marino'],
-        ['ST', '+239', '🇸🇹', 'Sao Tome and Principe'],
-        ['SA', '+966', '🇸🇦', 'Saudi Arabia'],
-        ['SN', '+221', '🇸🇳', 'Senegal'],
-        ['RS', '+381', '🇷🇸', 'Serbia'],
-        ['SC', '+248', '🇸🇨', 'Seychelles'],
-        ['SL', '+232', '🇸🇱', 'Sierra Leone'],
-        ['SK', '+421', '🇸🇰', 'Slovakia'],
-        ['SI', '+386', '🇸🇮', 'Slovenia'],
-        ['SB', '+677', '🇸🇧', 'Solomon Islands'],
-        ['SO', '+252', '🇸🇴', 'Somalia'],
-        ['ZA', '+27', '🇿🇦', 'South Africa'],
-        ['KR', '+82', '🇰🇷', 'South Korea'],
-        ['SS', '+211', '🇸🇸', 'South Sudan'],
-        ['ES', '+34', '🇪🇸', 'Spain'],
-        ['LK', '+94', '🇱🇰', 'Sri Lanka'],
-        ['SD', '+249', '🇸🇩', 'Sudan'],
-        ['SR', '+597', '🇸🇷', 'Suriname'],
-        ['SE', '+46', '🇸🇪', 'Sweden'],
-        ['CH', '+41', '🇨🇭', 'Switzerland'],
-        ['SY', '+963', '🇸🇾', 'Syria'],
-        ['TW', '+886', '🇹🇼', 'Taiwan'],
-        ['TJ', '+992', '🇹🇯', 'Tajikistan'],
-        ['TZ', '+255', '🇹🇿', 'Tanzania'],
-        ['TH', '+66', '🇹🇭', 'Thailand'],
-        ['TL', '+670', '🇹🇱', 'Timor-Leste'],
-        ['TG', '+228', '🇹🇬', 'Togo'],
-        ['TO', '+676', '🇹🇴', 'Tonga'],
-        ['TT', '+1868', '🇹🇹', 'Trinidad and Tobago'],
-        ['TN', '+216', '🇹🇳', 'Tunisia'],
-        ['TR', '+90', '🇹🇷', 'Turkey'],
-        ['TM', '+993', '🇹🇲', 'Turkmenistan'],
-        ['TC', '+1649', '🇹🇨', 'Turks and Caicos Islands'],
-        ['TV', '+688', '🇹🇻', 'Tuvalu'],
-        ['UG', '+256', '🇺🇬', 'Uganda'],
-        ['UA', '+380', '🇺🇦', 'Ukraine'],
-        ['UY', '+598', '🇺🇾', 'Uruguay'],
-        ['UZ', '+998', '🇺🇿', 'Uzbekistan'],
-        ['VU', '+678', '🇻🇺', 'Vanuatu'],
-        ['VA', '+379', '🇻🇦', 'Vatican City'],
-        ['VE', '+58', '🇻🇪', 'Venezuela'],
-        ['VN', '+84', '🇻🇳', 'Vietnam'],
-        ['VG', '+1284', '🇻🇬', 'British Virgin Islands'],
-        ['VI', '+1340', '🇻🇮', 'U.S. Virgin Islands'],
-        ['YE', '+967', '🇾🇪', 'Yemen'],
-        ['ZM', '+260', '🇿🇲', 'Zambia'],
-        ['ZW', '+263', '🇿🇼', 'Zimbabwe']
-      ];
-
-      const COUNTRY_DIAL_CODES = COUNTRY_DIAL_TUPLES.map(([iso, dial, flag, name]) => ({
-        iso,
-        dial,
-        flag,
-        name,
-        searchText: `${name.toLowerCase()} ${iso.toLowerCase()} ${dial}`
-      }));
+      /* ==================== MODULE 10: 3.2s 3D BLACKHOLE INTRO, 2-STEP GMAIL OTP AUTH, PROFILE & WELCOME ENGINE ==================== */
 
       const OnboardingAuthEngine = {
         INTRO_DURATION_MS: 3200,
@@ -20021,12 +19737,7 @@ timestamp,open,high,low,close,volume
         authStep: 'gmail',
         draftAuth: {
           email: '',
-          suggestedName: '',
-          countryIso: 'IN',
-          countryCode: '+91',
-          countryFlag: '🇮🇳',
-          phoneRaw: '',
-          phoneE164: ''
+          suggestedName: ''
         },
         otpState: {
           challengeId: '',
@@ -20052,6 +19763,16 @@ timestamp,open,high,low,close,volume
             gmailContinueBtn.addEventListener('click', () => this.handleGmailStepContinue());
           }
           if (emailInput) {
+            emailInput.addEventListener('input', () => {
+              const typed = PersistenceEngine.normalizeEmail(emailInput.value);
+              if (this.draftAuth.email && typed !== this.draftAuth.email) {
+                this.resetOtpState();
+                this.draftAuth.email = '';
+                this.draftAuth.suggestedName = '';
+              } else {
+                this.setStepError('authErrorMsg', '');
+              }
+            });
             emailInput.addEventListener('keydown', (e) => {
               if (e.key === 'Enter') this.handleGmailStepContinue();
             });
@@ -20062,43 +19783,6 @@ timestamp,open,high,low,close,volume
             backToGmailBtn.addEventListener('click', () => {
               this.resetOtpState();
               this.goToStep('gmail');
-            });
-          }
-
-          const countryBtn = document.getElementById('authCountryCodeBtn');
-          if (countryBtn) {
-            countryBtn.addEventListener('click', () => this.openCountryPicker());
-          }
-
-          const countryBackdrop = document.getElementById('countryPickerBackdrop');
-          const countryCloseBtn = document.getElementById('countryPickerCloseBtn');
-          const countrySearch = document.getElementById('countrySearchInput');
-          if (countryCloseBtn) countryCloseBtn.addEventListener('click', () => this.closeCountryPicker());
-          if (countryBackdrop) {
-            countryBackdrop.addEventListener('click', (e) => {
-              if (e.target === countryBackdrop) this.closeCountryPicker();
-            });
-          }
-          if (countrySearch) {
-            countrySearch.addEventListener('input', () => this.renderCountryPickerList(countrySearch.value));
-          }
-
-          const sendOtpBtn = document.getElementById('authSendOtpBtn');
-          const phoneInput = document.getElementById('authPhoneInput');
-          if (sendOtpBtn) {
-            sendOtpBtn.addEventListener('click', () => this.requestCloudOtp('email'));
-          }
-          if (phoneInput) {
-            phoneInput.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter') this.requestCloudOtp('email');
-            });
-          }
-
-          const backToPhoneBtn = document.getElementById('authBackToPhoneBtn');
-          if (backToPhoneBtn) {
-            backToPhoneBtn.addEventListener('click', () => {
-              this.resetOtpState();
-              this.goToStep('phone');
             });
           }
 
@@ -20118,13 +19802,13 @@ timestamp,open,high,low,close,volume
 
           const resendOtpBtn = document.getElementById('authResendOtpBtn');
           if (resendOtpBtn) {
-            resendOtpBtn.addEventListener('click', () => this.requestCloudOtp('email', true));
+            resendOtpBtn.addEventListener('click', () => this.requestCloudOtp(true));
           }
 
           const fallbackChannelBtn = document.getElementById('authFallbackChannelBtn');
           if (fallbackChannelBtn) {
             fallbackChannelBtn.addEventListener('click', () => {
-              this.requestCloudOtp('email', true);
+              this.requestCloudOtp(true);
             });
           }
 
@@ -20161,64 +19845,14 @@ timestamp,open,high,low,close,volume
             profileSubmitBtn.addEventListener('click', () => this.handleProfileSubmit());
           }
 
-          this.applySelectedCountry(this.findCountryByIso('IN'));
           this.goToStep('gmail');
         },
 
-        findCountryByIso(iso) {
-          const target = String(iso || 'IN').trim().toUpperCase();
-          return COUNTRY_DIAL_CODES.find(c => c.iso === target) || COUNTRY_DIAL_CODES[0];
-        },
-
-        applySelectedCountry(country) {
-          const c = country || this.findCountryByIso('IN');
-          this.draftAuth.countryIso = c.iso;
-          this.draftAuth.countryCode = c.dial;
-          this.draftAuth.countryFlag = c.flag;
-          const flagEl = document.getElementById('authCountryFlag');
-          const dialEl = document.getElementById('authCountryDial');
-          if (flagEl) flagEl.textContent = c.flag;
-          if (dialEl) dialEl.textContent = c.dial;
-        },
-
-        normalizePhoneE164(rawPhone, dialCode) {
-          const rawStr = String(rawPhone || '').trim();
-          if (!rawStr) return '';
-          if (rawStr.startsWith('+')) {
-            const plusDigits = '+' + rawStr.replace(/\D+/g, '');
-            return /^\+[1-9]\d{6,14}$/.test(plusDigits) ? plusDigits : '';
-          }
-          let national = rawStr.replace(/\D+/g, '');
-          if (!national) return '';
-          const cc = String(dialCode || '+91').replace(/[^\d+]/g, '');
-          const ccDigits = cc.replace(/\D+/g, '');
-          if (national.startsWith('00')) {
-            const intl = '+' + national.slice(2);
-            return /^\+[1-9]\d{6,14}$/.test(intl) ? intl : '';
-          }
-          while (national.startsWith('0') && national.length > 7) {
-            national = national.slice(1);
-          }
-          if (ccDigits && national.startsWith(ccDigits) && national.length >= ccDigits.length + 7 && national.length <= 15) {
-            const candidate = '+' + national;
-            return /^\+[1-9]\d{6,14}$/.test(candidate) ? candidate : '';
-          }
-          const combined = '+' + ccDigits + national;
-          return /^\+[1-9]\d{6,14}$/.test(combined) ? combined : '';
-        },
-
-        formatMaskedPhone(e164) {
-          const s = String(e164 || '');
-          if (s.length <= 6) return s;
-          return `${s.slice(0, 4)} ••••${s.slice(-4)}`;
-        },
-
         goToStep(step) {
-          const valid = step === 'phone' || step === 'otp' ? step : 'gmail';
+          const valid = step === 'otp' ? 'otp' : 'gmail';
           this.authStep = valid;
           const stepMap = {
             gmail: document.getElementById('authStepGmail'),
-            phone: document.getElementById('authStepPhone'),
             otp: document.getElementById('authStepOtp')
           };
           for (const k of Object.keys(stepMap)) {
@@ -20226,15 +19860,10 @@ timestamp,open,high,low,close,volume
           }
           const pillEl = document.getElementById('authStepPill');
           if (pillEl) {
-            pillEl.textContent = valid === 'gmail' ? 'Step 1 of 3' : (valid === 'phone' ? 'Step 2 of 3' : 'Step 3 of 3');
+            pillEl.textContent = valid === 'gmail' ? 'Step 1 of 2' : 'Step 2 of 2';
           }
-          const gmailChip = document.getElementById('authSelectedGmailChip');
-          if (gmailChip) gmailChip.textContent = this.draftAuth.email || '';
 
-          if (valid === 'phone') {
-            const errEl = document.getElementById('authPhoneErrorMsg');
-            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
-          } else if (valid === 'otp') {
+          if (valid === 'otp') {
             const errEl = document.getElementById('authOtpErrorMsg');
             if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
           } else {
@@ -20255,7 +19884,8 @@ timestamp,open,high,low,close,volume
           }
         },
 
-        selectGmailAndAdvance(email, suggestedName = '', prefillAcc = null) {
+        selectGmailAndAdvance(email, suggestedName = '') {
+          if (this.otpState.sending) return;
           const norm = PersistenceEngine.normalizeEmail(email);
           if (!PersistenceEngine.isValidEmail(norm)) {
             this.setStepError('authErrorMsg', 'Please enter a valid Gmail address.');
@@ -20264,7 +19894,6 @@ timestamp,open,high,low,close,volume
           const emailChanged = this.draftAuth.email !== norm;
           if (emailChanged) {
             this.resetOtpState();
-            this.resetDraftPhone();
           }
           this.draftAuth.email = norm;
           this.draftAuth.suggestedName = suggestedName || (
@@ -20274,25 +19903,7 @@ timestamp,open,high,low,close,volume
           );
           const emailInput = document.getElementById('authEmailInput');
           if (emailInput) emailInput.value = norm;
-
-          if (prefillAcc) {
-            this.resetOtpState();
-            this.applySelectedCountry(this.findCountryByIso(prefillAcc.countryIso || 'IN'));
-            const phoneInput = document.getElementById('authPhoneInput');
-            if (prefillAcc.phone) {
-              const cc = this.draftAuth.countryCode || '+91';
-              const national = prefillAcc.phone.startsWith(cc) ? prefillAcc.phone.slice(cc.length) : prefillAcc.phone;
-              this.draftAuth.phoneRaw = national;
-              this.draftAuth.phoneE164 = this.normalizePhoneE164(prefillAcc.phone, cc) || prefillAcc.phone;
-              if (phoneInput) phoneInput.value = national;
-            } else {
-              this.draftAuth.phoneRaw = '';
-              this.draftAuth.phoneE164 = '';
-              if (phoneInput) phoneInput.value = '';
-            }
-          }
-
-          this.goToStep('phone');
+          return this.requestCloudOtp(false);
         },
 
         handleGmailStepContinue() {
@@ -20304,54 +19915,7 @@ timestamp,open,high,low,close,volume
             return;
           }
           this.setStepError('authErrorMsg', '');
-          this.selectGmailAndAdvance(email);
-        },
-
-        openCountryPicker() {
-          const backdrop = document.getElementById('countryPickerBackdrop');
-          const searchInput = document.getElementById('countrySearchInput');
-          if (!backdrop) return;
-          if (searchInput) searchInput.value = '';
-          this.renderCountryPickerList('');
-          backdrop.classList.add('open');
-        },
-
-        closeCountryPicker() {
-          const backdrop = document.getElementById('countryPickerBackdrop');
-          if (backdrop) backdrop.classList.remove('open');
-        },
-
-        renderCountryPickerList(query) {
-          const listEl = document.getElementById('countryPickerList');
-          if (!listEl) return;
-          const q = String(query || '').trim().toLowerCase();
-          const filtered = q
-            ? COUNTRY_DIAL_CODES.filter(c => c.searchText.includes(q))
-            : COUNTRY_DIAL_CODES;
-
-          if (!filtered.length) {
-            listEl.innerHTML = `<div style="padding:18px 12px;text-align:center;color:var(--tv-muted);font-size:12.5px;">No matching country found.</div>`;
-            return;
-          }
-
-          listEl.innerHTML = filtered.map(c => {
-            const sel = c.iso === this.draftAuth.countryIso ? ' selected' : '';
-            return `
-              <button type="button" class="fxf-country-row${sel}" data-country-iso="${c.iso}">
-                <span class="fxf-country-flag">${c.flag}</span>
-                <span class="fxf-country-name">${c.name} (${c.iso})</span>
-                <span class="fxf-country-dial">${c.dial}</span>
-              </button>
-            `;
-          }).join('');
-
-          listEl.querySelectorAll('[data-country-iso]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const found = this.findCountryByIso(btn.dataset.countryIso);
-              this.applySelectedCountry(found);
-              this.closeCountryPicker();
-            });
-          });
+          return this.selectGmailAndAdvance(email);
         },
 
         clearOtpTimers() {
@@ -20375,24 +19939,18 @@ timestamp,open,high,low,close,volume
           if (countEl) countEl.textContent = '';
           const resendBtn = document.getElementById('authResendOtpBtn');
           if (resendBtn) { resendBtn.disabled = false; resendBtn.textContent = 'Resend code'; }
-          const sendBtn = document.getElementById('authSendOtpBtn');
-          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send Verification Code'; }
+          const gmailContinueBtn = document.getElementById('authGmailContinueBtn');
+          if (gmailContinueBtn) { gmailContinueBtn.disabled = false; gmailContinueBtn.textContent = 'Send Verification Code'; }
+          const loginGmailBtn = document.getElementById('authLoginGmailBtn');
+          if (loginGmailBtn) loginGmailBtn.disabled = false;
           const verifyBtn = document.getElementById('authVerifyOtpBtn');
           if (verifyBtn) { verifyBtn.disabled = false; verifyBtn.textContent = 'Verify & Continue'; }
           const fallbackBtn = document.getElementById('authFallbackChannelBtn');
           if (fallbackBtn) fallbackBtn.disabled = false;
-          const backToPhoneBtn = document.getElementById('authBackToPhoneBtn');
-          if (backToPhoneBtn) backToPhoneBtn.disabled = false;
+          const backToGmailBtn = document.getElementById('authBackToGmailBtn');
+          if (backToGmailBtn) backToGmailBtn.disabled = false;
           this.setStepError('authOtpErrorMsg', '');
-          this.setStepError('authPhoneErrorMsg', '');
-        },
-
-        resetDraftPhone() {
-          this.draftAuth.phoneRaw = '';
-          this.draftAuth.phoneE164 = '';
-          const phoneInput = document.getElementById('authPhoneInput');
-          if (phoneInput) phoneInput.value = '';
-          this.applySelectedCountry(this.findCountryByIso('IN'));
+          this.setStepError('authErrorMsg', '');
         },
 
         startOtpTimers() {
@@ -20438,7 +19996,7 @@ timestamp,open,high,low,close,volume
           const noticeEl = document.getElementById('authCloudOtpNotice');
 
           if (chipEl) {
-            chipEl.textContent = `${this.draftAuth.email || ''} · ${this.formatMaskedPhone(this.draftAuth.phoneE164)}`;
+            chipEl.textContent = this.draftAuth.email || '';
           }
           if (titleEl) {
             titleEl.textContent = 'Enter verification code';
@@ -20454,7 +20012,7 @@ timestamp,open,high,low,close,volume
           }
         },
 
-        async requestCloudOtp(channel = 'email', isResend = false) {
+        async requestCloudOtp() {
           if (this.otpState.sending) return;
           if (!PersistenceEngine.isValidEmail(this.draftAuth.email)) {
             this.goToStep('gmail');
@@ -20462,39 +20020,24 @@ timestamp,open,high,low,close,volume
             return;
           }
 
-          if (!isResend || !this.draftAuth.phoneE164) {
-            const phoneInput = document.getElementById('authPhoneInput');
-            const rawPhone = phoneInput ? phoneInput.value : this.draftAuth.phoneRaw;
-            const e164 = this.normalizePhoneE164(rawPhone, this.draftAuth.countryCode);
-            if (!e164) {
-              this.setStepError('authPhoneErrorMsg', 'Enter a valid mobile number with your country code.');
-              return;
-            }
-            this.draftAuth.phoneRaw = rawPhone;
-            this.draftAuth.phoneE164 = e164;
-          }
-
-          this.setStepError('authPhoneErrorMsg', '');
+          this.setStepError('authErrorMsg', '');
           this.setStepError('authOtpErrorMsg', '');
 
           const targetEmail = this.draftAuth.email;
-          const targetPhone = this.draftAuth.phoneE164;
-          const sendBtn = document.getElementById('authSendOtpBtn');
+          const gmailContinueBtn = document.getElementById('authGmailContinueBtn');
+          const loginGmailBtn = document.getElementById('authLoginGmailBtn');
           const resendBtn = document.getElementById('authResendOtpBtn');
           const fallbackBtn = document.getElementById('authFallbackChannelBtn');
           this.otpState.sending = true;
           let otpSentOk = false;
-          if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending OTP...'; }
+          if (gmailContinueBtn) { gmailContinueBtn.disabled = true; gmailContinueBtn.textContent = 'Sending OTP...'; }
+          if (loginGmailBtn) loginGmailBtn.disabled = true;
           if (resendBtn) resendBtn.disabled = true;
           if (fallbackBtn) fallbackBtn.disabled = true;
 
           try {
             const res = await SharedSyncAdapter.sendAuthOtp({
-              email: targetEmail,
-              phone: targetPhone,
-              countryCode: this.draftAuth.countryCode,
-              countryIso: this.draftAuth.countryIso,
-              channel: 'email'
+              email: targetEmail
             });
 
             if (this.draftAuth.email !== targetEmail) return;
@@ -20504,7 +20047,7 @@ timestamp,open,high,low,close,volume
               if (this.authStep === 'otp') {
                 this.setStepError('authOtpErrorMsg', errMsg);
               } else {
-                this.setStepError('authPhoneErrorMsg', errMsg);
+                this.setStepError('authErrorMsg', errMsg);
               }
               return;
             }
@@ -20526,7 +20069,8 @@ timestamp,open,high,low,close,volume
             UIController.showToast(`OTP sent to ${targetEmail}`);
           } finally {
             this.otpState.sending = false;
-            if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send Verification Code'; }
+            if (gmailContinueBtn) { gmailContinueBtn.disabled = false; gmailContinueBtn.textContent = 'Send Verification Code'; }
+            if (loginGmailBtn) loginGmailBtn.disabled = false;
             if (fallbackBtn) fallbackBtn.disabled = false;
             if (resendBtn && !otpSentOk) {
               const resRem = Math.max(0, Math.ceil((this.otpState.resendAvailableAt - Date.now()) / 1000));
@@ -20544,15 +20088,9 @@ timestamp,open,high,low,close,volume
         async verifyCloudOtp() {
           if (this.otpState.verifying) return;
           const targetEmail = this.draftAuth.email;
-          const targetPhone = this.draftAuth.phoneE164;
           if (!PersistenceEngine.isValidEmail(targetEmail)) {
             this.goToStep('gmail');
             this.setStepError('authErrorMsg', 'Please enter a valid Gmail address.');
-            return;
-          }
-          if (!targetPhone || !/^\+[1-9]\d{6,14}$/.test(targetPhone)) {
-            this.goToStep('phone');
-            this.setStepError('authPhoneErrorMsg', 'Enter a valid mobile number with your country code.');
             return;
           }
           const otpInput = document.getElementById('authOtpInput');
@@ -20566,24 +20104,20 @@ timestamp,open,high,low,close,volume
           const verifyBtn = document.getElementById('authVerifyOtpBtn');
           const resendBtn = document.getElementById('authResendOtpBtn');
           const fallbackBtn = document.getElementById('authFallbackChannelBtn');
-          const backToPhoneBtn = document.getElementById('authBackToPhoneBtn');
+          const backToGmailBtn = document.getElementById('authBackToGmailBtn');
           this.otpState.verifying = true;
           if (verifyBtn) { verifyBtn.disabled = true; verifyBtn.textContent = 'Verifying...'; }
           if (resendBtn) resendBtn.disabled = true;
           if (fallbackBtn) fallbackBtn.disabled = true;
-          if (backToPhoneBtn) backToPhoneBtn.disabled = true;
+          if (backToGmailBtn) backToGmailBtn.disabled = true;
 
           try {
             const res = await SharedSyncAdapter.verifyAuthOtp({
-              challengeId: this.otpState.challengeId,
               email: targetEmail,
-              phone: targetPhone,
-              countryCode: this.draftAuth.countryCode,
-              countryIso: this.draftAuth.countryIso,
               code
             });
 
-            if (this.draftAuth.email !== targetEmail || this.draftAuth.phoneE164 !== targetPhone) return;
+            if (this.draftAuth.email !== targetEmail) return;
 
             if (!res.ok || !res.data || !res.data.sessionToken) {
               this.setStepError('authOtpErrorMsg', res.error || 'Verification failed. Please check the code.');
@@ -20596,7 +20130,7 @@ timestamp,open,high,low,close,volume
             this.otpState.verifying = false;
             if (verifyBtn) { verifyBtn.disabled = false; verifyBtn.textContent = 'Verify & Continue'; }
             if (fallbackBtn) fallbackBtn.disabled = false;
-            if (backToPhoneBtn) backToPhoneBtn.disabled = false;
+            if (backToGmailBtn) backToGmailBtn.disabled = false;
             if (resendBtn) {
               const resRem = Math.max(0, Math.ceil((this.otpState.resendAvailableAt - Date.now()) / 1000));
               if (resRem <= 0) {
@@ -20613,9 +20147,6 @@ timestamp,open,high,low,close,volume
         async completeCloudVerifiedSignIn(payload) {
           const u = payload.user || {};
           const email = PersistenceEngine.normalizeEmail(u.email || this.draftAuth.email);
-          const phone = String(u.phone || this.draftAuth.phoneE164 || '');
-          const countryCode = String(u.countryCode || this.draftAuth.countryCode || '+91');
-          const countryIso = String(u.countryIso || this.draftAuth.countryIso || 'IN').toUpperCase();
           const authMethod = String(u.authMethod || 'email_otp');
           const uid = String(u.id || AppState.auth.uid || '').trim();
           const sessionToken = String(payload.sessionToken || '').trim();
@@ -20624,11 +20155,8 @@ timestamp,open,high,low,close,volume
 
           AppState.auth.email = email;
           AppState.auth.uid = uid;
-          AppState.auth.phone = phone;
-          AppState.auth.countryCode = countryCode;
-          AppState.auth.countryIso = countryIso;
           AppState.auth.authMethod = authMethod;
-          AppState.auth.phoneVerified = true;
+          AppState.auth.emailVerified = true;
           AppState.auth.sessionToken = sessionToken;
           AppState.auth.provider = 'gmail_otp';
 
@@ -20640,9 +20168,6 @@ timestamp,open,high,low,close,volume
               email,
               name: cloudProf.name,
               age: Number(cloudProf.age),
-              phone,
-              countryCode,
-              countryIso,
               createdAt: cloudProf.createdAt || u.createdAt || Date.now(),
               provider: 'gmail_otp'
             });
@@ -20652,11 +20177,8 @@ timestamp,open,high,low,close,volume
           await PersistenceEngine.upsertLinkedAccount({
             email,
             uid,
-            phone,
-            countryCode,
-            countryIso,
             authMethod,
-            phoneVerified: true,
+            emailVerified: true,
             provider: 'gmail_otp',
             name: localProf?.name || '',
             age: localProf?.age ?? null
@@ -20666,11 +20188,8 @@ timestamp,open,high,low,close,volume
             email,
             provider: 'gmail_otp',
             uid,
-            phone,
-            countryCode,
-            countryIso,
             authMethod,
-            phoneVerified: true,
+            emailVerified: true,
             sessionToken
           });
 
@@ -20688,9 +20207,7 @@ timestamp,open,high,low,close,volume
           }
 
           if (payload.trialNewlyGranted) {
-            UIController.showToast('72-Hour Special Tools free trial activated!', 3400);
-          } else if (payload.trialBlockedReason === 'mobile_trial_already_consumed') {
-            UIController.showToast('This mobile number already used its 72-hour free trial.', 3600);
+            UIController.showToast('3-Day (72-Hour) Special Tools free trial activated!', 3400);
           }
 
           if (!localProf || !localProf.name || !Number.isInteger(Number(localProf.age))) {
@@ -20699,9 +20216,6 @@ timestamp,open,high,low,close,volume
               uid,
               provider: 'gmail_otp',
               suggestedName: this.draftAuth.suggestedName || '',
-              phone,
-              countryCode,
-              countryIso,
               sessionToken
             };
             const authEl = document.getElementById('fxFineAuthScreen');
@@ -20751,9 +20265,6 @@ timestamp,open,high,low,close,volume
                 email,
                 name: p.name,
                 age: Number(p.age),
-                phone: d.user.phone || AppState.auth.phone,
-                countryCode: d.user.countryCode || AppState.auth.countryCode,
-                countryIso: d.user.countryIso || AppState.auth.countryIso,
                 createdAt: p.createdAt || Date.now(),
                 provider: 'gmail_otp'
               });
@@ -20792,8 +20303,6 @@ timestamp,open,high,low,close,volume
           const hasVerifiedSession = Boolean(
             session &&
             session.email &&
-            session.phone &&
-            session.phoneVerified === true &&
             session.sessionToken
           );
           if (hasVerifiedSession) {
@@ -20802,11 +20311,8 @@ timestamp,open,high,low,close,volume
               AppState.auth.email = PersistenceEngine.normalizeEmail(session.email);
               AppState.auth.name = profile.name;
               AppState.auth.age = Number(profile.age);
-              AppState.auth.phone = String(session.phone || profile.phone || '');
-              AppState.auth.countryCode = String(session.countryCode || profile.countryCode || '+91');
-              AppState.auth.countryIso = String(session.countryIso || profile.countryIso || 'IN').toUpperCase();
               AppState.auth.authMethod = String(session.authMethod || 'email_otp');
-              AppState.auth.phoneVerified = true;
+              AppState.auth.emailVerified = true;
               AppState.auth.sessionToken = String(session.sessionToken || '');
               AppState.auth.provider = session.provider || profile.provider || 'gmail_otp';
               AppState.auth.uid = session.uid || '';
@@ -21152,7 +20658,6 @@ timestamp,open,high,low,close,volume
           this.resetOtpState();
           this.draftAuth.email = '';
           this.draftAuth.suggestedName = '';
-          this.resetDraftPhone();
           const emailInput = document.getElementById('authEmailInput');
           if (emailInput) emailInput.value = '';
           const quickInput = document.getElementById('authQuickEmailInput');
@@ -21184,7 +20689,7 @@ timestamp,open,high,low,close,volume
             listEl.innerHTML = allAccounts.map((acc, idx) => {
               const initial = esc((acc.name || acc.email || 'T')[0].toUpperCase());
               const displayName = esc(acc.name || acc.email.split('@')[0]);
-              const subText = esc(acc.phone ? `${acc.email} · ${this.formatMaskedPhone(acc.phone)}` : acc.email);
+              const subText = esc(acc.email);
               return `
                 <button type="button" class="fxf-acc-row" data-acc-idx="${idx}">
                   <div class="fxf-acc-avatar">${initial}</div>
@@ -21202,7 +20707,7 @@ timestamp,open,high,low,close,volume
                 const acc = allAccounts[Number(btn.dataset.accIdx)];
                 if (!acc) return;
                 this.closeAccountChooser();
-                this.selectGmailAndAdvance(acc.email, acc.name || '', acc);
+                this.selectGmailAndAdvance(acc.email, acc.name || '');
               });
             });
           }
@@ -21245,9 +20750,6 @@ timestamp,open,high,low,close,volume
             email: PersistenceEngine.activeEmail || AppState.auth.email,
             uid: AppState.auth.uid,
             provider: 'gmail_otp',
-            phone: AppState.auth.phone,
-            countryCode: AppState.auth.countryCode,
-            countryIso: AppState.auth.countryIso,
             sessionToken: AppState.auth.sessionToken
           };
           if (!PersistenceEngine.isValidEmail(pending.email)) {
@@ -21265,9 +20767,6 @@ timestamp,open,high,low,close,volume
               pending.provider || 'gmail_otp',
               {
                 uid: pending.uid || AppState.auth.uid,
-                phone: pending.phone || AppState.auth.phone,
-                countryCode: pending.countryCode || AppState.auth.countryCode,
-                countryIso: pending.countryIso || AppState.auth.countryIso,
                 sessionToken: pending.sessionToken || AppState.auth.sessionToken
               }
             );
@@ -21282,11 +20781,8 @@ timestamp,open,high,low,close,volume
               email: savedProfile.email,
               provider: AppState.auth.provider,
               uid: pending.uid || AppState.auth.uid,
-              phone: AppState.auth.phone,
-              countryCode: AppState.auth.countryCode,
-              countryIso: AppState.auth.countryIso,
               authMethod: AppState.auth.authMethod,
-              phoneVerified: AppState.auth.phoneVerified,
+              emailVerified: AppState.auth.emailVerified,
               sessionToken: AppState.auth.sessionToken
             });
 
@@ -21337,11 +20833,8 @@ timestamp,open,high,low,close,volume
             email: profile.email,
             provider: AppState.auth.provider,
             uid: AppState.auth.uid,
-            phone: AppState.auth.phone,
-            countryCode: AppState.auth.countryCode,
-            countryIso: AppState.auth.countryIso,
             authMethod: AppState.auth.authMethod,
-            phoneVerified: AppState.auth.phoneVerified,
+            emailVerified: AppState.auth.emailVerified,
             sessionToken: AppState.auth.sessionToken
           });
 
@@ -21375,23 +20868,14 @@ timestamp,open,high,low,close,volume
           AppState.auth.email = '';
           AppState.auth.name = '';
           AppState.auth.age = null;
-          AppState.auth.phone = '';
-          AppState.auth.countryCode = '+91';
-          AppState.auth.countryIso = 'IN';
           AppState.auth.authMethod = 'email_otp';
-          AppState.auth.phoneVerified = false;
+          AppState.auth.emailVerified = false;
           AppState.auth.sessionToken = '';
           AppState.auth.uid = '';
           this.draftAuth = {
             email: '',
-            suggestedName: '',
-            countryIso: 'IN',
-            countryCode: '+91',
-            countryFlag: '🇮🇳',
-            phoneRaw: '',
-            phoneE164: ''
+            suggestedName: ''
           };
-          this.applySelectedCountry(this.findCountryByIso('IN'));
           if (typeof SubscriptionEngine !== 'undefined') {
             if (SubscriptionEngine.handleSignOut) SubscriptionEngine.handleSignOut();
             else SubscriptionEngine.syncUI();
@@ -22028,7 +21512,7 @@ timestamp,open,high,low,close,volume
               : t.accessTitle);
           const accessDescText = hasPro
             ? (isTrialPass
-              ? 'Your 72-hour welcome trial linked to this account and verified mobile number is active. Launch the live suite below or upgrade anytime to keep uninterrupted PRO access.'
+              ? 'Your 72-hour welcome trial linked to your Gmail account is active. Launch the live suite below or upgrade anytime to keep uninterrupted PRO access.'
               : 'Blind Chart, Prop-Firm Challenge Simulator, and 60FPS Live Candle Anatomy are active for your account. Launch the live suite below or directly from the chart quick menu.')
             : (pendingReq
               ? 'Your UTR/reference number has been sent to the team. Once approved, your premium access will be unlocked (usually within 12 to 24 hours).'
@@ -23172,14 +22656,6 @@ timestamp,open,high,low,close,volume
           return row;
         },
 
-        async fetchPhoneTrialByPhone(phone) {
-          const cleanPhone = String(phone || '').trim();
-          if (!cleanPhone) return null;
-          const res = await this.supabaseFetch(`/rest/v1/phone_trials?phone=eq.${encodeURIComponent(cleanPhone)}&select=*`);
-          if (!res.ok || !Array.isArray(res.data)) return null;
-          return res.data[0] || null;
-        },
-
         async resolveUserUuid(email, preferredUid = '') {
           const norm = this.getAccountKey(email);
           if (this.isValidUuid(preferredUid)) {
@@ -23239,7 +22715,7 @@ timestamp,open,high,low,close,volume
             body: {
               id: userId,
               email: norm,
-              phone: String(AppState?.auth?.phone || '').trim(),
+              phone: null,
               plan: isMaster ? 'premium' : 'expired',
               revoked: false,
               trial_expires_at: null,
@@ -23301,13 +22777,13 @@ timestamp,open,high,low,close,volume
           };
         },
 
-        buildAccessSnapshotFromRow(row, serverNowMs, latestRequest = null, phoneTrial = null) {
+        buildAccessSnapshotFromRow(row, serverNowMs, latestRequest = null) {
           const email = this.getAccountKey(row?.email || '');
           const nowIso = new Date(serverNowMs).toISOString();
           const isMaster = email === SubscriptionEngine.MASTER_ADMIN_EMAIL;
           const isRevoked = !isMaster && Boolean(row?.revoked === true || row?.plan === 'revoked');
           const trialExpMs = this.parseEpochMs(row?.trial_expires_at);
-          const trialStartMs = this.parseEpochMs(phoneTrial?.locked_at || row?.created_at) || (trialExpMs ? trialExpMs - this.TRIAL_DURATION_MS : 0);
+          const trialStartMs = this.parseEpochMs(row?.created_at) || (trialExpMs ? trialExpMs - this.TRIAL_DURATION_MS : 0);
           const premExpMs = this.parseEpochMs(row?.premium_expires_at);
           const isLifetime = isMaster || (premExpMs !== null && new Date(premExpMs).getUTCFullYear() >= 2090);
 
@@ -23320,8 +22796,7 @@ timestamp,open,high,low,close,volume
           else if (isTrialActive) status = 'trial_active';
           else if (row?.plan === 'expired' || row?.plan === 'trial' || row?.plan === 'premium') status = 'expired';
 
-          const blockedByPhone = Boolean(phoneTrial && phoneTrial.first_email && this.getAccountKey(phoneTrial.first_email) !== email);
-          const trialConsumed = Boolean((phoneTrial && phoneTrial.trial_claimed !== false) || (trialExpMs !== null && !isTrialActive) || row?.plan === 'expired');
+          const trialConsumed = Boolean((trialExpMs !== null && !isTrialActive) || row?.plan === 'expired');
 
           const entitlement = (row && (isPaidPremium || isRevoked || row.plan === 'premium' || row.plan === 'expired'))
             ? this.normalizeAppUserToGrant(row, serverNowMs)
@@ -23342,14 +22817,13 @@ timestamp,open,high,low,close,volume
             status,
             isPaidPremium,
             isActivePremium: isPaidPremium || isTrialActive,
-            trial: (trialExpMs !== null || phoneTrial)
+            trial: (trialExpMs !== null)
               ? {
                   active: isTrialActive,
                   consumed: trialConsumed,
-                  blockedByPhone,
                   startedAtMs: trialStartMs,
                   expiresAtMs: trialExpMs || 0,
-                  grantedToEmail: phoneTrial?.first_email ? this.getAccountKey(phoneTrial.first_email) : email
+                  grantedToEmail: email
                 }
               : null,
             entitlement,
@@ -23394,7 +22868,7 @@ timestamp,open,high,low,close,volume
             const userId = ensured.userId;
             const utr = String(req.utrNumber || req.utr || '').trim();
             const screenshotUrl = String(req.screenshotUrl || req.screenshot_url || '').trim();
-            const phone = String(req.phone || AppState?.auth?.phone || '').trim();
+            const phone = String(req.phone || '').trim() || null;
             const planDays = Math.max(1, Number(req.planDays || req.planDurationDays || 30));
 
             if (utr) {
@@ -23469,7 +22943,7 @@ timestamp,open,high,low,close,volume
                 const userUpsert = await this.upsertAppUserRow({
                   id: userId,
                   email: targetEmail,
-                  phone: String(reqRow?.phone || existingUser?.phone || req.phone || '').trim(),
+                  phone: String(reqRow?.phone || existingUser?.phone || req.phone || '').trim() || null,
                   plan: 'premium',
                   revoked: false,
                   trial_expires_at: existingUser?.trial_expires_at || null,
@@ -23494,7 +22968,7 @@ timestamp,open,high,low,close,volume
               return this.upsertAppUserRow({
                 id: userId,
                 email: targetEmail,
-                phone: String(existingUser?.phone || g.phone || '').trim(),
+                phone: String(existingUser?.phone || g.phone || '').trim() || null,
                 plan: 'revoked',
                 revoked: true,
                 trial_expires_at: existingUser?.trial_expires_at || null,
@@ -23512,7 +22986,7 @@ timestamp,open,high,low,close,volume
             return this.upsertAppUserRow({
               id: userId,
               email: targetEmail,
-              phone: String(existingUser?.phone || g.phone || '').trim(),
+              phone: String(existingUser?.phone || g.phone || '').trim() || null,
               plan: 'premium',
               revoked: false,
               trial_expires_at: existingUser?.trial_expires_at || null,
@@ -23744,8 +23218,7 @@ timestamp,open,high,low,close,volume
             }
           }
 
-          const phoneTrial = userRow.phone ? await this.fetchPhoneTrialByPhone(userRow.phone) : null;
-          return this.buildAccessSnapshotFromRow(userRow, serverNowMs, latestRequest, phoneTrial);
+          return this.buildAccessSnapshotFromRow(userRow, serverNowMs, latestRequest);
         },
 
         async sendAuthOtp({ email }) {
@@ -23787,7 +23260,7 @@ timestamp,open,high,low,close,volume
           };
         },
 
-        async verifyAuthOtp({ email, phone, countryCode, countryIso, code }) {
+        async verifyAuthOtp({ email, code }) {
           if (!this.isRemoteSyncConfigured()) {
             return { ok: false, status: 0, data: null, error: 'Supabase backend is not configured.' };
           }
@@ -23795,13 +23268,9 @@ timestamp,open,high,low,close,volume
             return { ok: false, status: 0, data: null, error: 'Internet connection is required to verify OTP.' };
           }
           const cleanEmail = this.getAccountKey(email);
-          const cleanPhone = String(phone || '').trim();
           const token = String(code || '').trim();
           if (!PersistenceEngine.isValidEmail(cleanEmail)) {
             return { ok: false, status: 400, data: null, error: 'Please enter a valid email address.' };
-          }
-          if (!/^\+[1-9]\d{6,14}$/.test(cleanPhone)) {
-            return { ok: false, status: 400, data: null, error: 'Please enter a valid mobile number with your country code.' };
           }
           if (!/^\d{6,8}$/.test(token)) {
             return { ok: false, status: 400, data: null, error: 'Enter the 6-digit verification code sent to your email.' };
@@ -23831,9 +23300,6 @@ timestamp,open,high,low,close,volume
 
           const provRes = await this.provisionAccountAfterOtp({
             email: cleanEmail,
-            phone: cleanPhone,
-            countryCode,
-            countryIso,
             authUser,
             sessionToken
           });
@@ -23855,9 +23321,8 @@ timestamp,open,high,low,close,volume
           };
         },
 
-        async provisionAccountAfterOtp({ email, phone, countryCode, countryIso, authUser, sessionToken }) {
+        async provisionAccountAfterOtp({ email, authUser, sessionToken }) {
           const cleanEmail = this.getAccountKey(email);
-          const cleanPhone = String(phone || '').trim();
           const nowRes = await this.fetchServerNowResult();
           if (!nowRes.ok || nowRes.ms === null) {
             return { ok: false, status: nowRes.status || 503, error: nowRes.error || 'Failed to sync authoritative server time.' };
@@ -23865,20 +23330,11 @@ timestamp,open,high,low,close,volume
           const serverNowMs = nowRes.ms;
           const serverNowIso = new Date(serverNowMs).toISOString();
 
-          const [userRes, phoneRes] = await Promise.all([
-            this.supabaseFetch(`/rest/v1/app_users?email=eq.${encodeURIComponent(cleanEmail)}&select=*`),
-            cleanPhone
-              ? this.supabaseFetch(`/rest/v1/phone_trials?phone=eq.${encodeURIComponent(cleanPhone)}&select=*`)
-              : Promise.resolve({ ok: true, data: [] })
-          ]);
+          const userRes = await this.supabaseFetch(`/rest/v1/app_users?email=eq.${encodeURIComponent(cleanEmail)}&select=*`);
           if (!userRes.ok) {
             return { ok: false, status: userRes.status || 500, error: userRes.error || 'Failed to read user account from Supabase.' };
           }
-          if (!phoneRes.ok) {
-            return { ok: false, status: phoneRes.status || 500, error: phoneRes.error || 'Failed to verify mobile trial status from Supabase.' };
-          }
           const existingUser = (Array.isArray(userRes.data) && userRes.data[0]) ? userRes.data[0] : null;
-          let phoneTrial = (Array.isArray(phoneRes.data) && phoneRes.data[0]) ? phoneRes.data[0] : null;
           if (existingUser && this.isValidUuid(existingUser.id)) {
             this._cachedUserIds[cleanEmail] = existingUser.id;
             this._knownServerUserIds[existingUser.id] = true;
@@ -23904,7 +23360,6 @@ timestamp,open,high,low,close,volume
           let nextPremExpIso = isMaster ? this.LIFETIME_EXPIRY_ISO : (existingUser?.premium_expires_at || null);
           let nextRevoked = Boolean(existingUser?.revoked);
           let trialNewlyGranted = false;
-          let trialBlockedReason = '';
 
           if (hasActivePaidPremium) {
             nextPlan = 'premium';
@@ -23912,25 +23367,7 @@ timestamp,open,high,low,close,volume
           } else if (existingUser?.revoked === true || existingUser?.plan === 'revoked') {
             nextPlan = 'revoked';
             nextRevoked = true;
-          } else if (phoneTrial && phoneTrial.trial_claimed !== false) {
-            const firstEmail = this.getAccountKey(phoneTrial.first_email);
-            const existingTrialExpMs = existingUser ? this.parseEpochMs(existingUser.trial_expires_at) : null;
-            const sameEmailStillActive = Boolean(
-              firstEmail === cleanEmail &&
-              existingUser &&
-              existingUser.plan === 'trial' &&
-              existingTrialExpMs !== null &&
-              serverNowMs < existingTrialExpMs
-            );
-            if (sameEmailStillActive) {
-              nextPlan = 'trial';
-              nextRevoked = false;
-            } else {
-              nextPlan = 'expired';
-              nextRevoked = false;
-              trialBlockedReason = 'mobile_trial_already_consumed';
-            }
-          } else if (existingUser && (existingUser.plan === 'expired' || existingUser.trial_expires_at)) {
+          } else if (existingUser) {
             const existingTrialExpMs = this.parseEpochMs(existingUser.trial_expires_at);
             if (existingUser.plan === 'trial' && existingTrialExpMs !== null && serverNowMs < existingTrialExpMs) {
               nextPlan = 'trial';
@@ -23938,53 +23375,23 @@ timestamp,open,high,low,close,volume
             } else {
               nextPlan = 'expired';
               nextRevoked = false;
-              trialBlockedReason = 'mobile_trial_already_consumed';
             }
-          } else if (!cleanPhone) {
-            nextPlan = 'expired';
-            nextRevoked = false;
-            trialBlockedReason = 'mobile_number_required';
           } else {
-            const isUnclaimedRow = Boolean(phoneTrial && phoneTrial.trial_claimed === false);
-            const insertTrialRes = await this.supabaseFetch(
-              isUnclaimedRow ? '/rest/v1/phone_trials?on_conflict=phone' : '/rest/v1/phone_trials',
-              {
-                method: 'POST',
-                headers: {
-                  'Prefer': isUnclaimedRow
-                    ? 'resolution=merge-duplicates,return=representation'
-                    : 'return=representation'
-                },
-                body: {
-                  phone: cleanPhone,
-                  first_email: cleanEmail,
-                  trial_claimed: true,
-                  locked_at: serverNowIso
-                }
-              }
-            );
-
-            if (insertTrialRes.ok) {
-              const inserted = Array.isArray(insertTrialRes.data) ? insertTrialRes.data[0] : insertTrialRes.data;
-              phoneTrial = inserted || { phone: cleanPhone, first_email: cleanEmail, trial_claimed: true, locked_at: serverNowIso };
-              nextPlan = 'trial';
-              nextTrialExpIso = new Date(serverNowMs + this.TRIAL_DURATION_MS).toISOString();
-              nextRevoked = false;
-              trialNewlyGranted = true;
-            } else if (insertTrialRes.status === 409) {
-              phoneTrial = await this.fetchPhoneTrialByPhone(cleanPhone);
-              nextPlan = 'expired';
-              nextRevoked = false;
-              trialBlockedReason = 'mobile_trial_already_consumed';
-            } else {
-              return { ok: false, status: insertTrialRes.status || 500, error: insertTrialRes.error || 'Failed to register trial eligibility.' };
-            }
+            nextPlan = 'trial';
+            nextTrialExpIso = new Date(serverNowMs + this.TRIAL_DURATION_MS).toISOString();
+            nextPremExpIso = null;
+            nextRevoked = false;
+            trialNewlyGranted = true;
           }
+
+          const preservedPhone = existingUser && typeof existingUser.phone === 'string' && existingUser.phone.trim()
+            ? existingUser.phone.trim()
+            : null;
 
           const upsertRes = await this.upsertAppUserRow({
             id: userId,
             email: cleanEmail,
-            phone: cleanPhone || existingUser?.phone || '',
+            phone: preservedPhone,
             plan: nextPlan,
             trial_expires_at: nextTrialExpIso,
             premium_expires_at: nextPremExpIso,
@@ -23999,7 +23406,7 @@ timestamp,open,high,low,close,volume
           const savedUserRow = (Array.isArray(upsertRes.data) && upsertRes.data[0]) || {
             id: userId,
             email: cleanEmail,
-            phone: cleanPhone,
+            phone: preservedPhone,
             plan: nextPlan,
             trial_expires_at: nextTrialExpIso,
             premium_expires_at: nextPremExpIso,
@@ -24026,7 +23433,7 @@ timestamp,open,high,low,close,volume
           const latestRequest = (reqRes.ok && Array.isArray(reqRes.data) && reqRes.data[0])
             ? UtrApprovalStorage.normalizeRequest(reqRes.data[0])
             : null;
-          const access = this.buildAccessSnapshotFromRow(savedUserRow, serverNowMs, latestRequest, phoneTrial);
+          const access = this.buildAccessSnapshotFromRow(savedUserRow, serverNowMs, latestRequest);
 
           return {
             ok: true,
@@ -24034,13 +23441,10 @@ timestamp,open,high,low,close,volume
             data: {
               sessionToken,
               trialNewlyGranted,
-              trialBlockedReason,
               user: {
                 id: userId,
                 email: cleanEmail,
-                phone: cleanPhone || savedUserRow.phone || '',
-                countryCode: String(countryCode || '+91'),
-                countryIso: String(countryIso || 'IN').toUpperCase(),
+                phone: savedUserRow.phone ?? null,
                 authMethod: 'email_otp',
                 createdAt: this.parseEpochMs(savedUserRow.created_at) || serverNowMs,
                 profile
@@ -24084,7 +23488,7 @@ timestamp,open,high,low,close,volume
               user: {
                 id: userId,
                 email: norm,
-                phone: userRow?.phone || '',
+                phone: userRow?.phone ?? null,
                 profile
               },
               workspace,
@@ -24905,9 +24309,8 @@ timestamp,open,high,low,close,volume
             const startMs = SharedSyncAdapter.parseEpochMs(t.startedAtMs ?? t.startedAt) || 0;
             trials[normK] = {
               email: normK,
-              active: Boolean(t.active && !t.blockedByPhone && expMs > this.getNowMs()),
+              active: Boolean(t.active && expMs > this.getNowMs()),
               consumed: Boolean(t.consumed),
-              blockedByPhone: Boolean(t.blockedByPhone),
               startedAtMs: startMs,
               expiresAtMs: expMs,
               grantedToEmail: t.grantedToEmail ? this.normalizeEmail(t.grantedToEmail) : null,
@@ -24954,14 +24357,21 @@ timestamp,open,high,low,close,volume
             const startMs = SharedSyncAdapter.parseEpochMs(tr.startedAtMs ?? tr.startedAt) || 0;
             this.store.trials[norm] = {
               email: norm,
-              active: Boolean(tr.active && !tr.blockedByPhone && expMs > this.getNowMs()),
+              active: Boolean(tr.active && expMs > this.getNowMs()),
               consumed: Boolean(tr.consumed),
-              blockedByPhone: Boolean(tr.blockedByPhone),
               startedAtMs: startMs,
               expiresAtMs: expMs,
               grantedToEmail: tr.grantedToEmail ? this.normalizeEmail(tr.grantedToEmail) : null,
               grantedBy: 'fxfine_cloud_trial'
             };
+            changed = true;
+          } else if (
+            this.store.trials[norm] &&
+            this.store.trials[norm].active &&
+            (accessPayload.status === 'none' || accessPayload.status === 'expired' || accessPayload.status === 'revoked')
+          ) {
+            this.store.trials[norm].active = false;
+            this.store.trials[norm].consumed = true;
             changed = true;
           }
 
@@ -24974,6 +24384,8 @@ timestamp,open,high,low,close,volume
               const paidInactive = accessPayload.status === 'none'
                 || accessPayload.status === 'trial_active'
                 || accessPayload.status === 'trial_expired'
+                || accessPayload.status === 'expired'
+                || accessPayload.status === 'revoked'
                 || accessPayload.isPaidPremium === false
                 || (entObj && (entObj.isActivePremium === false || entObj.isExpired === true || entObj.status === 'revoked' || entObj.status === 'expired'));
 
@@ -25271,7 +24683,7 @@ timestamp,open,high,low,close,volume
           const norm = this.normalizeEmail(email !== undefined ? email : this.getCurrentEmail());
           if (!norm || norm === this.MASTER_ADMIN_EMAIL) return false;
           const t = this.store.trials && this.store.trials[norm];
-          if (!t || !t.active || t.blockedByPhone) return false;
+          if (!t || !t.active) return false;
           if (t.grantedToEmail && this.normalizeEmail(t.grantedToEmail) !== norm) return false;
           const expMs = SharedSyncAdapter.parseEpochMs(t.expiresAtMs ?? t.expiresAt) || 0;
           const nowMs = this.getNowMs();
@@ -25886,7 +25298,7 @@ timestamp,open,high,low,close,volume
             requestId: SharedSyncAdapter.generateUuid(),
             utrNumber: utr,
             screenshotUrl,
-            phone: String(AppState.auth.phone || '').trim(),
+            phone: null,
             submittedAt: now,
             status: 'pending',
             accountKey: email,
