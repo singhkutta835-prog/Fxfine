@@ -19,12 +19,15 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.ConnectionSpec
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -64,19 +67,31 @@ class MainActivity : ComponentActivity() {
   private var activeWebView: WebView? = null
   private val isLightSurfaceState = mutableStateOf(true)
   @Volatile private var httpClientInstance: OkHttpClient? = null
+  @Volatile private var dnsResolverInstance: SupabaseDnsResolver? = null
+  @Volatile private var isHttpClientShutdown: Boolean = false
 
-  private fun getHttpClient(): OkHttpClient {
+  private fun getHttpClient(): OkHttpClient? {
+    if (isHttpClientShutdown || isDestroyed || isFinishing) return null
     return httpClientInstance ?: synchronized(this) {
-      httpClientInstance ?: OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .writeTimeout(20, TimeUnit.SECONDS)
-        .callTimeout(25, TimeUnit.SECONDS)
-        .followRedirects(false)
-        .followSslRedirects(false)
-        .retryOnConnectionFailure(true)
-        .build()
-        .also { httpClientInstance = it }
+      if (isHttpClientShutdown || isDestroyed || isFinishing) return@synchronized null
+      httpClientInstance ?: run {
+        val resolver = dnsResolverInstance ?: SupabaseDnsResolver(
+          appContext = applicationContext,
+          targetHost = ALLOWED_SUPABASE_HOST,
+        ).also { dnsResolverInstance = it }
+        OkHttpClient.Builder()
+          .dns(resolver)
+          .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS))
+          .connectTimeout(15, TimeUnit.SECONDS)
+          .readTimeout(20, TimeUnit.SECONDS)
+          .writeTimeout(20, TimeUnit.SECONDS)
+          .callTimeout(30, TimeUnit.SECONDS)
+          .followRedirects(false)
+          .followSslRedirects(false)
+          .retryOnConnectionFailure(true)
+          .build()
+          .also { httpClientInstance = it }
+      }
     }
   }
 
@@ -288,15 +303,36 @@ class MainActivity : ComponentActivity() {
         reqBuilder.method(upperMethod, bodyText.toRequestBody(mediaType))
       }
 
-      getHttpClient().newCall(reqBuilder.build()).enqueue(
+      val client = getHttpClient() ?: return
+      client.newCall(reqBuilder.build()).enqueue(
         object : Callback {
           override fun onFailure(call: Call, e: IOException) {
             val host = parsedUrl.host
+            if (
+              e is UnknownHostException ||
+                e is ConnectException ||
+                e is SocketTimeoutException ||
+                e is SSLException
+            ) {
+              dnsResolverInstance?.onConnectionFailure(
+                hostname = host,
+                preferDohForSubsequent = e !is UnknownHostException,
+              )
+            }
+            val rawMsg = e.message?.trim().orEmpty()
             val detail = when (e) {
-              is UnknownHostException -> "UnknownHostException: Unable to resolve host \"$host\" (${e.message ?: "DNS lookup failed"})"
-              is SocketTimeoutException -> "SocketTimeoutException: Connection to \"$host\" timed out (${e.message ?: "timeout"})"
-              is SSLException -> "SSLException: TLS/SSL handshake failed for \"$host\" (${e.message ?: "SSL error"})"
-              else -> "${e.javaClass.simpleName}: ${e.message ?: "request failed"} (host: $host)"
+              is UnknownHostException -> {
+                if (rawMsg.startsWith("Unable to resolve host", ignoreCase = true)) {
+                  "UnknownHostException: $rawMsg"
+                } else {
+                  "UnknownHostException: Unable to resolve host \"$host\" (${rawMsg.ifBlank { "DNS lookup failed" }})"
+                }
+              }
+              is ConnectException -> "ConnectException: Unable to connect to \"$host\" (${rawMsg.ifBlank { "connection failed" }})"
+              is SocketTimeoutException -> "SocketTimeoutException: Connection to \"$host\" timed out (${rawMsg.ifBlank { "timeout" }})"
+              is InterruptedIOException -> "InterruptedIOException: Request to \"$host\" timed out (${rawMsg.ifBlank { "timeout" }})"
+              is SSLException -> "SSLException: TLS/SSL handshake failed for \"$host\" (${rawMsg.ifBlank { "SSL error" }})"
+              else -> "${e.javaClass.simpleName}: ${rawMsg.ifBlank { "request failed" }} (host: $host)"
             }
             postNativeHttpResult(cleanReqId, 0, "", detail)
           }
@@ -488,18 +524,26 @@ class MainActivity : ComponentActivity() {
     pendingFileCallback = null
     pendingExportContent = null
     activeWebView = null
-    httpClientInstance?.let { client ->
-      client.dispatcher.cancelAll()
-      client.dispatcher.executorService.shutdown()
-      client.connectionPool.evictAll()
+    val (client, resolver) = synchronized(this) {
+      isHttpClientShutdown = true
+      val c = httpClientInstance
+      val r = dnsResolverInstance
+      httpClientInstance = null
+      dnsResolverInstance = null
+      c to r
     }
-    httpClientInstance = null
+    client?.let {
+      it.dispatcher.cancelAll()
+      it.dispatcher.executorService.shutdown()
+      it.connectionPool.evictAll()
+    }
+    resolver?.shutdown()
     super.onDestroy()
   }
 
   companion object {
     private const val VAULT_PREFS_NAME = "fxFine_local_vault"
-    private const val ALLOWED_SUPABASE_HOST = "zhgyooxbisocdgcnqizd.supabase.co"
+    private const val ALLOWED_SUPABASE_HOST = "zhgyooxbisocdgcnqlzd.supabase.co"
     private val ALLOWED_HTTP_METHODS = setOf("GET", "POST", "PATCH", "PUT", "DELETE", "HEAD")
     private val ALLOWED_HTTP_HEADERS =
       setOf("apikey", "authorization", "content-type", "accept", "prefer", "range")
