@@ -56,7 +56,7 @@ class SupabaseDnsResolverTest {
     val invalid = listOf(
       "",
       "   ",
-      "zhgyooxbisocdgcnqlzd.supabase.co",
+      "zhgyooxbisocdqcnqlzd.supabase.co",
       "01.2.3.4",
       "1.02.3.4",
       "256.1.1.1",
@@ -183,7 +183,7 @@ class SupabaseDnsResolverTest {
   @Test
   fun shutdown_withoutPriorDohCallIsSafe() {
     val ctx = ApplicationProvider.getApplicationContext<Context>()
-    val resolver = SupabaseDnsResolver(ctx, "zhgyooxbisocdgcnqlzd.supabase.co")
+    val resolver = SupabaseDnsResolver(ctx, "zhgyooxbisocdqcnqlzd.supabase.co")
     resolver.shutdown()
     resolver.shutdown()
   }

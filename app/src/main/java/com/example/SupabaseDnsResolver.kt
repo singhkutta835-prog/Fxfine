@@ -29,7 +29,7 @@ internal data class DohLookupResult(
  * Resolution order:
  * 1. Short-TTL in-memory cache (evicted on connection/TLS failure).
  * 2. System DNS + active Android network DNS (filtering out loopback/private/sinkhole IPs).
- * 3. Direct-IP DNS-over-HTTPS (Cloudflare 1.1.1.1 / 1.0.0.1 and Google 8.8.8.8 / 8.8.4.4)
+ * 3. Direct-IP DNS-over-HTTPS (Google Public DNS 8.8.8.8 / 8.8.4.4)
  *    using full TLS verification against the resolver IP certificates.
  *
  * OkHttp still uses the original hostname for HTTP Host, TLS SNI, and X.509 verification.
@@ -269,9 +269,7 @@ internal class SupabaseDnsResolver(
     private const val DNS_TYPE_AAAA = 28
 
     private val DOH_ENDPOINTS = listOf(
-      DohEndpoint("Cloudflare-1.1.1.1", "https://1.1.1.1/dns-query"),
       DohEndpoint("Google-8.8.8.8", "https://8.8.8.8/resolve"),
-      DohEndpoint("Cloudflare-1.0.0.1", "https://1.0.0.1/dns-query"),
       DohEndpoint("Google-8.8.4.4", "https://8.8.4.4/resolve"),
     )
 

@@ -411,7 +411,7 @@ class MainActivity : ComponentActivity() {
         val wv = webViewHolder[0]
         if (wv != null) {
           wv.evaluateJavascript(
-            "(function(){ if(typeof window.__fxFineCloseHeatmap==='function' && window.__fxFineCloseHeatmap()){ return true; } var pfp = document.getElementById('propFirmSetupPage'); if(pfp && pfp.classList.contains('open')){ pfp.classList.remove('open'); return true; } var st = document.getElementById('specialToolsPage'); if(st && st.classList.contains('open')){ st.classList.remove('open'); return true; } var ac = document.getElementById('authChooserBackdrop'); if(ac && ac.classList.contains('open')){ ac.classList.remove('open'); return true; } var em = document.getElementById('exportModalBackdrop'); if(em && em.classList.contains('open')){ em.classList.remove('open'); return true; } var cp = document.getElementById('colorPaletteBackdrop'); if(cp && cp.classList.contains('open')){ cp.classList.remove('open'); return true; } var bd = document.getElementById('drawerBackdrop'); if(bd && bd.classList.contains('open')){ bd.classList.remove('open'); return true; } return false; })()"
+            "(function(){ if(typeof window.__fxFineCloseHeatmap==='function' && window.__fxFineCloseHeatmap()){ return true; } var pfp = document.getElementById('propFirmSetupPage'); if(pfp && pfp.classList.contains('open')){ pfp.classList.remove('open'); return true; } var st = document.getElementById('specialToolsPage'); if(st && st.classList.contains('open')){ st.classList.remove('open'); return true; } var am = document.getElementById('adminPremiumModalBackdrop'); if(am && am.classList.contains('open')){ am.classList.remove('open'); return true; } var em = document.getElementById('exportModalBackdrop'); if(em && em.classList.contains('open')){ em.classList.remove('open'); return true; } var cp = document.getElementById('colorPaletteBackdrop'); if(cp && cp.classList.contains('open')){ cp.classList.remove('open'); return true; } var bd = document.getElementById('drawerBackdrop'); if(bd && bd.classList.contains('open')){ bd.classList.remove('open'); return true; } return false; })()"
           ) { result ->
             if (result != "true") {
               finish()
@@ -543,7 +543,7 @@ class MainActivity : ComponentActivity() {
 
   companion object {
     private const val VAULT_PREFS_NAME = "fxFine_local_vault"
-    private const val ALLOWED_SUPABASE_HOST = "zhgyooxbisocdgcnqlzd.supabase.co"
+    private const val ALLOWED_SUPABASE_HOST = "zhgyooxbisocdqcnqlzd.supabase.co"
     private val ALLOWED_HTTP_METHODS = setOf("GET", "POST", "PATCH", "PUT", "DELETE", "HEAD")
     private val ALLOWED_HTTP_HEADERS =
       setOf("apikey", "authorization", "content-type", "accept", "prefer", "range")

@@ -3433,40 +3433,6 @@
     .fxf-country-btn:active {
       transform: scale(0.97);
     }
-    .fxf-otp-input {
-      text-align: center;
-      font-family: var(--font-mono);
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 0.34em;
-      padding-left: 20px;
-    }
-    .fxf-otp-notice {
-      display: none;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 0.5px solid rgba(52, 211, 153, 0.42);
-      color: #D1FAE5;
-      font-size: 12px;
-      line-height: 1.4;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .fxf-otp-notice.visible {
-      display: flex;
-    }
-    .fxf-otp-actions-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 12px;
-      font-size: 12px;
-      color: #9BA3B4;
-    }
     .fxf-text-btn {
       min-height: 36px;
       padding: 6px 4px;
@@ -5182,6 +5148,100 @@
       border: 0.5px solid rgba(225, 29, 72, 0.40);
       color: #E11D48;
     }
+    .adm-req-badge.trial {
+      background: rgba(59, 130, 246, 0.16);
+      border: 0.5px solid rgba(59, 130, 246, 0.45);
+      color: #60A5FA;
+    }
+    .adm-req-badge.owner {
+      background: rgba(231, 200, 125, 0.18);
+      border: 0.5px solid rgba(231, 200, 125, 0.5);
+      color: #E7C87D;
+    }
+    .adm-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .adm-overview-card {
+      border-radius: 11px;
+      padding: 8px 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 0.5px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+    }
+    .adm-overview-num {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #F8FAFC;
+    }
+    .adm-overview-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94A3B8;
+      margin-top: 3px;
+    }
+    .adm-tab-pane { display: none; }
+    .adm-tab-pane.active { display: block; }
+    .adm-user-dir-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+    .adm-user-dir-card {
+      border-radius: 12px;
+      padding: 10px 11px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 0.5px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .adm-user-dir-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .adm-user-dir-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #F8FAFC;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .adm-user-dir-line {
+      font-size: 11px;
+      color: #CBD5E1;
+      word-break: break-word;
+    }
+    .adm-user-dir-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #94A3B8;
+    }
+    .adm-user-dir-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      justify-content: flex-end;
+    }
+    .adm-req-ss-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      color: #93C5FD;
+      text-decoration: underline;
+    }
     :root.dark .adm-req-badge.pending { color: #FDE68A; }
     :root.dark .adm-req-badge.approved { color: #6EE7B7; }
     :root.dark .adm-req-badge.denied { color: #FDA4AF; }
@@ -6804,30 +6864,24 @@
     <canvas class="fxf-intro-canvas" id="intro3dCanvas"></canvas>
   </section>
 
-  <!-- Module 2: 2-Step Cloud Authentication Screen (Gmail -> Email OTP) -->
+  <!-- Module 2: Direct Database Sign-In Screen (Full Name + Gmail + Mobile Number) -->
   <section class="fxf-screen-shell" id="fxFineAuthScreen" role="dialog" aria-modal="true" aria-label="fxFine Sign In">
     <div class="fxf-glass-card">
       <div class="fxf-auth-brand-row">
         <span class="tv-brand-pill liquid-glass-curved" data-fx-brand-pill aria-label="fx Fine"><img class="fx-brand-emblem fx-brand-emblem-sm" data-fx-brand-img src="fx_logo_normal.png" alt="" width="21" height="21" /><span class="tv-brand-fx">fx</span><span class="tv-brand-pill-accent">Fine</span></span>
-        <span class="fxf-step-pill" id="authStepPill">Step 1 of 2</span>
+        <span class="fxf-step-pill" id="authStepPill">3-Day Trial</span>
       </div>
 
-      <!-- STEP 1: Login with Gmail -->
-      <div class="fxf-auth-step active" id="authStepGmail">
+      <div class="fxf-auth-step active" id="authDirectForm">
         <h1 class="fxf-auth-title">Sign in to fxFine</h1>
-        <p class="fxf-auth-sub">Continue with your Gmail account to start your 3-day free trial and keep your charts, drawings, and access synced.</p>
+        <p class="fxf-auth-sub">Enter your details to start your 72-hour free trial or continue with your existing synced workspace. One account per mobile number.</p>
 
-        <button type="button" class="fxf-google-btn" id="authLoginGmailBtn">
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.06 21.21 7.21 24 12 24Z"/>
-            <path fill="#FBBC05" d="M5.03 14.04A7.18 7.18 0 0 1 4.65 12c0-.71.13-1.4.38-2.04V6.82H1.03A11.98 11.98 0 0 0 0 12c0 1.93.46 3.76 1.03 5.18l4-3.14Z"/>
-            <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.06 2.79 1.03 6.82l4 3.14C6.01 6.94 8.76 4.75 12 4.75Z"/>
-          </svg>
-          <span>Login with Gmail</span>
-        </button>
-
-        <div class="fxf-auth-divider"><span>Or Enter Gmail</span></div>
+        <div class="fxf-field-group">
+          <label class="fxf-field-label" for="authNameInput">Full Name</label>
+          <div class="fxf-input-wrap">
+            <input type="text" class="fxf-input" id="authNameInput" placeholder="Your full name" autocomplete="name" maxlength="80" />
+          </div>
+        </div>
 
         <div class="fxf-field-group">
           <label class="fxf-field-label" for="authEmailInput">Gmail Address</label>
@@ -6836,71 +6890,19 @@
           </div>
         </div>
 
-        <div class="fxf-inline-err" id="authErrorMsg"></div>
-
-        <button type="button" class="fxf-primary-glass-btn" id="authGmailContinueBtn">Send Verification Code</button>
-      </div>
-
-      <!-- STEP 2: Email OTP Verification -->
-      <div class="fxf-auth-step" id="authStepOtp">
-        <div class="fxf-step-context-row">
-          <span class="fxf-step-context-val" id="authOtpTargetChip">yourname@gmail.com</span>
-          <button type="button" class="fxf-link-action-btn" id="authBackToGmailBtn">Change</button>
-        </div>
-
-        <h2 class="fxf-auth-title" id="authOtpTitle">Enter verification code</h2>
-        <p class="fxf-auth-sub" id="authOtpSub">Enter the verification code sent to your Gmail address.</p>
-
-        <div class="fxf-otp-notice" id="authCloudOtpNotice" role="status" style="display:none !important;">
-          <span id="authCloudOtpNoticeText"></span>
-          <button type="button" class="fxf-link-action-btn" id="authCloudOtpFillBtn" style="display:none;">Fill</button>
-        </div>
-
         <div class="fxf-field-group">
-          <label class="fxf-field-label" for="authOtpInput">Email Verification Code</label>
+          <label class="fxf-field-label" for="authPhoneInput">Mobile Number</label>
           <div class="fxf-input-wrap">
-            <input type="text" class="fxf-input fxf-otp-input" id="authOtpInput" placeholder="••••••" autocomplete="one-time-code" inputmode="numeric" maxlength="8" />
+            <input type="tel" class="fxf-input" id="authPhoneInput" placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" maxlength="20" />
           </div>
         </div>
 
-        <div class="fxf-inline-err" id="authOtpErrorMsg"></div>
+        <div class="fxf-inline-err" id="authErrorMsg" role="alert"></div>
 
-        <button type="button" class="fxf-primary-glass-btn" id="authVerifyOtpBtn">Verify &amp; Continue</button>
-
-        <div class="fxf-otp-actions-row">
-          <span id="authOtpCountdownText">Code valid for 5 min</span>
-          <button type="button" class="fxf-text-btn" id="authResendOtpBtn">Resend code</button>
-        </div>
-
-        <button type="button" class="fxf-fallback-btn" id="authFallbackChannelBtn">
-          Didn't receive the email? Check Spam or Resend OTP
-        </button>
+        <button type="button" class="fxf-primary-glass-btn" id="authSubmitBtn">Continue to fxFine</button>
       </div>
     </div>
   </section>
-
-  <!-- Module 2B: Native-Style Curved Liquid Glass Gmail Account Selector Sheet -->
-  <div class="fxf-chooser-backdrop" id="authChooserBackdrop" role="dialog" aria-modal="true" aria-label="Choose a Gmail Account">
-    <div class="fxf-chooser-sheet" id="authChooserSheet">
-      <div class="tv-drawer-header" style="margin-bottom:4px;">
-        <span class="tv-drawer-title">Choose a Gmail account</span>
-        <button type="button" class="tv-btn-ghost" id="authChooserCloseBtn" style="height:28px;padding:0 10px;">Close</button>
-      </div>
-      <div class="tv-setting-desc" style="margin:0;">Select a saved Gmail account or enter another email to continue.</div>
-
-      <div class="fxf-chooser-list" id="authChooserList"></div>
-
-      <div style="border-top:0.5px solid rgba(255,255,255,0.14);padding-top:12px;margin-top:8px;">
-        <div class="fxf-field-label" style="margin-bottom:6px;">Use another Gmail account</div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <div class="fxf-input-wrap" style="flex:1;">
-            <input type="email" class="fxf-input" id="authQuickEmailInput" placeholder="yourname@gmail.com" inputmode="email" style="height:44px;" />
-          </div>
-          <button type="button" class="fxf-primary-glass-btn" id="authQuickEmailBtn" style="width:auto;padding:0 16px;height:44px;min-height:44px;">Send OTP</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Module 3: Animated First-Time Trader Profile Setup (Name & Age) -->
   <section class="fxf-screen-shell" id="fxFineProfileScreen" role="dialog" aria-modal="true" aria-label="Set Up Your Trader Profile">
@@ -7104,16 +7106,23 @@
 
   <!-- Master Admin "Manage Premium" Dashboard (singhkutta835@gmail.com ONLY) -->
   <div class="st-modal-backdrop" id="adminPremiumModalBackdrop" role="dialog" aria-modal="true" aria-label="Manage Premium Admin Panel">
-    <div class="st-modal-card" style="max-width:440px;">
+    <div class="st-modal-card" style="max-width:460px;">
       <div class="st-modal-head">
         <div>
           <span class="st-hero-badge" style="margin-bottom:4px;">Master Admin</span>
-          <h3 class="st-modal-title">Manage Premium Access</h3>
+          <h3 class="st-modal-title">Manage Premium &amp; Users</h3>
         </div>
         <button type="button" class="st-modal-close" id="adminModalCloseBtn" aria-label="Close Admin Panel">×</button>
       </div>
 
-      <div style="margin-bottom:14px;">
+      <div class="st-seg-row" role="tablist" aria-label="Admin Views" style="margin-bottom:12px;">
+        <button type="button" class="st-seg-btn active" id="adminTabPendingBtn" data-admin-tab="pending" role="tab" aria-selected="true">Pending (0)</button>
+        <button type="button" class="st-seg-btn" id="adminTabUsersBtn" data-admin-tab="users" role="tab" aria-selected="false">Users (0)</button>
+        <button type="button" class="st-seg-btn" id="adminTabPremiumBtn" data-admin-tab="premium" role="tab" aria-selected="false">Premium (0)</button>
+      </div>
+
+      <!-- TAB 1: Pending UTR Verification Requests Only -->
+      <div class="adm-tab-pane active" id="adminPanePending" role="tabpanel">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
           <span class="st-field-lbl" style="margin:0;">Pending UTR Verification</span>
           <span id="adminModalPendingBadge" style="font-family:var(--font-mono);font-size:11px;color:#FDE68A;font-weight:700;">0 pending</span>
@@ -7121,33 +7130,44 @@
         <div id="adminModalRequestsHost"></div>
       </div>
 
-      <label class="st-field-lbl" for="adminEmailInput">Direct Grant — Trader Email Address</label>
-      <input type="email" class="st-dark-input" id="adminEmailInput" placeholder="trader@gmail.com" style="margin-bottom:10px;" />
-      <label class="st-field-lbl">Access Duration</label>
-      <div class="st-seg-row">
-        <button type="button" class="st-seg-btn active" id="adminDurCustomBtn">Custom Duration</button>
-        <button type="button" class="st-seg-btn" id="adminDurLifetimeBtn">Lifetime</button>
+      <!-- TAB 2: Overview & Registered Users / Mobile Numbers -->
+      <div class="adm-tab-pane" id="adminPaneUsers" role="tabpanel">
+        <div id="adminOverviewStatsHost"></div>
+        <label class="st-field-lbl" for="adminUserSearchInput">Search Registered Users</label>
+        <input type="search" class="st-dark-input" id="adminUserSearchInput" placeholder="Filter by name, email, or mobile..." style="margin-bottom:4px;" />
+        <div id="adminUsersHost"></div>
       </div>
-      <div id="adminCustomDurRow" style="display:flex;gap:8px;margin-bottom:10px;">
-        <input type="number" class="st-dark-input" id="adminDurNumInput" min="1" max="3650" value="30" style="flex:1;" />
-        <select class="st-dark-select" id="adminDurUnitSelect">
-          <option value="days">Days</option>
-          <option value="months">Months</option>
-          <option value="minutes">Minutes</option>
-        </select>
+
+      <!-- TAB 3: Active Premium Subscribers & Direct Grant -->
+      <div class="adm-tab-pane" id="adminPanePremium" role="tabpanel">
+        <label class="st-field-lbl" for="adminEmailInput">Direct Grant / Adjust — Trader Email</label>
+        <input type="email" class="st-dark-input" id="adminEmailInput" placeholder="trader@gmail.com" style="margin-bottom:10px;" />
+        <label class="st-field-lbl">Access Duration</label>
+        <div class="st-seg-row">
+          <button type="button" class="st-seg-btn active" id="adminDurCustomBtn">Custom Duration</button>
+          <button type="button" class="st-seg-btn" id="adminDurLifetimeBtn">Lifetime</button>
+        </div>
+        <div id="adminCustomDurRow" style="display:flex;gap:8px;margin-bottom:10px;">
+          <input type="number" class="st-dark-input" id="adminDurNumInput" min="1" max="3650" value="30" style="flex:1;" />
+          <select class="st-dark-select" id="adminDurUnitSelect">
+            <option value="days">Days</option>
+            <option value="months">Months</option>
+            <option value="minutes">Minutes</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+          <button type="button" class="st-chip-btn" data-admin-preset="7:days">7 Days</button>
+          <button type="button" class="st-chip-btn" data-admin-preset="1:months">1 Month</button>
+          <button type="button" class="st-chip-btn" data-admin-preset="6:months">6 Months</button>
+          <button type="button" class="st-chip-btn gold" data-admin-preset="lifetime">Lifetime</button>
+        </div>
+        <button type="button" class="st-unlock-cta" id="adminGrantBtn">Grant Access</button>
+        <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;">
+          <span class="st-field-lbl" style="margin:0;">Active Premium Users</span>
+          <span id="adminGrantCountBadge" style="font-family:var(--font-mono);font-size:11px;color:#E7C87D;font-weight:700;">0 active</span>
+        </div>
+        <div class="st-grant-list" id="adminGrantList"></div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
-        <button type="button" class="st-chip-btn" data-admin-preset="7:days">7 Days</button>
-        <button type="button" class="st-chip-btn" data-admin-preset="1:months">1 Month</button>
-        <button type="button" class="st-chip-btn" data-admin-preset="6:months">6 Months</button>
-        <button type="button" class="st-chip-btn gold" data-admin-preset="lifetime">Lifetime</button>
-      </div>
-      <button type="button" class="st-unlock-cta" id="adminGrantBtn">Grant Access</button>
-      <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;">
-        <span class="st-field-lbl" style="margin:0;">User Entitlements</span>
-        <span id="adminGrantCountBadge" style="font-family:var(--font-mono);font-size:11px;color:#E7C87D;font-weight:700;">0 active</span>
-      </div>
-      <div class="st-grant-list" id="adminGrantList"></div>
     </div>
   </div>
 
@@ -7471,11 +7491,12 @@
         auth: {
           email: '',
           name: '',
+          phone: '',
           age: null,
-          authMethod: 'email_otp',
+          authMethod: 'direct_db',
           emailVerified: false,
           sessionToken: '',
-          provider: 'gmail_otp',
+          provider: 'direct_db',
           createdAt: 0,
           uid: '',
           syncStatus: 'idle',
@@ -7608,6 +7629,31 @@
         isValidEmail(email) {
           const e = this.normalizeEmail(email);
           return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+        },
+
+        normalizePhone(raw) {
+          const s = String(raw || '').trim();
+          if (!s) return '';
+          if (/[^0-9+\s().-]/.test(s)) return '';
+          let digits = s.replace(/\D+/g, '');
+          if (digits.length > 10 && digits.startsWith('00')) {
+            digits = digits.slice(2);
+          }
+          if (digits.length === 11 && digits.startsWith('0')) {
+            digits = digits.slice(1);
+          }
+          if (digits.length === 12 && digits.startsWith('91')) {
+            digits = digits.slice(2);
+          }
+          return digits;
+        },
+
+        isValidPhone(raw) {
+          const norm = this.normalizePhone(raw);
+          if (!norm) return false;
+          if (!/^\d{10,15}$/.test(norm)) return false;
+          if (/^(\d)\1+$/.test(norm)) return false;
+          return true;
         },
 
         getWorkspaceStorageKey(email) {
@@ -7909,12 +7955,18 @@
         async cacheProfileLocal(profile) {
           const norm = this.normalizeEmail(profile?.email);
           if (!norm) return;
+          const rawAge = profile?.age;
+          const cleanAge = (rawAge !== null && rawAge !== undefined && rawAge !== '' && Number.isFinite(Number(rawAge)) && Number(rawAge) > 0)
+            ? Math.round(Number(rawAge))
+            : null;
+          const cleanPhone = this.normalizePhone(profile?.phone || '') || String(profile?.phone || '').trim();
           const clean = {
             email: norm,
             name: String(profile.name || '').trim(),
-            age: Number(profile.age),
+            phone: cleanPhone,
+            age: cleanAge,
             createdAt: Number(profile.createdAt || Date.now()),
-            provider: profile.provider || 'gmail_otp'
+            provider: profile.provider || 'direct_db'
           };
           await this.idbPut(this.PROFILES_STORE, norm, clean);
           const lsMap = this.getProfilesMapLS();
@@ -7923,17 +7975,23 @@
           await this.upsertLinkedAccount({
             email: norm,
             name: clean.name,
+            phone: clean.phone,
             age: clean.age,
             provider: clean.provider
           });
         },
 
-        async saveProfile(email, name, age, provider = 'gmail_otp', extra = {}) {
+        async saveProfile(email, name, age, provider = 'direct_db', extra = {}) {
           const norm = this.normalizeEmail(email);
+          const cleanAge = (age !== null && age !== undefined && age !== '' && Number.isFinite(Number(age)) && Number(age) > 0)
+            ? Math.round(Number(age))
+            : null;
+          const cleanPhone = this.normalizePhone(extra.phone || AppState.auth.phone || '') || String(extra.phone || AppState.auth.phone || '').trim();
           const cleanProfile = {
             email: norm,
             name: String(name || '').trim(),
-            age: Math.round(Number(age)),
+            phone: cleanPhone,
+            age: cleanAge,
             createdAt: Number(extra.createdAt || Date.now()),
             provider
           };
@@ -7947,6 +8005,7 @@
               sessionToken: tok,
               profile: {
                 name: cleanProfile.name,
+                phone: cleanProfile.phone,
                 age: cleanProfile.age,
                 createdAt: cleanProfile.createdAt
               }
@@ -7964,9 +8023,11 @@
             }
             const payload = {
               email: this.normalizeEmail(sessionObj.email),
-              provider: sessionObj.provider || 'gmail_otp',
+              name: String(sessionObj.name || '').trim(),
+              phone: this.normalizePhone(sessionObj.phone || '') || String(sessionObj.phone || '').trim(),
+              provider: sessionObj.provider || 'direct_db',
               uid: sessionObj.uid || '',
-              authMethod: String(sessionObj.authMethod || 'email_otp'),
+              authMethod: String(sessionObj.authMethod || 'direct_db'),
               emailVerified: !!sessionObj.emailVerified,
               sessionToken: String(sessionObj.sessionToken || '').trim(),
               signedInAt: Date.now()
@@ -18085,8 +18146,10 @@ timestamp,open,high,low,close,volume
             const aNameRaw = String(AppState.auth.name || 'Trader');
             const aInitial = escHtml((aNameRaw[0] || 'F').toUpperCase());
             const aName = escHtml(aNameRaw);
-            const aAge = AppState.auth.age ? escHtml(`Age ${AppState.auth.age}`) : '';
+            const aAge = (AppState.auth.age && Number(AppState.auth.age) > 0) ? escHtml(`Age ${AppState.auth.age}`) : '';
+            const aPhone = AppState.auth.phone ? escHtml(AppState.auth.phone) : '';
             const aEmail = escHtml(AppState.auth.email || PersistenceEngine.activeEmail || 'Offline Guest');
+            const aSubLine = aPhone ? `${aEmail} · ${aPhone}` : aEmail;
             const syncBadge = AppState.auth.sessionToken ? 'Cloud Sync Active' : 'Local Vault Active';
             const isMasterAdmin = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.isAdmin());
             const hasProPass = (typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.hasPremiumAccess());
@@ -18182,7 +18245,7 @@ timestamp,open,high,low,close,volume
                   <div class="fxf-acc-avatar" style="width:40px;height:40px;font-size:15px;">${aInitial}</div>
                   <div style="min-width:0;flex:1;">
                     <div style="font-size:14px;font-weight:700;color:var(--tv-text-bright);">${aName} ${aAge ? `<span class="muted-text" style="font-weight:500;font-size:12px;">· ${aAge}</span>` : ''}</div>
-                    <div style="font-size:11.5px;color:var(--tv-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aEmail}</div>
+                    <div style="font-size:11.5px;color:var(--tv-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aSubLine}</div>
                   </div>
                 </div>
                 <button type="button" class="tv-btn-ghost" id="setSignOutBtn" style="width:100%;height:34px;font-size:11.5px;color:var(--tv-danger-text);border-color:rgba(255,59,48,0.4);">Switch Account / Sign Out</button>
@@ -19768,153 +19831,46 @@ timestamp,open,high,low,close,volume
         }
       };
 
-      /* ==================== MODULE 10: 3.2s 3D BLACKHOLE INTRO, 2-STEP GMAIL OTP AUTH, PROFILE & WELCOME ENGINE ==================== */
+      /* ==================== MODULE 10: 3.2s 3D BLACKHOLE INTRO, DIRECT DB AUTH, PROFILE & WELCOME ENGINE ==================== */
 
       const OnboardingAuthEngine = {
         INTRO_DURATION_MS: 3200,
         WELCOME_DURATION_MS: 2200,
-        OTP_RESEND_COOLDOWN_SEC: 30,
         introRaf: null,
         introActive: false,
         introOnComplete: null,
         pendingAuthUser: null,
-        authStep: 'gmail',
-        draftAuth: {
-          email: '',
-          suggestedName: ''
-        },
-        otpState: {
-          challengeId: '',
-          channel: 'email',
-          expiresAt: 0,
-          resendAvailableAt: 0,
-          timerId: null,
-          sending: false,
-          verifying: false
-        },
+        _submittingAuth: false,
         _lastCloudHydrateAt: 0,
         _savingProfile: false,
 
         init() {
-          const loginGmailBtn = document.getElementById('authLoginGmailBtn');
-          if (loginGmailBtn) {
-            loginGmailBtn.addEventListener('click', () => this.openAccountChooser());
-          }
-
-          const gmailContinueBtn = document.getElementById('authGmailContinueBtn');
+          const submitBtn = document.getElementById('authSubmitBtn');
+          const nameInput = document.getElementById('authNameInput');
           const emailInput = document.getElementById('authEmailInput');
-          if (gmailContinueBtn) {
-            gmailContinueBtn.addEventListener('click', () => this.handleGmailStepContinue());
+          const phoneInput = document.getElementById('authPhoneInput');
+
+          if (submitBtn) {
+            submitBtn.addEventListener('click', () => this.handleDirectSignIn());
           }
-          if (emailInput) {
-            emailInput.addEventListener('input', () => {
-              const otpEl = document.getElementById('authOtpInput');
-              if (otpEl && otpEl.value) otpEl.value = '';
-              const typed = PersistenceEngine.normalizeEmail(emailInput.value);
-              if (this.draftAuth.email && typed !== this.draftAuth.email) {
-                this.resetOtpState();
-                this.draftAuth.email = '';
-                this.draftAuth.suggestedName = '';
-              } else {
-                this.setStepError('authErrorMsg', '');
+          [nameInput, emailInput, phoneInput].forEach((inputEl, idx, arr) => {
+            if (!inputEl) return;
+            inputEl.addEventListener('input', () => this.setStepError('authErrorMsg', ''));
+            inputEl.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (idx < arr.length - 1 && arr[idx + 1]) {
+                  arr[idx + 1].focus();
+                } else {
+                  this.handleDirectSignIn();
+                }
               }
             });
-            emailInput.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter') this.handleGmailStepContinue();
-            });
-          }
-
-          const backToGmailBtn = document.getElementById('authBackToGmailBtn');
-          if (backToGmailBtn) {
-            backToGmailBtn.addEventListener('click', () => {
-              this.resetOtpState();
-              this.goToStep('gmail');
-            });
-          }
-
-          const otpInput = document.getElementById('authOtpInput');
-          const verifyOtpBtn = document.getElementById('authVerifyOtpBtn');
-          if (verifyOtpBtn) {
-            verifyOtpBtn.addEventListener('click', () => this.verifyCloudOtp());
-          }
-          if (otpInput) {
-            otpInput.addEventListener('input', () => {
-              otpInput.value = String(otpInput.value || '').replace(/\D+/g, '').slice(0, 8);
-            });
-            otpInput.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter') this.verifyCloudOtp();
-            });
-          }
-
-          const resendOtpBtn = document.getElementById('authResendOtpBtn');
-          if (resendOtpBtn) {
-            resendOtpBtn.addEventListener('click', () => this.requestCloudOtp(true));
-          }
-
-          const fallbackChannelBtn = document.getElementById('authFallbackChannelBtn');
-          if (fallbackChannelBtn) {
-            fallbackChannelBtn.addEventListener('click', () => {
-              this.requestCloudOtp(true);
-            });
-          }
-
-          const chooserBackdrop = document.getElementById('authChooserBackdrop');
-          const chooserCloseBtn = document.getElementById('authChooserCloseBtn');
-          if (chooserCloseBtn) chooserCloseBtn.addEventListener('click', () => this.closeAccountChooser());
-          if (chooserBackdrop) {
-            chooserBackdrop.addEventListener('click', (e) => {
-              if (e.target === chooserBackdrop) this.closeAccountChooser();
-            });
-          }
-
-          const quickEmailBtn = document.getElementById('authQuickEmailBtn');
-          const quickEmailInput = document.getElementById('authQuickEmailInput');
-          if (quickEmailBtn && quickEmailInput) {
-            const submitQuick = () => {
-              const email = PersistenceEngine.normalizeEmail(quickEmailInput.value);
-              if (!PersistenceEngine.isValidEmail(email)) {
-                UIController.showToast('Enter a valid Gmail address');
-                return;
-              }
-              this.closeAccountChooser();
-              const suggestedName = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-              this.selectGmailAndAdvance(email, suggestedName);
-            };
-            quickEmailBtn.addEventListener('click', submitQuick);
-            quickEmailInput.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter') submitQuick();
-            });
-          }
+          });
 
           const profileSubmitBtn = document.getElementById('profileSubmitBtn');
           if (profileSubmitBtn) {
             profileSubmitBtn.addEventListener('click', () => this.handleProfileSubmit());
-          }
-
-          this.goToStep('gmail');
-        },
-
-        goToStep(step) {
-          const valid = step === 'otp' ? 'otp' : 'gmail';
-          this.authStep = valid;
-          const stepMap = {
-            gmail: document.getElementById('authStepGmail'),
-            otp: document.getElementById('authStepOtp')
-          };
-          for (const k of Object.keys(stepMap)) {
-            if (stepMap[k]) stepMap[k].classList.toggle('active', k === valid);
-          }
-          const pillEl = document.getElementById('authStepPill');
-          if (pillEl) {
-            pillEl.textContent = valid === 'gmail' ? 'Step 1 of 2' : 'Step 2 of 2';
-          }
-
-          if (valid === 'otp') {
-            const errEl = document.getElementById('authOtpErrorMsg');
-            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
-          } else {
-            const errEl = document.getElementById('authErrorMsg');
-            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
           }
         },
 
@@ -19930,309 +19886,121 @@ timestamp,open,high,low,close,volume
           }
         },
 
-        selectGmailAndAdvance(email, suggestedName = '') {
-          if (this.otpState.sending) return;
-          const norm = PersistenceEngine.normalizeEmail(email);
-          if (!PersistenceEngine.isValidEmail(norm)) {
-            this.setStepError('authErrorMsg', 'Please enter a valid Gmail address.');
+        async handleDirectSignIn() {
+          if (this._submittingAuth) return;
+          const nameInput = document.getElementById('authNameInput');
+          const emailInput = document.getElementById('authEmailInput');
+          const phoneInput = document.getElementById('authPhoneInput');
+          const submitBtn = document.getElementById('authSubmitBtn');
+
+          const fullName = String(nameInput ? nameInput.value : '').trim();
+          const email = PersistenceEngine.normalizeEmail(emailInput ? emailInput.value : '');
+          const rawPhone = String(phoneInput ? phoneInput.value : '').trim();
+          const phone = PersistenceEngine.normalizePhone(rawPhone);
+
+          if (fullName.length < 2 || fullName.length > 80) {
+            this.setStepError('authErrorMsg', 'Please enter your full name (at least 2 characters).');
+            if (nameInput) nameInput.focus();
             return;
           }
-          const emailChanged = this.draftAuth.email !== norm;
-          if (emailChanged) {
-            this.resetOtpState();
-          }
-          this.draftAuth.email = norm;
-          this.draftAuth.suggestedName = suggestedName || (
-            norm === SubscriptionEngine?.MASTER_ADMIN_EMAIL
-              ? 'Master Admin'
-              : norm.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-          );
-          const emailInput = document.getElementById('authEmailInput');
-          if (emailInput) emailInput.value = norm;
-          return this.requestCloudOtp(false);
-        },
-
-        handleGmailStepContinue() {
-          const emailInput = document.getElementById('authEmailInput');
-          const raw = emailInput ? emailInput.value : '';
-          const email = PersistenceEngine.normalizeEmail(raw);
           if (!PersistenceEngine.isValidEmail(email)) {
             this.setStepError('authErrorMsg', 'Please enter a valid Gmail address.');
+            if (emailInput) emailInput.focus();
             return;
           }
-          this.setStepError('authErrorMsg', '');
-          return this.selectGmailAndAdvance(email);
-        },
-
-        clearOtpTimers() {
-          if (this.otpState.timerId !== null) {
-            clearInterval(this.otpState.timerId);
-            this.otpState.timerId = null;
-          }
-        },
-
-        resetOtpState() {
-          this.clearOtpTimers();
-          this.otpState.challengeId = '';
-          this.otpState.channel = 'email';
-          this.otpState.expiresAt = 0;
-          this.otpState.resendAvailableAt = 0;
-          this.otpState.sending = false;
-          this.otpState.verifying = false;
-          const otpInput = document.getElementById('authOtpInput');
-          if (otpInput) otpInput.value = '';
-          const countEl = document.getElementById('authOtpCountdownText');
-          if (countEl) countEl.textContent = '';
-          const resendBtn = document.getElementById('authResendOtpBtn');
-          if (resendBtn) { resendBtn.disabled = false; resendBtn.textContent = 'Resend code'; }
-          const gmailContinueBtn = document.getElementById('authGmailContinueBtn');
-          if (gmailContinueBtn) { gmailContinueBtn.disabled = false; gmailContinueBtn.textContent = 'Send Verification Code'; }
-          const loginGmailBtn = document.getElementById('authLoginGmailBtn');
-          if (loginGmailBtn) loginGmailBtn.disabled = false;
-          const verifyBtn = document.getElementById('authVerifyOtpBtn');
-          if (verifyBtn) { verifyBtn.disabled = false; verifyBtn.textContent = 'Verify & Continue'; }
-          const fallbackBtn = document.getElementById('authFallbackChannelBtn');
-          if (fallbackBtn) fallbackBtn.disabled = false;
-          const backToGmailBtn = document.getElementById('authBackToGmailBtn');
-          if (backToGmailBtn) backToGmailBtn.disabled = false;
-          this.setStepError('authOtpErrorMsg', '');
-          this.setStepError('authErrorMsg', '');
-        },
-
-        startOtpTimers() {
-          this.clearOtpTimers();
-          const updateClock = () => {
-            const now = Date.now();
-            const countEl = document.getElementById('authOtpCountdownText');
-            const resendBtn = document.getElementById('authResendOtpBtn');
-            const expRem = Math.max(0, Math.ceil((this.otpState.expiresAt - now) / 1000));
-            const resRem = Math.max(0, Math.ceil((this.otpState.resendAvailableAt - now) / 1000));
-
-            if (countEl) {
-              if (expRem <= 0) {
-                countEl.textContent = 'Code expired — resend code';
-              } else {
-                const m = Math.floor(expRem / 60);
-                const s = String(expRem % 60).padStart(2, '0');
-                countEl.textContent = `Valid for ${m}:${s}`;
-              }
-            }
-            if (resendBtn) {
-              if (resRem > 0) {
-                resendBtn.disabled = true;
-                resendBtn.textContent = `Resend in ${resRem}s`;
-              } else {
-                resendBtn.disabled = false;
-                resendBtn.textContent = 'Resend code';
-              }
-            }
-            if (expRem <= 0 && resRem <= 0) {
-              this.clearOtpTimers();
-            }
-          };
-          updateClock();
-          this.otpState.timerId = setInterval(updateClock, 1000);
-        },
-
-        renderOtpStepMeta() {
-          const chipEl = document.getElementById('authOtpTargetChip');
-          const titleEl = document.getElementById('authOtpTitle');
-          const subEl = document.getElementById('authOtpSub');
-          const fallbackBtn = document.getElementById('authFallbackChannelBtn');
-          const noticeEl = document.getElementById('authCloudOtpNotice');
-
-          if (chipEl) {
-            chipEl.textContent = this.draftAuth.email || '';
-          }
-          if (titleEl) {
-            titleEl.textContent = 'Enter verification code';
-          }
-          if (subEl) {
-            subEl.textContent = `Enter the 6-digit verification code sent to ${this.draftAuth.email}.`;
-          }
-          if (fallbackBtn) {
-            fallbackBtn.textContent = "Didn't receive the email? Check Spam or Resend OTP";
-          }
-          if (noticeEl) {
-            noticeEl.classList.remove('visible');
-          }
-        },
-
-        async requestCloudOtp() {
-          if (this.otpState.sending) return;
-          if (!PersistenceEngine.isValidEmail(this.draftAuth.email)) {
-            this.goToStep('gmail');
-            this.setStepError('authErrorMsg', 'Please enter a valid Gmail address.');
+          if (!PersistenceEngine.isValidPhone(rawPhone)) {
+            this.setStepError('authErrorMsg', 'Please enter a valid mobile number (10 to 15 digits).');
+            if (phoneInput) phoneInput.focus();
             return;
           }
 
           this.setStepError('authErrorMsg', '');
-          this.setStepError('authOtpErrorMsg', '');
-
-          const targetEmail = this.draftAuth.email;
-          const gmailContinueBtn = document.getElementById('authGmailContinueBtn');
-          const loginGmailBtn = document.getElementById('authLoginGmailBtn');
-          const resendBtn = document.getElementById('authResendOtpBtn');
-          const fallbackBtn = document.getElementById('authFallbackChannelBtn');
-          this.otpState.sending = true;
-          let otpSentOk = false;
-          if (gmailContinueBtn) { gmailContinueBtn.disabled = true; gmailContinueBtn.textContent = 'Sending OTP...'; }
-          if (loginGmailBtn) loginGmailBtn.disabled = true;
-          if (resendBtn) resendBtn.disabled = true;
-          if (fallbackBtn) fallbackBtn.disabled = true;
+          this._submittingAuth = true;
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Signing in...'; }
+          if (nameInput) nameInput.disabled = true;
+          if (emailInput) emailInput.disabled = true;
+          if (phoneInput) phoneInput.disabled = true;
 
           try {
-            const res = await SharedSyncAdapter.sendAuthOtp({
-              email: targetEmail
-            });
-
-            if (this.draftAuth.email !== targetEmail) return;
-
-            if (!res.ok || !res.data) {
-              const errMsg = res.error || 'Unable to send Gmail verification code.';
-              if (this.authStep === 'otp') {
-                this.setStepError('authOtpErrorMsg', errMsg);
-              } else {
-                this.setStepError('authErrorMsg', errMsg);
-              }
+            const res = await SharedSyncAdapter.authenticateDirectUser({ fullName, email, phone });
+            if (!res || !res.ok || !res.data || !res.data.sessionToken) {
+              this.setStepError('authErrorMsg', (res && res.error) ? res.error : 'Unable to sign in. Please retry.');
               return;
             }
-
-            otpSentOk = true;
-            const d = res.data;
-            this.otpState.challengeId = d.challengeId || `supa_otp_${Date.now()}`;
-            this.otpState.channel = 'email';
-            this.otpState.expiresAt = Date.now() + ((Number(d.expiresInSec) || 300) * 1000);
-            this.otpState.resendAvailableAt = Date.now() + (this.OTP_RESEND_COOLDOWN_SEC * 1000);
-
-            const otpInput = document.getElementById('authOtpInput');
-            if (otpInput) otpInput.value = '';
-
-            this.goToStep('otp');
-            this.renderOtpStepMeta();
-            this.startOtpTimers();
-
-            UIController.showToast(`OTP sent to ${targetEmail}`);
+            await this.completeDirectSignIn(res.data);
+          } catch (err) {
+            this.setStepError('authErrorMsg', err && err.message ? err.message : 'Unexpected sign-in error.');
           } finally {
-            this.otpState.sending = false;
-            if (gmailContinueBtn) { gmailContinueBtn.disabled = false; gmailContinueBtn.textContent = 'Send Verification Code'; }
-            if (loginGmailBtn) loginGmailBtn.disabled = false;
-            if (fallbackBtn) fallbackBtn.disabled = false;
-            if (resendBtn && !otpSentOk) {
-              const resRem = Math.max(0, Math.ceil((this.otpState.resendAvailableAt - Date.now()) / 1000));
-              if (resRem <= 0) {
-                resendBtn.disabled = false;
-                resendBtn.textContent = 'Resend code';
-              } else {
-                resendBtn.disabled = true;
-                resendBtn.textContent = `Resend in ${resRem}s`;
-              }
-            }
+            this._submittingAuth = false;
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Continue to fxFine'; }
+            if (nameInput) nameInput.disabled = false;
+            if (emailInput) emailInput.disabled = false;
+            if (phoneInput) phoneInput.disabled = false;
           }
         },
 
-        async verifyCloudOtp() {
-          if (this.otpState.verifying) return;
-          const targetEmail = this.draftAuth.email;
-          if (!PersistenceEngine.isValidEmail(targetEmail)) {
-            this.goToStep('gmail');
-            this.setStepError('authErrorMsg', 'Please enter a valid Gmail address.');
-            return;
-          }
-          const otpInput = document.getElementById('authOtpInput');
-          const code = String(otpInput ? otpInput.value : '').replace(/\D+/g, '');
-          if (!/^\d{6,8}$/.test(code)) {
-            this.setStepError('authOtpErrorMsg', 'Enter the verification code sent to your Gmail.');
-            return;
-          }
-
-          this.setStepError('authOtpErrorMsg', '');
-          const verifyBtn = document.getElementById('authVerifyOtpBtn');
-          const resendBtn = document.getElementById('authResendOtpBtn');
-          const fallbackBtn = document.getElementById('authFallbackChannelBtn');
-          const backToGmailBtn = document.getElementById('authBackToGmailBtn');
-          this.otpState.verifying = true;
-          if (verifyBtn) { verifyBtn.disabled = true; verifyBtn.textContent = 'Verifying...'; }
-          if (resendBtn) resendBtn.disabled = true;
-          if (fallbackBtn) fallbackBtn.disabled = true;
-          if (backToGmailBtn) backToGmailBtn.disabled = true;
-
-          try {
-            const res = await SharedSyncAdapter.verifyAuthOtp({
-              email: targetEmail,
-              code
-            });
-
-            if (this.draftAuth.email !== targetEmail) return;
-
-            if (!res.ok || !res.data || !res.data.sessionToken) {
-              this.setStepError('authOtpErrorMsg', res.error || 'Verification failed. Please check the code.');
-              return;
-            }
-
-            this.clearOtpTimers();
-            await this.completeCloudVerifiedSignIn(res.data);
-          } finally {
-            this.otpState.verifying = false;
-            if (verifyBtn) { verifyBtn.disabled = false; verifyBtn.textContent = 'Verify & Continue'; }
-            if (fallbackBtn) fallbackBtn.disabled = false;
-            if (backToGmailBtn) backToGmailBtn.disabled = false;
-            if (resendBtn) {
-              const resRem = Math.max(0, Math.ceil((this.otpState.resendAvailableAt - Date.now()) / 1000));
-              if (resRem <= 0) {
-                resendBtn.disabled = false;
-                resendBtn.textContent = 'Resend code';
-              } else {
-                resendBtn.disabled = true;
-                resendBtn.textContent = `Resend in ${resRem}s`;
-              }
-            }
-          }
-        },
-
-        async completeCloudVerifiedSignIn(payload) {
+        async completeDirectSignIn(payload) {
           const u = payload.user || {};
-          const email = PersistenceEngine.normalizeEmail(u.email || this.draftAuth.email);
-          const authMethod = String(u.authMethod || 'email_otp');
-          const uid = String(u.id || AppState.auth.uid || '').trim();
-          const sessionToken = String(payload.sessionToken || '').trim();
+          const email = PersistenceEngine.normalizeEmail(u.email || '');
+          const uid = String(u.id || payload.sessionToken || '').trim();
+          const sessionToken = String(payload.sessionToken || uid).trim();
+          const fullName = String(u.fullName || u.full_name || u.profile?.name || email.split('@')[0] || 'Trader').trim();
+          const phone = PersistenceEngine.normalizePhone(u.phone || '') || String(u.phone || '').trim();
+          const authMethod = 'direct_db';
 
           PersistenceEngine.setActiveEmail(email);
 
           AppState.auth.email = email;
+          AppState.auth.name = fullName;
+          AppState.auth.phone = phone;
           AppState.auth.uid = uid;
           AppState.auth.authMethod = authMethod;
           AppState.auth.emailVerified = true;
           AppState.auth.sessionToken = sessionToken;
-          AppState.auth.provider = 'gmail_otp';
+          AppState.auth.provider = 'direct_db';
 
+          const existingLocal = await PersistenceEngine.getProfile(email);
           const cloudProf = (u.profile && typeof u.profile === 'object') ? u.profile : null;
-          const hasCloudProfile = Boolean(cloudProf && cloudProf.name && Number.isInteger(Number(cloudProf.age)) && Number(cloudProf.age) >= 13);
-          let localProf = await PersistenceEngine.getProfile(email);
-          if (hasCloudProfile) {
-            await PersistenceEngine.cacheProfileLocal({
-              email,
-              name: cloudProf.name,
-              age: Number(cloudProf.age),
-              createdAt: cloudProf.createdAt || u.createdAt || Date.now(),
-              provider: 'gmail_otp'
-            });
-            localProf = await PersistenceEngine.getProfile(email);
-          }
+          const resolvedAge = (cloudProf && Number(cloudProf.age) >= 13)
+            ? Math.round(Number(cloudProf.age))
+            : ((existingLocal && Number(existingLocal.age) >= 13) ? Math.round(Number(existingLocal.age)) : null);
+          const createdAt = Number(u.createdAt || cloudProf?.createdAt || existingLocal?.createdAt || Date.now());
+          AppState.auth.age = resolvedAge;
+          AppState.auth.createdAt = createdAt;
+
+          await PersistenceEngine.cacheProfileLocal({
+            email,
+            name: fullName,
+            phone,
+            age: resolvedAge,
+            createdAt,
+            provider: 'direct_db'
+          });
+          const localProf = (await PersistenceEngine.getProfile(email)) || {
+            email,
+            name: fullName,
+            phone,
+            age: resolvedAge,
+            createdAt,
+            provider: 'direct_db'
+          };
 
           await PersistenceEngine.upsertLinkedAccount({
             email,
             uid,
             authMethod,
             emailVerified: true,
-            provider: 'gmail_otp',
-            name: localProf?.name || '',
-            age: localProf?.age ?? null
+            provider: 'direct_db',
+            name: fullName,
+            phone,
+            age: resolvedAge
           });
 
           PersistenceEngine.setActiveSession({
             email,
-            provider: 'gmail_otp',
+            name: fullName,
+            phone,
+            provider: 'direct_db',
             uid,
             authMethod,
             emailVerified: true,
@@ -20256,30 +20024,7 @@ timestamp,open,high,low,close,volume
             UIController.showToast('3-Day (72-Hour) Special Tools free trial activated!', 3400);
           }
 
-          if (!localProf || !localProf.name || !Number.isInteger(Number(localProf.age))) {
-            this.pendingAuthUser = {
-              email,
-              uid,
-              provider: 'gmail_otp',
-              suggestedName: this.draftAuth.suggestedName || '',
-              sessionToken
-            };
-            const authEl = document.getElementById('fxFineAuthScreen');
-            const profEl = document.getElementById('fxFineProfileScreen');
-            const badge = document.getElementById('profileEmailBadge');
-            const nameInput = document.getElementById('profileNameInput');
-            const ageInput = document.getElementById('profileAgeInput');
-            const errEl = document.getElementById('profileErrorMsg');
-            if (authEl) authEl.classList.remove('active');
-            if (badge) badge.textContent = email;
-            if (nameInput) nameInput.value = this.draftAuth.suggestedName || '';
-            if (ageInput) ageInput.value = '';
-            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
-            if (profEl) profEl.classList.add('active');
-            return;
-          }
-
-          await this.playWelcomeAndRestore(localProf, 'gmail_otp');
+          await this.playWelcomeAndRestore(localProf, 'direct_db', { isNewUser: !!payload.isNewUser });
         },
 
         async hydrateCloudUserState(force = false) {
@@ -20293,33 +20038,45 @@ timestamp,open,high,low,close,volume
 
           const res = await SharedSyncAdapter.fetchUserState(email, tok, uid);
           if (!res || !res.ok || !res.data) {
-            if (res && res.status === 401) {
-              AppState.auth.syncStatus = 'reauth';
-            }
             return false;
           }
 
           const d = res.data;
+          if (PersistenceEngine.normalizeEmail(AppState.auth.email) !== email) return false;
+
           if (d.user && d.user.id && !AppState.auth.uid) {
             AppState.auth.uid = d.user.id;
           }
-          if (d.user && d.user.profile && d.user.profile.name && Number.isInteger(Number(d.user.profile.age))) {
-            const p = d.user.profile;
-            const localProf = await PersistenceEngine.getProfile(email);
-            if (!localProf || !localProf.name || !Number.isInteger(Number(localProf.age))) {
+          const remoteName = String(d.user?.fullName || d.user?.full_name || d.user?.profile?.name || '').trim();
+          const remotePhone = PersistenceEngine.normalizePhone(d.user?.phone || '') || String(d.user?.phone || '').trim();
+          const remoteAge = (d.user?.profile && Number(d.user.profile.age) >= 13) ? Math.round(Number(d.user.profile.age)) : AppState.auth.age;
+          if (remoteName || remotePhone) {
+            const nextName = remoteName || AppState.auth.name || email.split('@')[0];
+            const nextPhone = remotePhone || AppState.auth.phone || '';
+            if (nextName !== AppState.auth.name || nextPhone !== AppState.auth.phone || remoteAge !== AppState.auth.age) {
+              AppState.auth.name = nextName;
+              AppState.auth.phone = nextPhone;
+              AppState.auth.age = remoteAge;
               await PersistenceEngine.cacheProfileLocal({
                 email,
-                name: p.name,
-                age: Number(p.age),
-                createdAt: p.createdAt || Date.now(),
-                provider: 'gmail_otp'
+                name: nextName,
+                phone: nextPhone,
+                age: remoteAge,
+                createdAt: AppState.auth.createdAt || Date.now(),
+                provider: 'direct_db'
               });
-              AppState.auth.name = p.name;
-              AppState.auth.age = Number(p.age);
+              PersistenceEngine.setActiveSession({
+                email,
+                name: nextName,
+                phone: nextPhone,
+                provider: 'direct_db',
+                uid: AppState.auth.uid,
+                authMethod: 'direct_db',
+                emailVerified: true,
+                sessionToken: AppState.auth.sessionToken || AppState.auth.uid
+              });
             }
           }
-
-          if (PersistenceEngine.normalizeEmail(AppState.auth.email) !== email) return false;
 
           if (d.access && typeof SubscriptionEngine !== 'undefined' && SubscriptionEngine.applyServerAccessSnapshot) {
             SubscriptionEngine.applyServerAccessSnapshot(email, d.access);
@@ -20346,27 +20103,30 @@ timestamp,open,high,low,close,volume
 
         async boot() {
           const session = PersistenceEngine.getActiveSession();
-          const hasVerifiedSession = Boolean(
+          const hasSavedSession = Boolean(
             session &&
-            session.email &&
-            session.sessionToken
+            PersistenceEngine.isValidEmail(session.email) &&
+            (session.sessionToken || session.uid)
           );
-          if (hasVerifiedSession) {
-            const profile = await PersistenceEngine.getProfile(session.email);
-            if (profile && profile.name && Number.isInteger(Number(profile.age))) {
-              AppState.auth.email = PersistenceEngine.normalizeEmail(session.email);
-              AppState.auth.name = profile.name;
-              AppState.auth.age = Number(profile.age);
-              AppState.auth.authMethod = String(session.authMethod || 'email_otp');
-              AppState.auth.emailVerified = true;
-              AppState.auth.sessionToken = String(session.sessionToken || '');
-              AppState.auth.provider = session.provider || profile.provider || 'gmail_otp';
-              AppState.auth.uid = session.uid || '';
-              await PersistenceEngine.restoreSessionForEmail(AppState.auth.email);
-              this.unlockWorkspaceShell();
-              this.hydrateCloudUserState(true).catch(() => {});
-              return;
-            }
+          if (hasSavedSession) {
+            const normEmail = PersistenceEngine.normalizeEmail(session.email);
+            const profile = await PersistenceEngine.getProfile(normEmail);
+            const resolvedName = String((profile && profile.name) || session.name || '').trim() || normEmail.split('@')[0];
+            const resolvedPhone = PersistenceEngine.normalizePhone((profile && profile.phone) || session.phone || '') || '';
+            const resolvedAge = (profile && Number(profile.age) >= 13) ? Math.round(Number(profile.age)) : null;
+            AppState.auth.email = normEmail;
+            AppState.auth.name = resolvedName;
+            AppState.auth.phone = resolvedPhone;
+            AppState.auth.age = resolvedAge;
+            AppState.auth.authMethod = String(session.authMethod || 'direct_db');
+            AppState.auth.emailVerified = true;
+            AppState.auth.sessionToken = String(session.sessionToken || session.uid || '');
+            AppState.auth.provider = session.provider || profile?.provider || 'direct_db';
+            AppState.auth.uid = session.uid || '';
+            await PersistenceEngine.restoreSessionForEmail(normEmail);
+            this.unlockWorkspaceShell();
+            this.hydrateCloudUserState(true).catch(() => {});
+            return;
           }
 
           this.lockWorkspaceShell();
@@ -20701,69 +20461,17 @@ timestamp,open,high,low,close,volume
           if (profEl) profEl.classList.remove('active');
           if (welEl) welEl.classList.remove('active');
           this.pendingAuthUser = null;
-          this.resetOtpState();
-          this.draftAuth.email = '';
-          this.draftAuth.suggestedName = '';
+          this._submittingAuth = false;
+          const nameInput = document.getElementById('authNameInput');
           const emailInput = document.getElementById('authEmailInput');
-          if (emailInput) emailInput.value = '';
-          const quickInput = document.getElementById('authQuickEmailInput');
-          if (quickInput) quickInput.value = '';
+          const phoneInput = document.getElementById('authPhoneInput');
+          const submitBtn = document.getElementById('authSubmitBtn');
+          if (nameInput) { nameInput.value = ''; nameInput.disabled = false; }
+          if (emailInput) { emailInput.value = ''; emailInput.disabled = false; }
+          if (phoneInput) { phoneInput.value = ''; phoneInput.disabled = false; }
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Continue to fxFine'; }
           this.setStepError('authErrorMsg', '');
-          this.goToStep('gmail');
           if (authEl) authEl.classList.add('active');
-        },
-
-        async openAccountChooser() {
-          const backdrop = document.getElementById('authChooserBackdrop');
-          const listEl = document.getElementById('authChooserList');
-          const quickInput = document.getElementById('authQuickEmailInput');
-          if (!backdrop || !listEl) return;
-          if (quickInput) quickInput.value = '';
-
-          const allAccounts = await PersistenceEngine.getLinkedAccounts();
-
-          if (allAccounts.length === 0) {
-            listEl.innerHTML = `
-              <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.12);font-size:12px;color:var(--tv-muted);text-align:center;">
-                No saved Gmail accounts yet. Enter your Gmail below to continue.
-              </div>
-            `;
-          } else {
-            const esc = (v) => (typeof SubscriptionEngine !== 'undefined' && typeof SubscriptionEngine.escapeHtml === 'function')
-              ? SubscriptionEngine.escapeHtml(v)
-              : String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-            listEl.innerHTML = allAccounts.map((acc, idx) => {
-              const initial = esc((acc.name || acc.email || 'T')[0].toUpperCase());
-              const displayName = esc(acc.name || acc.email.split('@')[0]);
-              const subText = esc(acc.email);
-              return `
-                <button type="button" class="fxf-acc-row" data-acc-idx="${idx}">
-                  <div class="fxf-acc-avatar">${initial}</div>
-                  <div class="fxf-acc-meta">
-                    <div class="fxf-acc-name">${displayName}</div>
-                    <div class="fxf-acc-email">${subText}</div>
-                  </div>
-                  <span class="fxf-acc-badge">Gmail</span>
-                </button>
-              `;
-            }).join('');
-
-            listEl.querySelectorAll('[data-acc-idx]').forEach(btn => {
-              btn.addEventListener('click', () => {
-                const acc = allAccounts[Number(btn.dataset.accIdx)];
-                if (!acc) return;
-                this.closeAccountChooser();
-                this.selectGmailAndAdvance(acc.email, acc.name || '');
-              });
-            });
-          }
-
-          backdrop.classList.add('open');
-        },
-
-        closeAccountChooser() {
-          const backdrop = document.getElementById('authChooserBackdrop');
-          if (backdrop) backdrop.classList.remove('open');
         },
 
         async handleProfileSubmit() {
@@ -20782,12 +20490,12 @@ timestamp,open,high,low,close,volume
 
           const name = String(nameInput ? nameInput.value : '').trim();
           const ageRaw = ageInput ? ageInput.value : '';
-          const age = Number(ageRaw);
-          if (!name || name.length < 1 || name.length > 80) {
-            showErr('Please enter your Trader Name (1–80 characters).');
+          const age = ageRaw !== '' ? Number(ageRaw) : null;
+          if (!name || name.length < 2 || name.length > 80) {
+            showErr('Please enter your Trader Name (2–80 characters).');
             return;
           }
-          if (!Number.isInteger(age) || age < 13 || age > 99) {
+          if (age !== null && (!Number.isInteger(age) || age < 13 || age > 99)) {
             showErr('Please enter a valid Age between 13 and 99.');
             return;
           }
@@ -20795,7 +20503,8 @@ timestamp,open,high,low,close,volume
           const pending = this.pendingAuthUser || {
             email: PersistenceEngine.activeEmail || AppState.auth.email,
             uid: AppState.auth.uid,
-            provider: 'gmail_otp',
+            phone: AppState.auth.phone,
+            provider: 'direct_db',
             sessionToken: AppState.auth.sessionToken
           };
           if (!PersistenceEngine.isValidEmail(pending.email)) {
@@ -20810,9 +20519,10 @@ timestamp,open,high,low,close,volume
               pending.email,
               name,
               age,
-              pending.provider || 'gmail_otp',
+              pending.provider || 'direct_db',
               {
                 uid: pending.uid || AppState.auth.uid,
+                phone: pending.phone || AppState.auth.phone,
                 sessionToken: pending.sessionToken || AppState.auth.sessionToken
               }
             );
@@ -20820,14 +20530,17 @@ timestamp,open,high,low,close,volume
 
             AppState.auth.email = savedProfile.email;
             AppState.auth.name = savedProfile.name;
+            AppState.auth.phone = savedProfile.phone || AppState.auth.phone;
             AppState.auth.age = savedProfile.age;
-            AppState.auth.provider = pending.provider || 'gmail_otp';
+            AppState.auth.provider = pending.provider || 'direct_db';
             AppState.auth.createdAt = savedProfile.createdAt;
             PersistenceEngine.setActiveSession({
               email: savedProfile.email,
+              name: savedProfile.name,
+              phone: AppState.auth.phone,
               provider: AppState.auth.provider,
               uid: pending.uid || AppState.auth.uid,
-              authMethod: AppState.auth.authMethod,
+              authMethod: AppState.auth.authMethod || 'direct_db',
               emailVerified: AppState.auth.emailVerified,
               sessionToken: AppState.auth.sessionToken
             });
@@ -20842,7 +20555,7 @@ timestamp,open,high,low,close,volume
           }
         },
 
-        async playWelcomeAndRestore(profile, provider = 'gmail_otp') {
+        async playWelcomeAndRestore(profile, provider = 'direct_db', opts = {}) {
           const authEl = document.getElementById('fxFineAuthScreen');
           const profEl = document.getElementById('fxFineProfileScreen');
           const welEl = document.getElementById('fxFineWelcomeScreen');
@@ -20852,7 +20565,11 @@ timestamp,open,high,low,close,volume
 
           if (authEl) authEl.classList.remove('active');
           if (profEl) profEl.classList.remove('active');
-          if (titleEl) titleEl.textContent = `Welcome Back, ${profile.name}`;
+          if (titleEl) {
+            titleEl.textContent = opts.isNewUser
+              ? `Welcome to fxFine, ${profile.name}`
+              : `Welcome Back, ${profile.name}`;
+          }
           if (badgeEl) badgeEl.textContent = profile.email;
           if (fillEl) {
             fillEl.style.transition = 'none';
@@ -20871,15 +20588,18 @@ timestamp,open,high,low,close,volume
 
           AppState.auth.email = profile.email;
           AppState.auth.name = profile.name;
-          AppState.auth.age = Number(profile.age);
-          AppState.auth.provider = provider || profile.provider || 'gmail_otp';
+          AppState.auth.phone = PersistenceEngine.normalizePhone(profile.phone || AppState.auth.phone || '') || '';
+          AppState.auth.age = (profile.age !== null && profile.age !== undefined && Number(profile.age) >= 13) ? Math.round(Number(profile.age)) : null;
+          AppState.auth.provider = provider || profile.provider || 'direct_db';
           AppState.auth.createdAt = Number(profile.createdAt || Date.now());
 
           PersistenceEngine.setActiveSession({
             email: profile.email,
+            name: profile.name,
+            phone: AppState.auth.phone,
             provider: AppState.auth.provider,
             uid: AppState.auth.uid,
-            authMethod: AppState.auth.authMethod,
+            authMethod: AppState.auth.authMethod || 'direct_db',
             emailVerified: AppState.auth.emailVerified,
             sessionToken: AppState.auth.sessionToken
           });
@@ -20901,7 +20621,7 @@ timestamp,open,high,low,close,volume
             FirstLaunchOfferEngine.cancelScheduledTrigger();
           }
           this.pendingAuthUser = null;
-          this.resetOtpState();
+          this._submittingAuth = false;
           if (typeof SharedSyncAdapter !== 'undefined' && SharedSyncAdapter.cancelUserStateSync) {
             SharedSyncAdapter.cancelUserStateSync();
           }
@@ -20913,15 +20633,13 @@ timestamp,open,high,low,close,volume
           }
           AppState.auth.email = '';
           AppState.auth.name = '';
+          AppState.auth.phone = '';
           AppState.auth.age = null;
-          AppState.auth.authMethod = 'email_otp';
+          AppState.auth.authMethod = 'direct_db';
+          AppState.auth.provider = 'direct_db';
           AppState.auth.emailVerified = false;
           AppState.auth.sessionToken = '';
           AppState.auth.uid = '';
-          this.draftAuth = {
-            email: '',
-            suggestedName: ''
-          };
           if (typeof SubscriptionEngine !== 'undefined') {
             if (SubscriptionEngine.handleSignOut) SubscriptionEngine.handleSignOut();
             else SubscriptionEngine.syncUI();
@@ -22350,7 +22068,7 @@ timestamp,open,high,low,close,volume
       };
 
       const SharedSyncAdapter = {
-        SUPABASE_URL: 'https://zhgyooxbisocdgcnqlzd.supabase.co',
+        SUPABASE_URL: 'https://zhgyooxbisocdqcnqlzd.supabase.co',
         SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_FUb1glqtV-0S346_9zpZyQ_7kvx6LyR',
         TRIAL_DURATION_MS: 72 * 3600 * 1000,
         LIFETIME_EXPIRY_ISO: '2099-12-31T23:59:59.000Z',
@@ -22503,30 +22221,11 @@ timestamp,open,high,low,close,volume
           this.saveOutbox(queue);
         },
 
-        getActiveSessionJwt() {
-          try {
-            const raw = String((typeof AppState !== 'undefined' && AppState?.auth?.sessionToken) || '').trim();
-            if (!raw) return '';
-            const parts = raw.split('.');
-            if (parts.length !== 3) return '';
-            const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-            const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
-            const payload = JSON.parse(atob(padded));
-            const expSec = Number(payload && payload.exp);
-            if (!Number.isFinite(expSec) || expSec <= 0) return '';
-            if ((expSec * 1000) <= (this.getEffectiveNowMs() + 30000)) return '';
-            return raw;
-          } catch (_) {
-            return '';
-          }
-        },
-
-        buildHeaders(extra = {}, useUserJwt = true) {
+        buildHeaders(extra = {}) {
           const key = String(this.SUPABASE_PUBLISHABLE_KEY || '').trim();
-          const jwt = useUserJwt ? this.getActiveSessionJwt() : '';
           return {
             'apikey': key,
-            'Authorization': `Bearer ${jwt || key}`,
+            'Authorization': `Bearer ${key}`,
             'Content-Type': 'application/json',
             'Accept': 'application/json',
             ...extra
@@ -22611,9 +22310,7 @@ timestamp,open,high,low,close,volume
           const cleanPath = pathOnly.startsWith('/') ? pathOnly : '/' + pathOnly;
           const url = `${base}${cleanPath}${queryOnly}`;
           const method = String(options.method || 'GET').toUpperCase();
-          const useUserJwt = options.useUserJwt !== false && !cleanPath.startsWith('/auth/v1/');
-          const sentUserJwt = useUserJwt && Boolean(this.getActiveSessionJwt());
-          const headers = this.buildHeaders(options.headers || {}, useUserJwt);
+          const headers = this.buildHeaders(options.headers || {});
           const bodyStr = options.body !== undefined ? JSON.stringify(options.body) : undefined;
           const endpointLabel = `${method} ${cleanPath}`;
           const hasNativeBridge = this.hasNativeBridge();
@@ -22624,24 +22321,11 @@ timestamp,open,high,low,close,volume
             window.location.protocol === 'file:'
           );
 
-          const maybeRetryWithoutJwt = async (parsed) => {
-            if (
-              sentUserJwt &&
-              !options._jwtRetried &&
-              parsed &&
-              parsed.status === 401 &&
-              /jwt|token|expired|invalid/i.test(String(parsed.error || ''))
-            ) {
-              return this.supabaseFetch(path, { ...options, useUserJwt: false, _jwtRetried: true });
-            }
-            return parsed;
-          };
-
           let nativeErr = '';
           if (preferNative) {
             const natRes = await this.nativeHttpRequest(url, method, headers, bodyStr);
             if (natRes && natRes.status > 0) {
-              return maybeRetryWithoutJwt(this.parseSupabaseResponse(natRes.status, natRes.body, endpointLabel));
+              return this.parseSupabaseResponse(natRes.status, natRes.body, endpointLabel);
             }
             if (natRes && natRes.error) {
               nativeErr = natRes.error;
@@ -22669,12 +22353,12 @@ timestamp,open,high,low,close,volume
               return { ok: false, permanent: false, status: 0, data: null, error: nativeErr || 'Empty response from Supabase server.' };
             }
             const rawText = await res.text().catch(() => '');
-            return maybeRetryWithoutJwt(this.parseSupabaseResponse(res.status, rawText, endpointLabel));
+            return this.parseSupabaseResponse(res.status, rawText, endpointLabel);
           } catch (err) {
             if (hasNativeBridge && !preferNative) {
               const natRes = await this.nativeHttpRequest(url, method, headers, bodyStr);
               if (natRes && natRes.status > 0) {
-                return maybeRetryWithoutJwt(this.parseSupabaseResponse(natRes.status, natRes.body, endpointLabel));
+                return this.parseSupabaseResponse(natRes.status, natRes.body, endpointLabel);
               }
               if (natRes && natRes.error) {
                 nativeErr = natRes.error;
@@ -22799,7 +22483,27 @@ timestamp,open,high,low,close,volume
           return res;
         },
 
-        async ensureAppUserExists(email, preferredUid = '') {
+        async patchAppUserById(userId, patchBody) {
+          if (!this.isValidUuid(userId)) {
+            return { ok: false, permanent: true, status: 400, error: 'Invalid user ID.' };
+          }
+          const res = await this.supabaseFetch(`/rest/v1/app_users?id=eq.${encodeURIComponent(userId)}`, {
+            method: 'PATCH',
+            headers: { 'Prefer': 'return=representation' },
+            body: patchBody
+          });
+          if (res.ok) {
+            const row = Array.isArray(res.data) && res.data[0] ? res.data[0] : null;
+            if (row && this.isValidUuid(row.id)) {
+              this._knownServerUserIds[row.id] = true;
+              const norm = this.getAccountKey(row.email);
+              if (norm) this._cachedUserIds[norm] = row.id;
+            }
+          }
+          return res;
+        },
+
+        async ensureAppUserExists(email, preferredUid = '', extra = {}) {
           const norm = this.getAccountKey(email);
           if (!norm) return { ok: false, userId: '', error: 'Missing user email.' };
           const userId = await this.resolveUserUuid(norm, preferredUid);
@@ -22809,8 +22513,14 @@ timestamp,open,high,low,close,volume
           if (existing && this.isValidUuid(existing.id)) {
             this._cachedUserIds[norm] = existing.id;
             this._knownServerUserIds[existing.id] = true;
-            return { ok: true, userId: existing.id };
+            return { ok: true, userId: existing.id, row: existing };
           }
+          const rawPhone = String(extra.phone || (this.getAccountKey(AppState?.auth?.email) === norm ? AppState?.auth?.phone : '') || '').trim();
+          const cleanPhone = PersistenceEngine.normalizePhone(rawPhone);
+          if (!PersistenceEngine.isValidPhone(cleanPhone)) {
+            return { ok: false, permanent: true, userId: '', error: 'Account not found. Please sign in again with your mobile number.' };
+          }
+          const fullName = String(extra.fullName || extra.full_name || (this.getAccountKey(AppState?.auth?.email) === norm ? AppState?.auth?.name : '') || '').trim() || norm.split('@')[0] || 'Trader';
           const nowIso = new Date(this.getEffectiveNowMs()).toISOString();
           const isMaster = norm === SubscriptionEngine.MASTER_ADMIN_EMAIL;
           const upsertRes = await this.supabaseFetch('/rest/v1/app_users?on_conflict=email', {
@@ -22818,12 +22528,14 @@ timestamp,open,high,low,close,volume
             headers: { 'Prefer': 'resolution=ignore-duplicates,return=representation' },
             body: {
               id: userId,
+              full_name: fullName,
               email: norm,
-              phone: null,
+              phone: cleanPhone,
               plan: isMaster ? 'premium' : 'expired',
               revoked: false,
               trial_expires_at: null,
               premium_expires_at: isMaster ? this.LIFETIME_EXPIRY_ISO : null,
+              last_seen_at: nowIso,
               created_at: nowIso,
               updated_at: nowIso
             }
@@ -22831,11 +22543,11 @@ timestamp,open,high,low,close,volume
           if (!upsertRes.ok) {
             return { ok: false, userId, error: upsertRes.error || 'Failed to ensure user record.' };
           }
-          const row = Array.isArray(upsertRes.data) && upsertRes.data[0] ? upsertRes.data[0] : null;
-          const finalId = (row && this.isValidUuid(row.id)) ? row.id : ((await this.fetchAppUserByEmail(norm))?.id || userId);
+          const row = Array.isArray(upsertRes.data) && upsertRes.data[0] ? upsertRes.data[0] : (await this.fetchAppUserByEmail(norm));
+          const finalId = (row && this.isValidUuid(row.id)) ? row.id : userId;
           this._cachedUserIds[norm] = finalId;
           this._knownServerUserIds[finalId] = true;
-          return { ok: true, userId: finalId };
+          return { ok: true, userId: finalId, row };
         },
 
         normalizeAppUserToGrant(row, nowMsOverride = null) {
@@ -22856,6 +22568,7 @@ timestamp,open,high,low,close,volume
             id: row.id || '',
             email,
             accountKey: email,
+            fullName: String(row.full_name || row.fullName || '').trim(),
             phone: row.phone || '',
             isPremium: isActivePremium,
             isActivePremium,
@@ -22974,13 +22687,18 @@ timestamp,open,high,low,close,volume
               return { ok: false, permanent: true, error: 'A valid non-empty UTR / reference number is required.' };
             }
             const reqId = this.isValidUuid(req.requestId) ? req.requestId : this.generateUuid();
-            const ensured = await this.ensureAppUserExists(email, req.userId);
+            const ensured = await this.ensureAppUserExists(email, req.userId, {
+              fullName: req.fullName || req.full_name || '',
+              phone: req.phone || ''
+            });
             if (!ensured.ok || !this.isValidUuid(ensured.userId)) {
-              return { ok: false, permanent: false, error: ensured.error || 'Unable to verify user account before submitting payment.' };
+              return { ok: false, permanent: !!ensured.permanent, error: ensured.error || 'Unable to verify user account before submitting payment.' };
             }
             const userId = ensured.userId;
             const screenshotUrl = String(req.screenshotUrl || req.screenshot_url || '').trim() || null;
-            const phone = String(req.phone || '').trim() || null;
+            const rawPhone = String(req.phone || ensured.row?.phone || (this.getAccountKey(AppState?.auth?.email) === email ? AppState?.auth?.phone : '') || '').trim();
+            const phone = PersistenceEngine.normalizePhone(rawPhone) || rawPhone || null;
+            const fullName = String(req.fullName || req.full_name || ensured.row?.full_name || (this.getAccountKey(AppState?.auth?.email) === email ? AppState?.auth?.name : '') || '').trim() || null;
             const planDays = Math.min(3650, Math.max(1, Math.round(Number(req.planDays || req.planDurationDays || 30))));
 
             const dupRes = await this.supabaseFetch(`/rest/v1/premium_requests?utr=eq.${encodeURIComponent(utr)}&select=id,status`);
@@ -23002,6 +22720,7 @@ timestamp,open,high,low,close,volume
               body: {
                 id: reqId,
                 user_id: userId,
+                full_name: fullName,
                 email,
                 phone,
                 utr,
@@ -23045,7 +22764,6 @@ timestamp,open,high,low,close,volume
               const targetEmail = this.getAccountKey(reqRow.email || req.userEmail || req.accountKey);
               if (targetEmail && targetEmail !== SubscriptionEngine.MASTER_ADMIN_EMAIL) {
                 const existingUser = await this.fetchAppUserByEmail(targetEmail);
-                const userId = await this.resolveUserUuid(targetEmail, reqRow.user_id || req.userId || existingUser?.id);
                 const planDays = Math.min(3650, Math.max(1, Math.round(Number(reqRow.plan_days || req.planDurationDays || req.planDays || 30))));
                 const existingPremExpMs = existingUser && existingUser.plan === 'premium' && !existingUser.revoked
                   ? (this.parseEpochMs(existingUser.premium_expires_at) || 0)
@@ -23053,18 +22771,38 @@ timestamp,open,high,low,close,volume
                 const baseMs = Math.max(serverNowMs, existingPremExpMs > serverNowMs ? existingPremExpMs : serverNowMs);
                 const nextPremExpIso = new Date(baseMs + Math.round(planDays * 86400000)).toISOString();
 
-                const userUpsert = await this.upsertAppUserRow({
-                  id: userId,
-                  email: targetEmail,
-                  phone: String(reqRow.phone || existingUser?.phone || req.phone || '').trim() || null,
-                  plan: 'premium',
-                  revoked: false,
-                  trial_expires_at: existingUser?.trial_expires_at || null,
-                  premium_expires_at: nextPremExpIso,
-                  created_at: existingUser?.created_at || serverNowIso,
-                  updated_at: serverNowIso
-                });
-                if (!userUpsert.ok) return userUpsert;
+                let userUpdateRes;
+                if (existingUser && this.isValidUuid(existingUser.id)) {
+                  const patchBody = {
+                    plan: 'premium',
+                    revoked: false,
+                    premium_expires_at: nextPremExpIso,
+                    updated_at: serverNowIso
+                  };
+                  const reqName = String(reqRow.full_name || req.fullName || '').trim();
+                  if (!existingUser.full_name && reqName) patchBody.full_name = reqName;
+                  userUpdateRes = await this.patchAppUserById(existingUser.id, patchBody);
+                } else {
+                  const cleanPhone = PersistenceEngine.normalizePhone(reqRow.phone || req.phone || '');
+                  if (!PersistenceEngine.isValidPhone(cleanPhone)) {
+                    return { ok: false, permanent: true, status: 400, error: 'User account not found and payment request has no mobile number.' };
+                  }
+                  const userId = await this.resolveUserUuid(targetEmail, reqRow.user_id || req.userId);
+                  userUpdateRes = await this.upsertAppUserRow({
+                    id: userId,
+                    full_name: String(reqRow.full_name || req.fullName || '').trim() || targetEmail.split('@')[0] || 'Trader',
+                    email: targetEmail,
+                    phone: cleanPhone,
+                    plan: 'premium',
+                    revoked: false,
+                    trial_expires_at: null,
+                    premium_expires_at: nextPremExpIso,
+                    last_seen_at: serverNowIso,
+                    created_at: serverNowIso,
+                    updated_at: serverNowIso
+                  });
+                }
+                if (!userUpdateRes.ok) return userUpdateRes;
               }
             }
 
@@ -23083,20 +22821,17 @@ timestamp,open,high,low,close,volume
           if (op.type === 'upsert_grant') {
             const g = op.payload || {};
             const targetEmail = this.getAccountKey(g.email || g.accountKey);
-            if (!targetEmail) return { ok: false, permanent: true };
+            if (!targetEmail) return { ok: false, permanent: true, error: 'Valid user email is required.' };
             const existingUser = await this.fetchAppUserByEmail(targetEmail);
-            const userId = await this.resolveUserUuid(targetEmail, existingUser?.id);
 
             if (g.status === 'revoked') {
-              return this.upsertAppUserRow({
-                id: userId,
-                email: targetEmail,
-                phone: String(existingUser?.phone || g.phone || '').trim() || null,
+              if (!existingUser || !this.isValidUuid(existingUser.id)) {
+                return { ok: false, permanent: true, status: 404, error: `No registered user found for ${targetEmail}.` };
+              }
+              return this.patchAppUserById(existingUser.id, {
                 plan: 'revoked',
                 revoked: true,
-                trial_expires_at: existingUser?.trial_expires_at || null,
                 premium_expires_at: null,
-                created_at: existingUser?.created_at || serverNowIso,
                 updated_at: serverNowIso
               });
             }
@@ -23115,15 +22850,30 @@ timestamp,open,high,low,close,volume
               premExpIso = new Date(expMs && expMs > serverNowMs ? expMs : (serverNowMs + 30 * 86400000)).toISOString();
             }
 
+            if (existingUser && this.isValidUuid(existingUser.id)) {
+              return this.patchAppUserById(existingUser.id, {
+                plan: 'premium',
+                revoked: false,
+                premium_expires_at: premExpIso,
+                updated_at: serverNowIso
+              });
+            }
+            const cleanPhone = PersistenceEngine.normalizePhone(g.phone || '');
+            if (!PersistenceEngine.isValidPhone(cleanPhone)) {
+              return { ok: false, permanent: true, status: 404, error: `${targetEmail} has not registered yet. Ask them to sign in with their mobile number first.` };
+            }
+            const userId = await this.resolveUserUuid(targetEmail);
             return this.upsertAppUserRow({
               id: userId,
+              full_name: String(g.fullName || g.full_name || '').trim() || targetEmail.split('@')[0] || 'Trader',
               email: targetEmail,
-              phone: String(existingUser?.phone || g.phone || '').trim() || null,
+              phone: cleanPhone,
               plan: 'premium',
               revoked: false,
-              trial_expires_at: existingUser?.trial_expires_at || null,
+              trial_expires_at: null,
               premium_expires_at: premExpIso,
-              created_at: existingUser?.created_at || serverNowIso,
+              last_seen_at: serverNowIso,
+              created_at: serverNowIso,
               updated_at: serverNowIso
             });
           }
@@ -23249,14 +22999,13 @@ timestamp,open,high,low,close,volume
             })
           ]).catch(() => {});
 
-          const [pendingRes, activeUsersRes, inactiveUsersRes] = await Promise.all([
+          const [pendingRes, allUsersRes] = await Promise.all([
             this.supabaseFetch('/rest/v1/premium_requests?status=eq.pending&order=created_at.desc&select=*'),
-            this.supabaseFetch(`/rest/v1/app_users?plan=eq.premium&revoked=is.false&premium_expires_at=gt.${encNow}&order=updated_at.desc&select=*`),
-            this.supabaseFetch(`/rest/v1/app_users?or=(plan.eq.revoked,plan.eq.expired,revoked.is.true,and(plan.eq.premium,premium_expires_at.lte.${encNow}),and(plan.eq.premium,premium_expires_at.is.null))&order=updated_at.desc&limit=100&select=*`)
+            this.supabaseFetch('/rest/v1/app_users?order=created_at.desc&select=*')
           ]);
 
-          if (!pendingRes.ok && !activeUsersRes.ok) {
-            try { console.error('[Supabase][admin] fetchAdminState failed:', pendingRes.error || activeUsersRes.error); } catch (_) {}
+          if (!pendingRes.ok && !allUsersRes.ok) {
+            try { console.error('[Supabase][admin] fetchAdminState failed:', pendingRes.error || allUsersRes.error); } catch (_) {}
             return null;
           }
 
@@ -23264,21 +23013,47 @@ timestamp,open,high,low,close,volume
             ? pendingRes.data.map(r => UtrApprovalStorage.normalizeRequest(r)).filter(Boolean)
             : [];
 
+          const allUsers = Array.isArray(allUsersRes.data) ? allUsersRes.data : [];
           const entitlements = {};
-          const ingestRows = (rows) => {
-            if (!Array.isArray(rows)) return;
-            for (const row of rows) {
-              const g = this.normalizeAppUserToGrant(row, serverNowMs);
-              if (g && g.email) entitlements[g.email] = g;
-            }
-          };
-          ingestRows(inactiveUsersRes.data);
-          ingestRows(activeUsersRes.data);
+          const phoneSet = new Set();
+          let activeTrials = 0;
+          let activePremium = 0;
+          let expiredOrRevoked = 0;
+
+          for (const row of allUsers) {
+            if (!row || typeof row !== 'object') continue;
+            const normEmail = this.getAccountKey(row.email);
+            const normPhone = PersistenceEngine.normalizePhone(row.phone || '');
+            if (normPhone) phoneSet.add(normPhone);
+
+            const g = this.normalizeAppUserToGrant(row, serverNowMs);
+            if (g && g.email) entitlements[g.email] = g;
+
+            if (normEmail === SubscriptionEngine.MASTER_ADMIN_EMAIL) continue;
+            const isRevoked = row.revoked === true || row.plan === 'revoked';
+            const trialExpMs = this.parseEpochMs(row.trial_expires_at);
+            const premExpMs = this.parseEpochMs(row.premium_expires_at);
+            const isLifetime = premExpMs !== null && new Date(premExpMs).getUTCFullYear() >= 2090;
+            const isTrialActive = !isRevoked && row.plan === 'trial' && trialExpMs !== null && serverNowMs < trialExpMs;
+            const isPremActive = !isRevoked && row.plan === 'premium' && (isLifetime || (premExpMs !== null && serverNowMs < premExpMs));
+
+            if (isPremActive) activePremium++;
+            else if (isTrialActive) activeTrials++;
+            else expiredOrRevoked++;
+          }
 
           return {
             serverNowMs,
             requests,
-            entitlements
+            entitlements,
+            users: allUsers,
+            stats: {
+              totalUsers: allUsers.length,
+              registeredPhones: phoneSet.size,
+              activeTrials,
+              activePremium,
+              expiredOrRevoked
+            }
           };
         },
 
@@ -23363,235 +23138,191 @@ timestamp,open,high,low,close,volume
           return this.buildAccessSnapshotFromRow(userRow, serverNowMs, latestRequest);
         },
 
-        async sendAuthOtp({ email }) {
+        async authenticateDirectUser({ fullName, email, phone }) {
           if (!this.isRemoteSyncConfigured()) {
             return { ok: false, status: 0, data: null, error: 'Supabase backend is not configured.' };
           }
           if (this.isDefinitelyOffline()) {
-            return { ok: false, status: 0, data: null, error: 'Internet connection is required to send OTP.' };
+            return { ok: false, status: 0, data: null, error: 'Internet connection is required to sign in.' };
           }
+          const cleanName = String(fullName || '').trim();
           const cleanEmail = this.getAccountKey(email);
+          const cleanPhone = PersistenceEngine.normalizePhone(phone);
+
+          if (cleanName.length < 2 || cleanName.length > 80) {
+            return { ok: false, status: 400, data: null, error: 'Please enter your full name (2–80 characters).' };
+          }
           if (!PersistenceEngine.isValidEmail(cleanEmail)) {
-            return { ok: false, status: 400, data: null, error: 'Please enter a valid email address.' };
+            return { ok: false, status: 400, data: null, error: 'Please enter a valid Gmail address.' };
           }
-          const res = await this.supabaseFetch('/auth/v1/otp', {
-            method: 'POST',
-            body: {
-              email: cleanEmail,
-              create_user: true
-            }
-          });
-          if (!res.ok) {
-            return {
-              ok: false,
-              status: res.status || 0,
-              data: res.data || null,
-              error: res.error || 'Unable to send Gmail verification code. Please try again.'
-            };
-          }
-          return {
-            ok: true,
-            status: res.status || 200,
-            data: {
-              ok: true,
-              challengeId: `supa_email_${Date.now()}`,
-              channel: 'email',
-              expiresInSec: 300
-            },
-            error: ''
-          };
-        },
-
-        async verifyAuthOtp({ email, code }) {
-          if (!this.isRemoteSyncConfigured()) {
-            return { ok: false, status: 0, data: null, error: 'Supabase backend is not configured.' };
-          }
-          if (this.isDefinitelyOffline()) {
-            return { ok: false, status: 0, data: null, error: 'Internet connection is required to verify OTP.' };
-          }
-          const cleanEmail = this.getAccountKey(email);
-          const token = String(code || '').trim();
-          if (!PersistenceEngine.isValidEmail(cleanEmail)) {
-            return { ok: false, status: 400, data: null, error: 'Please enter a valid email address.' };
-          }
-          if (!/^\d{6,8}$/.test(token)) {
-            return { ok: false, status: 400, data: null, error: 'Enter the 6-digit verification code sent to your email.' };
+          if (!PersistenceEngine.isValidPhone(phone) || !cleanPhone) {
+            return { ok: false, status: 400, data: null, error: 'Please enter a valid mobile number (10–15 digits).' };
           }
 
-          const verifyRes = await this.supabaseFetch('/auth/v1/verify', {
-            method: 'POST',
-            body: {
-              email: cleanEmail,
-              token,
-              type: 'email'
-            }
-          });
-
-          if (!verifyRes.ok || !verifyRes.data) {
-            return {
-              ok: false,
-              status: verifyRes.status || 400,
-              data: verifyRes.data || null,
-              error: verifyRes.error || 'Invalid or expired verification code.'
-            };
-          }
-
-          const authData = verifyRes.data;
-          const authUser = authData.user || {};
-          const sessionToken = String(authData.access_token || authUser.id || '').trim();
-          if (!sessionToken) {
-            return {
-              ok: false,
-              status: 401,
-              data: null,
-              error: 'Verification succeeded without a valid Supabase session token.'
-            };
-          }
-
-          const provRes = await this.provisionAccountAfterOtp({
-            email: cleanEmail,
-            authUser,
-            sessionToken
-          });
-
-          if (!provRes.ok) {
-            return {
-              ok: false,
-              status: provRes.status || 500,
-              data: null,
-              error: provRes.error || 'Unable to initialize your account. Please retry.'
-            };
-          }
-
-          return {
-            ok: true,
-            status: 200,
-            data: provRes.data,
-            error: ''
-          };
-        },
-
-        async provisionAccountAfterOtp({ email, authUser, sessionToken }) {
-          const cleanEmail = this.getAccountKey(email);
           const nowRes = await this.fetchServerNowResult();
           if (!nowRes.ok || nowRes.ms === null) {
-            return { ok: false, status: nowRes.status || 503, error: nowRes.error || 'Failed to sync authoritative server time.' };
+            return { ok: false, status: nowRes.status || 503, data: null, error: nowRes.error || 'Failed to sync authoritative server time.' };
           }
           const serverNowMs = nowRes.ms;
           const serverNowIso = new Date(serverNowMs).toISOString();
 
-          const userRes = await this.supabaseFetch(`/rest/v1/app_users?email=eq.${encodeURIComponent(cleanEmail)}&select=*`);
-          if (!userRes.ok) {
-            return { ok: false, status: userRes.status || 500, error: userRes.error || 'Failed to read user account from Supabase.' };
+          const [phoneRes, emailRes] = await Promise.all([
+            this.supabaseFetch(`/rest/v1/app_users?phone=eq.${encodeURIComponent(cleanPhone)}&select=*`),
+            this.supabaseFetch(`/rest/v1/app_users?email=eq.${encodeURIComponent(cleanEmail)}&select=*`)
+          ]);
+          if (!phoneRes.ok) {
+            return { ok: false, status: phoneRes.status || 500, data: null, error: phoneRes.error || 'Failed to check mobile number in Supabase.' };
           }
-          const existingUser = (Array.isArray(userRes.data) && userRes.data[0]) ? userRes.data[0] : null;
-          if (existingUser && this.isValidUuid(existingUser.id)) {
-            this._cachedUserIds[cleanEmail] = existingUser.id;
-            this._knownServerUserIds[existingUser.id] = true;
+          if (!emailRes.ok) {
+            return { ok: false, status: emailRes.status || 500, data: null, error: emailRes.error || 'Failed to check email in Supabase.' };
           }
 
-          const userId = existingUser && this.isValidUuid(existingUser.id)
-            ? existingUser.id
-            : (this.isValidUuid(authUser?.id) ? authUser.id : this.generateUuid());
-          this._cachedUserIds[cleanEmail] = userId;
+          const phoneUser = (Array.isArray(phoneRes.data) && phoneRes.data[0]) ? phoneRes.data[0] : null;
+          const emailUser = (Array.isArray(emailRes.data) && emailRes.data[0]) ? emailRes.data[0] : null;
+
+          // Case A: Phone already belongs to a DIFFERENT email
+          if (phoneUser && this.getAccountKey(phoneUser.email) !== cleanEmail) {
+            return {
+              ok: false,
+              status: 409,
+              data: null,
+              error: 'This mobile number is already registered with another account/email. Login with the original email or use a different mobile number.'
+            };
+          }
+
+          // Case C: Email exists and is bound to a DIFFERENT non-empty phone
+          const storedPhone = emailUser ? PersistenceEngine.normalizePhone(emailUser.phone || '') : '';
+          if (emailUser && storedPhone && storedPhone !== cleanPhone) {
+            return {
+              ok: false,
+              status: 409,
+              data: null,
+              error: 'This email is already registered with a different mobile number. Please enter your original registered mobile number.'
+            };
+          }
 
           const isMaster = cleanEmail === SubscriptionEngine.MASTER_ADMIN_EMAIL;
-          const existingPremExpMs = existingUser ? this.parseEpochMs(existingUser.premium_expires_at) : null;
-          const existingLifetime = existingPremExpMs !== null && new Date(existingPremExpMs).getUTCFullYear() >= 2090;
-          const hasActivePaidPremium = isMaster || Boolean(
-            existingUser &&
-            existingUser.plan === 'premium' &&
-            existingUser.revoked !== true &&
-            (existingLifetime || (existingPremExpMs !== null && serverNowMs < existingPremExpMs))
-          );
-
-          let nextPlan = 'expired';
-          let nextTrialExpIso = existingUser?.trial_expires_at || null;
-          let nextPremExpIso = isMaster ? this.LIFETIME_EXPIRY_ISO : (existingUser?.premium_expires_at || null);
-          let nextRevoked = Boolean(existingUser?.revoked);
+          let savedUserRow = null;
           let trialNewlyGranted = false;
+          const isNewUser = !emailUser;
 
-          if (hasActivePaidPremium) {
-            nextPlan = 'premium';
-            nextRevoked = false;
-          } else if (existingUser?.revoked === true || existingUser?.plan === 'revoked') {
-            nextPlan = 'revoked';
-            nextRevoked = true;
-          } else if (existingUser) {
-            const existingTrialExpMs = this.parseEpochMs(existingUser.trial_expires_at);
-            if (existingUser.plan === 'trial' && existingTrialExpMs !== null && serverNowMs < existingTrialExpMs) {
-              nextPlan = 'trial';
+          if (emailUser) {
+            // Case B: Returning user (matching phone, or binding first phone on a legacy row)
+            const existingPremExpMs = this.parseEpochMs(emailUser.premium_expires_at);
+            const existingLifetime = existingPremExpMs !== null && new Date(existingPremExpMs).getUTCFullYear() >= 2090;
+            const hasActivePaidPremium = isMaster || Boolean(
+              emailUser.plan === 'premium' &&
+              emailUser.revoked !== true &&
+              (existingLifetime || (existingPremExpMs !== null && serverNowMs < existingPremExpMs))
+            );
+
+            let nextPlan = 'expired';
+            let nextRevoked = Boolean(emailUser.revoked);
+            let nextPremExpIso = isMaster ? this.LIFETIME_EXPIRY_ISO : (emailUser.premium_expires_at || null);
+
+            if (hasActivePaidPremium) {
+              nextPlan = 'premium';
               nextRevoked = false;
+            } else if (emailUser.revoked === true || emailUser.plan === 'revoked') {
+              nextPlan = 'revoked';
+              nextRevoked = true;
             } else {
-              nextPlan = 'expired';
-              nextRevoked = false;
+              const existingTrialExpMs = this.parseEpochMs(emailUser.trial_expires_at);
+              if (emailUser.plan === 'trial' && existingTrialExpMs !== null && serverNowMs < existingTrialExpMs) {
+                nextPlan = 'trial';
+                nextRevoked = false;
+              } else {
+                nextPlan = 'expired';
+                nextRevoked = false;
+              }
             }
-          } else {
-            nextPlan = 'trial';
-            nextTrialExpIso = new Date(serverNowMs + this.TRIAL_DURATION_MS).toISOString();
-            nextPremExpIso = null;
-            nextRevoked = false;
-            trialNewlyGranted = true;
-          }
 
-          let savedUserRow = existingUser;
-          if (!existingUser) {
-            const insertRes = await this.supabaseFetch('/rest/v1/app_users?on_conflict=email', {
+            const patchBody = {
+              full_name: cleanName || emailUser.full_name || cleanEmail.split('@')[0],
+              plan: nextPlan,
+              revoked: nextRevoked,
+              premium_expires_at: nextPremExpIso,
+              last_seen_at: serverNowIso,
+              updated_at: serverNowIso
+            };
+            if (!storedPhone || storedPhone !== cleanPhone) {
+              patchBody.phone = cleanPhone;
+            }
+
+            const patchRes = await this.patchAppUserById(emailUser.id, patchBody);
+            if (!patchRes.ok) {
+              const pgCode = patchRes.data && typeof patchRes.data === 'object' ? String(patchRes.data.code || '') : '';
+              const detailText = `${patchRes.error || ''} ${patchRes.data?.details || ''} ${patchRes.data?.message || ''}`;
+              if ((patchRes.status === 409 || pgCode === '23505') && /phone/i.test(detailText)) {
+                return {
+                  ok: false,
+                  status: 409,
+                  data: null,
+                  error: 'This mobile number is already registered with another account/email. Login with the original email or use a different mobile number.'
+                };
+              }
+              return { ok: false, status: patchRes.status || 500, data: null, error: patchRes.error || 'Failed to update user account.' };
+            }
+            savedUserRow = (Array.isArray(patchRes.data) && patchRes.data[0]) || { ...emailUser, ...patchBody };
+          } else {
+            // Case D: Brand-new email AND brand-new phone -> insert with 72h trial (lifetime for master admin)
+            const newUserId = this.generateUuid();
+            const nextPlan = isMaster ? 'premium' : 'trial';
+            const nextTrialExpIso = isMaster ? null : new Date(serverNowMs + this.TRIAL_DURATION_MS).toISOString();
+            const nextPremExpIso = isMaster ? this.LIFETIME_EXPIRY_ISO : null;
+            trialNewlyGranted = !isMaster;
+
+            const insertRes = await this.supabaseFetch('/rest/v1/app_users', {
               method: 'POST',
-              headers: { 'Prefer': 'resolution=ignore-duplicates,return=representation' },
+              headers: { 'Prefer': 'return=representation' },
               body: {
-                id: userId,
+                id: newUserId,
+                full_name: cleanName,
                 email: cleanEmail,
-                phone: null,
+                phone: cleanPhone,
                 plan: nextPlan,
                 trial_expires_at: nextTrialExpIso,
                 premium_expires_at: nextPremExpIso,
-                revoked: nextRevoked,
+                revoked: false,
+                last_seen_at: serverNowIso,
                 created_at: serverNowIso,
                 updated_at: serverNowIso
               }
             });
             if (!insertRes.ok) {
-              return { ok: false, status: insertRes.status || 500, error: insertRes.error || 'Failed to save user account.' };
+              const pgCode = insertRes.data && typeof insertRes.data === 'object' ? String(insertRes.data.code || '') : '';
+              const detailText = `${insertRes.error || ''} ${insertRes.data?.details || ''} ${insertRes.data?.message || ''}`;
+              if (insertRes.status === 409 || pgCode === '23505') {
+                if (/phone/i.test(detailText)) {
+                  return {
+                    ok: false,
+                    status: 409,
+                    data: null,
+                    error: 'This mobile number is already registered with another account/email. Login with the original email or use a different mobile number.'
+                  };
+                }
+                if (/email/i.test(detailText)) {
+                  return {
+                    ok: false,
+                    status: 409,
+                    data: null,
+                    error: 'This email is already registered. Please try signing in again with its original mobile number.'
+                  };
+                }
+              }
+              return { ok: false, status: insertRes.status || 500, data: null, error: insertRes.error || 'Failed to create user account.' };
             }
             savedUserRow = (Array.isArray(insertRes.data) && insertRes.data[0]) || (await this.fetchAppUserByEmail(cleanEmail));
-            if (savedUserRow && savedUserRow.id !== userId) {
-              trialNewlyGranted = false;
-            }
             if (!savedUserRow) {
-              return { ok: false, status: 500, error: 'Failed to load newly created user account.' };
+              return { ok: false, status: 500, data: null, error: 'Failed to load newly created user account.' };
             }
-          } else if (
-            existingUser.plan !== nextPlan ||
-            Boolean(existingUser.revoked) !== nextRevoked ||
-            (isMaster && existingUser.premium_expires_at !== nextPremExpIso)
-          ) {
-            const patchRes = await this.supabaseFetch(`/rest/v1/app_users?id=eq.${encodeURIComponent(existingUser.id)}`, {
-              method: 'PATCH',
-              headers: { 'Prefer': 'return=representation' },
-              body: {
-                plan: nextPlan,
-                revoked: nextRevoked,
-                premium_expires_at: nextPremExpIso,
-                updated_at: serverNowIso
-              }
-            });
-            if (!patchRes.ok) {
-              return { ok: false, status: patchRes.status || 500, error: patchRes.error || 'Failed to update user account.' };
-            }
-            savedUserRow = (Array.isArray(patchRes.data) && patchRes.data[0]) || {
-              ...existingUser,
-              plan: nextPlan,
-              revoked: nextRevoked,
-              premium_expires_at: nextPremExpIso,
-              updated_at: serverNowIso
-            };
           }
-          if (savedUserRow && this.isValidUuid(savedUserRow.id)) {
-            this._cachedUserIds[cleanEmail] = savedUserRow.id;
-            this._knownServerUserIds[savedUserRow.id] = true;
+
+          const finalUserId = savedUserRow.id;
+          if (this.isValidUuid(finalUserId)) {
+            this._cachedUserIds[cleanEmail] = finalUserId;
+            this._knownServerUserIds[finalUserId] = true;
           }
-          const finalUserId = (savedUserRow && this.isValidUuid(savedUserRow.id)) ? savedUserRow.id : userId;
 
           const [wsRes, reqRes] = await Promise.all([
             this.supabaseFetch(`/rest/v1/user_workspace?user_id=eq.${encodeURIComponent(finalUserId)}&select=*`),
@@ -23617,19 +23348,22 @@ timestamp,open,high,low,close,volume
             ok: true,
             status: 200,
             data: {
-              sessionToken,
+              sessionToken: finalUserId,
               trialNewlyGranted,
+              isNewUser,
               user: {
                 id: finalUserId,
+                fullName: String(savedUserRow.full_name || cleanName).trim(),
                 email: cleanEmail,
-                phone: savedUserRow.phone ?? null,
-                authMethod: 'email_otp',
+                phone: PersistenceEngine.normalizePhone(savedUserRow.phone || cleanPhone) || cleanPhone,
+                authMethod: 'direct_db',
                 createdAt: this.parseEpochMs(savedUserRow.created_at) || serverNowMs,
                 profile
               },
               workspace,
               access
-            }
+            },
+            error: ''
           };
         },
 
@@ -23649,6 +23383,10 @@ timestamp,open,high,low,close,volume
             this.fetchEntitlement(norm)
           ]);
 
+          if (userRow && this.isValidUuid(userRow.id) && access && access.serverNowIso) {
+            this.patchAppUserById(userRow.id, { last_seen_at: access.serverNowIso }).catch(() => {});
+          }
+
           const wsRow = (wsRes.ok && Array.isArray(wsRes.data) && wsRes.data[0]) ? wsRes.data[0] : null;
           const rawState = (wsRow && wsRow.state_json && typeof wsRow.state_json === 'object') ? wsRow.state_json : null;
           if (rawState && (!AppState?.auth?.email || this.getAccountKey(AppState.auth.email) === norm)) {
@@ -23665,6 +23403,7 @@ timestamp,open,high,low,close,volume
             data: {
               user: {
                 id: userId,
+                fullName: String(userRow?.full_name || '').trim(),
                 email: norm,
                 phone: userRow?.phone ?? null,
                 profile
@@ -23680,7 +23419,10 @@ timestamp,open,high,low,close,volume
           if (!norm || !this.isRemoteSyncConfigured()) return { ok: false, status: 0, data: null };
           if (this.isDefinitelyOffline()) return { ok: false, status: 0, data: null };
 
-          const ensured = await this.ensureAppUserExists(norm, uid);
+          const ensured = await this.ensureAppUserExists(norm, uid, {
+            fullName: profile?.name || '',
+            phone: profile?.phone || ''
+          });
           if (!ensured.ok || !this.isValidUuid(ensured.userId)) {
             return { ok: false, status: 400, data: null, error: ensured.error || 'Unable to verify user record.' };
           }
@@ -23883,6 +23625,8 @@ timestamp,open,high,low,close,volume
           return {
             email: accountKey,
             accountKey,
+            fullName: String(raw.fullName || raw.full_name || '').trim(),
+            phone: String(raw.phone || '').trim(),
             isPremium,
             plan: String(raw.plan || 'monthly_upi_99'),
             rawPlan: String(raw.rawPlan || raw.plan || '').toLowerCase(),
@@ -23955,6 +23699,7 @@ timestamp,open,high,low,close,volume
           const accountKey = userEmail || String(raw.accountKey || raw.userId || raw.user_id || '').trim().toLowerCase();
           const userId = String(raw.userId || raw.user_id || accountKey || this.getDeviceId()).trim();
           const phone = String(raw.phone || '').trim();
+          const fullName = String(raw.fullName || raw.full_name || '').trim();
           const subParsed = SharedSyncAdapter.parseEpochMs(raw.submittedAt ?? raw.created_at);
           const submittedAt = subParsed !== null ? subParsed : Date.now();
           const revParsed = SharedSyncAdapter.parseEpochMs(raw.reviewedAt ?? raw.reviewed_at);
@@ -23970,6 +23715,7 @@ timestamp,open,high,low,close,volume
             requestId,
             utrNumber,
             screenshotUrl,
+            fullName,
             phone,
             submittedAt,
             status,
@@ -24057,6 +23803,10 @@ timestamp,open,high,low,close,volume
         UPI_AMOUNT_INR: 99,
         UPI_URI: 'upi://pay?pa=7817043652@ptyes&pn=fxFine%20Pro&am=99&cu=INR',
         store: { grants: {}, trials: {}, requests: [] },
+        adminUsers: [],
+        adminStats: null,
+        adminActiveTab: 'pending',
+        adminUserSearch: '',
         adminModeLifetime: false,
         selectedPlanDays: 30,
         pendingScreenshotUrl: '',
@@ -24141,6 +23891,22 @@ timestamp,open,high,low,close,volume
           const adminReqHost = document.getElementById('adminModalRequestsHost');
           if (adminReqHost) {
             this.bindRequestActionContainer(adminReqHost);
+          }
+          const adminUsersHost = document.getElementById('adminUsersHost');
+          if (adminUsersHost) {
+            this.bindRequestActionContainer(adminUsersHost);
+          }
+          document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              this.setAdminTab(btn.dataset.adminTab || 'pending');
+            });
+          });
+          const adminSearchIn = document.getElementById('adminUserSearchInput');
+          if (adminSearchIn) {
+            adminSearchIn.addEventListener('input', () => {
+              this.adminUserSearch = String(adminSearchIn.value || '');
+              this.renderAdminUsersDirectory();
+            });
           }
 
           // 7-Second Admin Approval Popup bindings
@@ -24713,6 +24479,12 @@ timestamp,open,high,low,close,volume
                   }
                   this.store.grants = nextGrants;
                   changed = true;
+                }
+                if (Array.isArray(adminState.users)) {
+                  this.adminUsers = adminState.users;
+                }
+                if (adminState.stats && typeof adminState.stats === 'object') {
+                  this.adminStats = adminState.stats;
                 }
               }
             } else if (targetEmail) {
@@ -25509,7 +25281,8 @@ timestamp,open,high,low,close,volume
             requestId: SharedSyncAdapter.generateUuid(),
             utrNumber: utr,
             screenshotUrl,
-            phone: null,
+            fullName: String(AppState.auth.name || '').trim(),
+            phone: PersistenceEngine.normalizePhone(AppState.auth.phone || '') || String(AppState.auth.phone || '').trim() || null,
             submittedAt: now,
             status: 'pending',
             accountKey: email,
@@ -25603,7 +25376,10 @@ timestamp,open,high,low,close,volume
           const denyBtn = document.getElementById('adminPopupDenyBtn');
 
           if (utrEl) utrEl.textContent = req.utrNumber || 'Screenshot Attached';
-          if (userEl) userEl.textContent = req.userEmail || req.userId || 'Unknown user';
+          if (userEl) {
+            const ident = req.userEmail || req.userId || 'Unknown user';
+            userEl.textContent = req.fullName ? `${req.fullName} · ${ident}` : ident;
+          }
           if (timeEl) timeEl.textContent = this.formatDateTime(req.submittedAt);
           if (acceptBtn) acceptBtn.disabled = false;
           if (denyBtn) denyBtn.disabled = false;
@@ -25651,6 +25427,9 @@ timestamp,open,high,low,close,volume
           this.dismissAdminPopup(false);
           this._dismissedPopupIds.clear();
           this._seenPendingIds.clear();
+          this.adminUsers = [];
+          this.adminStats = null;
+          this.adminUserSearch = '';
           this.closeAdminModal();
           this.closeUpiModal();
           this.syncUI();
@@ -25867,17 +25646,19 @@ timestamp,open,high,low,close,volume
 
           const renderCard = (req) => {
             const safeUtr = this.escapeHtml(req.utrNumber || 'Screenshot Attached');
+            const safeName = this.escapeHtml(req.fullName || '');
             const safeEmail = this.escapeHtml(req.userEmail || 'No email');
             const safePhone = this.escapeHtml(req.phone || '');
-            const userLine = safePhone ? `${safeEmail} · ${safePhone}` : safeEmail;
+            const userLine = [safeName, safeEmail, safePhone].filter(Boolean).join(' · ');
             const subTime = this.escapeHtml(this.formatDateTime(req.submittedAt));
             const planLabel = Number(req.planDurationDays || req.planDays) > 0
               ? ` · ${Number(req.planDurationDays || req.planDays)}d pass`
               : '';
             const safeId = this.escapeHtml(req.requestId);
             const hasScreenshot = req.screenshotUrl && /^data:image\/|^https?:\/\//i.test(req.screenshotUrl);
+            const isHttpScreenshot = req.screenshotUrl && /^https?:\/\//i.test(req.screenshotUrl);
             const screenshotHtml = hasScreenshot
-              ? `<div class="adm-req-screenshot-wrap"><img class="adm-req-screenshot-img" src="${this.escapeHtml(req.screenshotUrl)}" alt="Payment screenshot" /></div>`
+              ? `<div class="adm-req-screenshot-wrap"><img class="adm-req-screenshot-img" src="${this.escapeHtml(req.screenshotUrl)}" alt="Payment screenshot" />${isHttpScreenshot ? `<a class="adm-req-ss-link" href="${this.escapeHtml(req.screenshotUrl)}" target="_blank" rel="noopener noreferrer">Open screenshot link</a>` : ''}</div>`
               : '';
 
             return `
@@ -25904,6 +25685,127 @@ timestamp,open,high,low,close,volume
             : `<div style="padding:10px;text-align:center;color:#94A3B8;font-size:12px;">No pending UTR verifications right now.</div>`;
 
           return `${summaryHtml}${pendingSectionHtml}`;
+        },
+
+        setAdminTab(tab) {
+          const valid = (tab === 'users' || tab === 'premium') ? tab : 'pending';
+          this.adminActiveTab = valid;
+          document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+            const active = btn.dataset.adminTab === valid;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          const paneMap = {
+            pending: document.getElementById('adminPanePending'),
+            users: document.getElementById('adminPaneUsers'),
+            premium: document.getElementById('adminPanePremium')
+          };
+          for (const k of Object.keys(paneMap)) {
+            if (paneMap[k]) paneMap[k].classList.toggle('active', k === valid);
+          }
+        },
+
+        renderAdminUsersDirectory() {
+          if (!this.isAdmin()) return;
+          const statsHost = document.getElementById('adminOverviewStatsHost');
+          const usersHost = document.getElementById('adminUsersHost');
+          const users = Array.isArray(this.adminUsers) ? this.adminUsers : [];
+          const stats = this.adminStats || {
+            totalUsers: users.length,
+            registeredPhones: new Set(users.map(u => PersistenceEngine.normalizePhone(u?.phone || '')).filter(Boolean)).size,
+            activeTrials: 0,
+            activePremium: this.getActivePremiumUsers().length,
+            expiredOrRevoked: 0
+          };
+
+          if (statsHost) {
+            statsHost.innerHTML = `
+              <div class="adm-overview-grid">
+                <div class="adm-overview-card">
+                  <div class="adm-overview-num">${stats.totalUsers}</div>
+                  <div class="adm-overview-lbl">Total Users</div>
+                </div>
+                <div class="adm-overview-card">
+                  <div class="adm-overview-num" style="color:#93C5FD;">${stats.registeredPhones}</div>
+                  <div class="adm-overview-lbl">Mobile Nos</div>
+                </div>
+                <div class="adm-overview-card">
+                  <div class="adm-overview-num" style="color:#60A5FA;">${stats.activeTrials}</div>
+                  <div class="adm-overview-lbl">Active Trials</div>
+                </div>
+                <div class="adm-overview-card">
+                  <div class="adm-overview-num" style="color:#10B981;">${stats.activePremium}</div>
+                  <div class="adm-overview-lbl">Active Prem</div>
+                </div>
+                <div class="adm-overview-card" style="grid-column:span 2;">
+                  <div class="adm-overview-num" style="color:#F87171;">${stats.expiredOrRevoked}</div>
+                  <div class="adm-overview-lbl">Expired / Revoked</div>
+                </div>
+              </div>
+            `;
+          }
+
+          if (!usersHost) return;
+          const q = String(this.adminUserSearch || '').trim().toLowerCase();
+          const filtered = q
+            ? users.filter(u => {
+                const name = String(u?.full_name || '').toLowerCase();
+                const email = String(u?.email || '').toLowerCase();
+                const phone = String(u?.phone || '').toLowerCase();
+                return name.includes(q) || email.includes(q) || phone.includes(q);
+              })
+            : users;
+
+          if (!filtered.length) {
+            usersHost.innerHTML = `<div style="padding:14px;text-align:center;color:#94A3B8;font-size:12px;">${q ? 'No matching users found.' : 'No registered users loaded yet.'}</div>`;
+            return;
+          }
+
+          const nowMs = this.getNowMs();
+          usersHost.innerHTML = `<div class="adm-user-dir-list">${filtered.map(u => {
+            const emailNorm = this.normalizeEmail(u.email || '');
+            const isMaster = emailNorm === this.MASTER_ADMIN_EMAIL;
+            const safeName = this.escapeHtml(String(u.full_name || '').trim() || emailNorm.split('@')[0] || 'Trader');
+            const safeEmail = this.escapeHtml(emailNorm || 'No email');
+            const safePhone = this.escapeHtml(String(u.phone || '').trim() || 'Not set');
+            const trialMs = SharedSyncAdapter.parseEpochMs(u.trial_expires_at);
+            const premMs = SharedSyncAdapter.parseEpochMs(u.premium_expires_at);
+            const seenMs = SharedSyncAdapter.parseEpochMs(u.last_seen_at);
+            const isRevoked = !isMaster && (u.revoked === true || u.plan === 'revoked');
+            const isLifetime = isMaster || (premMs !== null && new Date(premMs).getUTCFullYear() >= 2090);
+            const isPrem = !isRevoked && u.plan === 'premium' && (isLifetime || (premMs !== null && nowMs < premMs));
+            const isTrial = !isMaster && !isRevoked && u.plan === 'trial' && trialMs !== null && nowMs < trialMs;
+
+            let badgeCls = 'denied';
+            let badgeText = 'Expired';
+            if (isMaster) { badgeCls = 'owner'; badgeText = 'Owner'; }
+            else if (isRevoked) { badgeCls = 'denied'; badgeText = 'Revoked'; }
+            else if (isPrem) { badgeCls = 'approved'; badgeText = isLifetime ? 'Lifetime' : 'Premium'; }
+            else if (isTrial) { badgeCls = 'trial'; badgeText = 'Trial'; }
+
+            const trialText = trialMs ? `Trial: ${this.escapeHtml(this.formatDateTime(trialMs))}` : '';
+            const premText = premMs ? `Prem: ${isLifetime ? 'Lifetime' : this.escapeHtml(this.formatDateTime(premMs))}` : '';
+            const seenText = seenMs ? `Seen: ${this.escapeHtml(this.formatDateTime(seenMs))}` : '';
+            const metaParts = [premText, trialText, seenText].filter(Boolean).join(' · ');
+
+            return `
+              <div class="adm-user-dir-card">
+                <div class="adm-user-dir-top">
+                  <span class="adm-user-dir-name">${safeName}</span>
+                  <span class="adm-req-badge ${badgeCls}">${badgeText}</span>
+                </div>
+                <div class="adm-user-dir-line">${safeEmail}</div>
+                <div class="adm-user-dir-meta">Mobile: ${safePhone}${isRevoked ? ' · revoked=true' : ''}</div>
+                ${metaParts ? `<div class="adm-user-dir-meta">${metaParts}</div>` : ''}
+                ${!isMaster ? `
+                  <div class="adm-user-dir-actions">
+                    <button type="button" class="st-chip-btn" data-admin-adjust="${safeEmail}">Grant / Adjust</button>
+                    ${(isPrem || isTrial) ? `<button type="button" class="st-chip-btn danger" data-admin-revoke="${safeEmail}">Revoke</button>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}</div>`;
         },
 
         bindRequestActionContainer(container) {
@@ -25999,6 +25901,14 @@ timestamp,open,high,low,close,volume
           if (!this.isAdmin()) return;
           const pendingCount = this.getPendingRequests().length;
           const activeUsersCount = this.getActivePremiumUsers().length;
+          const totalUsersCount = Array.isArray(this.adminUsers) ? this.adminUsers.length : 0;
+
+          const tabPending = document.getElementById('adminTabPendingBtn');
+          const tabUsers = document.getElementById('adminTabUsersBtn');
+          const tabPremium = document.getElementById('adminTabPremiumBtn');
+          if (tabPending) tabPending.textContent = `Pending (${pendingCount})`;
+          if (tabUsers) tabUsers.textContent = `Users (${totalUsersCount})`;
+          if (tabPremium) tabPremium.textContent = `Premium (${activeUsersCount})`;
 
           const modalHost = document.getElementById('adminModalRequestsHost');
           const modalBadge = document.getElementById('adminModalPendingBadge');
@@ -26010,6 +25920,7 @@ timestamp,open,high,low,close,volume
           if (settingsBadge) settingsBadge.textContent = `${activeUsersCount} Active`;
           if (settingsHost) settingsHost.innerHTML = this.renderActivePremiumUsersHtml();
 
+          this.renderAdminUsersDirectory();
           this.renderAdminGrantList();
           this.scheduleAdminGrantExpiryWatcher();
         },
@@ -26024,6 +25935,8 @@ timestamp,open,high,low,close,volume
           const emailIn = document.getElementById('adminEmailInput');
           if (emailIn) emailIn.value = '';
           this.setAdminDurationMode(false);
+          const defaultTab = this.getPendingRequests().length > 0 ? 'pending' : 'users';
+          this.setAdminTab(defaultTab);
           this.refreshAdminViews();
           if (backdrop) backdrop.classList.add('open');
           this.syncAccountAndAdminState();
@@ -26182,8 +26095,19 @@ timestamp,open,high,low,close,volume
             UIController.showToast('Cannot revoke Master Super-Admin');
             return false;
           }
-          const g = this.store.grants[norm];
-          if (!g) return false;
+          let g = this.store.grants[norm];
+          if (!g) {
+            g = this.buildEntitlementRecord({
+              email: norm,
+              plan: 'revoked',
+              lifetime: false,
+              approvedMs: this.getNowMs(),
+              expiresMs: 0,
+              approvedBy: this.MASTER_ADMIN_EMAIL,
+              status: 'revoked'
+            });
+            this.store.grants[norm] = g;
+          }
           const now = this.getNowMs();
           g.isPremium = false;
           g.status = 'revoked';
@@ -26233,6 +26157,7 @@ timestamp,open,high,low,close,volume
             UIController.closeDrawer();
           }
           this.openAdminModal();
+          this.setAdminTab('premium');
           const emailIn = document.getElementById('adminEmailInput');
           const numIn = document.getElementById('adminDurNumInput');
           const unitSel = document.getElementById('adminDurUnitSelect');
@@ -26258,23 +26183,20 @@ timestamp,open,high,low,close,volume
             .sort((a, b) => (b.grantedAt || 0) - (a.grantedAt || 0));
 
           const activeEntries = [];
-          const inactiveEntries = [];
           for (const g of entries) {
             if (!g || !g.email) continue;
             if (g.email === this.MASTER_ADMIN_EMAIL || this.isPaidGrantActive(g.email)) {
               activeEntries.push(g);
-            } else if (g.rawPlan !== 'trial') {
-              inactiveEntries.push(g);
             }
           }
           const activeCustomerCount = activeEntries.filter(g => g.email !== this.MASTER_ADMIN_EMAIL).length;
 
           if (badgeEl) {
-            badgeEl.textContent = `${activeCustomerCount} active · ${entries.length} total`;
+            badgeEl.textContent = `${activeCustomerCount} active`;
           }
 
-          if (!entries.length) {
-            listEl.innerHTML = `<div style="padding:14px;text-align:center;color:#8E9BB0;font-size:12px;">No user entitlements yet.</div>`;
+          if (!activeEntries.length) {
+            listEl.innerHTML = `<div style="padding:14px;text-align:center;color:#8E9BB0;font-size:12px;">No active premium users right now.</div>`;
             return;
           }
 
@@ -26283,34 +26205,34 @@ timestamp,open,high,low,close,volume
             const rem = this.getRemainingLabel(g.email);
             const refTag = g.utr ? ` · Ref: ${this.escapeHtml(g.utr)}` : '';
             const safeEmail = this.escapeHtml(g.email);
+            const safeName = g.fullName ? this.escapeHtml(g.fullName) : '';
+            const safePhone = g.phone ? this.escapeHtml(g.phone) : '';
+            const titleLine = safeName ? `${safeName} · ${safeEmail}` : safeEmail;
+            const phoneTag = safePhone ? ` · ${safePhone}` : '';
             return `
               <div class="st-grant-row">
                 <div class="st-grant-meta">
-                  <div class="st-grant-email">${safeEmail}</div>
+                  <div class="st-grant-email">${titleLine}</div>
                   <div class="st-grant-sub">
-                    <span style="color:${active ? '#3BE4BE' : '#FF8A80'};font-weight:700;">${active ? rem : (g.status === 'revoked' ? 'Revoked' : 'Expired')}</span>${refTag}
+                    <span style="color:${active ? '#3BE4BE' : '#FF8A80'};font-weight:700;">${active ? rem : (g.status === 'revoked' ? 'Revoked' : 'Expired')}</span>${phoneTag}${refTag}
                   </div>
                 </div>
                 <div class="st-grant-actions">
-                  ${(!isMaster && !g.lifetime) ? `<button type="button" class="st-chip-btn" data-admin-extend="${safeEmail}">+30d</button>` : ''}
+                  ${(!isMaster && !g.lifetime) ? `<button type="button" class="st-chip-btn" data-admin-extend="${safeEmail}">+30d</button><button type="button" class="st-chip-btn" data-admin-adjust="${safeEmail}">Adjust</button>` : ''}
                   ${(!isMaster && active) ? `<button type="button" class="st-chip-btn danger" data-admin-revoke="${safeEmail}">Revoke</button>` : (isMaster ? '<span class="st-chip-btn gold">OWNER</span>' : '')}
                 </div>
               </div>
             `;
           };
 
-          let html = `<div class="adm-section-subhdr active"><span>Active Premium</span><span>${activeEntries.length}</span></div>`;
-          html += activeEntries.map(g => renderRow(g, true)).join('');
-
-          if (inactiveEntries.length) {
-            html += `<div class="adm-section-subhdr inactive"><span>Revoked / Expired</span><span>${inactiveEntries.length}</span></div>`;
-            html += inactiveEntries.map(g => renderRow(g, false)).join('');
-          }
-
-          listEl.innerHTML = html;
+          const html = activeEntries.map(g => renderRow(g, true)).join('');
+          listEl.innerHTML = html || `<div style="padding:14px;text-align:center;color:#8E9BB0;font-size:12px;">No active premium users right now.</div>`;
 
           listEl.querySelectorAll('[data-admin-extend]').forEach(btn => {
             btn.addEventListener('click', () => this.extendGrant(btn.dataset.adminExtend, 30));
+          });
+          listEl.querySelectorAll('[data-admin-adjust]').forEach(btn => {
+            btn.addEventListener('click', () => this.openAdminAdjustForEmail(btn.dataset.adminAdjust));
           });
           listEl.querySelectorAll('[data-admin-revoke]').forEach(btn => {
             btn.addEventListener('click', () => this.revokeGrant(btn.dataset.adminRevoke));

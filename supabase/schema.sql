@@ -1,41 +1,174 @@
 -- ============================================================================
--- FxFine Replay — Supabase Schema, Constraints, Indexes & Server-Time RPC
--- Target Project: https://zhgyooxbisocdgcnqlzd.supabase.co
--- Safe to run multiple times (idempotent).
+-- FxFine Replay — Supabase Schema, Phone-Lock Constraints & Server-Time RPC
+-- Target Project: https://zhgyooxbisocdqcnqlzd.supabase.co
+-- Safe to run multiple times (idempotent) on fresh or existing databases.
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
+-- 0. Canonical phone normalization helper (matches client normalizePhone)
+CREATE OR REPLACE FUNCTION public.fxfine_normalize_phone(raw_phone text)
+RETURNS text
+LANGUAGE plpgsql
+IMMUTABLE
+AS $$
+DECLARE
+  digits text;
+BEGIN
+  IF raw_phone IS NULL THEN
+    RETURN NULL;
+  END IF;
+  digits := regexp_replace(btrim(raw_phone), '[^0-9]+', '', 'g');
+  IF digits = '' THEN
+    RETURN NULL;
+  END IF;
+  IF length(digits) > 10 AND left(digits, 2) = '00' THEN
+    digits := substr(digits, 3);
+  END IF;
+  IF length(digits) = 11 AND left(digits, 1) = '0' THEN
+    digits := substr(digits, 2);
+  END IF;
+  IF length(digits) = 12 AND left(digits, 2) = '91' THEN
+    digits := substr(digits, 3);
+  END IF;
+  RETURN NULLIF(digits, '');
+END;
+$$;
+
 -- 1. public.app_users
 CREATE TABLE IF NOT EXISTS public.app_users (
   id                 uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+  full_name          text        NOT NULL,
   email              text        NOT NULL,
-  phone              text        NULL,
+  phone              text        NOT NULL,
   plan               text        NOT NULL DEFAULT 'trial',
   trial_expires_at   timestamptz NULL,
   premium_expires_at timestamptz NULL,
   revoked            boolean     NOT NULL DEFAULT false,
+  last_seen_at       timestamptz NULL,
   created_at         timestamptz NOT NULL DEFAULT now(),
   updated_at         timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT app_users_email_unique UNIQUE (email),
+  CONSTRAINT app_users_phone_unique UNIQUE (phone),
+  CONSTRAINT app_users_full_name_nonempty CHECK (btrim(full_name) <> ''),
+  CONSTRAINT app_users_phone_nonempty CHECK (btrim(phone) <> ''),
   CONSTRAINT app_users_plan_check CHECK (plan IN ('trial', 'premium', 'expired', 'revoked'))
 );
 
--- Ensure columns/constraints exist if migrating an older table
+-- Safe column additions when migrating an existing pre-direct-auth table
 ALTER TABLE public.app_users
+  ADD COLUMN IF NOT EXISTS full_name          text        NULL,
   ADD COLUMN IF NOT EXISTS phone              text        NULL,
   ADD COLUMN IF NOT EXISTS plan               text        NOT NULL DEFAULT 'trial',
   ADD COLUMN IF NOT EXISTS trial_expires_at   timestamptz NULL,
   ADD COLUMN IF NOT EXISTS premium_expires_at timestamptz NULL,
   ADD COLUMN IF NOT EXISTS revoked            boolean     NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS last_seen_at       timestamptz NULL,
   ADD COLUMN IF NOT EXISTS created_at         timestamptz NOT NULL DEFAULT now(),
   ADD COLUMN IF NOT EXISTS updated_at         timestamptz NOT NULL DEFAULT now();
 
--- Case-insensitive unique email protection
-CREATE UNIQUE INDEX IF NOT EXISTS idx_app_users_email_lower
-  ON public.app_users (lower(btrim(email)));
+-- Backfill missing full_name & normalize existing email/phone rows safely
+UPDATE public.app_users
+SET full_name = COALESCE(
+      NULLIF(btrim(initcap(regexp_replace(split_part(email, '@', 1), '[._-]+', ' ', 'g'))), ''),
+      'Trader'
+    )
+WHERE full_name IS NULL OR btrim(full_name) = '';
 
--- Fast lookup for active premium subscribers & expiry sweeps
+UPDATE public.app_users
+SET email = lower(btrim(email))
+WHERE email <> lower(btrim(email));
+
+UPDATE public.app_users
+SET phone = public.fxfine_normalize_phone(phone)
+WHERE phone IS NOT NULL
+  AND phone IS DISTINCT FROM public.fxfine_normalize_phone(phone);
+
+-- Enforce NOT NULL & unique constraints idempotently on migrated tables
+DO $$
+DECLARE
+  missing_phone_count integer;
+  dup_phone_count integer;
+  dup_email_count integer;
+BEGIN
+  ALTER TABLE public.app_users ALTER COLUMN full_name SET NOT NULL;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.app_users'::regclass
+      AND conname = 'app_users_full_name_nonempty'
+  ) THEN
+    ALTER TABLE public.app_users
+      ADD CONSTRAINT app_users_full_name_nonempty CHECK (btrim(full_name) <> '');
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.app_users'::regclass
+      AND conname = 'app_users_phone_nonempty'
+  ) THEN
+    ALTER TABLE public.app_users
+      ADD CONSTRAINT app_users_phone_nonempty CHECK (phone IS NULL OR btrim(phone) <> '');
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.app_users'::regclass
+      AND conname = 'app_users_plan_check'
+  ) THEN
+    ALTER TABLE public.app_users
+      ADD CONSTRAINT app_users_plan_check CHECK (plan IN ('trial', 'premium', 'expired', 'revoked'));
+  END IF;
+
+  SELECT count(*) INTO dup_email_count FROM (
+    SELECT lower(btrim(email)) FROM public.app_users GROUP BY 1 HAVING count(*) > 1
+  ) t;
+  IF dup_email_count = 0 THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_constraint
+      WHERE conrelid = 'public.app_users'::regclass
+        AND conname = 'app_users_email_unique'
+    ) THEN
+      ALTER TABLE public.app_users ADD CONSTRAINT app_users_email_unique UNIQUE (email);
+    END IF;
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_app_users_email_lower
+      ON public.app_users (lower(btrim(email)));
+  ELSE
+    RAISE NOTICE 'Skipped app_users_email_unique: % duplicate email group(s) exist.', dup_email_count;
+  END IF;
+
+  SELECT count(*) INTO dup_phone_count FROM (
+    SELECT phone FROM public.app_users WHERE phone IS NOT NULL GROUP BY 1 HAVING count(*) > 1
+  ) t;
+  IF dup_phone_count = 0 THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_constraint
+      WHERE conrelid = 'public.app_users'::regclass
+        AND conname = 'app_users_phone_unique'
+    ) THEN
+      ALTER TABLE public.app_users ADD CONSTRAINT app_users_phone_unique UNIQUE (phone);
+    END IF;
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_app_users_phone_norm
+      ON public.app_users (public.fxfine_normalize_phone(phone))
+      WHERE phone IS NOT NULL;
+  ELSE
+    RAISE NOTICE 'Skipped app_users_phone_unique: % duplicate phone group(s) exist. Deduplicate and re-run.', dup_phone_count;
+  END IF;
+
+  SELECT count(*) INTO missing_phone_count
+  FROM public.app_users
+  WHERE phone IS NULL OR btrim(phone) = '';
+  IF missing_phone_count = 0 THEN
+    ALTER TABLE public.app_users ALTER COLUMN phone SET NOT NULL;
+  ELSE
+    RAISE NOTICE 'Skipped SET NOT NULL on app_users.phone: % legacy row(s) have NULL phone. They will bind on next login.', missing_phone_count;
+  END IF;
+END $$;
+
+-- Fast indexes for admin directory, phone lock, and expiry sweeps
+CREATE INDEX IF NOT EXISTS idx_app_users_created_at
+  ON public.app_users (created_at DESC);
+
 CREATE INDEX IF NOT EXISTS idx_app_users_plan_revoked_expiry
   ON public.app_users (plan, revoked, premium_expires_at DESC);
 
@@ -47,6 +180,7 @@ CREATE INDEX IF NOT EXISTS idx_app_users_trial_expiry
 CREATE TABLE IF NOT EXISTS public.premium_requests (
   id             uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id        uuid        NULL REFERENCES public.app_users(id) ON DELETE SET NULL,
+  full_name      text        NULL,
   email          text        NOT NULL,
   phone          text        NULL,
   utr            text        NOT NULL,
@@ -63,6 +197,7 @@ CREATE TABLE IF NOT EXISTS public.premium_requests (
 
 ALTER TABLE public.premium_requests
   ADD COLUMN IF NOT EXISTS user_id        uuid        NULL REFERENCES public.app_users(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS full_name      text        NULL,
   ADD COLUMN IF NOT EXISTS phone          text        NULL,
   ADD COLUMN IF NOT EXISTS screenshot_url text        NULL,
   ADD COLUMN IF NOT EXISTS plan_days      integer     NOT NULL DEFAULT 30,
@@ -70,7 +205,7 @@ ALTER TABLE public.premium_requests
   ADD COLUMN IF NOT EXISTS created_at     timestamptz NOT NULL DEFAULT now(),
   ADD COLUMN IF NOT EXISTS reviewed_at    timestamptz NULL;
 
--- Ensure UTR unique constraint exists even on pre-existing tables
+-- Ensure UTR unique constraint exists on pre-existing tables
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -84,11 +219,9 @@ BEGIN
   END IF;
 END $$;
 
--- Case-insensitive + whitespace-trimmed duplicate UTR protection
 CREATE UNIQUE INDEX IF NOT EXISTS idx_premium_requests_utr_norm
   ON public.premium_requests (upper(btrim(utr)));
 
--- Fast pending queue sorting & per-user history
 CREATE INDEX IF NOT EXISTS idx_premium_requests_status_created
   ON public.premium_requests (status, created_at DESC);
 
@@ -114,10 +247,24 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  NEW.email := lower(btrim(NEW.email));
-  IF NEW.phone IS NOT NULL AND btrim(NEW.phone) = '' THEN
-    NEW.phone := NULL;
+  NEW.full_name := btrim(coalesce(NEW.full_name, ''));
+  IF NEW.full_name = '' THEN
+    RAISE EXCEPTION 'full_name cannot be empty' USING ERRCODE = '23514';
   END IF;
+
+  NEW.email := lower(btrim(coalesce(NEW.email, '')));
+  IF NEW.email = '' THEN
+    RAISE EXCEPTION 'email cannot be empty' USING ERRCODE = '23514';
+  END IF;
+
+  NEW.phone := public.fxfine_normalize_phone(NEW.phone);
+  IF TG_OP = 'INSERT' AND (NEW.phone IS NULL OR NEW.phone = '') THEN
+    RAISE EXCEPTION 'phone cannot be empty' USING ERRCODE = '23502';
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.phone IS NOT NULL AND (NEW.phone IS NULL OR NEW.phone = '') THEN
+    RAISE EXCEPTION 'phone cannot be cleared once bound' USING ERRCODE = '23514';
+  END IF;
+
   IF TG_OP = 'UPDATE' AND NEW.updated_at IS NOT DISTINCT FROM OLD.updated_at THEN
     NEW.updated_at := now();
   END IF;
@@ -136,10 +283,12 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  NEW.email := lower(btrim(NEW.email));
-  NEW.utr := upper(regexp_replace(btrim(NEW.utr), '\s+', '', 'g'));
-  IF NEW.phone IS NOT NULL AND btrim(NEW.phone) = '' THEN
-    NEW.phone := NULL;
+  NEW.full_name := NULLIF(btrim(coalesce(NEW.full_name, '')), '');
+  NEW.email := lower(btrim(coalesce(NEW.email, '')));
+  NEW.phone := public.fxfine_normalize_phone(NEW.phone);
+  NEW.utr := upper(regexp_replace(btrim(coalesce(NEW.utr, '')), '\s+', '', 'g'));
+  IF NEW.utr = '' THEN
+    RAISE EXCEPTION 'utr cannot be empty' USING ERRCODE = '23514';
   END IF;
   RETURN NEW;
 END;
@@ -163,13 +312,14 @@ AS $$
 $$;
 
 -- 6. Direct Data API access permissions (matches client publishable-key setup)
--- NOTE: For stricter production isolation, enable RLS and route admin writes
---       through authenticated JWT claims or a Supabase Edge Function.
+-- NOTE: For stricter production isolation, enable RLS and authenticate users
+--       with verified sessions / Edge Functions before public rollout.
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.app_users TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.premium_requests TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_workspace TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_server_now() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fxfine_normalize_phone(text) TO anon, authenticated;
 
 ALTER TABLE public.app_users DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.premium_requests DISABLE ROW LEVEL SECURITY;
