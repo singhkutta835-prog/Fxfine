@@ -67,10 +67,19 @@ class MainActivity : ComponentActivity() {
   private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
   private var pendingExportContent: String? = null
   private var activeWebView: WebView? = null
-  private val isLightSurfaceState = mutableStateOf(true)
+  private val isLightSurfaceState = mutableStateOf(false)
   @Volatile private var httpClientInstance: OkHttpClient? = null
+  @Volatile private var publicCsvFetcherInstance: PublicCsvFetcher? = null
   @Volatile private var dnsResolverInstance: SupabaseDnsResolver? = null
   @Volatile private var isHttpClientShutdown: Boolean = false
+
+  private fun getPublicCsvFetcher(): PublicCsvFetcher? {
+    if (isHttpClientShutdown || isDestroyed || isFinishing) return null
+    return publicCsvFetcherInstance ?: synchronized(this) {
+      if (isHttpClientShutdown || isDestroyed || isFinishing) return@synchronized null
+      publicCsvFetcherInstance ?: PublicCsvFetcher().also { publicCsvFetcherInstance = it }
+    }
+  }
 
   private fun getHttpClient(): OkHttpClient? {
     if (isHttpClientShutdown || isDestroyed || isFinishing) return null
@@ -200,6 +209,19 @@ class MainActivity : ComponentActivity() {
     }
 
     @JavascriptInterface
+    fun fetchPublicCsv(requestId: String, urlString: String) {
+      val cleanReqId = requestId.trim()
+      if (cleanReqId.isEmpty()) return
+      val fetcher = getPublicCsvFetcher() ?: run {
+        postNativeHttpResult(cleanReqId, 0, "", "CSV downloader is unavailable.")
+        return
+      }
+      fetcher.fetchAsync(urlString) { res ->
+        postNativeHttpResult(cleanReqId, res.status, res.body, res.error)
+      }
+    }
+
+    @JavascriptInterface
     fun saveLocalVaultEntry(key: String, value: String): Boolean {
       return try {
         if (key.isBlank()) return false
@@ -234,7 +256,7 @@ class MainActivity : ComponentActivity() {
     fun setThemeSurfaceColor(isLight: Boolean) {
       runOnUiThread {
         isLightSurfaceState.value = isLight
-        activeWebView?.setBackgroundColor(if (isLight) Color.WHITE else Color.BLACK)
+        activeWebView?.setBackgroundColor(if (isLight) Color.WHITE else Color.parseColor("#07090E"))
       }
     }
 
@@ -424,12 +446,12 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
-    val pureBlack = Color.parseColor("#000000")
+    val obsidian = Color.parseColor("#07090E")
     val pureWhite = Color.parseColor("#FFFFFF")
 
     enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.dark(pureBlack),
-      navigationBarStyle = SystemBarStyle.dark(pureBlack),
+      statusBarStyle = SystemBarStyle.dark(obsidian),
+      navigationBarStyle = SystemBarStyle.dark(obsidian),
     )
 
     setContent {
@@ -462,13 +484,13 @@ class MainActivity : ComponentActivity() {
       Box(
         modifier =
           Modifier.fillMaxSize()
-            .background(ComposeColor(0xFF000000))
+            .background(ComposeColor(0xFF07090E))
             .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
       ) {
         Box(
           modifier =
             Modifier.fillMaxSize()
-              .background(if (isLightSurface) ComposeColor(0xFFFFFFFF) else ComposeColor(0xFF000000))
+              .background(if (isLightSurface) ComposeColor(0xFFFFFFFF) else ComposeColor(0xFF07090E))
               .imePadding()
         ) {
           AndroidView(
@@ -480,7 +502,7 @@ class MainActivity : ComponentActivity() {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,
                   )
-                setBackgroundColor(if (isLightSurfaceState.value) pureWhite else pureBlack)
+                setBackgroundColor(if (isLightSurfaceState.value) pureWhite else obsidian)
                 setLayerType(View.LAYER_TYPE_HARDWARE, null)
               overScrollMode = WebView.OVER_SCROLL_NEVER
               isFocusable = true
@@ -583,19 +605,22 @@ class MainActivity : ComponentActivity() {
     pendingFileCallback = null
     pendingExportContent = null
     activeWebView = null
-    val (client, resolver) = synchronized(this) {
+    val (client, csvFetcher, resolver) = synchronized(this) {
       isHttpClientShutdown = true
       val c = httpClientInstance
+      val f = publicCsvFetcherInstance
       val r = dnsResolverInstance
       httpClientInstance = null
+      publicCsvFetcherInstance = null
       dnsResolverInstance = null
-      c to r
+      Triple(c, f, r)
     }
     client?.let {
       it.dispatcher.cancelAll()
       it.dispatcher.executorService.shutdown()
       it.connectionPool.evictAll()
     }
+    csvFetcher?.shutdown()
     resolver?.shutdown()
     super.onDestroy()
   }

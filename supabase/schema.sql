@@ -369,6 +369,35 @@ AS $$
   SELECT now();
 $$;
 
+-- 5b. Curated 1m CSV sources registry (read-only to client apps; managed by admin)
+CREATE TABLE IF NOT EXISTS public.csv_sources (
+  id             uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+  symbol         text        NOT NULL,
+  label          text        NOT NULL,
+  description    text        NULL,
+  download_url   text        NOT NULL,
+  provider       text        NULL,
+  timeframe      text        NOT NULL DEFAULT '1m',
+  start_date     date        NULL,
+  end_date       date        NULL,
+  is_direct_csv  boolean     NOT NULL DEFAULT true,
+  is_active      boolean     NOT NULL DEFAULT true,
+  priority       integer     NOT NULL DEFAULT 100,
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  updated_at     timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT csv_sources_symbol_nonempty CHECK (btrim(symbol) <> ''),
+  CONSTRAINT csv_sources_label_nonempty CHECK (btrim(label) <> ''),
+  CONSTRAINT csv_sources_url_https CHECK (download_url ~* '^https://'),
+  CONSTRAINT csv_sources_timeframe_1m CHECK (lower(btrim(timeframe)) IN ('1m', '1min', '1 minute')),
+  CONSTRAINT csv_sources_date_order CHECK (end_date IS NULL OR start_date IS NULL OR start_date <= end_date)
+);
+
+CREATE INDEX IF NOT EXISTS idx_csv_sources_symbol_active
+  ON public.csv_sources (upper(btrim(symbol)), is_active);
+
+CREATE INDEX IF NOT EXISTS idx_csv_sources_active_priority
+  ON public.csv_sources (is_active, priority ASC, created_at DESC);
+
 -- 6. Direct Data API access permissions (matches client publishable-key setup)
 -- NOTE: For stricter production isolation, enable RLS and authenticate users
 --       with verified sessions / Edge Functions before public rollout.
@@ -377,6 +406,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.app_users TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.premium_requests TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_workspace TO anon, authenticated;
 GRANT SELECT, INSERT ON public.app_events TO anon, authenticated;
+GRANT SELECT ON public.csv_sources TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_server_now() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.fxfine_normalize_phone(text) TO anon, authenticated;
 
@@ -384,6 +414,7 @@ ALTER TABLE public.app_users DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.premium_requests DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_workspace DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_events DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.csv_sources DISABLE ROW LEVEL SECURITY;
 
 -- Refresh PostgREST schema cache
 NOTIFY pgrst, 'reload schema';
