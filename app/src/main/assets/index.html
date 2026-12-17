@@ -493,14 +493,21 @@
 
     .tv-mt5-strip {
       display: none;
+      flex-direction: column;
       align-items: stretch;
-      justify-content: center;
-      gap: 6px;
+      gap: 5px;
       padding: 2px 10px 6px;
       width: 100%;
     }
     .tv-header.mt5-transparent .tv-mt5-strip {
       display: flex;
+    }
+    .tv-mt5-exec-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
     }
     .tv-mt5-btn {
       flex: 1 1 0;
@@ -615,6 +622,126 @@
       outline: none;
       padding: 0;
     }
+    .tv-mt5-pre-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .tv-mt5-mini-btn {
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 0.8px solid var(--tv-border);
+      background: var(--tv-panel-elevated);
+      color: var(--tv-text-bright);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .tv-mt5-mini-btn:active { transform: scale(0.95); }
+    .tv-mt5-mini-btn.active {
+      background: rgba(41, 98, 255, 0.22);
+      border-color: rgba(41, 98, 255, 0.58);
+      color: #60A5FA;
+    }
+    .tv-mt5-mini-btn.side-buy {
+      background: rgba(41, 98, 255, 0.18);
+      border-color: rgba(41, 98, 255, 0.52);
+      color: #60A5FA;
+    }
+    .tv-mt5-mini-btn.side-sell {
+      background: rgba(255, 59, 48, 0.18);
+      border-color: rgba(255, 59, 48, 0.52);
+      color: #FF6B63;
+    }
+    :root.light-theme .tv-mt5-mini-btn {
+      background: #F1F5F9;
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #0F172A;
+    }
+    :root.light-theme .tv-mt5-mini-btn.active,
+    :root.light-theme .tv-mt5-mini-btn.side-buy {
+      background: rgba(41, 98, 255, 0.12);
+      border-color: rgba(41, 98, 255, 0.45);
+      color: #1D4ED8;
+    }
+    :root.light-theme .tv-mt5-mini-btn.side-sell {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #DC2626;
+    }
+    .tv-mt5-sltp-field {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 28px;
+      border-radius: 7px;
+      border: 0.8px solid var(--tv-border);
+      background: var(--tv-panel-elevated);
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+      gap: 4px;
+    }
+    .tv-mt5-sltp-field.sl { border-color: rgba(255, 59, 48, 0.45); }
+    .tv-mt5-sltp-field.tp { border-color: rgba(8, 153, 129, 0.48); }
+    :root.light-theme .tv-mt5-sltp-field { background: #F8FAFC; }
+    .tv-mt5-sltp-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+    .tv-mt5-sltp-lbl.sl { color: #FF4D42; }
+    .tv-mt5-sltp-lbl.tp { color: #089981; }
+    .tv-mt5-sltp-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--tv-text-bright);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      padding: 0;
+    }
+    .tv-mt5-preview-readout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.48);
+      border: 0.6px solid var(--tv-border-soft);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      color: var(--tv-text-bright);
+      overflow: hidden;
+    }
+    :root.light-theme .tv-mt5-preview-readout {
+      background: rgba(241, 245, 249, 0.92);
+      border-color: rgba(15, 23, 42, 0.10);
+      color: #0F172A;
+    }
+    .tv-mt5-prev-sl { color: #FF5B52; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv-mt5-prev-tp { color: #0FB996; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :root.light-theme .tv-mt5-prev-sl { color: #DC2626; }
+    :root.light-theme .tv-mt5-prev-tp { color: #047857; }
+    .tv-mt5-prev-rr { color: var(--tv-muted); white-space: nowrap; flex-shrink: 0; font-size: 9.5px; }
+    .tv-mt5-prev-warn { color: #F59E0B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-sans); font-size: 10px; font-weight: 700; }
 
     .tv-btn-ghost {
       position: relative;
@@ -718,19 +845,41 @@
       border: var(--tv-glass-border);
       box-shadow: var(--tv-glass-popover-shadow);
       display: flex;
+      flex-direction: column;
       align-items: center;
       gap: 4px;
-      overflow-x: auto;
-      touch-action: pan-x;
-      scrollbar-width: none;
       opacity: 0;
       pointer-events: none;
       z-index: 32;
       will-change: transform, opacity;
       contain: layout style;
-      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.18s ease;
     }
-    .tv-tf-capsule::-webkit-scrollbar { display: none; }
+    .tv-tf-capsule.has-lock-note {
+      border-radius: 18px;
+      padding: 6px 10px 7px;
+    }
+    .tv-tf-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      touch-action: pan-x;
+      scrollbar-width: none;
+    }
+    .tv-tf-row::-webkit-scrollbar { display: none; }
+    .tv-tf-lock-note {
+      font-size: 10px;
+      font-weight: 700;
+      color: #FCD34D;
+      text-align: center;
+      line-height: 1.3;
+      padding-top: 3px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+      width: 100%;
+    }
     .tv-tf-capsule.open {
       opacity: 1;
       pointer-events: auto;
@@ -753,6 +902,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 2px;
       transition: transform 0.34s var(--tv-spring), background 0.28s var(--tv-spring), box-shadow 0.28s ease, color 0.2s ease, padding 0.28s var(--tv-spring);
     }
     .tv-tf-pill:active { background: var(--tv-hover-tint); transform: scale(0.93); }
@@ -772,6 +922,19 @@
     .tv-tf-pill.disabled {
       opacity: 0.32;
       cursor: not-allowed;
+    }
+    .tv-tf-pill.locked-higher {
+      opacity: 0.42;
+      color: #94A3B8;
+      border: 0.5px dashed rgba(251, 191, 36, 0.38);
+      cursor: not-allowed;
+    }
+    .tv-tf-pill.locked-higher::after {
+      content: ' · lock';
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #FCD34D;
     }
 
     .tv-tf-meta {
@@ -2144,6 +2307,53 @@
       color: var(--tv-muted);
       font-variant-numeric: tabular-nums;
     }
+    .tv-sltp-live-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: -4px 0 10px;
+    }
+    .tv-sltp-live-card {
+      border-radius: 9px;
+      padding: 7px 9px;
+      background: var(--tv-soft-surface);
+      border: 0.8px solid var(--tv-border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .tv-sltp-live-card.buy { border-color: rgba(41, 98, 255, 0.36); }
+    .tv-sltp-live-card.sell { border-color: rgba(255, 59, 48, 0.36); }
+    .tv-sltp-live-hdr {
+      font-family: var(--font-display);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tv-sltp-live-hdr.buy { color: #3B82F6; }
+    .tv-sltp-live-hdr.sell { color: #FF4D42; }
+    .tv-sltp-live-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .tv-sltp-live-row span:last-child { font-weight: 800; }
+    .tv-sltp-live-warn {
+      color: #F59E0B;
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: normal;
+    }
 
     .tv-exec-grid {
       display: grid;
@@ -2960,6 +3170,152 @@
       font-size: 12.5px;
       color: #484B56;
       line-height: 1.45;
+    }
+    .tv-guide-src-card.featured {
+      background: rgba(41, 98, 255, 0.08);
+      border-color: rgba(41, 98, 255, 0.28);
+    }
+    .tv-guide-src-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .tv-guide-src-host {
+      font-size: 11px;
+      color: #64748B;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tv-guide-open-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 0.6px solid rgba(41, 98, 255, 0.35);
+      background: #2962FF;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .tv-guide-open-btn:active { transform: scale(0.95); }
+    .tv-guide-open-btn.secondary {
+      background: rgba(15, 23, 42, 0.08);
+      border-color: rgba(15, 23, 42, 0.16);
+      color: #0F172A;
+    }
+    .tv-kaggle-builder {
+      border-radius: 24px;
+      padding: 18px;
+      background: linear-gradient(155deg, rgba(32, 190, 255, 0.12) 0%, rgba(255, 255, 255, 0.86) 55%, rgba(41, 98, 255, 0.09) 100%);
+      border: 1px solid rgba(32, 190, 255, 0.32);
+    }
+    .tv-kaggle-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .tv-kaggle-chip {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: 0.8px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.82);
+      color: #0F172A;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .tv-kaggle-chip.active {
+      background: #2962FF;
+      border-color: #2962FF;
+      color: #FFFFFF;
+    }
+    .tv-kaggle-chip:active { transform: scale(0.95); }
+    .tv-kaggle-field-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+      margin: 8px 0 4px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .tv-kaggle-input {
+      width: 100%;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.94);
+      color: #0A0A0C;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .tv-kaggle-input:focus {
+      border-color: #2962FF;
+      box-shadow: 0 0 0 3px rgba(41, 98, 255, 0.14);
+    }
+    .tv-kaggle-dates {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tv-kaggle-hint {
+      font-size: 11px;
+      color: #475569;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .tv-kaggle-notice {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 0.8px solid rgba(217, 119, 6, 0.36);
+      color: #92400E;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      display: none;
+    }
+    .tv-kaggle-notice.visible { display: block; }
+    .tv-kaggle-url-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: #0F172A;
+      color: #BAE6FD;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.45;
+      word-break: break-all;
+      direction: ltr;
+      text-align: left;
+    }
+    .tv-kaggle-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .tv-kaggle-actions .tv-guide-open-btn {
+      flex: 1;
+      height: 42px;
+      font-size: 12.5px;
     }
 
     .tv-guide-cta {
@@ -4753,15 +5109,47 @@
     }
     .st-plan-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
       margin-bottom: 10px;
     }
     .st-plan-grid .st-seg-btn {
-      height: 34px;
+      height: auto;
+      min-height: 62px;
       font-size: 11px;
-      padding: 0 4px;
-      white-space: nowrap;
+      padding: 7px 6px;
+      white-space: normal;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.15;
+    }
+    .st-tier-price {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+    }
+    .st-seg-btn.active .st-tier-price {
+      color: #FDE68A;
+    }
+    .st-tier-dur {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #CBD5E1;
+    }
+    .st-tier-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #93C5FD;
+      margin-top: 1px;
+    }
+    .st-seg-btn.active .st-tier-tag {
+      color: #FCD34D;
     }
     .st-seg-btn {
       height: 36px;
@@ -6717,43 +7105,66 @@
         </div>
       </div>
 
-      <!-- MT5 One-Click Trading Strip -->
+      <!-- MT5 One-Click Trading Strip + Live Pre-Entry SL/TP Preview -->
       <div class="tv-mt5-strip" id="mt5OneClickStrip" role="region" aria-label="One-Click Market Execution">
-        <button type="button" class="tv-mt5-btn sell" id="mt5SellBtn" aria-label="Instant Sell">
-          <span class="tv-mt5-btn-lbl">SELL</span>
-          <span class="tv-mt5-btn-px" id="mt5BidPrice"><span class="tv-mt5-px-pre">--</span><span class="tv-mt5-px-big"></span><span class="tv-mt5-px-pip"></span></span>
-        </button>
-        <div class="tv-mt5-stepper" aria-label="Lot Size Stepper">
-          <button type="button" class="tv-mt5-step-btn" id="mt5LotDecBtn" aria-label="Decrease Lot Size">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
+        <div class="tv-mt5-exec-row">
+          <button type="button" class="tv-mt5-btn sell" id="mt5SellBtn" aria-label="Instant Sell">
+            <span class="tv-mt5-btn-lbl">SELL</span>
+            <span class="tv-mt5-btn-px" id="mt5BidPrice"><span class="tv-mt5-px-pre">--</span><span class="tv-mt5-px-big"></span><span class="tv-mt5-px-pip"></span></span>
           </button>
-          <input type="number" class="tv-mt5-lot-input" id="mt5LotInput" value="0.30" min="0.01" max="500" step="0.01" inputmode="decimal" aria-label="Lot Size" />
-          <button type="button" class="tv-mt5-step-btn" id="mt5LotIncBtn" aria-label="Increase Lot Size">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="18 15 12 9 6 15"></polyline>
-            </svg>
+          <div class="tv-mt5-stepper" aria-label="Lot Size Stepper">
+            <button type="button" class="tv-mt5-step-btn" id="mt5LotDecBtn" aria-label="Decrease Lot Size">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <input type="number" class="tv-mt5-lot-input" id="mt5LotInput" value="0.30" min="0.01" max="500" step="0.01" inputmode="decimal" aria-label="Lot Size" />
+            <button type="button" class="tv-mt5-step-btn" id="mt5LotIncBtn" aria-label="Increase Lot Size">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="tv-mt5-btn buy" id="mt5BuyBtn" aria-label="Instant Buy">
+            <span class="tv-mt5-btn-lbl">BUY</span>
+            <span class="tv-mt5-btn-px" id="mt5AskPrice"><span class="tv-mt5-px-pre">--</span><span class="tv-mt5-px-big"></span><span class="tv-mt5-px-pip"></span></span>
           </button>
         </div>
-        <button type="button" class="tv-mt5-btn buy" id="mt5BuyBtn" aria-label="Instant Buy">
-          <span class="tv-mt5-btn-lbl">BUY</span>
-          <span class="tv-mt5-btn-px" id="mt5AskPrice"><span class="tv-mt5-px-pre">--</span><span class="tv-mt5-px-big"></span><span class="tv-mt5-px-pip"></span></span>
-        </button>
+        <div class="tv-mt5-pre-bar" id="mt5PreEntryBar" aria-label="Pre-Entry SL and TP Controls">
+          <button type="button" class="tv-mt5-mini-btn" id="mt5SltpModeBtn" title="Toggle SL/TP between Pips and Exact Price">Pips</button>
+          <label class="tv-mt5-sltp-field sl">
+            <span class="tv-mt5-sltp-lbl sl">SL</span>
+            <input type="number" class="tv-mt5-sltp-input" id="mt5SlInput" step="any" inputmode="decimal" placeholder="Auto" aria-label="Stop Loss" />
+          </label>
+          <label class="tv-mt5-sltp-field tp">
+            <span class="tv-mt5-sltp-lbl tp">TP</span>
+            <input type="number" class="tv-mt5-sltp-input" id="mt5TpInput" step="any" inputmode="decimal" placeholder="Auto" aria-label="Take Profit" />
+          </label>
+          <button type="button" class="tv-mt5-mini-btn side-buy" id="mt5PreviewSideBtn" title="Switch pre-entry preview side">LONG</button>
+          <button type="button" class="tv-mt5-mini-btn active" id="mt5ChartPreviewBtn" title="Show/hide SL &amp; TP preview lines on chart" aria-pressed="true">Lines</button>
+        </div>
+        <div class="tv-mt5-preview-readout" id="mt5PreviewReadout" aria-live="polite">
+          <span class="tv-mt5-prev-sl" id="mt5PrevSlText">SL --</span>
+          <span class="tv-mt5-prev-rr" id="mt5PrevRrText">1:2.0R</span>
+          <span class="tv-mt5-prev-tp" id="mt5PrevTpText">TP --</span>
+        </div>
       </div>
 
       <!-- Floating Capsule Timeframe Selector -->
       <div class="tv-tf-capsule" id="tfCapsuleMenu" role="menu" aria-label="Timeframe Selector">
-        <button type="button" class="tv-tf-pill active" data-tf="1m">1m</button>
-        <button type="button" class="tv-tf-pill" data-tf="3m">3m</button>
-        <button type="button" class="tv-tf-pill" data-tf="5m">5m</button>
-        <button type="button" class="tv-tf-pill" data-tf="15m">15m</button>
-        <button type="button" class="tv-tf-pill" data-tf="30m">30m</button>
-        <button type="button" class="tv-tf-pill" data-tf="1H">1H</button>
-        <button type="button" class="tv-tf-pill" data-tf="4H">4H</button>
-        <button type="button" class="tv-tf-pill" data-tf="1D">1D</button>
-        <button type="button" class="tv-tf-pill" data-tf="1W">1W</button>
-        <span class="tv-tf-meta" id="barCountMeta">0 bars</span>
+        <div class="tv-tf-row">
+          <button type="button" class="tv-tf-pill active" data-tf="1m">1m</button>
+          <button type="button" class="tv-tf-pill" data-tf="3m">3m</button>
+          <button type="button" class="tv-tf-pill" data-tf="5m">5m</button>
+          <button type="button" class="tv-tf-pill" data-tf="15m">15m</button>
+          <button type="button" class="tv-tf-pill" data-tf="30m">30m</button>
+          <button type="button" class="tv-tf-pill" data-tf="1H">1H</button>
+          <button type="button" class="tv-tf-pill" data-tf="4H">4H</button>
+          <button type="button" class="tv-tf-pill" data-tf="1D">1D</button>
+          <button type="button" class="tv-tf-pill" data-tf="1W">1W</button>
+          <span class="tv-tf-meta" id="barCountMeta">0 bars</span>
+        </div>
+        <div class="tv-tf-lock-note" id="tfOpenTradeLockNote" style="display:none;"></div>
       </div>
 
       <!-- Live Paper Account Telemetry Strip -->
@@ -7143,13 +7554,13 @@
     <div class="st-body" id="specialToolsBody"></div>
   </section>
 
-  <!-- UPI ₹99/Month Direct UPI ID Checkout & Manual UTR Verification Modal -->
+  <!-- UPI Tiered Checkout & Manual UTR Verification Modal -->
   <div class="st-modal-backdrop" id="upiPayModalBackdrop" role="dialog" aria-modal="true" aria-label="Unlock Special Tools UPI Checkout">
     <div class="st-modal-card">
       <div class="st-modal-fluid-bg" aria-hidden="true"><div class="st-modal-aurora"></div></div>
       <div class="st-modal-head">
         <div>
-          <span class="st-hero-badge" id="upiHeroBadge" style="margin-bottom:5px;">Institutional Pass · ₹99 / Month</span>
+          <span class="st-hero-badge" id="upiHeroBadge" style="margin-bottom:5px;">Institutional Pass · ₹99 / 30 Days</span>
           <h3 class="st-modal-title" id="upiModalTitle">Unlock Special Tools</h3>
         </div>
         <button type="button" class="st-modal-close" id="upiModalCloseBtn" aria-label="Close Payment Modal">×</button>
@@ -7161,8 +7572,8 @@
           <div class="st-upi-top-row">
             <span style="font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#94A3B8;">Direct UPI Transfer</span>
             <div class="st-upi-price-wrap">
-              <span class="st-discount-badge">50% off</span>
-              <span class="st-upi-price-tag">₹99.00 INR</span>
+              <span class="st-discount-badge" id="upiDiscountBadge">1 Month</span>
+              <span class="st-upi-price-tag" id="upiPriceTag">₹99.00 INR</span>
             </div>
           </div>
           <div class="st-upi-id-row">
@@ -7176,7 +7587,7 @@
             </button>
           </div>
           <div class="st-upi-apps-row">
-            <span>Pay ₹99 using any UPI app, then submit your UTR/reference number below for team verification.</span>
+            <span id="upiPayHint">Pay exact ₹99 using any UPI app for 30 days access, then submit your UTR/reference number below for team verification.</span>
             <div class="st-upi-app-pills">
               <span class="st-upi-app-chip">GPay</span>
               <span class="st-upi-app-chip">PhonePe</span>
@@ -7186,12 +7597,23 @@
           </div>
         </div>
 
-        <label class="st-field-lbl">Select Plan Duration</label>
-        <div class="st-plan-grid" id="upiPlanGrid" role="radiogroup" aria-label="Plan Duration">
-          <button type="button" class="st-seg-btn" data-upi-plan-days="7" aria-pressed="false">7 Days</button>
-          <button type="button" class="st-seg-btn active" data-upi-plan-days="30" aria-pressed="true">30 Days</button>
-          <button type="button" class="st-seg-btn" data-upi-plan-days="90" aria-pressed="false">90 Days</button>
-          <button type="button" class="st-seg-btn" data-upi-plan-days="365" aria-pressed="false">365 Days</button>
+        <label class="st-field-lbl">Select Fixed Plan (Price Locked to Duration)</label>
+        <div class="st-plan-grid" id="upiPlanGrid" role="radiogroup" aria-label="Fixed Premium Plan">
+          <button type="button" class="st-seg-btn active" data-upi-plan-days="30" data-upi-plan-amount="99" aria-pressed="true">
+            <span class="st-tier-price">₹99</span>
+            <span class="st-tier-dur">30 Days</span>
+            <span class="st-tier-tag">1 Month</span>
+          </button>
+          <button type="button" class="st-seg-btn" data-upi-plan-days="60" data-upi-plan-amount="160" aria-pressed="false">
+            <span class="st-tier-price">₹160</span>
+            <span class="st-tier-dur">60 Days</span>
+            <span class="st-tier-tag">Save ₹38</span>
+          </button>
+          <button type="button" class="st-seg-btn" data-upi-plan-days="365" data-upi-plan-amount="999" aria-pressed="false">
+            <span class="st-tier-price">₹999</span>
+            <span class="st-tier-dur">365 Days</span>
+            <span class="st-tier-tag">Best Value</span>
+          </button>
         </div>
 
         <label class="st-field-lbl" for="upiUtrInput">UPI UTR / Reference Number</label>
@@ -7608,7 +8030,9 @@
             contractMode: 'auto', // 'auto' | 'units' | 'fx'
             slTpMode: 'pips',     // 'pips' | 'price'
             slInput: '',
-            tpInput: ''
+            tpInput: '',
+            previewSide: 'long',
+            chartPreviewEnabled: true
           }
         },
 
@@ -11993,6 +12417,28 @@
               }
             }
           }
+
+          // Pre-Entry Order Preview SL / TP Price Tags on Right Axis
+          const pv = AppState.trading.orderPreview;
+          if (pv && !(AppState.replay.active && AppState.replay.awaitingCut)) {
+            const pvTags = [
+              { p: pv.tpPrice, bg: '#089981' },
+              { p: pv.slPrice, bg: '#FF3B30' }
+            ];
+            ctx.font = `700 10px ${this.MONO_FONT}`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            for (const tag of pvTags) {
+              if (tag.p === null || tag.p === undefined || !Number.isFinite(tag.p)) continue;
+              const ly = Math.round(this.priceToY(tag.p));
+              if (ly >= 8 && ly <= plotHeight - 8) {
+                ctx.fillStyle = tag.bg;
+                ctx.fillRect(plotWidth + 1, ly - 9, priceAxisWidth - 1, 18);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText(this.formatDisplayPrice(tag.p), plotWidth + 6, ly + 0.5);
+              }
+            }
+          }
         },
 
         renderOrderPreview(ctx) {
@@ -12002,14 +12448,22 @@
           if (!preview || !candles.length) return;
           if (AppState.replay.active && AppState.replay.awaitingCut) return;
 
-          const activeBar = candles[candles.length - 1];
+          const activeBar = TradingEngine.getCurrentMarketBar() || candles[candles.length - 1];
           const entryPrice = activeBar.close;
+          if (!Number.isFinite(entryPrice) || entryPrice <= 0) return;
           const { plotWidth, plotHeight } = AppState.layout;
           const isLong = preview.side !== 'short';
-          const qtyStr = Number.isInteger(preview.size)
-            ? String(preview.size)
-            : String(Number(preview.size.toFixed(2)));
+          const qtyVal = TradingEngine.normalizeLotSize(preview.size, 0.001, 500) || 0.3;
+          preview.size = qtyVal;
+          const qtyStr = TradingEngine.formatLotDisplay(qtyVal, Number.isInteger(qtyVal) ? 0 : 2);
           const cSize = preview.contractSize || TradingEngine.resolveContractSize(entryPrice, AppState.symbol);
+
+          const tkt = AppState.trading.ticket;
+          if (tkt && tkt.slTpMode === 'pips' && (!preview.manualSl || !preview.manualTp)) {
+            const liveResolved = TradingEngine.resolveOrderLevels(preview.side, entryPrice);
+            if (!preview.manualSl && preview.slPrice !== null) preview.slPrice = liveResolved.slPrice;
+            if (!preview.manualTp && preview.tpPrice !== null) preview.tpPrice = liveResolved.tpPrice;
+          }
 
           if (preview.tpPrice !== null && preview.tpPrice !== undefined && Number.isFinite(preview.tpPrice)) {
             preview.tpPrice = TradingEngine.clampPreviewLevel(preview.side, 'tpPrice', preview.tpPrice, entryPrice);
@@ -12071,7 +12525,9 @@
             ctx.setLineDash([]);
 
             const projPnl = TradingEngine.calcLevelPnL(preview.side, entryPrice, priceVal, preview.size, cSize);
-            const pnlLabel = `${TradingEngine.formatCurrency(projPnl, true)} USD`;
+            const tagPrefix = isTp ? 'TP' : 'SL';
+            const pxText = this.formatDisplayPrice(priceVal);
+            const pnlLabel = `${tagPrefix} ${pxText} · ${TradingEngine.formatCurrency(projPnl, true)}`;
             ctx.font = `700 11px ${this.UI_FONT}`;
             const wQty = ctx.measureText(qtyStr).width + 16;
             const wPnl = ctx.measureText(pnlLabel).width + 18;
@@ -15144,13 +15600,17 @@
                 const act = this.orderPreviewTap;
                 if (act === 'execute') TradingEngine.executeStagedOrder();
                 else if (act === 'toggleSide') TradingEngine.toggleOrderPreviewSide();
-                else if (act === 'cancel') TradingEngine.clearOrderPreview(false);
+                else if (act === 'cancel') TradingEngine.clearOrderPreview(false, true);
                 else if (act === 'clearTp') {
                   AppState.trading.orderPreview.tpPrice = null;
+                  AppState.trading.orderPreview.manualTp = true;
+                  TradingEngine.syncPreEntryPreviewUI();
                   CanvasEngine.requestRender();
                   UIController.showToast('Preview TP cleared');
                 } else if (act === 'clearSl') {
                   AppState.trading.orderPreview.slPrice = null;
+                  AppState.trading.orderPreview.manualSl = true;
+                  TradingEngine.syncPreEntryPreviewUI();
                   CanvasEngine.requestRender();
                   UIController.showToast('Preview SL cleared');
                 }
@@ -15500,11 +15960,14 @@
           if (!preview || !field || !AppState.candles.length) return;
           const clampedY = Math.max(0, Math.min(AppState.layout.plotHeight, pt.y));
           const rawPrice = CanvasEngine.yToPrice(clampedY);
-          const activeBar = AppState.candles[AppState.candles.length - 1];
+          const activeBar = TradingEngine.getCurrentMarketBar() || AppState.candles[AppState.candles.length - 1];
           const clampedPrice = TradingEngine.clampPreviewLevel(preview.side, field, rawPrice, activeBar.close);
           if (clampedPrice !== null) {
             preview[field] = clampedPrice;
+            if (field === 'tpPrice') preview.manualTp = true;
+            if (field === 'slPrice') preview.manualSl = true;
           }
+          TradingEngine.syncPreEntryPreviewUI();
           CanvasEngine.requestRender();
         },
 
@@ -15606,13 +16069,17 @@
               const act = this.orderPreviewTap;
               if (act === 'execute') TradingEngine.executeStagedOrder();
               else if (act === 'toggleSide') TradingEngine.toggleOrderPreviewSide();
-              else if (act === 'cancel') TradingEngine.clearOrderPreview(false);
+              else if (act === 'cancel') TradingEngine.clearOrderPreview(false, true);
               else if (act === 'clearTp') {
                 AppState.trading.orderPreview.tpPrice = null;
+                AppState.trading.orderPreview.manualTp = true;
+                TradingEngine.syncPreEntryPreviewUI();
                 CanvasEngine.requestRender();
                 UIController.showToast('Preview TP cleared');
               } else if (act === 'clearSl') {
                 AppState.trading.orderPreview.slPrice = null;
+                AppState.trading.orderPreview.manualSl = true;
+                TradingEngine.syncPreEntryPreviewUI();
                 CanvasEngine.requestRender();
                 UIController.showToast('Preview SL cleared');
               }
@@ -16280,6 +16747,45 @@
         previewHits: null,
         unlockSnapshots: {},
         saveTimer: null,
+        _lastOrderExec: { key: '', ts: 0 },
+        _lastOpenPosCount: -1,
+        _suppressAutoChartPreview: false,
+
+        getCurrentMarketBar() {
+          const candles = AppState.candles;
+          if (!candles || !candles.length) return null;
+          if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.getLiveLastBar === 'function') {
+            const live = LiveCandleEngine.getLiveLastBar();
+            if (live && Number.isFinite(Number(live.close))) return live;
+          }
+          return candles[candles.length - 1];
+        },
+
+        isZeroPnl(pnl) {
+          const n = Number(pnl);
+          return !Number.isFinite(n) || Math.abs(Math.round(n * 100)) === 0;
+        },
+
+        normalizeSide(side) {
+          const s = String(side || '').trim().toLowerCase();
+          return (s === 'short' || s === 'sell') ? 'short' : 'long';
+        },
+
+        normalizeLotSize(raw, min = 0.01, max = 500) {
+          const n = typeof raw === 'number' ? raw : parseFloat(String(raw ?? '').replace(/,/g, '').trim());
+          if (!Number.isFinite(n) || n <= 0) return NaN;
+          const clamped = Math.max(min, Math.min(max, n));
+          return Number(clamped.toFixed(3));
+        },
+
+        formatLotDisplay(val, minDec = 2) {
+          const n = Number(val);
+          if (!Number.isFinite(n) || n <= 0) return (0.3).toFixed(Math.max(0, minDec));
+          if (Math.abs(n * 100 - Math.round(n * 100)) < 1e-6) {
+            return minDec === 0 ? String(Math.round(n)) : n.toFixed(minDec);
+          }
+          return Number(n.toFixed(3)).toString();
+        },
 
         init() {
           this.loadState();
@@ -16315,11 +16821,13 @@
           }
           if (Array.isArray(parsed.openPositions)) {
             AppState.trading.openPositions = parsed.openPositions.map(p => {
+              const normSide = this.normalizeSide(p.side);
               const cSize = (Number.isFinite(Number(p.contractSize)) && Number(p.contractSize) > 0)
                 ? Number(p.contractSize)
                 : this.resolveContractSize(p.entryPrice, p.symbol);
               return {
                 ...p,
+                side: normSide,
                 contractSize: cSize,
                 marginUsed: this.calculateRequiredMargin(p.size, p.entryPrice, cSize, p.symbol),
                 isLocked: true,      // Always boot active trade SL/TP lines in strict locked state
@@ -16328,7 +16836,7 @@
             });
           }
           if (Array.isArray(parsed.history)) {
-            AppState.trading.history = parsed.history;
+            AppState.trading.history = parsed.history.filter(tr => tr && !this.isZeroPnl(tr.pnl));
           }
           if (typeof parsed.nextPosSeq === 'number') {
             AppState.trading.nextPosSeq = parsed.nextPosSeq;
@@ -16339,11 +16847,21 @@
           if (parsed.ticket && typeof parsed.ticket === 'object') {
             Object.assign(AppState.trading.ticket, parsed.ticket);
           }
+          const tkt = AppState.trading.ticket;
+          const normSz = this.normalizeLotSize(tkt.size, 0.001, 500);
+          tkt.size = Number.isFinite(normSz) ? normSz : 0.3;
+          tkt.slTpMode = tkt.slTpMode === 'price' ? 'price' : 'pips';
+          tkt.previewSide = this.normalizeSide(tkt.previewSide || 'long');
+          if (typeof tkt.chartPreviewEnabled !== 'boolean') tkt.chartPreviewEnabled = true;
           AppState.trading.pendingEdit = null;
           AppState.trading.orderPreview = null;
           this.confirmHitRects = null;
           this.previewHits = null;
           this.unlockSnapshots = {};
+          this._lastOpenPosCount = -1;
+          if (typeof UIController !== 'undefined' && typeof UIController.updateTimeframeAvailability === 'function') {
+            UIController.updateTimeframeAvailability();
+          }
         },
 
         loadState() {
@@ -16514,7 +17032,7 @@
             return rounded;
           }
 
-          const bar = AppState.candles[AppState.candles.length - 1];
+          const bar = this.getCurrentMarketBar();
           const marketPrice = bar ? bar.close : this.getEffectiveLevel(pos, 'entryPrice');
           if (pos.side === 'long') {
             if (field === 'slPrice') p = Math.min(marketPrice - minTick, p);
@@ -16605,6 +17123,8 @@
         },
 
         resolveOrderLevels(side, entryPrice) {
+          const normSide = this.normalizeSide(side);
+          const prec = Math.max(0, Math.min(8, Number.isFinite(AppState.pricePrecision) ? AppState.pricePrecision : 2));
           const tkt = AppState.trading.ticket;
           const { slPips: autoSlPips, tpPips: autoTpPips, pipSize } = this.getSensibleDefaultSlTpPips(entryPrice);
           const slVal = parseFloat(tkt.slInput);
@@ -16615,29 +17135,188 @@
 
           if (Number.isFinite(slVal) && slVal > 0) {
             if (tkt.slTpMode === 'pips') {
-              slPrice = side === 'long' ? entryPrice - slVal * pipSize : entryPrice + slVal * pipSize;
+              slPrice = normSide === 'long' ? entryPrice - slVal * pipSize : entryPrice + slVal * pipSize;
             } else {
               slPrice = slVal;
             }
           } else {
             // Auto-attach sensible SL immediately on order execution
-            slPrice = side === 'long' ? entryPrice - autoSlPips * pipSize : entryPrice + autoSlPips * pipSize;
+            slPrice = normSide === 'long' ? entryPrice - autoSlPips * pipSize : entryPrice + autoSlPips * pipSize;
           }
-          slPrice = Number(slPrice.toFixed(AppState.pricePrecision));
+          slPrice = Number(slPrice.toFixed(prec));
 
           if (Number.isFinite(tpVal) && tpVal > 0) {
             if (tkt.slTpMode === 'pips') {
-              tpPrice = side === 'long' ? entryPrice + tpVal * pipSize : entryPrice - tpVal * pipSize;
+              tpPrice = normSide === 'long' ? entryPrice + tpVal * pipSize : entryPrice - tpVal * pipSize;
             } else {
               tpPrice = tpVal;
             }
           } else {
             // Auto-attach sensible 1:2 TP immediately on order execution
-            tpPrice = side === 'long' ? entryPrice + autoTpPips * pipSize : entryPrice - autoTpPips * pipSize;
+            tpPrice = normSide === 'long' ? entryPrice + autoTpPips * pipSize : entryPrice - autoTpPips * pipSize;
           }
-          tpPrice = Number(tpPrice.toFixed(AppState.pricePrecision));
+          tpPrice = Number(tpPrice.toFixed(prec));
 
           return { slPrice, tpPrice, pipSize, autoSlPips, autoTpPips };
+        },
+
+        computePreEntryPreview(side = null) {
+          const tkt = AppState.trading.ticket;
+          const normSide = this.normalizeSide(side || tkt.previewSide || 'long');
+          const bar = this.getCurrentMarketBar();
+          if (!bar || !Number.isFinite(bar.close) || bar.close <= 0) return null;
+          const entryPrice = bar.close;
+          const size = this.normalizeLotSize(tkt.size, 0.001, 500);
+          const effSize = Number.isFinite(size) ? size : 0.3;
+          const contractSize = this.resolveContractSize(entryPrice, AppState.symbol);
+          const resolved = this.resolveOrderLevels(normSide, entryPrice);
+          const pv = AppState.trading.orderPreview;
+
+          let slPrice = resolved.slPrice;
+          let tpPrice = resolved.tpPrice;
+          if (pv && pv.side === normSide) {
+            if (pv.manualSl) slPrice = pv.slPrice;
+            if (pv.manualTp) tpPrice = pv.tpPrice;
+          }
+
+          let invalidReason = '';
+          if (slPrice !== null && slPrice !== undefined) {
+            if (normSide === 'long' && slPrice >= entryPrice) invalidReason = 'SL must be below entry';
+            if (normSide === 'short' && slPrice <= entryPrice) invalidReason = 'SL must be above entry';
+          }
+          if (!invalidReason && tpPrice !== null && tpPrice !== undefined) {
+            if (normSide === 'long' && tpPrice <= entryPrice) invalidReason = 'TP must be above entry';
+            if (normSide === 'short' && tpPrice >= entryPrice) invalidReason = 'TP must be below entry';
+          }
+
+          const slPnl = (slPrice !== null && slPrice !== undefined && Number.isFinite(slPrice))
+            ? this.calcLevelPnL(normSide, entryPrice, slPrice, effSize, contractSize)
+            : null;
+          const tpPnl = (tpPrice !== null && tpPrice !== undefined && Number.isFinite(tpPrice))
+            ? this.calcLevelPnL(normSide, entryPrice, tpPrice, effSize, contractSize)
+            : null;
+          const slDist = (slPrice !== null && slPrice !== undefined) ? Math.abs(entryPrice - slPrice) : 0;
+          const tpDist = (tpPrice !== null && tpPrice !== undefined) ? Math.abs(tpPrice - entryPrice) : 0;
+          const rr = (slDist > 0 && tpDist > 0) ? (tpDist / slDist) : 0;
+
+          return {
+            side: normSide,
+            entryPrice,
+            size: effSize,
+            contractSize,
+            slPrice,
+            tpPrice,
+            slPnl,
+            tpPnl,
+            rr,
+            invalidReason,
+            autoSlPips: resolved.autoSlPips,
+            autoTpPips: resolved.autoTpPips
+          };
+        },
+
+        syncPreEntryPreviewUI() {
+          const tkt = AppState.trading.ticket;
+          const side = this.normalizeSide(tkt.previewSide || 'long');
+          const modeBtn = document.getElementById('mt5SltpModeBtn');
+          const sideBtn = document.getElementById('mt5PreviewSideBtn');
+          const linesBtn = document.getElementById('mt5ChartPreviewBtn');
+          const slEl = document.getElementById('mt5SlInput');
+          const tpEl = document.getElementById('mt5TpInput');
+          const readoutEl = document.getElementById('mt5PreviewReadout');
+
+          if (modeBtn) modeBtn.textContent = tkt.slTpMode === 'price' ? 'Px' : 'Pips';
+          if (sideBtn) {
+            sideBtn.textContent = side === 'short' ? 'SHORT' : 'LONG';
+            sideBtn.classList.toggle('side-buy', side !== 'short');
+            sideBtn.classList.toggle('side-sell', side === 'short');
+          }
+          if (linesBtn) {
+            const on = !!AppState.trading.orderPreview || (!!tkt.chartPreviewEnabled && !this._suppressAutoChartPreview);
+            linesBtn.classList.toggle('active', on);
+            linesBtn.setAttribute('aria-pressed', String(on));
+          }
+
+          const fmtPx = (p) => (typeof CanvasEngine !== 'undefined' && typeof CanvasEngine.formatDisplayPrice === 'function')
+            ? CanvasEngine.formatDisplayPrice(p)
+            : Number(p).toFixed(2);
+          const activePreview = this.computePreEntryPreview(side);
+          if (slEl && document.activeElement !== slEl) {
+            if (slEl.value !== String(tkt.slInput ?? '')) slEl.value = String(tkt.slInput ?? '');
+            slEl.placeholder = tkt.slTpMode === 'price' ? 'Auto' : (activePreview ? `${activePreview.autoSlPips}p` : 'Auto');
+          }
+          if (tpEl && document.activeElement !== tpEl) {
+            if (tpEl.value !== String(tkt.tpInput ?? '')) tpEl.value = String(tkt.tpInput ?? '');
+            tpEl.placeholder = tkt.slTpMode === 'price' ? 'Auto' : (activePreview ? `${activePreview.autoTpPips}p` : 'Auto');
+          }
+
+          if (readoutEl) {
+            const slTxtEl = document.getElementById('mt5PrevSlText');
+            const rrTxtEl = document.getElementById('mt5PrevRrText');
+            const tpTxtEl = document.getElementById('mt5PrevTpText');
+            if (!activePreview) {
+              if (slTxtEl) slTxtEl.textContent = 'SL --';
+              if (rrTxtEl) rrTxtEl.textContent = '--';
+              if (tpTxtEl) tpTxtEl.textContent = 'TP --';
+            } else if (activePreview.invalidReason) {
+              if (slTxtEl) {
+                slTxtEl.textContent = activePreview.invalidReason;
+                slTxtEl.className = 'tv-mt5-prev-warn';
+              }
+              if (rrTxtEl) rrTxtEl.textContent = '!';
+              if (tpTxtEl) tpTxtEl.textContent = `Entry ${fmtPx(activePreview.entryPrice)}`;
+            } else {
+              if (slTxtEl) {
+                slTxtEl.className = 'tv-mt5-prev-sl';
+                slTxtEl.textContent = activePreview.slPrice !== null
+                  ? `SL ${fmtPx(activePreview.slPrice)} (${this.formatCurrency(activePreview.slPnl, true)})`
+                  : 'SL None';
+              }
+              if (rrTxtEl) {
+                rrTxtEl.textContent = activePreview.rr > 0 ? `1:${activePreview.rr.toFixed(1)}R` : '--';
+              }
+              if (tpTxtEl) {
+                tpTxtEl.textContent = activePreview.tpPrice !== null
+                  ? `TP ${fmtPx(activePreview.tpPrice)} (${this.formatCurrency(activePreview.tpPnl, true)})`
+                  : 'TP None';
+              }
+            }
+          }
+
+          // Also update live SL/TP preview box inside Trading Drawer when open
+          const drawerHost = document.getElementById('trdSltpLivePreview');
+          if (drawerHost) {
+            const buyPv = this.computePreEntryPreview('long');
+            const sellPv = this.computePreEntryPreview('short');
+            if (!buyPv || !sellPv) {
+              drawerHost.style.display = 'none';
+            } else {
+              drawerHost.style.display = 'grid';
+              const renderCard = (pv, isBuy) => {
+                const cls = isBuy ? 'buy' : 'sell';
+                const lbl = isBuy ? 'BUY / LONG' : 'SELL / SHORT';
+                const rrTxt = pv.rr > 0 ? `1:${pv.rr.toFixed(1)}R` : '--';
+                const slLine = pv.slPrice !== null
+                  ? `<span>SL ${fmtPx(pv.slPrice)}</span><span class="loss-text">${this.formatCurrency(pv.slPnl, true)}</span>`
+                  : `<span>SL</span><span>--</span>`;
+                const tpLine = pv.tpPrice !== null
+                  ? `<span>TP ${fmtPx(pv.tpPrice)}</span><span class="profit-text">${this.formatCurrency(pv.tpPnl, true)}</span>`
+                  : `<span>TP</span><span>--</span>`;
+                const warnHtml = pv.invalidReason ? `<div class="tv-sltp-live-warn">${pv.invalidReason}</div>` : '';
+                return `<div class="tv-sltp-live-card ${cls}"><div class="tv-sltp-live-hdr ${cls}"><span>${lbl}</span><span>${rrTxt}</span></div><div class="tv-sltp-live-row">${slLine}</div><div class="tv-sltp-live-row">${tpLine}</div>${warnHtml}</div>`;
+              };
+              drawerHost.innerHTML = renderCard(sellPv, false) + renderCard(buyPv, true);
+            }
+          }
+
+          // Update live price in open Trading Drawer Buy/Sell buttons
+          if (typeof UIController !== 'undefined' && UIController.currentDrawer === 'trading' && activePreview) {
+            const pxFormatted = fmtPx(activePreview.entryPrice);
+            const sPx = document.querySelector('#trdSellBtn .tv-exec-px');
+            const bPx = document.querySelector('#trdBuyBtn .tv-exec-px');
+            if (sPx) sPx.textContent = pxFormatted;
+            if (bPx) bPx.textContent = pxFormatted;
+          }
         },
 
         calcLevelPnL(side, entryPrice, targetPrice, size, contractSize) {
@@ -16667,23 +17346,44 @@
             if (!silent) UIController.showToast('Import CSV data first');
             return false;
           }
-          const size = Number(AppState.trading.ticket.size);
+          const size = this.normalizeLotSize(AppState.trading.ticket.size, 0.001, 500);
           if (!Number.isFinite(size) || size <= 0) {
             if (!silent) UIController.showToast('Enter a valid position size > 0');
             return false;
           }
-          const bar = candles[candles.length - 1];
+          const bar = this.getCurrentMarketBar() || candles[candles.length - 1];
           const entryPrice = bar.close;
+          if (!Number.isFinite(entryPrice) || entryPrice <= 0) return false;
           const existing = AppState.trading.orderPreview;
-          const side = preferredSide || (existing ? existing.side : 'long');
+          const tkt = AppState.trading.ticket;
+          const side = this.normalizeSide(preferredSide || (existing ? existing.side : tkt.previewSide || 'long'));
+          const sameSide = !!(existing && existing.side === side);
           const contractSize = this.resolveContractSize(entryPrice, AppState.symbol);
           const resolved = this.resolveOrderLevels(side, entryPrice);
-          const tkt = AppState.trading.ticket;
           const hasSlInput = Number.isFinite(parseFloat(tkt.slInput)) && parseFloat(tkt.slInput) > 0;
           const hasTpInput = Number.isFinite(parseFloat(tkt.tpInput)) && parseFloat(tkt.tpInput) > 0;
 
-          let slPrice = (existing && !hasSlInput) ? existing.slPrice : resolved.slPrice;
-          let tpPrice = (existing && !hasTpInput) ? existing.tpPrice : resolved.tpPrice;
+          // Only reuse dragged SL/TP when staying on the same direction; never invert opposite-side levels to 1 tick
+          let manualSl = sameSide && !hasSlInput && !!existing.manualSl;
+          let manualTp = sameSide && !hasTpInput && !!existing.manualTp;
+          let slPrice = manualSl ? existing.slPrice : resolved.slPrice;
+          let tpPrice = manualTp ? existing.tpPrice : resolved.tpPrice;
+
+          if (!sameSide && existing && !hasSlInput && existing.manualSl && existing.slPrice !== null && Number.isFinite(existing.slPrice)) {
+            const dist = Math.abs(entryPrice - existing.slPrice);
+            if (dist > 0) {
+              slPrice = side === 'long' ? entryPrice - dist : entryPrice + dist;
+              manualSl = true;
+            }
+          }
+          if (!sameSide && existing && !hasTpInput && existing.manualTp && existing.tpPrice !== null && Number.isFinite(existing.tpPrice)) {
+            const dist = Math.abs(existing.tpPrice - entryPrice);
+            if (dist > 0) {
+              tpPrice = side === 'long' ? entryPrice + dist : entryPrice - dist;
+              manualTp = true;
+            }
+          }
+
           if (slPrice !== null && slPrice !== undefined) {
             slPrice = this.clampPreviewLevel(side, 'slPrice', slPrice, entryPrice);
           }
@@ -16691,12 +17391,17 @@
             tpPrice = this.clampPreviewLevel(side, 'tpPrice', tpPrice, entryPrice);
           }
 
+          tkt.previewSide = side;
+          tkt.chartPreviewEnabled = true;
+          this._suppressAutoChartPreview = false;
           AppState.trading.orderPreview = {
             side,
             size,
             contractSize,
             slPrice,
-            tpPrice
+            tpPrice,
+            manualSl,
+            manualTp
           };
           if (AppState.crosshairMode) {
             AppState.crosshairMode = false;
@@ -16704,6 +17409,7 @@
             if (chBtn) chBtn.classList.remove('active');
             GestureEngine.dismissCrosshair();
           }
+          this.syncPreEntryPreviewUI();
           CanvasEngine.requestRender();
           if (!silent) {
             UIController.closeDrawer();
@@ -16714,14 +17420,15 @@
 
         toggleOrderPreviewSide() {
           const preview = AppState.trading.orderPreview;
-          const candles = AppState.candles;
-          if (!preview || !candles.length) return false;
-          const entryPrice = candles[candles.length - 1].close;
+          const bar = this.getCurrentMarketBar();
+          if (!preview || !bar || !Number.isFinite(bar.close) || bar.close <= 0) return false;
+          const entryPrice = bar.close;
           const nextSide = preview.side === 'short' ? 'long' : 'short';
           const oldSl = preview.slPrice;
           const oldTp = preview.tpPrice;
 
           preview.side = nextSide;
+          AppState.trading.ticket.previewSide = nextSide;
           if (oldSl !== null && oldSl !== undefined && Number.isFinite(oldSl)) {
             const slDist = Math.abs(entryPrice - oldSl);
             const rawSl = nextSide === 'long' ? entryPrice - slDist : entryPrice + slDist;
@@ -16732,15 +17439,24 @@
             const rawTp = nextSide === 'long' ? entryPrice + tpDist : entryPrice - tpDist;
             preview.tpPrice = this.clampPreviewLevel(nextSide, 'tpPrice', rawTp, entryPrice);
           }
+          this.syncPreEntryPreviewUI();
           CanvasEngine.requestRender();
           UIController.showToast(`Switched preview to ${nextSide === 'long' ? 'BUY / LONG' : 'SELL / SHORT'}`);
           return true;
         },
 
-        clearOrderPreview(silent = false) {
-          if (!AppState.trading.orderPreview) return;
+        clearOrderPreview(silent = false, fromUser = false) {
+          if (fromUser) {
+            AppState.trading.ticket.chartPreviewEnabled = false;
+            this._suppressAutoChartPreview = true;
+          }
+          if (!AppState.trading.orderPreview) {
+            this.syncPreEntryPreviewUI();
+            return;
+          }
           AppState.trading.orderPreview = null;
           this.previewHits = null;
+          this.syncPreEntryPreviewUI();
           CanvasEngine.requestRender();
           if (!silent) {
             UIController.showToast('Order preview cancelled');
@@ -16765,7 +17481,11 @@
           const preview = AppState.trading.orderPreview;
           if (!preview) return false;
           AppState.trading.ticket.size = preview.size;
-          return this.executeOrder(preview.side, preview.slPrice, preview.tpPrice);
+          return this.executeOrder(
+            preview.side,
+            preview.manualSl ? preview.slPrice : undefined,
+            preview.manualTp ? preview.tpPrice : undefined
+          );
         },
 
         executeOrder(side, customSl = undefined, customTp = undefined) {
@@ -16774,19 +17494,29 @@
             UIController.showToast('Import CSV data first');
             return false;
           }
-          const bar = (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.getLiveLastBar)
-            ? LiveCandleEngine.getLiveLastBar()
-            : candles[candles.length - 1];
-          const entryPrice = bar.close;
-          const size = Number(AppState.trading.ticket.size);
-
+          const normSide = this.normalizeSide(side);
+          const bar = this.getCurrentMarketBar() || candles[candles.length - 1];
+          const entryPrice = Number(bar?.close);
+          if (!Number.isFinite(entryPrice) || entryPrice <= 0) {
+            UIController.showToast('Invalid market price — unable to place order');
+            return false;
+          }
+          const size = this.normalizeLotSize(AppState.trading.ticket.size, 0.001, 500);
           if (!Number.isFinite(size) || size <= 0) {
             UIController.showToast('Enter a valid position size > 0');
             return false;
           }
+          AppState.trading.ticket.size = size;
+
+          // Guard against accidental duplicate double-tap orders within 450ms
+          const nowExecMs = Date.now();
+          const execKey = `${AppState.symbol}|${normSide}|${size}|${entryPrice}`;
+          if (this._lastOrderExec && this._lastOrderExec.key === execKey && (nowExecMs - this._lastOrderExec.ts) < 450) {
+            return false;
+          }
 
           if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.canExecuteOrder) {
-            const gate = PropFirmEngine.canExecuteOrder(side, size, entryPrice, bar);
+            const gate = PropFirmEngine.canExecuteOrder(normSide, size, entryPrice, bar);
             if (!gate.allowed) {
               UIController.showToast(gate.reason || 'Blocked by Prop-Firm Challenge Rule', 3600);
               return false;
@@ -16803,36 +17533,45 @@
             return false;
           }
 
-          const resolved = this.resolveOrderLevels(side, entryPrice);
+          const resolved = this.resolveOrderLevels(normSide, entryPrice);
           const slPrice = customSl !== undefined ? customSl : resolved.slPrice;
           const tpPrice = customTp !== undefined ? customTp : resolved.tpPrice;
 
           if (slPrice !== null && slPrice !== undefined) {
-            if (side === 'long' && slPrice >= entryPrice) {
+            if (!Number.isFinite(slPrice)) {
+              UIController.showToast('Invalid Stop Loss price');
+              return false;
+            }
+            if (normSide === 'long' && slPrice >= entryPrice) {
               UIController.showToast('Long Stop Loss must be below Entry price');
               return false;
             }
-            if (side === 'short' && slPrice <= entryPrice) {
+            if (normSide === 'short' && slPrice <= entryPrice) {
               UIController.showToast('Short Stop Loss must be above Entry price');
               return false;
             }
           }
           if (tpPrice !== null && tpPrice !== undefined) {
-            if (side === 'long' && tpPrice <= entryPrice) {
+            if (!Number.isFinite(tpPrice)) {
+              UIController.showToast('Invalid Take Profit price');
+              return false;
+            }
+            if (normSide === 'long' && tpPrice <= entryPrice) {
               UIController.showToast('Long Take Profit must be above Entry price');
               return false;
             }
-            if (side === 'short' && tpPrice >= entryPrice) {
+            if (normSide === 'short' && tpPrice >= entryPrice) {
               UIController.showToast('Short Take Profit must be below Entry price');
               return false;
             }
           }
 
+          this._lastOrderExec = { key: execKey, ts: nowExecMs };
           const pos = {
             id: 'pos_' + (AppState.trading.nextPosSeq++),
             symbol: AppState.symbol,
             timeframe: AppState.activeTf,
-            side,
+            side: normSide,
             size,
             contractSize,
             entryPrice,
@@ -16848,15 +17587,19 @@
 
           AppState.trading.orderPreview = null;
           this.previewHits = null;
+          this._suppressAutoChartPreview = true;
           AppState.trading.openPositions.push(pos);
           if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.onOrderExecuted) {
             PropFirmEngine.onOrderExecuted(pos, bar);
+          }
+          if (typeof UIController !== 'undefined' && typeof UIController.updateTimeframeAvailability === 'function') {
+            UIController.updateTimeframeAvailability();
           }
           this.saveState();
           this.syncUI();
           CanvasEngine.renderNow();
           UIController.closeDrawer();
-          UIController.showToast(`${side === 'long' ? 'Bought' : 'Sold'} ${size} ${AppState.symbol} · Entry/SL/TP locked (double-tap line to edit)`);
+          UIController.showToast(`${normSide === 'long' ? 'Bought' : 'Sold'} ${this.formatLotDisplay(size, 2)} ${AppState.symbol} · Entry/SL/TP locked (double-tap line to edit)`);
           return true;
         },
 
@@ -16877,23 +17620,25 @@
           }
           delete this.unlockSnapshots[posId];
 
-          const candles = AppState.candles;
-          const activeBar = candles.length ? candles[candles.length - 1] : null;
+          const activeBar = this.getCurrentMarketBar();
           const exitPrice = overrideExitPrice !== null ? overrideExitPrice : (activeBar ? activeBar.close : pos.entryPrice);
           const exitTime = overrideExitTime !== null ? overrideExitTime : (activeBar ? activeBar.time : pos.entryTime);
           const pnl = this.calcPnL(pos, exitPrice);
           const roundedPnl = Number(pnl.toFixed(2));
 
-          // Zero-PnL Accidental Trade Filter: discard $0.00 trades cleanly without polluting history or metrics
-          if (Math.abs(roundedPnl) < 0.01) {
+          // Exclude zero ($0.00) / breakeven trades from Trade History and metrics
+          if (this.isZeroPnl(pnl)) {
             AppState.trading.openPositions.splice(idx, 1);
+            if (typeof UIController !== 'undefined' && typeof UIController.updateTimeframeAvailability === 'function') {
+              UIController.updateTimeframeAvailability();
+            }
             this.saveState();
             this.syncUI();
             if (UIController.currentDrawer === 'trading') {
               UIController.renderTradingDrawer();
             }
             CanvasEngine.requestRender();
-            UIController.showToast('Zero-PnL trade discarded ($0.00)');
+            UIController.showToast('Closed at breakeven ($0.00) — not added to Trade History');
             return null;
           }
 
@@ -16923,6 +17668,9 @@
           AppState.trading.history.unshift(record);
           if (typeof PropFirmEngine !== 'undefined' && PropFirmEngine.onTradeClosed) {
             PropFirmEngine.onTradeClosed(record);
+          }
+          if (typeof UIController !== 'undefined' && typeof UIController.updateTimeframeAvailability === 'function') {
+            UIController.updateTimeframeAvailability();
           }
           this.saveState();
           this.syncUI();
@@ -17350,9 +18098,14 @@
           AppState.trading.orderPreview = null;
           this.previewHits = null;
           this.unlockSnapshots = {};
+          this._lastOrderExec = { key: '', ts: 0 };
+          this._suppressAutoChartPreview = false;
           AppState.trading.balance = AppState.trading.initialBalance;
           AppState.trading.openPositions = [];
           AppState.trading.history = [];
+          if (typeof UIController !== 'undefined' && typeof UIController.updateTimeframeAvailability === 'function') {
+            UIController.updateTimeframeAvailability();
+          }
           this.saveState();
           this.syncUI();
           if (UIController.currentDrawer === 'trading') {
@@ -17373,7 +18126,7 @@
         },
 
         getPerformanceStats() {
-          const hist = AppState.trading.history;
+          const hist = (AppState.trading.history || []).filter(tr => tr && !this.isZeroPnl(tr.pnl));
           let netPnl = 0;
           let wins = 0;
           let losses = 0;
@@ -17399,7 +18152,7 @@
         getAnalyticsData() {
           const metrics = this.getAccountMetrics();
           const initialBalance = Number(AppState.trading.initialBalance) || 10000;
-          const chrono = [...AppState.trading.history].reverse();
+          const chrono = [...(AppState.trading.history || []).filter(tr => tr && !this.isZeroPnl(tr.pnl))].reverse();
           const realizedPnl = chrono.reduce((sum, tr) => sum + (Number(tr.pnl) || 0), 0);
           const marginBufferPct = metrics.equity > 0
             ? Math.max(0, Math.min(100, (metrics.freeMargin / metrics.equity) * 100))
@@ -17564,7 +18317,7 @@
           ];
 
           // Chronological order (oldest -> newest closed trade)
-          const chrono = [...AppState.trading.history].reverse();
+          const chrono = [...(AppState.trading.history || []).filter(tr => tr && !this.isZeroPnl(tr.pnl))].reverse();
           const totalHistPnl = chrono.reduce((sum, tr) => sum + (Number(tr.pnl) || 0), 0);
           let runningBalance = chrono.length
             ? Number(Math.max(0.01, AppState.trading.balance - totalHistPnl).toFixed(2))
@@ -17809,11 +18562,7 @@
           const lotEl = document.getElementById('mt5LotInput');
           const candles = AppState.candles;
           const hasCandles = candles && candles.length > 0;
-          const curBar = hasCandles
-            ? ((typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.getLiveLastBar)
-              ? LiveCandleEngine.getLiveLastBar()
-              : candles[candles.length - 1])
-            : null;
+          const curBar = this.getCurrentMarketBar();
           const parts = curBar ? this.formatMt5PriceParts(curBar.close) : { pre: '--', big: '', pip: '' };
           const renderParts = (el) => {
             if (!el) return;
@@ -17833,7 +18582,31 @@
           if (lotEl && document.activeElement !== lotEl) {
             const sz = Number(AppState.trading.ticket.size);
             if (Number.isFinite(sz) && sz > 0) {
-              lotEl.value = sz.toFixed(2);
+              lotEl.value = this.formatLotDisplay(sz, 2);
+            }
+          }
+
+          if (AppState.trading.orderPreview && hasCandles) {
+            const sz = this.normalizeLotSize(AppState.trading.ticket.size, 0.001, 500);
+            if (Number.isFinite(sz) && sz > 0) {
+              AppState.trading.orderPreview.size = sz;
+            }
+          } else if (
+            AppState.mt5QuickTradeActive &&
+            AppState.trading.ticket.chartPreviewEnabled &&
+            !this._suppressAutoChartPreview &&
+            hasCandles &&
+            openCount === 0
+          ) {
+            this.stageOrderPreview(AppState.trading.ticket.previewSide || 'long', true);
+          }
+
+          this.syncPreEntryPreviewUI();
+
+          if (openCount !== this._lastOpenPosCount) {
+            this._lastOpenPosCount = openCount;
+            if (typeof UIController !== 'undefined' && typeof UIController.updateTimeframeAvailability === 'function') {
+              UIController.updateTimeframeAvailability();
             }
           }
 
@@ -18037,6 +18810,222 @@
           }
         },
 
+        // Extensible registry of verified free historical CSV download sources
+        FREE_CSV_SOURCES: [
+          {
+            id: 'kaggle',
+            name: 'Kaggle CSV Datasets',
+            matchKeys: ['kaggle'],
+            tag: 'Featured · Free CSV',
+            featured: true,
+            url: 'https://www.kaggle.com/datasets?fileType=csv',
+            host: 'kaggle.com',
+            desc: 'Browse thousands of free community historical CSV datasets for Forex, Gold (XAUUSD), Crypto, Indices, and Stocks.'
+          },
+          {
+            id: 'tradingview',
+            name: 'TradingView',
+            matchKeys: ['tradingview'],
+            tag: 'Charts · Export',
+            url: 'https://www.tradingview.com/chart/',
+            host: 'tradingview.com',
+            desc: 'Open any symbol chart, open the layout menu, and choose "Export chart data..." to save ISO or Unix CSV candles.'
+          },
+          {
+            id: 'dukascopy',
+            name: 'Dukascopy',
+            matchKeys: ['dukascopy'],
+            tag: 'Forex & XAUUSD',
+            url: 'https://www.dukascopy.com/swiss/english/marketwatch/historical/',
+            host: 'dukascopy.com',
+            desc: 'Download tick and 1-minute bid/ask CSV bars for major Forex pairs and Gold (XAUUSD).'
+          },
+          {
+            id: 'histdata',
+            name: 'HistData.com',
+            matchKeys: ['histdata'],
+            tag: 'Free 1M FX',
+            url: 'https://www.histdata.com/download-free-forex-data/',
+            host: 'histdata.com',
+            desc: 'Free 1-minute historical ASCII/CSV archives for Forex pairs and commodities ready for multi-year backtesting.'
+          },
+          {
+            id: 'mt5',
+            name: 'MetaTrader 5',
+            matchKeys: ['metatrader'],
+            tag: 'Broker History',
+            url: 'https://www.metatrader5.com/en/download',
+            host: 'metatrader5.com',
+            desc: 'In MT5 Desktop, open View -> Symbols -> Bars, pick your symbol and timeframe, and export clean CSV bars.'
+          },
+          {
+            id: 'yahoo',
+            name: 'Yahoo Finance',
+            matchKeys: ['yahoo'],
+            tag: 'Stocks & Indices',
+            url: 'https://finance.yahoo.com/',
+            host: 'finance.yahoo.com',
+            desc: 'Search a ticker, open the Historical Data tab, choose your date range, and export daily OHLCV CSV history.'
+          }
+        ],
+
+        KAGGLE_PRESET_ASSETS: ['XAUUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'BTCUSDT', 'ETHUSDT'],
+        KAGGLE_END_CLAMP_MSG: 'Real-world current time se 1 mahina pehle tak ka hi data available/allowed rakha gaya hai, isliye end date automatically 1 month pehle set ho gayi hai.',
+        kaggleBuilderState: {
+          asset: 'XAUUSD',
+          startDate: '',
+          endDate: '',
+          endNotice: '',
+          startNotice: ''
+        },
+
+        openExternalUrl(rawUrl) {
+          try {
+            const parsed = new URL(String(rawUrl || '').trim());
+            if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password) {
+              this.showToast('Only secure HTTPS links can be opened.');
+              return false;
+            }
+            const safeUrl = parsed.toString();
+            if (typeof window !== 'undefined' && window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.openExternalUrl === 'function') {
+              const ok = window.FxFineAndroidBridge.openExternalUrl(safeUrl);
+              if (ok) return true;
+            }
+            const win = window.open(safeUrl, '_blank', 'noopener,noreferrer');
+            if (!win) {
+              this.copyPlainText(safeUrl, 'Link copied — open in your browser');
+            }
+            return true;
+          } catch (_) {
+            this.showToast('Invalid link URL.');
+            return false;
+          }
+        },
+
+        copyPlainText(text, successMsg = 'Copied to clipboard') {
+          const str = String(text || '');
+          let copied = false;
+          try {
+            if (typeof window !== 'undefined' && window.FxFineAndroidBridge && typeof window.FxFineAndroidBridge.copyText === 'function') {
+              copied = !!window.FxFineAndroidBridge.copyText(str);
+            }
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+              navigator.clipboard.writeText(str).catch(() => {});
+              copied = true;
+            }
+          } catch (_) {}
+          this.showToast(copied ? successMsg : 'Unable to copy automatically');
+          return copied;
+        },
+
+        formatIsoDateUtc(year, month1, day) {
+          const y = String(year).padStart(4, '0');
+          const m = String(month1).padStart(2, '0');
+          const d = String(day).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        },
+
+        parseIsoDateParts(isoStr) {
+          const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoStr || '').trim());
+          if (!m) return null;
+          const year = Number(m[1]);
+          const month = Number(m[2]);
+          const day = Number(m[3]);
+          if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+          const dt = new Date(Date.UTC(year, month - 1, day));
+          if (dt.getUTCFullYear() !== year || (dt.getUTCMonth() + 1) !== month || dt.getUTCDate() !== day) return null;
+          return { year, month, day };
+        },
+
+        subtractMonthsClamped(isoStr, months) {
+          const parts = this.parseIsoDateParts(isoStr);
+          if (!parts) return isoStr;
+          const totalMonths = (parts.year * 12 + (parts.month - 1)) - Math.max(0, Math.round(Number(months) || 0));
+          const targetYear = Math.floor(totalMonths / 12);
+          const targetMonth0 = ((totalMonths % 12) + 12) % 12;
+          const daysInTargetMonth = new Date(Date.UTC(targetYear, targetMonth0 + 1, 0)).getUTCDate();
+          const targetDay = Math.min(parts.day, daysInTargetMonth);
+          return this.formatIsoDateUtc(targetYear, targetMonth0 + 1, targetDay);
+        },
+
+        subtractYearsClamped(isoStr, years) {
+          return this.subtractMonthsClamped(isoStr, Math.max(0, Math.round(Number(years) || 0)) * 12);
+        },
+
+        getRealTodayUtcStr(nowMsOverride = null) {
+          const ms = (nowMsOverride !== null && Number.isFinite(Number(nowMsOverride)))
+            ? Number(nowMsOverride)
+            : ((typeof SharedSyncAdapter !== 'undefined' && typeof SharedSyncAdapter.getEffectiveNowMs === 'function')
+              ? SharedSyncAdapter.getEffectiveNowMs()
+              : Date.now());
+          return new Date(Number.isFinite(ms) ? ms : Date.now()).toISOString().slice(0, 10);
+        },
+
+        sanitizeKaggleAsset(raw) {
+          const cleaned = String(raw || '')
+            .toUpperCase()
+            .replace(/[^A-Z0-9/._ -]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 32);
+          return cleaned || 'XAUUSD';
+        },
+
+        validateKaggleRange(assetRaw, startRaw, endRaw, nowMsOverride = null) {
+          const todayStr = this.getRealTodayUtcStr(nowMsOverride);
+          const maxEndDate = this.subtractMonthsClamped(todayStr, 1);
+          const asset = this.sanitizeKaggleAsset(assetRaw);
+
+          let endNotice = '';
+          let startNotice = '';
+          let endDate = this.parseIsoDateParts(endRaw) ? String(endRaw).trim() : maxEndDate;
+          if (endDate > maxEndDate) {
+            endDate = maxEndDate;
+            endNotice = this.KAGGLE_END_CLAMP_MSG;
+          }
+
+          const minStartDate = this.subtractYearsClamped(endDate, 3);
+          const defaultStart = this.subtractYearsClamped(endDate, 1);
+          let startDate = this.parseIsoDateParts(startRaw) ? String(startRaw).trim() : defaultStart;
+
+          if (startDate < minStartDate) {
+            startDate = minStartDate;
+            startNotice = 'Maximum 3 years of data can be requested at a time for a forex pair or crypto. Start date has been adjusted to fit the 3-year window.';
+          } else if (startDate > endDate) {
+            startDate = endDate;
+            startNotice = 'Start date cannot be after end date. Adjusted to match the end date.';
+          }
+
+          return {
+            asset,
+            startDate,
+            endDate,
+            todayStr,
+            maxEndDate,
+            minStartDate,
+            endNotice,
+            startNotice
+          };
+        },
+
+        buildKaggleSearchUrl(assetRaw, startRaw, endRaw, nowMsOverride = null) {
+          const v = this.validateKaggleRange(assetRaw, startRaw, endRaw, nowMsOverride);
+          const isCrypto = /(BTC|ETH|SOL|BNB|XRP|ADA|DOGE|USDT|USDC|CRYPTO)/.test(v.asset);
+          const marketHint = isCrypto ? 'crypto' : 'forex';
+          const startYear = v.startDate.slice(0, 4);
+          const endYear = v.endDate.slice(0, 4);
+          const yearSpan = startYear === endYear ? startYear : `${startYear} ${endYear}`;
+          const query = `${v.asset} ${marketHint} historical csv ${yearSpan} ${v.startDate} to ${v.endDate}`;
+          const url = new URL('https://www.kaggle.com/datasets');
+          url.searchParams.set('fileType', 'csv');
+          url.searchParams.set('search', query);
+          return {
+            ...v,
+            query,
+            url: url.toString()
+          };
+        },
+
         TOOL_META: {
           trendline: { name: 'Trendline', hint: 'Drag 2 points · magnetic wick snap' },
           hline:     { name: 'Horizontal Line', hint: 'Tap chart or price scale' },
@@ -18086,6 +19075,13 @@
           if (btn) {
             btn.classList.toggle('active', active);
             btn.setAttribute('aria-pressed', String(active));
+          }
+          if (active && typeof TradingEngine !== 'undefined') {
+            if (AppState.trading.ticket.chartPreviewEnabled && !TradingEngine._suppressAutoChartPreview && AppState.candles.length > 0 && !AppState.trading.orderPreview && AppState.trading.openPositions.length === 0) {
+              TradingEngine.stageOrderPreview(AppState.trading.ticket.previewSide || 'long', true);
+            } else {
+              TradingEngine.syncPreEntryPreviewUI();
+            }
           }
           if (typeof CanvasEngine !== 'undefined' && CanvasEngine.canvas) {
             CanvasEngine.resize();
@@ -18380,8 +19376,8 @@
             tfCapsuleMenu.addEventListener('click', (e) => {
               const btn = e.target.closest('.tv-tf-pill');
               if (!btn) return;
-              this.switchTimeframe(btn.dataset.tf);
-              this.closeTfCapsule();
+              const switched = this.switchTimeframe(btn.dataset.tf);
+              if (switched !== false) this.closeTfCapsule();
             });
           }
 
@@ -18469,6 +19465,9 @@
               this.closeQuickMenu();
               this.closeTfCapsule();
               AppState.mt5QuickTradeActive = !AppState.mt5QuickTradeActive;
+              if (AppState.mt5QuickTradeActive) {
+                TradingEngine._suppressAutoChartPreview = false;
+              }
               this.syncMt5QuickTradeUI();
               TradingEngine.syncUI();
               PersistenceEngine.saveWorkspace(true);
@@ -18480,23 +19479,25 @@
           const mt5LotDecBtn = document.getElementById('mt5LotDecBtn');
           const mt5LotIncBtn = document.getElementById('mt5LotIncBtn');
           const mt5LotInput = document.getElementById('mt5LotInput');
-
-          if (mt5SellBtn) {
-            mt5SellBtn.addEventListener('click', () => {
-              TradingEngine.executeOrder('short');
-            });
-          }
-          if (mt5BuyBtn) {
-            mt5BuyBtn.addEventListener('click', () => {
-              TradingEngine.executeOrder('long');
-            });
-          }
+          const mt5SlInput = document.getElementById('mt5SlInput');
+          const mt5TpInput = document.getElementById('mt5TpInput');
+          const mt5SltpModeBtn = document.getElementById('mt5SltpModeBtn');
+          const mt5PreviewSideBtn = document.getElementById('mt5PreviewSideBtn');
+          const mt5ChartPreviewBtn = document.getElementById('mt5ChartPreviewBtn');
 
           const syncOpenTradingDrawerLotUI = () => {
             if (this.currentDrawer !== 'trading') return;
             const trdLotEl = document.getElementById('trdLotInput');
             if (trdLotEl && document.activeElement !== trdLotEl) {
               trdLotEl.value = AppState.trading.ticket.size;
+            }
+            const trdSlEl = document.getElementById('trdSlInput');
+            if (trdSlEl && document.activeElement !== trdSlEl) {
+              trdSlEl.value = AppState.trading.ticket.slInput;
+            }
+            const trdTpEl = document.getElementById('trdTpInput');
+            if (trdTpEl && document.activeElement !== trdTpEl) {
+              trdTpEl.value = AppState.trading.ticket.tpInput;
             }
             const drawerBody = document.getElementById('drawerBody');
             if (drawerBody) {
@@ -18505,9 +19506,9 @@
                 chip.classList.toggle('active', Number.isFinite(lv) && Math.abs(lv - AppState.trading.ticket.size) < 1e-6);
               });
               const prevEl = document.getElementById('trdOrderPreview');
-              if (prevEl && AppState.candles.length > 0) {
-                const lastBar = AppState.candles[AppState.candles.length - 1];
-                const curPx = Number(lastBar?.close) || 0;
+              const lastBar = TradingEngine.getCurrentMarketBar();
+              if (prevEl && lastBar) {
+                const curPx = Number(lastBar.close) || 0;
                 const cSize = TradingEngine.resolveContractSize(curPx);
                 const reqM = TradingEngine.calculateRequiredMargin(AppState.trading.ticket.size, curPx, cSize, AppState.symbol);
                 const b = prevEl.querySelectorAll('b')[1];
@@ -18516,34 +19517,95 @@
             }
           };
 
+          const flushMt5Inputs = () => {
+            const tkt = AppState.trading.ticket;
+            if (mt5LotInput) {
+              const rawStr = String(mt5LotInput.value ?? '').trim();
+              if (rawStr !== '') {
+                const norm = TradingEngine.normalizeLotSize(rawStr, 0.001, 500);
+                if (Number.isFinite(norm)) {
+                  tkt.size = norm;
+                  mt5LotInput.value = TradingEngine.formatLotDisplay(norm, 2);
+                }
+              }
+            }
+            if (mt5SlInput) tkt.slInput = mt5SlInput.value;
+            if (mt5TpInput) tkt.tpInput = mt5TpInput.value;
+          };
+
+          const refreshMt5Preview = (forceChartPreview = false, resetManual = false) => {
+            const tkt = AppState.trading.ticket;
+            if (resetManual && AppState.trading.orderPreview) {
+              AppState.trading.orderPreview.manualSl = false;
+              AppState.trading.orderPreview.manualTp = false;
+            }
+            if ((forceChartPreview || tkt.chartPreviewEnabled) && AppState.candles.length > 0 && !TradingEngine._suppressAutoChartPreview) {
+              TradingEngine.stageOrderPreview(tkt.previewSide || 'long', true);
+            } else {
+              if (AppState.trading.orderPreview) {
+                AppState.trading.orderPreview.size = Number(tkt.size) || 0.3;
+              }
+              TradingEngine.syncPreEntryPreviewUI();
+              CanvasEngine.requestRender();
+            }
+            syncOpenTradingDrawerLotUI();
+          };
+
+          if (mt5SellBtn) {
+            mt5SellBtn.addEventListener('click', () => {
+              flushMt5Inputs();
+              AppState.trading.ticket.previewSide = 'short';
+              const pv = AppState.trading.orderPreview;
+              if (pv && pv.side === 'short' && (pv.manualSl || pv.manualTp)) {
+                TradingEngine.executeOrder('short', pv.manualSl ? pv.slPrice : undefined, pv.manualTp ? pv.tpPrice : undefined);
+              } else {
+                TradingEngine.executeOrder('short');
+              }
+            });
+          }
+          if (mt5BuyBtn) {
+            mt5BuyBtn.addEventListener('click', () => {
+              flushMt5Inputs();
+              AppState.trading.ticket.previewSide = 'long';
+              const pv = AppState.trading.orderPreview;
+              if (pv && pv.side === 'long' && (pv.manualSl || pv.manualTp)) {
+                TradingEngine.executeOrder('long', pv.manualSl ? pv.slPrice : undefined, pv.manualTp ? pv.tpPrice : undefined);
+              } else {
+                TradingEngine.executeOrder('long');
+              }
+            });
+          }
+
           const stepMt5Lot = (dir) => {
+            flushMt5Inputs();
             const cur = Number(AppState.trading.ticket.size) || 0.3;
-            const step = (cur > 1 || (cur === 1 && dir > 0)) ? 0.1 : 0.01;
+            const step = (cur > 1 || (Math.abs(cur - 1) < 1e-6 && dir > 0)) ? 0.1 : 0.01;
             const next = Math.max(0.01, Math.min(500, Number((cur + dir * step).toFixed(2))));
             AppState.trading.ticket.size = next;
             if (mt5LotInput) mt5LotInput.value = next.toFixed(2);
             TradingEngine.scheduleSaveState(150);
-            syncOpenTradingDrawerLotUI();
+            refreshMt5Preview(false, false);
           };
 
           if (mt5LotDecBtn) mt5LotDecBtn.addEventListener('click', () => stepMt5Lot(-1));
           if (mt5LotIncBtn) mt5LotIncBtn.addEventListener('click', () => stepMt5Lot(1));
           if (mt5LotInput) {
             mt5LotInput.addEventListener('input', () => {
-              const v = parseFloat(mt5LotInput.value);
-              if (Number.isFinite(v) && v > 0) {
-                AppState.trading.ticket.size = Math.max(0.01, Math.min(500, Number(v.toFixed(2))));
+              const norm = TradingEngine.normalizeLotSize(mt5LotInput.value, 0.001, 500);
+              if (Number.isFinite(norm)) {
+                AppState.trading.ticket.size = norm;
+                if (parseFloat(mt5LotInput.value) > 500) mt5LotInput.value = '500.00';
                 TradingEngine.scheduleSaveState(200);
-                syncOpenTradingDrawerLotUI();
+                refreshMt5Preview(false, false);
               }
             });
             const commitMt5Lot = () => {
               const v = parseFloat(mt5LotInput.value);
-              const clamped = (Number.isFinite(v) && v >= 0.01) ? Math.min(500, Number(v.toFixed(2))) : 0.3;
+              const clamped = (Number.isFinite(v) && v >= 0.001) ? Math.min(500, Number(v.toFixed(3))) : 0.3;
               AppState.trading.ticket.size = clamped;
-              mt5LotInput.value = clamped.toFixed(2);
+              mt5LotInput.value = TradingEngine.formatLotDisplay(clamped, 2);
               TradingEngine.saveState();
-              syncOpenTradingDrawerLotUI();
+              refreshMt5Preview(false, false);
             };
             mt5LotInput.addEventListener('blur', commitMt5Lot);
             mt5LotInput.addEventListener('change', commitMt5Lot);
@@ -18552,6 +19614,72 @@
                 commitMt5Lot();
                 mt5LotInput.blur();
               }
+            });
+          }
+
+          if (mt5SlInput) {
+            mt5SlInput.addEventListener('input', () => {
+              AppState.trading.ticket.slInput = mt5SlInput.value;
+              TradingEngine._suppressAutoChartPreview = false;
+              if (AppState.trading.orderPreview) AppState.trading.orderPreview.manualSl = false;
+              TradingEngine.scheduleSaveState(200);
+              refreshMt5Preview(true, false);
+            });
+          }
+          if (mt5TpInput) {
+            mt5TpInput.addEventListener('input', () => {
+              AppState.trading.ticket.tpInput = mt5TpInput.value;
+              TradingEngine._suppressAutoChartPreview = false;
+              if (AppState.trading.orderPreview) AppState.trading.orderPreview.manualTp = false;
+              TradingEngine.scheduleSaveState(200);
+              refreshMt5Preview(true, false);
+            });
+          }
+          if (mt5SltpModeBtn) {
+            mt5SltpModeBtn.addEventListener('click', () => {
+              const tkt = AppState.trading.ticket;
+              tkt.slTpMode = tkt.slTpMode === 'price' ? 'pips' : 'price';
+              tkt.slInput = '';
+              tkt.tpInput = '';
+              if (mt5SlInput) mt5SlInput.value = '';
+              if (mt5TpInput) mt5TpInput.value = '';
+              TradingEngine._suppressAutoChartPreview = false;
+              TradingEngine.saveState();
+              refreshMt5Preview(true, true);
+              if (this.currentDrawer === 'trading') this.renderTradingDrawer();
+            });
+          }
+          if (mt5PreviewSideBtn) {
+            mt5PreviewSideBtn.addEventListener('click', () => {
+              const tkt = AppState.trading.ticket;
+              const nextSide = tkt.previewSide === 'short' ? 'long' : 'short';
+              tkt.previewSide = nextSide;
+              TradingEngine._suppressAutoChartPreview = false;
+              if (AppState.trading.orderPreview) {
+                TradingEngine.stageOrderPreview(nextSide, true);
+              } else {
+                refreshMt5Preview(!!tkt.chartPreviewEnabled, false);
+              }
+              TradingEngine.scheduleSaveState(200);
+            });
+          }
+          if (mt5ChartPreviewBtn) {
+            mt5ChartPreviewBtn.addEventListener('click', () => {
+              const tkt = AppState.trading.ticket;
+              const currentlyOn = !!AppState.trading.orderPreview;
+              if (currentlyOn) {
+                TradingEngine.clearOrderPreview(true, true);
+                this.showToast('Pre-entry chart lines hidden');
+              } else {
+                tkt.chartPreviewEnabled = true;
+                TradingEngine._suppressAutoChartPreview = false;
+                if (AppState.candles.length > 0) {
+                  TradingEngine.stageOrderPreview(tkt.previewSide || 'long', true);
+                } else {
+                  TradingEngine.syncPreEntryPreviewUI();
+                }
+              }
+              TradingEngine.scheduleSaveState(200);
             });
           }
           this.syncMt5QuickTradeUI();
@@ -18684,15 +19812,78 @@
             </div>
           `).join('');
 
-          const sourcesHtml = t.sources.map(src => `
-            <div class="tv-guide-src-card">
-              <div class="tv-guide-src-top">
-                <span class="tv-guide-src-name">${src.name}</span>
-                <span class="tv-guide-src-tag">${src.tag}</span>
+          const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+          const matchSourceEntry = (name) => {
+            const low = String(name || '').toLowerCase();
+            return (this.FREE_CSV_SOURCES || []).find(entry =>
+              (entry.matchKeys || []).some(k => low.includes(k))
+            ) || null;
+          };
+
+          const featuredKaggle = (this.FREE_CSV_SOURCES || []).find(s => s.id === 'kaggle');
+          const mergedSources = [];
+          if (featuredKaggle) {
+            mergedSources.push({
+              name: featuredKaggle.name,
+              tag: featuredKaggle.tag,
+              desc: featuredKaggle.desc,
+              url: featuredKaggle.url,
+              host: featuredKaggle.host,
+              featured: true
+            });
+          }
+          for (const src of (t.sources || [])) {
+            const matched = matchSourceEntry(src.name);
+            mergedSources.push({
+              name: src.name,
+              tag: src.tag,
+              desc: src.desc,
+              url: matched ? matched.url : '',
+              host: matched ? matched.host : '',
+              featured: false
+            });
+          }
+
+          const sourcesHtml = mergedSources.map(src => {
+            const safeUrl = src.url && /^https:\/\//i.test(src.url) ? escHtml(src.url) : '';
+            const safeHost = escHtml(src.host || '');
+            return `
+              <div class="tv-guide-src-card ${src.featured ? 'featured' : ''}">
+                <div class="tv-guide-src-top">
+                  <span class="tv-guide-src-name">${escHtml(src.name)}</span>
+                  <span class="tv-guide-src-tag">${escHtml(src.tag)}</span>
+                </div>
+                <div class="tv-guide-src-desc">${escHtml(src.desc)}</div>
+                ${safeUrl ? `
+                  <div class="tv-guide-src-actions" dir="ltr">
+                    <span class="tv-guide-src-host">${safeHost}</span>
+                    <button type="button" class="tv-guide-open-btn" data-csv-ext-url="${safeUrl}">Open Link ↗</button>
+                  </div>
+                ` : ''}
               </div>
-              <div class="tv-guide-src-desc">${src.desc}</div>
-            </div>
-          `).join('');
+            `;
+          }).join('');
+
+          const initialBuilder = this.buildKaggleSearchUrl(
+            this.kaggleBuilderState.asset || AppState.symbol || 'XAUUSD',
+            this.kaggleBuilderState.startDate || '',
+            this.kaggleBuilderState.endDate || ''
+          );
+          this.kaggleBuilderState.asset = initialBuilder.asset;
+          this.kaggleBuilderState.startDate = initialBuilder.startDate;
+          this.kaggleBuilderState.endDate = initialBuilder.endDate;
+          if (!this.kaggleBuilderState.endNotice && initialBuilder.endNotice) {
+            this.kaggleBuilderState.endNotice = initialBuilder.endNotice;
+          }
+          if (!this.kaggleBuilderState.startNotice && initialBuilder.startNotice) {
+            this.kaggleBuilderState.startNotice = initialBuilder.startNotice;
+          }
+
+          const presetChipsHtml = (this.KAGGLE_PRESET_ASSETS || []).map(sym => {
+            const isAct = initialBuilder.asset === sym;
+            return `<button type="button" class="tv-kaggle-chip ${isAct ? 'active' : ''}" data-kaggle-asset="${escHtml(sym)}">${escHtml(sym)}</button>`;
+          }).join('');
 
           content.innerHTML = `
             <div class="tv-guide-hero">
@@ -18717,6 +19908,32 @@ timestamp,open,high,low,close,volume
 2025-01-15 09:31:00,2717.85,2720.20,2716.95,2719.60,1685</div>
             </article>
 
+            <article class="tv-kaggle-builder" id="kaggleLinkBuilderCard" dir="ltr">
+              <h2 class="tv-guide-sec-title">Custom Date Range (Kaggle Link Builder)</h2>
+              <p class="tv-guide-p">Pick a Forex pair or Crypto symbol and choose a date window (up to 3 years). We generate a ready-to-open Kaggle CSV search link for you.</p>
+              <div class="tv-kaggle-chips" id="kaggleAssetChips">${presetChipsHtml}</div>
+              <label class="tv-kaggle-field-lbl" for="kaggleAssetInput">Asset / Pair or Crypto</label>
+              <input type="text" class="tv-kaggle-input" id="kaggleAssetInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="e.g. XAUUSD, EURUSD, BTCUSDT" />
+              <div class="tv-kaggle-dates">
+                <div>
+                  <label class="tv-kaggle-field-lbl" for="kaggleStartDate">Start Date</label>
+                  <input type="date" class="tv-kaggle-input" id="kaggleStartDate" min="${escHtml(initialBuilder.minStartDate)}" max="${escHtml(initialBuilder.maxEndDate)}" />
+                </div>
+                <div>
+                  <label class="tv-kaggle-field-lbl" for="kaggleEndDate">End Date</label>
+                  <input type="date" class="tv-kaggle-input" id="kaggleEndDate" max="${escHtml(initialBuilder.todayStr)}" />
+                </div>
+              </div>
+              <div class="tv-kaggle-hint" id="kaggleRangeHint">Latest allowed end date: ${escHtml(initialBuilder.maxEndDate)} (1 month prior to today) · Max span: 3 years.</div>
+              <div class="tv-kaggle-notice" id="kaggleEndNotice" role="status"></div>
+              <div class="tv-kaggle-notice" id="kaggleStartNotice" role="status"></div>
+              <div class="tv-kaggle-url-box" id="kaggleUrlPreview"></div>
+              <div class="tv-kaggle-actions">
+                <button type="button" class="tv-guide-open-btn" id="kaggleOpenBtn">Open on Kaggle ↗</button>
+                <button type="button" class="tv-guide-open-btn secondary" id="kaggleCopyBtn">Copy Link</button>
+              </div>
+            </article>
+
             <article class="tv-guide-card lg-crystal-light">
               <h2 class="tv-guide-sec-title">${t.sec3Title}</h2>
               <p class="tv-guide-p">${t.sec3Intro}</p>
@@ -18732,6 +19949,128 @@ timestamp,open,high,low,close,volume
               <span>${t.ctaUpload}</span>
             </button>
           `;
+
+          // Bind clickable free CSV links safely
+          content.querySelectorAll('[data-csv-ext-url]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const targetUrl = btn.getAttribute('data-csv-ext-url');
+              if (targetUrl) this.openExternalUrl(targetUrl);
+            });
+          });
+
+          // Bind Kaggle Link Builder state using safe textContent / value properties
+          const assetInput = document.getElementById('kaggleAssetInput');
+          const startInput = document.getElementById('kaggleStartDate');
+          const endInput = document.getElementById('kaggleEndDate');
+          const endNoticeEl = document.getElementById('kaggleEndNotice');
+          const startNoticeEl = document.getElementById('kaggleStartNotice');
+          const urlPreviewEl = document.getElementById('kaggleUrlPreview');
+          const rangeHintEl = document.getElementById('kaggleRangeHint');
+          const openBtn = document.getElementById('kaggleOpenBtn');
+          const copyBtn = document.getElementById('kaggleCopyBtn');
+          const chipsWrap = document.getElementById('kaggleAssetChips');
+
+          let currentBuilt = initialBuilder;
+          const syncKaggleBuilder = (rawAsset, rawStart, rawEnd, preserveNotices = false) => {
+            const built = this.buildKaggleSearchUrl(rawAsset, rawStart, rawEnd);
+            currentBuilt = built;
+            this.kaggleBuilderState.asset = built.asset;
+            this.kaggleBuilderState.startDate = built.startDate;
+            this.kaggleBuilderState.endDate = built.endDate;
+            if (!preserveNotices) {
+              this.kaggleBuilderState.endNotice = built.endNotice;
+              this.kaggleBuilderState.startNotice = built.startNotice;
+            }
+            if (assetInput && document.activeElement !== assetInput) assetInput.value = built.asset;
+            if (startInput) {
+              startInput.min = built.minStartDate;
+              startInput.max = built.endDate;
+              if (startInput.value !== built.startDate) startInput.value = built.startDate;
+            }
+            if (endInput) {
+              endInput.max = built.todayStr;
+              if (endInput.value !== built.endDate) endInput.value = built.endDate;
+            }
+            if (rangeHintEl) {
+              rangeHintEl.textContent = `Latest allowed end date: ${built.maxEndDate} (1 month prior to today) · Max span: 3 years.`;
+            }
+            const showEndMsg = this.kaggleBuilderState.endNotice || '';
+            const showStartMsg = this.kaggleBuilderState.startNotice || '';
+            if (endNoticeEl) {
+              endNoticeEl.textContent = showEndMsg;
+              endNoticeEl.classList.toggle('visible', !!showEndMsg);
+            }
+            if (startNoticeEl) {
+              startNoticeEl.textContent = showStartMsg;
+              startNoticeEl.classList.toggle('visible', !!showStartMsg);
+            }
+            if (urlPreviewEl) urlPreviewEl.textContent = built.url;
+            if (chipsWrap) {
+              chipsWrap.querySelectorAll('[data-kaggle-asset]').forEach(ch => {
+                ch.classList.toggle('active', ch.getAttribute('data-kaggle-asset') === built.asset);
+              });
+            }
+          };
+
+          if (assetInput) {
+            assetInput.value = initialBuilder.asset;
+            assetInput.addEventListener('input', () => {
+              syncKaggleBuilder(assetInput.value, startInput ? startInput.value : '', endInput ? endInput.value : '', true);
+            });
+            assetInput.addEventListener('blur', () => {
+              assetInput.value = this.sanitizeKaggleAsset(assetInput.value);
+              syncKaggleBuilder(assetInput.value, startInput ? startInput.value : '', endInput ? endInput.value : '', true);
+            });
+          }
+          if (startInput) {
+            startInput.value = initialBuilder.startDate;
+            startInput.addEventListener('change', () => {
+              syncKaggleBuilder(assetInput ? assetInput.value : '', startInput.value, endInput ? endInput.value : '', false);
+            });
+            startInput.addEventListener('blur', () => {
+              const unchanged = startInput.value === this.kaggleBuilderState.startDate;
+              syncKaggleBuilder(assetInput ? assetInput.value : '', startInput.value, endInput ? endInput.value : '', unchanged);
+            });
+          }
+          if (endInput) {
+            endInput.value = initialBuilder.endDate;
+            endInput.addEventListener('change', () => {
+              syncKaggleBuilder(assetInput ? assetInput.value : '', startInput ? startInput.value : '', endInput.value, false);
+            });
+            endInput.addEventListener('blur', () => {
+              const unchanged = endInput.value === this.kaggleBuilderState.endDate;
+              syncKaggleBuilder(assetInput ? assetInput.value : '', startInput ? startInput.value : '', endInput.value, unchanged);
+            });
+          }
+          if (chipsWrap) {
+            chipsWrap.addEventListener('click', (e) => {
+              const chip = e.target.closest('[data-kaggle-asset]');
+              if (!chip) return;
+              const sym = chip.getAttribute('data-kaggle-asset');
+              if (assetInput) assetInput.value = sym;
+              syncKaggleBuilder(sym, startInput ? startInput.value : '', endInput ? endInput.value : '', true);
+            });
+          }
+          syncKaggleBuilder(initialBuilder.asset, initialBuilder.startDate, initialBuilder.endDate, true);
+
+          const syncBeforeAction = () => {
+            const curStart = startInput ? startInput.value : '';
+            const curEnd = endInput ? endInput.value : '';
+            const datesUnchanged = curStart === this.kaggleBuilderState.startDate && curEnd === this.kaggleBuilderState.endDate;
+            syncKaggleBuilder(assetInput ? assetInput.value : '', curStart, curEnd, datesUnchanged);
+          };
+          if (openBtn) {
+            openBtn.addEventListener('click', () => {
+              syncBeforeAction();
+              this.openExternalUrl(currentBuilt.url);
+            });
+          }
+          if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+              syncBeforeAction();
+              this.copyPlainText(currentBuilt.url, 'Kaggle CSV search link copied');
+            });
+          }
 
           const cta = document.getElementById('csvGuideUploadCta');
           if (cta) {
@@ -18963,34 +20302,68 @@ timestamp,open,high,low,close,volume
 
         updateTimeframeAvailability() {
           const minTfSec = AppState.rawCandles.length ? (AppState.sourceIntervalSec || 60) : 0;
+          const hasOpen = Array.isArray(AppState.trading?.openPositions) && AppState.trading.openPositions.length > 0;
+          const curTfSec = TF_MAP[AppState.activeTf]?.sec || 0;
           const pills = document.querySelectorAll('#tfCapsuleMenu .tv-tf-pill');
+          let anyLockedHigher = false;
           pills.forEach(pill => {
             const tf = TF_MAP[pill.dataset.tf];
-            const isDisabled = !!(AppState.rawCandles.length && tf && tf.sec < minTfSec);
-            pill.classList.toggle('disabled', isDisabled);
-            pill.disabled = isDisabled;
-            pill.setAttribute('aria-disabled', String(isDisabled));
+            const isBelowSource = !!(AppState.rawCandles.length && tf && tf.sec < minTfSec);
+            const isLockedHigher = !!(hasOpen && AppState.rawCandles.length && tf && curTfSec > 0 && tf.sec > curTfSec);
+            if (isLockedHigher) anyLockedHigher = true;
+            pill.classList.toggle('disabled', isBelowSource);
+            pill.classList.toggle('locked-higher', isLockedHigher);
+            // Keep locked-higher clickable so tapping it surfaces the clear on-screen explanation
+            pill.disabled = isBelowSource;
+            pill.setAttribute('aria-disabled', String(isBelowSource || isLockedHigher));
+            pill.title = isLockedHigher ? 'Locked while a position is open — smaller timeframes allowed' : '';
             pill.classList.toggle('active', pill.dataset.tf === AppState.activeTf);
           });
+          const capsule = document.getElementById('tfCapsuleMenu');
+          const lockNote = document.getElementById('tfOpenTradeLockNote');
+          if (lockNote) {
+            if (hasOpen && AppState.rawCandles.length) {
+              lockNote.textContent = 'Position open: smaller timeframes allowed, larger timeframes locked.';
+              lockNote.style.display = 'block';
+            } else {
+              lockNote.textContent = '';
+              lockNote.style.display = 'none';
+            }
+          }
+          if (capsule) {
+            capsule.classList.toggle('has-lock-note', !!(hasOpen && AppState.rawCandles.length && anyLockedHigher));
+          }
         },
 
         switchTimeframe(tfId) {
           if (!AppState.rawCandles.length) {
             this.showToast('Import a CSV file first');
-            return;
+            return false;
           }
           const tf = TF_MAP[tfId];
-          if (!tf) return;
+          if (!tf) return false;
+          if (tf.id === AppState.activeTf) return true;
           if (tf.sec < AppState.sourceIntervalSec) {
             const baseLabel = (TIMEFRAMES.find(t => t.sec === AppState.sourceIntervalSec) || { id: `${Math.round(AppState.sourceIntervalSec / 60)}m` }).id;
             this.showToast(`Base CSV is ${baseLabel} — upward timeframes (${baseLabel}+) only`);
-            return;
+            return false;
+          }
+          if (Array.isArray(AppState.trading?.openPositions) && AppState.trading.openPositions.length > 0) {
+            const curTfSec = TF_MAP[AppState.activeTf]?.sec || 0;
+            if (curTfSec > 0 && tf.sec > curTfSec) {
+              this.showToast('Position open: you can switch to smaller timeframes, not larger timeframes.', 3200);
+              return false;
+            }
           }
 
           AppState.activeTf = tfId;
           this.updateTimeframeAvailability();
           this.applyTimeframe(tfId, false);
+          if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.syncPlaybackState === 'function') {
+            LiveCandleEngine.syncPlaybackState();
+          }
           PersistenceEngine.scheduleWorkspaceSave(500);
+          return true;
         },
 
         applyTimeframe(tfId, isInitialLoad) {
@@ -19710,7 +21083,7 @@ timestamp,open,high,low,close,volume
                 ? (accessType === 'trial'
                   ? ('TRIAL · ' + SubscriptionEngine.getRemainingShortLabel())
                   : ('PRO · ' + SubscriptionEngine.getRemainingLabel()))
-                : (pendingUtrReq ? 'VERIFYING' : '₹99/MO · UNLOCK'));
+                : (pendingUtrReq ? 'VERIFYING' : 'FROM ₹99 · UNLOCK'));
 
             body.innerHTML = `
               <div class="tv-drawer-header">
@@ -20404,7 +21777,10 @@ timestamp,open,high,low,close,volume
             body.innerHTML = `
               <div class="tv-drawer-header">
                 <span class="tv-drawer-title">Dataset Overview</span>
-                <button class="tv-btn-ghost tv-btn-upload" id="datasetLoadBtn">Upload CSV</button>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" class="tv-btn-ghost" id="datasetWhatIsCsvBtn" style="height:30px;padding:0 10px;font-size:11px;">What is CSV?</button>
+                  <button class="tv-btn-ghost tv-btn-upload" id="datasetLoadBtn">Upload CSV</button>
+                </div>
               </div>
               <div class="tv-setting-row">
                 <span class="tv-setting-label">Symbol</span>
@@ -20431,6 +21807,13 @@ timestamp,open,high,low,close,volume
                 ${savedListHtml}
               </div>
             `;
+            const dsGuideBtn = document.getElementById('datasetWhatIsCsvBtn');
+            if (dsGuideBtn) {
+              dsGuideBtn.addEventListener('click', () => {
+                this.closeDrawer();
+                this.openCsvGuide();
+              });
+            }
             document.getElementById('datasetLoadBtn').addEventListener('click', () => {
               this.closeDrawer();
               document.getElementById('csvFileInput').click();
@@ -20454,10 +21837,11 @@ timestamp,open,high,low,close,volume
           const tab = AppState.trading.activeDrawerTab || 'trade';
           const metrics = TradingEngine.getAccountMetrics();
           const openCount = AppState.trading.openPositions.length;
-          const histCount = AppState.trading.history.length;
+          const nonZeroHistory = (AppState.trading.history || []).filter(tr => tr && !TradingEngine.isZeroPnl(tr.pnl));
+          const histCount = nonZeroHistory.length;
           const candles = AppState.candles;
           const hasData = candles.length > 0;
-          const activeBar = hasData ? candles[candles.length - 1] : null;
+          const activeBar = hasData ? (TradingEngine.getCurrentMarketBar() || candles[candles.length - 1]) : null;
           const curPrice = activeBar ? activeBar.close : 0;
           const tkt = AppState.trading.ticket;
           const contractSize = TradingEngine.resolveContractSize(curPrice, AppState.symbol);
@@ -20549,6 +21933,7 @@ timestamp,open,high,low,close,volume
                 <span>Est. Margin: <b>${TradingEngine.formatCurrency(reqMargin)}</b></span>
                 <button class="tv-sel-chip-btn" id="trdAutoSltpBtn" style="height:24px;font-size:10.5px;">Fill ${autoSlPips}/${autoTpPips}</button>
               </div>
+              <div class="tv-sltp-live-box" id="trdSltpLivePreview" style="${hasData ? '' : 'display:none;'}"></div>
 
               ${hasData ? `
                 <button type="button" class="tv-stage-btn" id="trdStagePreviewBtn">
@@ -20615,7 +22000,7 @@ timestamp,open,high,low,close,volume
             const perf = TradingEngine.getPerformanceStats();
             const pfText = perf.profitFactor === Infinity ? '∞' : perf.profitFactor.toFixed(2);
             const tfSec = TF_MAP[AppState.activeTf]?.sec || 60;
-            const rows = AppState.trading.history.map(tr => {
+            const rows = nonZeroHistory.map(tr => {
               const isWin = tr.pnl > 0;
               const statusBadge = tr.pnl > 0 ? 'WIN' : (tr.pnl < 0 ? 'LOSS' : 'BE');
               const cls = tr.pnl >= 0 ? 'profit-text' : 'loss-text';
@@ -20775,10 +22160,15 @@ timestamp,open,high,low,close,volume
             const lotInput = document.getElementById('trdLotInput');
             const updatePreview = () => {
               const prevEl = document.getElementById('trdOrderPreview');
-              if (!prevEl || !hasData) return;
-              const reqM = TradingEngine.calculateRequiredMargin(tkt.size, curPrice, contractSize, AppState.symbol);
-              const b = prevEl.querySelectorAll('b')[1];
-              if (b) b.textContent = TradingEngine.formatCurrency(reqM);
+              const liveBar = TradingEngine.getCurrentMarketBar();
+              if (prevEl && liveBar) {
+                const livePx = Number(liveBar.close) || curPrice;
+                const liveCSize = TradingEngine.resolveContractSize(livePx, AppState.symbol);
+                const reqM = TradingEngine.calculateRequiredMargin(tkt.size, livePx, liveCSize, AppState.symbol);
+                const b = prevEl.querySelectorAll('b')[1];
+                if (b) b.textContent = TradingEngine.formatCurrency(reqM);
+              }
+              TradingEngine.syncPreEntryPreviewUI();
             };
             const syncLotUiInPlace = (commitImmediate = false) => {
               if (lotInput && document.activeElement !== lotInput) {
@@ -20786,7 +22176,11 @@ timestamp,open,high,low,close,volume
               }
               const mt5El = document.getElementById('mt5LotInput');
               if (mt5El && document.activeElement !== mt5El) {
-                mt5El.value = Number(tkt.size).toFixed(2);
+                mt5El.value = TradingEngine.formatLotDisplay(tkt.size, 2);
+              }
+              if (AppState.trading.orderPreview) {
+                AppState.trading.orderPreview.size = Number(tkt.size) || 0.3;
+                CanvasEngine.requestRender();
               }
               body.querySelectorAll('.tv-lot-chip[data-lot]').forEach(chip => {
                 const lv = parseFloat(chip.dataset.lot);
@@ -20811,6 +22205,10 @@ timestamp,open,high,low,close,volume
                 tkt.slTpMode = btn.dataset.sltpMode;
                 tkt.slInput = '';
                 tkt.tpInput = '';
+                if (AppState.trading.orderPreview) {
+                  AppState.trading.orderPreview.manualSl = false;
+                  AppState.trading.orderPreview.manualTp = false;
+                }
                 TradingEngine.saveState();
                 syncOrderPreviewIfReady();
                 this.renderTradingDrawer();
@@ -20818,9 +22216,10 @@ timestamp,open,high,low,close,volume
             });
 
             lotInput.addEventListener('input', () => {
-              const v = parseFloat(lotInput.value);
-              if (Number.isFinite(v) && v > 0) {
-                tkt.size = v;
+              const norm = TradingEngine.normalizeLotSize(lotInput.value, 0.001, 500);
+              if (Number.isFinite(norm)) {
+                tkt.size = norm;
+                if (parseFloat(lotInput.value) > 500) lotInput.value = 500;
                 syncLotUiInPlace(false);
               }
             });
@@ -20841,13 +22240,15 @@ timestamp,open,high,low,close,volume
               }
             });
             document.getElementById('trdLotDecBtn').addEventListener('click', () => {
-              tkt.size = Math.max(0.01, Number((tkt.size - (tkt.size >= 1 ? 0.5 : 0.05)).toFixed(2)));
+              const cur = Number(tkt.size) || 0.3;
+              tkt.size = Math.max(0.01, Number((cur - (cur > 1 ? 0.5 : 0.05)).toFixed(2)));
               if (lotInput) lotInput.value = tkt.size;
               syncLotUiInPlace(true);
               if (AppState.trading.orderPreview) syncOrderPreviewIfReady();
             });
             document.getElementById('trdLotIncBtn').addEventListener('click', () => {
-              tkt.size = Math.min(500, Number((tkt.size + (tkt.size >= 1 ? 0.5 : 0.05)).toFixed(2)));
+              const cur = Number(tkt.size) || 0.3;
+              tkt.size = Math.min(500, Number((cur + (cur >= 1 ? 0.5 : 0.05)).toFixed(2)));
               if (lotInput) lotInput.value = tkt.size;
               syncLotUiInPlace(true);
               if (AppState.trading.orderPreview) syncOrderPreviewIfReady();
@@ -20857,17 +22258,25 @@ timestamp,open,high,low,close,volume
             const tpInput = document.getElementById('trdTpInput');
             slInput.addEventListener('input', () => {
               tkt.slInput = slInput.value;
+              if (AppState.trading.orderPreview) AppState.trading.orderPreview.manualSl = false;
               syncOrderPreviewIfReady();
+              TradingEngine.syncPreEntryPreviewUI();
             });
             tpInput.addEventListener('input', () => {
               tkt.tpInput = tpInput.value;
+              if (AppState.trading.orderPreview) AppState.trading.orderPreview.manualTp = false;
               syncOrderPreviewIfReady();
+              TradingEngine.syncPreEntryPreviewUI();
             });
 
             document.getElementById('trdAutoSltpBtn').addEventListener('click', () => {
               tkt.slTpMode = 'pips';
               tkt.slInput = String(autoSlPips);
               tkt.tpInput = String(autoTpPips);
+              if (AppState.trading.orderPreview) {
+                AppState.trading.orderPreview.manualSl = false;
+                AppState.trading.orderPreview.manualTp = false;
+              }
               syncOrderPreviewIfReady();
               this.renderTradingDrawer();
             });
@@ -20875,17 +22284,31 @@ timestamp,open,high,low,close,volume
             const stageBtn = document.getElementById('trdStagePreviewBtn');
             if (stageBtn) {
               stageBtn.addEventListener('click', () => {
+                commitTrdLot();
                 TradingEngine.stageOrderPreview(null, false);
               });
             }
+
+            const flushDrawerTicket = () => {
+              if (lotInput && String(lotInput.value ?? '').trim() !== '') {
+                const norm = TradingEngine.normalizeLotSize(lotInput.value, 0.001, 500);
+                if (Number.isFinite(norm)) {
+                  tkt.size = norm;
+                  lotInput.value = norm;
+                }
+              }
+              if (slInput) tkt.slInput = slInput.value;
+              if (tpInput) tkt.tpInput = tpInput.value;
+            };
 
             const sellBtn = document.getElementById('trdSellBtn');
             const buyBtn = document.getElementById('trdBuyBtn');
             if (sellBtn) {
               sellBtn.addEventListener('click', () => {
+                flushDrawerTicket();
                 const pv = AppState.trading.orderPreview;
-                if (pv && pv.side === 'short') {
-                  TradingEngine.executeOrder('short', pv.slPrice, pv.tpPrice);
+                if (pv && pv.side === 'short' && (pv.manualSl || pv.manualTp)) {
+                  TradingEngine.executeOrder('short', pv.manualSl ? pv.slPrice : undefined, pv.manualTp ? pv.tpPrice : undefined);
                 } else {
                   TradingEngine.executeOrder('short');
                 }
@@ -20893,14 +22316,16 @@ timestamp,open,high,low,close,volume
             }
             if (buyBtn) {
               buyBtn.addEventListener('click', () => {
+                flushDrawerTicket();
                 const pv = AppState.trading.orderPreview;
-                if (pv && pv.side === 'long') {
-                  TradingEngine.executeOrder('long', pv.slPrice, pv.tpPrice);
+                if (pv && pv.side === 'long' && (pv.manualSl || pv.manualTp)) {
+                  TradingEngine.executeOrder('long', pv.manualSl ? pv.slPrice : undefined, pv.manualTp ? pv.tpPrice : undefined);
                 } else {
                   TradingEngine.executeOrder('long');
                 }
               });
             }
+            updatePreview();
 
             const sampleBtn = document.getElementById('trdLoadSampleBtn');
             if (sampleBtn) {
@@ -21448,7 +22873,7 @@ timestamp,open,high,low,close,volume
             } else if (hasPending) {
               stPill.textContent = 'WAIT';
             } else {
-              stPill.textContent = '₹99';
+              stPill.textContent = '₹99+';
             }
           }
         },
@@ -22974,7 +24399,7 @@ timestamp,open,high,low,close,volume
               : t.accessDesc);
           const unlockBtnText = pendingReq
             ? 'Verifying — View Status'
-            : (deniedReq ? 'Resubmit UTR — ₹99 / Month' : 'Unlock Special Tools — ₹99 / Month');
+            : (deniedReq ? 'Resubmit UTR — From ₹99' : 'Unlock Special Tools — From ₹99');
 
           body.innerHTML = `
             <section class="st-hero">
@@ -23024,15 +24449,15 @@ timestamp,open,high,low,close,volume
                 <div class="st-price-strip">
                   <div class="st-price-left">
                     <span class="st-price-main">₹99</span>
-                    <span class="st-price-unit">/ month</span>
-                    <span class="st-price-anchor">₹199</span>
+                    <span class="st-price-unit">/ 30d</span>
+                    <span class="st-price-unit" style="opacity:0.82;">· ₹160 / 60d · ₹999 / 365d</span>
                   </div>
-                  <span class="st-discount-badge">50% off</span>
+                  <span class="st-discount-badge">Fixed Tiers</span>
                 </div>
               ` : ''}
               <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
                 ${hasPro
-                  ? `<button type="button" class="st-unlock-cta" id="stOpenLiveDrawerBtn">Launch Live Special Tools</button>${isTrialPass ? `<button type="button" class="st-seg-btn" id="stUnlockProBtn" style="height:42px;border-color:rgba(231,200,125,0.42);color:#FEF3C7;">Upgrade to Monthly PRO — ₹99 / Month</button>` : ''}`
+                  ? `<button type="button" class="st-unlock-cta" id="stOpenLiveDrawerBtn">Launch Live Special Tools</button>${isTrialPass ? `<button type="button" class="st-seg-btn" id="stUnlockProBtn" style="height:42px;border-color:rgba(231,200,125,0.42);color:#FEF3C7;">Upgrade to PRO — ₹99 / ₹160 / ₹999</button>` : ''}`
                   : `<button type="button" class="st-unlock-cta" id="stUnlockProBtn">${unlockBtnText}</button>`
                 }
               </div>
@@ -24373,6 +25798,13 @@ timestamp,open,high,low,close,volume
             if (!utr || !/^[A-Z0-9\-_/.]{4,48}$/.test(utr) || utr.replace(/[-_/.]/g, '').length < 4) {
               return { ok: false, permanent: true, error: 'A valid non-empty UTR / reference number is required.' };
             }
+            const tier = (typeof SubscriptionEngine !== 'undefined' && typeof SubscriptionEngine.resolveStrictTier === 'function')
+              ? SubscriptionEngine.resolveStrictTier(req.planDays ?? req.planDurationDays ?? req.plan_days, req.amountInr ?? null)
+              : ({ 30: { days: 30, amountInr: 99 }, 60: { days: 60, amountInr: 160 }, 365: { days: 365, amountInr: 999 } }[Number(req.planDays ?? req.planDurationDays ?? req.plan_days)] || null);
+            if (!tier || (req.amountInr !== undefined && req.amountInr !== null && Number(req.amountInr) !== tier.amountInr)) {
+              return { ok: false, permanent: true, error: 'Invalid plan tier. Allowed plans: ₹99 (30 days), ₹160 (60 days), or ₹999 (365 days).' };
+            }
+            const planDays = tier.days;
             const reqId = this.isValidUuid(req.requestId) ? req.requestId : this.generateUuid();
             const ensured = await this.ensureAppUserExists(email, req.userId, {
               fullName: req.fullName || req.full_name || '',
@@ -24386,7 +25818,6 @@ timestamp,open,high,low,close,volume
             const rawPhone = String(req.phone || ensured.row?.phone || (this.getAccountKey(AppState?.auth?.email) === email ? AppState?.auth?.phone : '') || '').trim();
             const phone = PersistenceEngine.normalizePhone(rawPhone) || rawPhone || null;
             const fullName = String(req.fullName || req.full_name || ensured.row?.full_name || (this.getAccountKey(AppState?.auth?.email) === email ? AppState?.auth?.name : '') || '').trim() || null;
-            const planDays = Math.min(3650, Math.max(1, Math.round(Number(req.planDays || req.planDurationDays || 30))));
 
             const dupRes = await this.supabaseFetch(`/rest/v1/premium_requests?utr=eq.${encodeURIComponent(utr)}&select=id,status`);
             if (!dupRes.ok) {
@@ -24457,7 +25888,14 @@ timestamp,open,high,low,close,volume
               approvedEmail = targetEmail;
               approvedPhone = reqRow.phone || req.phone || null;
               approvedUtr = String(reqRow.utr || req.utrNumber || '').trim();
-              approvedPlanDays = Math.min(3650, Math.max(1, Math.round(Number(reqRow.plan_days || req.planDurationDays || req.planDays || 30))));
+              const rawApproveDays = reqRow.plan_days ?? req.planDurationDays ?? req.planDays;
+              const approveTier = (typeof SubscriptionEngine !== 'undefined' && typeof SubscriptionEngine.resolveStrictTier === 'function')
+                ? SubscriptionEngine.resolveStrictTier(rawApproveDays, req.amountInr ?? null)
+                : ({ 30: { days: 30, amountInr: 99 }, 60: { days: 60, amountInr: 160 }, 365: { days: 365, amountInr: 999 } }[Number(rawApproveDays)] || null);
+              if (!approveTier || (req.amountInr !== undefined && req.amountInr !== null && Number(req.amountInr) !== approveTier.amountInr)) {
+                return { ok: false, permanent: true, status: 400, error: 'Invalid plan tier. Allowed plans: ₹99 (30 days), ₹160 (60 days), or ₹999 (365 days).' };
+              }
+              approvedPlanDays = approveTier.days;
               if (targetEmail && targetEmail !== SubscriptionEngine.MASTER_ADMIN_EMAIL) {
                 const existingUser = await this.fetchAppUserByEmail(targetEmail);
                 const planDays = approvedPlanDays;
@@ -24520,7 +25958,7 @@ timestamp,open,high,low,close,volume
                 email: approvedEmail,
                 phone: approvedPhone,
                 actorEmail: SubscriptionEngine.MASTER_ADMIN_EMAIL,
-                details: { source: 'request', requestId: reqId, utr: approvedUtr, planDays: approvedPlanDays },
+                details: { source: 'request', requestId: reqId, utr: approvedUtr, planDays: approvedPlanDays, amountInr: ({ 30: 99, 60: 160, 365: 999 }[approvedPlanDays] || null) },
                 serverNowIso
               }).catch(() => {});
             }
@@ -24681,7 +26119,18 @@ timestamp,open,high,low,close,volume
 
         async pushRequest(req) {
           if (!req || !req.requestId) return { ok: false, permanent: true, error: 'Invalid payment request.' };
-          return this.enqueueAndFlushOp({ opKey: `req:${req.requestId}`, type: 'submit_request', payload: req });
+          const rawDays = req.planDays ?? req.planDurationDays ?? req.plan_days;
+          const tier = (typeof SubscriptionEngine !== 'undefined' && typeof SubscriptionEngine.resolveStrictTier === 'function')
+            ? SubscriptionEngine.resolveStrictTier(rawDays, req.amountInr ?? null)
+            : ({ 30: { days: 30, amountInr: 99 }, 60: { days: 60, amountInr: 160 }, 365: { days: 365, amountInr: 999 } }[Number(rawDays)] || null);
+          if (!tier || (req.amountInr !== undefined && req.amountInr !== null && Number(req.amountInr) !== tier.amountInr)) {
+            return { ok: false, permanent: true, error: 'Invalid plan tier. Allowed plans: ₹99 (30 days), ₹160 (60 days), or ₹999 (365 days).' };
+          }
+          return this.enqueueAndFlushOp({
+            opKey: `req:${req.requestId}`,
+            type: 'submit_request',
+            payload: { ...req, planDays: tier.days, planDurationDays: tier.days, amountInr: tier.amountInr }
+          });
         },
 
         async pushDecisionAndGrant(req, grant) {
@@ -25744,7 +27193,11 @@ timestamp,open,high,low,close,volume
           const reviewedBy = raw.reviewedBy ? PersistenceEngine.normalizeEmail(raw.reviewedBy) : null;
           const deviceInfo = (raw.deviceInfo && typeof raw.deviceInfo === 'object') ? raw.deviceInfo : null;
           const rawDays = Number(raw.planDurationDays ?? raw.planDays ?? raw.plan_days);
-          const planDays = (Number.isFinite(rawDays) && rawDays > 0) ? rawDays : 30;
+          const planDays = (Number.isFinite(rawDays) && rawDays > 0) ? Math.round(rawDays) : 30;
+          const strictAmountMap = { 30: 99, 60: 160, 365: 999 };
+          const amountInr = (raw.amountInr !== undefined && raw.amountInr !== null && Number.isFinite(Number(raw.amountInr)))
+            ? Number(raw.amountInr)
+            : (strictAmountMap[planDays] ?? null);
           const revoked = Boolean(raw.revoked);
           const revokedParsed = SharedSyncAdapter.parseEpochMs(raw.revokedAt);
           const revokedAt = (revokedParsed !== null && revokedParsed > 0) ? revokedParsed : null;
@@ -25764,6 +27217,7 @@ timestamp,open,high,low,close,volume
             reviewedBy,
             planDays,
             planDurationDays: planDays,
+            amountInr,
             premiumExpiresAt: raw.premiumExpiresAt || null,
             revoked,
             revokedAt
@@ -25839,6 +27293,29 @@ timestamp,open,high,low,close,volume
         UPI_PAYEE: 'fxFine Pro',
         UPI_AMOUNT_INR: 99,
         UPI_URI: 'upi://pay?pa=7817043652@ptyes&pn=fxFine%20Pro&am=99&cu=INR',
+        PREMIUM_TIERS: [
+          { days: 30,  amountInr: 99,  label: '1 Month',  shortLabel: '30 Days',  planId: 'tier_30d_99',   badge: '1 Month' },
+          { days: 60,  amountInr: 160, label: '2 Months', shortLabel: '60 Days',  planId: 'tier_60d_160',  badge: 'Save ₹38' },
+          { days: 365, amountInr: 999, label: '1 Year',   shortLabel: '365 Days', planId: 'tier_365d_999', badge: 'Best Value' }
+        ],
+        INVALID_TIER_MSG: 'Invalid plan tier. Allowed plans: ₹99 (30 days), ₹160 (60 days), or ₹999 (365 days).',
+        resolveStrictTier(days, amountInr = null) {
+          const d = Number(days);
+          if (!Number.isInteger(d)) return null;
+          const tier = (this.PREMIUM_TIERS || []).find(t => t.days === d) || null;
+          if (!tier) return null;
+          if (amountInr !== null && amountInr !== undefined && amountInr !== '') {
+            const amt = Number(amountInr);
+            if (!Number.isFinite(amt) || amt !== tier.amountInr) return null;
+          }
+          return tier;
+        },
+        formatTierLabel(days, amountInr = null) {
+          const tier = this.resolveStrictTier(days, amountInr);
+          if (tier) return `₹${tier.amountInr} · ${tier.days} Days (${tier.label})`;
+          const d = Number(days);
+          return Number.isFinite(d) && d > 0 ? `Invalid/Legacy (${Math.round(d)}d)` : 'Invalid Plan';
+        },
         store: { grants: {}, trials: {}, requests: [] },
         adminUsers: [],
         adminEvents: [],
@@ -25850,6 +27327,7 @@ timestamp,open,high,low,close,volume
         adminUserSearch: '',
         adminModeLifetime: false,
         selectedPlanDays: 30,
+        selectedAmountInr: 99,
         pendingScreenshotUrl: '',
         _copyResetTimer: null,
         _submittingUtr: false,
@@ -26244,9 +27722,10 @@ timestamp,open,high,low,close,volume
             if (!existing || existing.status !== 'active' || Number(existing.grantedAt || 0) < revTs) {
               const expParsed = SharedSyncAdapter.parseEpochMs(req.premiumExpiresAt);
               const reqDays = Number(req.planDurationDays) > 0 ? Number(req.planDurationDays) : 30;
+              const recTier = this.resolveStrictTier(reqDays);
               grants[accountKey] = this.buildEntitlementRecord({
                 email: accountKey,
-                plan: 'monthly_upi_99',
+                plan: recTier ? recTier.planId : 'tier_30d_99',
                 planDurationDays: reqDays,
                 lifetime: false,
                 approvedMs: revTs,
@@ -26777,8 +28256,8 @@ timestamp,open,high,low,close,volume
           if (subEl) {
             if (reason === 'trial_expired') {
               subEl.textContent = featureName
-                ? `${featureName} was locked because your 72-hour free trial ended. Unlock PRO (₹99/mo) to continue.`
-                : 'Your 72-hour Special Tools trial ended and active tools were locked. Unlock PRO (₹99/mo) to continue.';
+                ? `${featureName} was locked because your 72-hour free trial ended. Unlock PRO (₹99/30d · ₹160/60d · ₹999/365d) to continue.`
+                : 'Your 72-hour Special Tools trial ended and active tools were locked. Unlock PRO (₹99/30d · ₹160/60d · ₹999/365d) to continue.';
             } else {
               subEl.textContent = featureName
                 ? `${featureName} was locked because your premium pass ${reason === 'revoked' ? 'was revoked' : 'expired'}. Renew to restore access.`
@@ -27160,7 +28639,10 @@ timestamp,open,high,low,close,volume
             const planVal = document.getElementById('upiVerifyingPlanVal');
             const timeVal = document.getElementById('upiVerifyingTimeVal');
             if (utrVal) utrVal.textContent = pendingReq.utrNumber || 'Pending UTR';
-            if (planVal) planVal.textContent = `${Number(pendingReq.planDays || pendingReq.planDurationDays || 30)} Days`;
+            if (planVal) {
+              const pDays = Number(pendingReq.planDays || pendingReq.planDurationDays || 0);
+              planVal.textContent = this.formatTierLabel(pDays);
+            }
             if (timeVal) timeVal.textContent = this.formatDateTime(pendingReq.submittedAt);
           } else {
             if (titleEl) titleEl.textContent = 'Unlock Special Tools';
@@ -27190,19 +28672,25 @@ timestamp,open,high,low,close,volume
         },
 
         setSelectedUpiPlanDays(days) {
-          const valid = [7, 30, 90, 365].includes(Number(days)) ? Number(days) : Math.min(3650, Math.max(1, Math.round(Number(days) || 30)));
-          this.selectedPlanDays = valid;
+          const tier = this.resolveStrictTier(days) || this.PREMIUM_TIERS[0];
+          this.selectedPlanDays = tier.days;
+          this.selectedAmountInr = tier.amountInr;
+          this.UPI_AMOUNT_INR = tier.amountInr;
+          this.UPI_URI = `upi://pay?pa=${encodeURIComponent(this.UPI_ID)}&pn=${encodeURIComponent(this.UPI_PAYEE)}&am=${tier.amountInr}&cu=INR`;
           document.querySelectorAll('[data-upi-plan-days]').forEach(btn => {
-            const active = Number(btn.dataset.upiPlanDays) === valid;
+            const active = Number(btn.dataset.upiPlanDays) === tier.days;
             btn.classList.toggle('active', active);
             btn.setAttribute('aria-pressed', active ? 'true' : 'false');
           });
           const badge = document.getElementById('upiHeroBadge');
-          if (badge) {
-            badge.textContent = valid === 30
-              ? 'Institutional Pass · ₹99 / 30 Days'
-              : `Institutional Pass · ${valid} Days`;
-          }
+          if (badge) badge.textContent = `Institutional Pass · ₹${tier.amountInr} / ${tier.days} Days`;
+          const priceTag = document.getElementById('upiPriceTag');
+          if (priceTag) priceTag.textContent = `₹${tier.amountInr}.00 INR`;
+          const discBadge = document.getElementById('upiDiscountBadge');
+          if (discBadge) discBadge.textContent = tier.badge;
+          const payHint = document.getElementById('upiPayHint');
+          if (payHint) payHint.textContent = `Pay exact ₹${tier.amountInr} using any UPI app for ${tier.days} days (${tier.label}) access, then submit your UTR/reference number below for team verification.`;
+          return tier;
         },
 
         handleScreenshotSelected(file) {
@@ -27305,7 +28793,7 @@ timestamp,open,high,low,close,volume
           }
           try {
             const raw = String(utrInput ? utrInput.value : '');
-            const res = await this.submitUpiPayment(raw, undefined, this.pendingScreenshotUrl, this.selectedPlanDays);
+            const res = await this.submitUpiPayment(raw, undefined, this.pendingScreenshotUrl, this.selectedPlanDays, this.selectedAmountInr);
             if (!res.ok && errEl) {
               errEl.textContent = res.error || 'Please enter a valid UTR / reference number.';
             }
@@ -27318,15 +28806,21 @@ timestamp,open,high,low,close,volume
           }
         },
 
-        async submitUpiPayment(rawUtr, emailOverride, screenshotOverride = '', planDaysOverride = 30) {
+        async submitUpiPayment(rawUtr, emailOverride, screenshotOverride = '', planDaysOverride = undefined, amountOverride = null) {
           this.loadStore();
           const email = this.normalizeEmail(emailOverride || this.getCurrentEmail() || '');
           if (!PersistenceEngine.isValidEmail(email)) {
             return { ok: false, error: 'Please sign in with your email before submitting a payment.' };
           }
+          const rawDays = planDaysOverride !== undefined ? planDaysOverride : this.selectedPlanDays;
+          const tier = this.resolveStrictTier(rawDays, amountOverride);
+          if (!tier) {
+            return { ok: false, error: this.INVALID_TIER_MSG };
+          }
           const userId = await SharedSyncAdapter.resolveUserUuid(email, AppState.auth.uid);
           const screenshotUrl = String(screenshotOverride || '').trim();
-          const planDays = Math.min(3650, Math.max(1, Math.round(Number(planDaysOverride || this.selectedPlanDays || 30))));
+          const planDays = tier.days;
+          const amountInr = tier.amountInr;
 
           // Prevent duplicate pending submission for the same user
           const existingPending = this.getLatestPendingRequestForUser(email);
@@ -27365,6 +28859,7 @@ timestamp,open,high,low,close,volume
             userId,
             planDays,
             planDurationDays: planDays,
+            amountInr,
             deviceInfo: SharedSyncAdapter.getDeviceInfo(),
             reviewedAt: null,
             reviewedBy: null
@@ -27528,12 +29023,22 @@ timestamp,open,high,low,close,volume
             const req = (this.store.requests || []).find(r => r.requestId === requestId);
             if (!req || req.status !== 'pending') return false;
 
+            const rawApproveDays = req.planDays ?? req.planDurationDays ?? req.plan_days;
+            const tier = this.resolveStrictTier(rawApproveDays, req.amountInr ?? null);
+            if (!tier) {
+              UIController.showToast(`Cannot approve: ${this.INVALID_TIER_MSG}`, 4200);
+              return false;
+            }
+
             const now = this.getNowMs();
             req.status = 'approved';
             req.revoked = false;
             req.revokedAt = null;
             req.reviewedAt = now;
             req.reviewedBy = this.MASTER_ADMIN_EMAIL;
+            req.planDays = tier.days;
+            req.planDurationDays = tier.days;
+            req.amountInr = tier.amountInr;
 
             const targetEmail = this.normalizeEmail(req.accountKey || req.userEmail);
             let createdGrant = null;
@@ -27543,11 +29048,12 @@ timestamp,open,high,low,close,volume
               const baseMs = (existing && existing.status === 'active' && !existing.revoked && !existing.lifetime && Number.isFinite(existingExp) && existingExp > now)
                 ? existingExp
                 : now;
-              const planDays = Number(req.planDays || req.planDurationDays || 30);
+              const planDays = tier.days;
               createdGrant = this.buildEntitlementRecord({
                 email: targetEmail,
-                plan: 'monthly_upi_99',
+                plan: tier.planId,
                 planDurationDays: planDays,
+                amountInr: tier.amountInr,
                 lifetime: false,
                 approvedMs: now,
                 expiresMs: baseMs + Math.round(planDays * 86400000),
@@ -27556,7 +29062,6 @@ timestamp,open,high,low,close,volume
                 requestId: req.requestId,
                 status: 'active'
               });
-              req.planDurationDays = planDays;
               req.premiumExpiresAt = createdGrant.premiumExpiresAt;
               this.store.grants[targetEmail] = createdGrant;
             }
@@ -27730,9 +29235,11 @@ timestamp,open,high,low,close,volume
             const safePhone = this.escapeHtml(req.phone || '');
             const userLine = [safeName, safeEmail, safePhone].filter(Boolean).join(' · ');
             const subTime = this.escapeHtml(this.formatDateTime(req.submittedAt));
-            const planLabel = Number(req.planDurationDays || req.planDays) > 0
-              ? ` · ${Number(req.planDurationDays || req.planDays)}d pass`
-              : '';
+            const rawPlanDays = Number(req.planDurationDays ?? req.planDays ?? 0);
+            const strictTier = this.resolveStrictTier(rawPlanDays, req.amountInr ?? null);
+            const planLabel = strictTier
+              ? ` · ₹${strictTier.amountInr} (${strictTier.days}d · ${strictTier.label})`
+              : ` · [Invalid tier: ${rawPlanDays > 0 ? rawPlanDays + 'd' : 'unknown'}]`;
             const safeId = this.escapeHtml(req.requestId);
             const hasScreenshot = req.screenshotUrl && /^data:image\/|^https?:\/\//i.test(req.screenshotUrl);
             const isHttpScreenshot = req.screenshotUrl && /^https?:\/\//i.test(req.screenshotUrl);
@@ -29231,23 +30738,40 @@ timestamp,open,high,low,close,volume
               const idx = AppState.trading.openPositions.findIndex(p => p.id === pos.id);
               if (idx === -1) continue;
               const diff = pos.side === 'long' ? (curPrice - pos.entryPrice) : (pos.entryPrice - curPrice);
-              const pnl = diff * pos.size * pos.contractSize;
+              const pnl = diff * pos.size * (pos.contractSize || 1);
+              const roundedPnl = Number(pnl.toFixed(2));
+              const balanceBefore = Number(AppState.trading.balance.toFixed(2));
               AppState.trading.openPositions.splice(idx, 1);
-              AppState.trading.balance += pnl;
+              if (TradingEngine.isZeroPnl(pnl)) continue;
+              AppState.trading.balance = Number((AppState.trading.balance + roundedPnl).toFixed(2));
+              const exitReason = phase === 'passed' ? 'Prop Target' : 'Prop Breach';
+              const exitTime = bar?.time || Math.floor(Date.now() / 1000);
               AppState.trading.history.unshift({
                 id: pos.id,
                 symbol: pos.symbol,
+                timeframe: pos.timeframe || AppState.activeTf,
                 side: pos.side,
                 size: pos.size,
-                contractSize: pos.contractSize,
+                contractSize: pos.contractSize || 1,
                 entryPrice: pos.entryPrice,
                 exitPrice: curPrice,
-                pnl,
-                closeReason: phase === 'passed' ? 'Prop Target' : 'Prop Breach',
-                openedAt: pos.openedAt,
-                closedAt: bar?.time || Math.floor(Date.now() / 1000)
+                entryTime: pos.entryTime || pos.openedAt || exitTime,
+                exitTime,
+                slPrice: pos.slPrice ?? null,
+                tpPrice: pos.tpPrice ?? null,
+                balanceBefore,
+                balanceAfter: AppState.trading.balance,
+                pnl: roundedPnl,
+                reason: exitReason,
+                closeReason: exitReason,
+                openedAt: pos.openedAt || pos.entryTime || exitTime,
+                closedAt: exitTime
               });
             }
+          }
+
+          if (typeof UIController !== 'undefined' && typeof UIController.updateTimeframeAvailability === 'function') {
+            UIController.updateTimeframeAvailability();
           }
 
           ReplayEngine.stopPlay();

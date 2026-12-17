@@ -214,7 +214,7 @@ CREATE TABLE IF NOT EXISTS public.premium_requests (
   reviewed_at    timestamptz NULL,
   CONSTRAINT premium_requests_utr_unique UNIQUE (utr),
   CONSTRAINT premium_requests_utr_nonempty CHECK (btrim(utr) <> ''),
-  CONSTRAINT premium_requests_plan_days_check CHECK (plan_days >= 1 AND plan_days <= 3650),
+  CONSTRAINT premium_requests_plan_days_check CHECK (plan_days IN (30, 60, 365)),
   CONSTRAINT premium_requests_status_check CHECK (status IN ('pending', 'approved', 'rejected'))
 );
 
@@ -240,6 +240,19 @@ BEGIN
     ALTER TABLE public.premium_requests
       ADD CONSTRAINT premium_requests_utr_unique UNIQUE (utr);
   END IF;
+
+  -- Enforce fixed tier durations (₹99=30d, ₹160=60d, ₹999=365d) on all new/updated rows
+  IF EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conrelid = 'public.premium_requests'::regclass
+      AND conname = 'premium_requests_plan_days_check'
+  ) THEN
+    ALTER TABLE public.premium_requests
+      DROP CONSTRAINT premium_requests_plan_days_check;
+  END IF;
+  ALTER TABLE public.premium_requests
+    ADD CONSTRAINT premium_requests_plan_days_check CHECK (plan_days IN (30, 60, 365)) NOT VALID;
 END $$;
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_premium_requests_utr_norm

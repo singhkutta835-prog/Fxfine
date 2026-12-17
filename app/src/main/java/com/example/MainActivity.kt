@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -16,6 +17,7 @@ import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.IOException
@@ -190,6 +192,11 @@ class MainActivity : ComponentActivity() {
       } catch (_: Exception) {
         false
       }
+    }
+
+    @JavascriptInterface
+    fun openExternalUrl(url: String): Boolean {
+      return openExternalHttpsUrl(url)
     }
 
     @JavascriptInterface
@@ -377,6 +384,36 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  private fun openExternalHttpsUrl(rawUrl: String): Boolean {
+    val parsed = rawUrl.trim().toHttpUrlOrNull() ?: return false
+    if (
+      parsed.scheme != "https" ||
+        parsed.host.isBlank() ||
+        parsed.username.isNotEmpty() ||
+        parsed.password.isNotEmpty()
+    ) {
+      return false
+    }
+    return try {
+      val intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(parsed.toString())).apply {
+          addCategory(Intent.CATEGORY_BROWSABLE)
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+      runOnUiThread {
+        if (isDestroyed || isFinishing) return@runOnUiThread
+        try {
+          startActivity(intent)
+        } catch (_: Exception) {
+          notifyJsExport("No browser app found to open link")
+        }
+      }
+      true
+    } catch (_: Exception) {
+      false
+    }
+  }
+
   private fun escapeJsQuoted(raw: String): String {
     return JSONObject.quote(raw)
       .replace("\u2028", "\\u2028")
@@ -411,7 +448,7 @@ class MainActivity : ComponentActivity() {
         val wv = webViewHolder[0]
         if (wv != null) {
           wv.evaluateJavascript(
-            "(function(){ if(typeof window.__fxFineCloseHeatmap==='function' && window.__fxFineCloseHeatmap()){ return true; } var pfp = document.getElementById('propFirmSetupPage'); if(pfp && pfp.classList.contains('open')){ pfp.classList.remove('open'); return true; } var st = document.getElementById('specialToolsPage'); if(st && st.classList.contains('open')){ st.classList.remove('open'); return true; } var am = document.getElementById('adminPremiumModalBackdrop'); if(am && am.classList.contains('open')){ am.classList.remove('open'); return true; } var em = document.getElementById('exportModalBackdrop'); if(em && em.classList.contains('open')){ em.classList.remove('open'); return true; } var cp = document.getElementById('colorPaletteBackdrop'); if(cp && cp.classList.contains('open')){ cp.classList.remove('open'); return true; } var bd = document.getElementById('drawerBackdrop'); if(bd && bd.classList.contains('open')){ bd.classList.remove('open'); return true; } return false; })()"
+            "(function(){ if(typeof window.__fxFineCloseHeatmap==='function' && window.__fxFineCloseHeatmap()){ return true; } var um = document.getElementById('upiPayModalBackdrop'); if(um && um.classList.contains('open')){ um.classList.remove('open'); return true; } var cg = document.getElementById('csvGuidePage'); if(cg && cg.classList.contains('open')){ cg.classList.remove('open'); return true; } var pfp = document.getElementById('propFirmSetupPage'); if(pfp && pfp.classList.contains('open')){ pfp.classList.remove('open'); return true; } var st = document.getElementById('specialToolsPage'); if(st && st.classList.contains('open')){ st.classList.remove('open'); return true; } var am = document.getElementById('adminPremiumModalBackdrop'); if(am && am.classList.contains('open')){ am.classList.remove('open'); return true; } var em = document.getElementById('exportModalBackdrop'); if(em && em.classList.contains('open')){ em.classList.remove('open'); return true; } var cp = document.getElementById('colorPaletteBackdrop'); if(cp && cp.classList.contains('open')){ cp.classList.remove('open'); return true; } var bd = document.getElementById('drawerBackdrop'); if(bd && bd.classList.contains('open')){ bd.classList.remove('open'); return true; } return false; })()"
           ) { result ->
             if (result != "true") {
               finish()
@@ -463,7 +500,29 @@ class MainActivity : ComponentActivity() {
               }
 
               addJavascriptInterface(FxFineAndroidBridge(this@MainActivity), "FxFineAndroidBridge")
-              webViewClient = WebViewClient()
+              webViewClient =
+                object : WebViewClient() {
+                  override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                  ): Boolean {
+                    val uri = request?.url ?: return false
+                    val scheme = uri.scheme?.lowercase() ?: return true
+                    if (
+                      scheme == "file" &&
+                        uri.host.isNullOrEmpty() &&
+                        uri.path?.startsWith("/android_asset/") == true &&
+                        uri.path?.contains("..") != true
+                    ) {
+                      return false
+                    }
+                    if (scheme == "https") {
+                      openExternalHttpsUrl(uri.toString())
+                      return true
+                    }
+                    return true
+                  }
+                }
               webChromeClient =
                 object : WebChromeClient() {
                   override fun onShowFileChooser(
