@@ -7716,11 +7716,11 @@
         datasetsById: {},
         sourceIntervalSec: 60,
         rawCandles: [],
-        resampledCache: new Map(), // tfId -> Candle[]
+        resampledCache: new Map(), // `${datasetId}|${tfId}` -> Candle[] (full closed-bucket aggregates)
         activeTf: '1m',
         mt5QuickTradeActive: false,
-        fullCandles: [],         // Complete resampled series for activeTf
-        candles: [],             // Active visible/sliced series (sliced in Replay mode)
+        fullCandles: [],         // Complete resampled series for activeTf (from canonical 1m)
+        candles: [],             // Active visible/sliced series (strictly <= cutoffTime in Replay mode)
 
         // Viewport & Camera State
         rightBarIndex: 0,
@@ -7774,10 +7774,11 @@
           active: false,
           awaitingCut: false,
           hoverCutIdx: 0,
-          cutoffTime: null,
-          cutoffIdx: 0,
+          cutoffTime: null,      // Canonical 1m UTC epoch seconds cutoff
+          rawCutoffIdx: 0,       // Index in canonical AppState.rawCandles matching cutoffTime
+          cutoffIdx: 0,          // Index in activeTf AppState.fullCandles matching cutoffTime bucket
           playing: false,
-          speed: 1,              // 0.5 | 1 | 2 | 5 candles/sec
+          speed: 1,              // 0.5 | 1 | 2 | 3 | 5 | 10 candles/sec
           timerId: null
         },
 
@@ -8691,6 +8692,7 @@
               awaitingCut: !!AppState.replay.awaitingCut,
               hoverCutIdx: AppState.replay.hoverCutIdx,
               cutoffTime: AppState.replay.cutoffTime,
+              rawCutoffIdx: Number.isFinite(Number(AppState.replay.rawCutoffIdx)) ? Number(AppState.replay.rawCutoffIdx) : 0,
               cutoffIdx: AppState.replay.cutoffIdx,
               speed: AppState.replay.speed
             },
@@ -8708,7 +8710,8 @@
               blind: {
                 enabled: !!bl.enabled,
                 priceOffset: Number(bl.priceOffset) || 0,
-                cutoffIdx: Number.isFinite(Number(bl.cutoffIdx)) ? Number(bl.cutoffIdx) : null
+                cutoffIdx: Number.isFinite(Number(bl.cutoffIdx)) ? Number(bl.cutoffIdx) : null,
+                cutoffTime: Number.isFinite(Number(bl.cutoffTime)) ? Number(bl.cutoffTime) : (Number.isFinite(Number(AppState.replay.cutoffTime)) ? Number(AppState.replay.cutoffTime) : null)
               },
               propFirm: {
                 enabled: !!pf.enabled,
@@ -9041,6 +9044,7 @@
                 AppState.specialTools.blind.enabled = true;
                 AppState.specialTools.blind.priceOffset = Number(savedSt.blind.priceOffset) || 0;
                 AppState.specialTools.blind.cutoffIdx = Number.isFinite(Number(savedSt.blind.cutoffIdx)) ? Number(savedSt.blind.cutoffIdx) : null;
+                AppState.specialTools.blind.cutoffTime = Number.isFinite(Number(savedSt.blind.cutoffTime)) ? Number(savedSt.blind.cutoffTime) : null;
               } else {
                 AppState.specialTools.blind.enabled = false;
               }
@@ -9059,10 +9063,9 @@
             const validTf = TF_MAP[snap.activeTf].sec >= (AppState.sourceIntervalSec || 60)
               ? snap.activeTf
               : (TIMEFRAMES.find(t => t.sec >= (AppState.sourceIntervalSec || 60)) || TIMEFRAMES[TIMEFRAMES.length - 1]).id;
-            if (AppState.rawCandles.length > 0 && typeof CSVEngine !== 'undefined' && typeof CSVEngine.buildSeriesForTimeframe === 'function') {
+            if (AppState.rawCandles.length > 0 && typeof CSVEngine !== 'undefined' && typeof CSVEngine.getOrBuildFullSeries === 'function') {
               AppState.activeTf = validTf;
-              const series = AppState.resampledCache.get(validTf) || CSVEngine.buildSeriesForTimeframe(AppState.rawCandles, AppState.sourceIntervalSec, TF_MAP[validTf].sec);
-              AppState.resampledCache.set(validTf, series);
+              const series = CSVEngine.getOrBuildFullSeries(validTf, AppState.rawCandles, AppState.sourceIntervalSec, AppState.activeDatasetId);
               AppState.fullCandles = series;
             } else {
               AppState.activeTf = validTf;
@@ -9073,7 +9076,11 @@
             if (typeof ReplayEngine !== 'undefined' && typeof ReplayEngine.stopPlay === 'function') ReplayEngine.stopPlay();
             AppState.replay.active = !!snap.replay.active;
             AppState.replay.awaitingCut = !!snap.replay.awaitingCut;
-            AppState.replay.cutoffTime = snap.replay.cutoffTime ?? null;
+            AppState.replay.cutoffTime = (snap.replay.cutoffTime !== null && snap.replay.cutoffTime !== undefined && Number.isFinite(Number(snap.replay.cutoffTime)))
+              ? (typeof CSVEngine !== 'undefined' && typeof CSVEngine.normalizeEpochSeconds === 'function'
+                ? CSVEngine.normalizeEpochSeconds(snap.replay.cutoffTime)
+                : Number(snap.replay.cutoffTime))
+              : null;
             AppState.replay.playing = false;
             if (typeof ReplayEngine !== 'undefined' && Array.isArray(ReplayEngine.SPEEDS) && ReplayEngine.SPEEDS.includes(snap.replay.speed)) {
               AppState.replay.speed = snap.replay.speed;
@@ -9084,15 +9091,18 @@
 
           if (AppState.fullCandles.length > 0) {
             const series = AppState.fullCandles;
+            const activeTfSec = TF_MAP[AppState.activeTf]?.sec || 60;
             if (snap.replay && typeof snap.replay === 'object') {
               AppState.replay.hoverCutIdx = Number.isFinite(snap.replay.hoverCutIdx)
                 ? Math.max(0, Math.min(series.length - 1, snap.replay.hoverCutIdx))
                 : Math.max(0, series.length - 1);
             }
-            if (AppState.replay.active && !AppState.replay.awaitingCut && AppState.replay.cutoffTime !== null && typeof ReplayEngine !== 'undefined' && typeof ReplayEngine.findCutoffIndex === 'function') {
-              const idx = ReplayEngine.findCutoffIndex(series, AppState.replay.cutoffTime);
-              AppState.replay.cutoffIdx = idx;
-              AppState.candles = series.slice(0, idx + 1);
+            if (AppState.replay.active && !AppState.replay.awaitingCut && AppState.replay.cutoffTime !== null && typeof CSVEngine !== 'undefined' && typeof CSVEngine.buildSeriesAtCutoff === 'function') {
+              const rawIdx = CSVEngine.findLastIndexAtOrBefore(AppState.rawCandles, AppState.replay.cutoffTime);
+              AppState.replay.rawCutoffIdx = Math.max(0, rawIdx);
+              if (rawIdx >= 0) AppState.replay.cutoffTime = AppState.rawCandles[rawIdx].time;
+              AppState.candles = CSVEngine.buildSeriesAtCutoff(AppState.rawCandles, AppState.sourceIntervalSec || 60, activeTfSec, AppState.replay.cutoffTime, series);
+              AppState.replay.cutoffIdx = Math.max(0, AppState.candles.length - 1);
             } else {
               AppState.candles = series;
             }
@@ -9417,7 +9427,8 @@
                 pendingBlindSpec = {
                   enabled: true,
                   priceOffset: Number(savedSt.blind.priceOffset) || 0,
-                  cutoffIdx: Number.isFinite(Number(savedSt.blind.cutoffIdx)) ? Number(savedSt.blind.cutoffIdx) : null
+                  cutoffIdx: Number.isFinite(Number(savedSt.blind.cutoffIdx)) ? Number(savedSt.blind.cutoffIdx) : null,
+                  cutoffTime: Number.isFinite(Number(savedSt.blind.cutoffTime)) ? Number(savedSt.blind.cutoffTime) : null
                 };
               }
             }
@@ -9460,7 +9471,8 @@
           let restored = false;
 
           if (dataset && Array.isArray(dataset.rawCandles) && dataset.rawCandles.length > 0) {
-            const candles = dataset.rawCandles;
+            const candles = CSVEngine.normalizeOneMinuteSeries(dataset.rawCandles);
+            AppState.resampledCache.clear();
             AppState.rawCandles = candles;
             AppState.fileName = dataset.fileName || '';
             AppState.symbol = (dataset.symbol && dataset.symbol !== 'NO CSV LOADED')
@@ -9478,17 +9490,19 @@
               targetTf = (TIMEFRAMES.find(t => t.sec >= AppState.sourceIntervalSec) || TIMEFRAMES[TIMEFRAMES.length - 1]).id;
             }
             AppState.activeTf = targetTf;
+            const targetTfSec = TF_MAP[targetTf].sec;
 
             if (ws && ws.replay) {
               AppState.replay.active = !!ws.replay.active;
               AppState.replay.awaitingCut = !!ws.replay.awaitingCut;
-              AppState.replay.cutoffTime = ws.replay.cutoffTime ?? null;
+              AppState.replay.cutoffTime = (ws.replay.cutoffTime !== null && ws.replay.cutoffTime !== undefined && Number.isFinite(Number(ws.replay.cutoffTime)))
+                ? CSVEngine.normalizeEpochSeconds(ws.replay.cutoffTime)
+                : null;
               AppState.replay.speed = ReplayEngine.SPEEDS.includes(ws.replay.speed) ? ws.replay.speed : 1;
               AppState.replay.playing = false;
             }
 
-            const series = CSVEngine.buildSeriesForTimeframe(candles, AppState.sourceIntervalSec, TF_MAP[targetTf].sec);
-            AppState.resampledCache.set(targetTf, series);
+            const series = CSVEngine.getOrBuildFullSeries(targetTf, candles, AppState.sourceIntervalSec, AppState.activeDatasetId);
             AppState.fullCandles = series;
 
             if (ws && ws.replay) {
@@ -9499,9 +9513,11 @@
             }
 
             if (AppState.replay.active && !AppState.replay.awaitingCut && AppState.replay.cutoffTime !== null) {
-              const idx = ReplayEngine.findCutoffIndex(series, AppState.replay.cutoffTime);
-              AppState.replay.cutoffIdx = idx;
-              AppState.candles = series.slice(0, idx + 1);
+              const rawIdx = CSVEngine.findLastIndexAtOrBefore(candles, AppState.replay.cutoffTime);
+              AppState.replay.rawCutoffIdx = Math.max(0, rawIdx);
+              if (rawIdx >= 0) AppState.replay.cutoffTime = candles[rawIdx].time;
+              AppState.candles = CSVEngine.buildSeriesAtCutoff(candles, AppState.sourceIntervalSec, targetTfSec, AppState.replay.cutoffTime, series);
+              AppState.replay.cutoffIdx = Math.max(0, AppState.candles.length - 1);
             } else {
               AppState.candles = series;
             }
@@ -9512,14 +9528,21 @@
                 : Math.max(0, Math.min(series.length - 1, AppState.replay.cutoffIdx || Math.floor(series.length * 0.5)));
               AppState.specialTools.blind.enabled = true;
               AppState.specialTools.blind.priceOffset = pendingBlindSpec.priceOffset;
-              AppState.specialTools.blind.cutoffIdx = blindIdx;
               if (!AppState.replay.active || AppState.replay.awaitingCut) {
+                const normBlindCut = CSVEngine.normalizeEpochSeconds(pendingBlindSpec.cutoffTime);
+                const resolvedCutTime = Number.isFinite(normBlindCut)
+                  ? normBlindCut
+                  : ReplayEngine.resolveCanonicalCutoffTime(series, blindIdx);
+                const rawIdx = CSVEngine.findLastIndexAtOrBefore(candles, resolvedCutTime);
                 AppState.replay.active = true;
                 AppState.replay.awaitingCut = false;
-                AppState.replay.cutoffIdx = blindIdx;
-                AppState.replay.cutoffTime = series[blindIdx].time;
-                AppState.candles = series.slice(0, blindIdx + 1);
+                AppState.replay.rawCutoffIdx = Math.max(0, rawIdx);
+                AppState.replay.cutoffTime = rawIdx >= 0 ? candles[rawIdx].time : resolvedCutTime;
+                AppState.candles = CSVEngine.buildSeriesAtCutoff(candles, AppState.sourceIntervalSec, targetTfSec, AppState.replay.cutoffTime, series);
+                AppState.replay.cutoffIdx = Math.max(0, AppState.candles.length - 1);
               }
+              AppState.specialTools.blind.cutoffIdx = AppState.replay.cutoffIdx;
+              AppState.specialTools.blind.cutoffTime = AppState.replay.cutoffTime;
             } else if (!AppState.candles.length && series.length) {
               AppState.candles = series;
             }
@@ -10206,21 +10229,25 @@
           if (!s) return NaN;
 
           if (/^\d+(\.\d+)?$/.test(s)) {
-            const num = Number(s);
-            if (!Number.isFinite(num)) return NaN;
-            if (num >= 1e17) return num / 1e9;
-            if (num >= 1e14) return num / 1e6;
-            if (num >= 1e11) return num / 1000;
-            if (num >= 1e8) return num;
-            // Compact YYYYMMDD numeric without separator
-            if (/^\d{8}$/.test(s)) {
+            // Check compact YYYYMMDD / YYYYMMDDHHMM / YYYYMMDDHHMMSS (8, 12, or 14 digits) before numeric epoch scaling
+            // Real epoch ms/us/ns are 13/16/19 digits — zero overlap with 8/12/14-digit calendar stamps
+            if (/^\d{8}(?:\d{4}(?:\d{2})?)?$/.test(s)) {
               const y = +s.slice(0, 4);
               const m = +s.slice(4, 6);
               const d = +s.slice(6, 8);
-              if (y >= 1970 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-                return Date.UTC(y, m - 1, d, 0, 0, 0) / 1000;
+              const hh = s.length >= 12 ? +s.slice(8, 10) : 0;
+              const mm = s.length >= 12 ? +s.slice(10, 12) : 0;
+              const ss = s.length === 14 ? +s.slice(12, 14) : 0;
+              if (y >= 1970 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31 && hh <= 23 && mm <= 59 && ss <= 59) {
+                return Math.floor(Date.UTC(y, m - 1, d, hh, mm, ss) / 1000);
               }
             }
+            const num = Number(s);
+            if (!Number.isFinite(num)) return NaN;
+            if (num >= 1e17) return Math.floor(num / 1e9);
+            if (num >= 1e14) return Math.floor(num / 1e6);
+            if (num >= 1e11) return Math.floor(num / 1000);
+            if (num >= 1e8) return Math.floor(num);
             return NaN;
           }
 
@@ -10228,7 +10255,7 @@
           if (compactMatch) {
             const [, y, m, d, hh = '00', mm = '00', ss = '00'] = compactMatch;
             const ms = Date.UTC(+y, +m - 1, +d, +hh, +mm, +ss);
-            if (Number.isFinite(ms)) return ms / 1000;
+            if (Number.isFinite(ms)) return Math.floor(ms / 1000);
           }
 
           // ISO 8601 / explicit timezone offset / Z / UTC / GMT handling via Date.parse
@@ -10237,7 +10264,7 @@
             iso = iso.replace(/^(\d{4})\/(\d{2})\/(\d{2})/, '$1-$2-$3');
             iso = iso.replace(/\s+(UTC|GMT)\s*$/i, 'Z');
             const ms = Date.parse(iso);
-            if (Number.isFinite(ms)) return ms / 1000;
+            if (Number.isFinite(ms)) return Math.floor(ms / 1000);
           }
 
           // Fast path for YYYY-MM-DD[ T]HH:MM[:SS[.sss]] (or / or .)
@@ -10246,7 +10273,7 @@
             const [, y, m, d, hh = '0', mm = '0', ss = '0', frac = ''] = stdMatch;
             const msPart = frac ? Number(frac.slice(0, 3).padEnd(3, '0')) : 0;
             const ms = Date.UTC(+y, +m - 1, +d, +hh, +mm, +ss, msPart);
-            if (Number.isFinite(ms)) return ms / 1000;
+            if (Number.isFinite(ms)) return Math.floor(ms / 1000);
           }
 
           // Regional DD/MM/YYYY or MM/DD/YYYY (supports 2-digit years and optional AM/PM)
@@ -10273,16 +10300,24 @@
 
             if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
               const ms = Date.UTC(year, month - 1, day, hh, mm, ss, msPart);
-              if (Number.isFinite(ms)) return ms / 1000;
+              if (Number.isFinite(ms)) return Math.floor(ms / 1000);
             }
           }
 
           let normalized = s.replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3');
           normalized = normalized.replace(/^(\d{4})\/(\d{2})\/(\d{2})/, '$1-$2-$3');
 
-          const parsedMs = Date.parse(normalized);
+          // Force UTC interpretation when no explicit timezone offset is present (prevents local-clock / DST drift)
+          const hasExplicitTz = /(?:Z|[+-]\d{2}:?\d{2}|\bUTC\b|\bGMT\b)$/i.test(normalized);
+          const utcCandidate = hasExplicitTz
+            ? normalized
+            : (normalized.replace(' ', 'T') + 'Z');
+          let parsedMs = Date.parse(utcCandidate);
+          if (!Number.isFinite(parsedMs) && !hasExplicitTz) {
+            parsedMs = Date.parse(`${normalized} UTC`);
+          }
           if (Number.isFinite(parsedMs)) {
-            return parsedMs / 1000;
+            return Math.floor(parsedMs / 1000);
           }
           return NaN;
         },
@@ -10789,83 +10824,353 @@
             }));
           }
 
-          const deduped = [];
-          for (let i = 0; i < candles.length; i++) {
-            const cur = {
-              time: candles[i].time,
-              open: candles[i].open,
-              high: candles[i].high,
-              low: candles[i].low,
-              close: candles[i].close,
-              volume: candles[i].volume
-            };
-            if (deduped.length > 0 && deduped[deduped.length - 1].time === cur.time) {
-              const prev = deduped[deduped.length - 1];
-              prev.high = Math.max(prev.high, cur.high);
-              prev.low = Math.min(prev.low, cur.low);
-              prev.close = cur.close;
-              prev.volume += cur.volume;
-            } else {
-              deduped.push(cur);
-            }
-          }
-
-          Object.defineProperty(deduped, '_csvPrecision', {
+          const canonical = this.normalizeOneMinuteSeries(candles);
+          Object.defineProperty(canonical, '_csvPrecision', {
             value: Math.max(0, Math.min(8, maxRawDecimals)),
             enumerable: false
           });
-          Object.defineProperty(deduped, '_hasRealTimestamps', {
+          Object.defineProperty(canonical, '_hasRealTimestamps', {
             value: validTimestampCount > 0,
             enumerable: false
           });
-          Object.defineProperty(deduped, '_hasOhlcColumns', {
+          Object.defineProperty(canonical, '_hasOhlcColumns', {
             value: (idxOpen !== -1 || idxHigh !== -1 || idxLow !== -1 || idxClose !== -1 || idxBid !== -1 || idxAsk !== -1),
             enumerable: false
           });
-          return deduped;
+          return canonical;
         },
 
-        resample(rawCandles, targetTfSec) {
-          if (!rawCandles.length) return [];
-          const result = [];
-          let currentBucket = -1;
-          let agg = null;
-          const weekEpochOffset = targetTfSec >= 604800 ? 3 * 86400 : 0; // Align 1W bars to Monday 00:00 UTC
+        WEEK_EPOCH_OFFSET_SEC: 3 * 86400, // 1970-01-01 is Thu; +3d aligns 1W strictly to Monday 00:00:00 UTC
 
-          for (let i = 0; i < rawCandles.length; i++) {
+        normalizeEpochSeconds(rawTime) {
+          if (rawTime === null || rawTime === undefined || rawTime === '') return NaN;
+          let t = Number(rawTime);
+          if (!Number.isFinite(t)) return NaN;
+          if (t >= 1e17) return Math.floor(t / 1e9);
+          if (t >= 1e14) return Math.floor(t / 1e6);
+          if (t >= 1e11) return Math.floor(t / 1000);
+          return Math.floor(t);
+        },
+
+        computeSourceSig(raw) {
+          if (!Array.isArray(raw) || raw.length === 0) return '0';
+          const n = raw.length;
+          const f = raw[0];
+          const m = raw[n >> 1];
+          const l = raw[n - 1];
+          return `${n}|${f.time}:${f.open}:${f.close}:${f.volume}|${m.time}:${m.close}:${m.volume}|${l.time}:${l.close}:${l.volume}`;
+        },
+
+        getBucketStart(timeSec, targetTfSec) {
+          const t = this.normalizeEpochSeconds(timeSec);
+          const dur = Number(targetTfSec);
+          if (!Number.isFinite(t) || !Number.isFinite(dur) || dur <= 0) return NaN;
+          if (dur >= 604800) {
+            return Math.floor((t + this.WEEK_EPOCH_OFFSET_SEC) / dur) * dur - this.WEEK_EPOCH_OFFSET_SEC;
+          }
+          return Math.floor(t / dur) * dur;
+        },
+
+        normalizeOneMinuteSeries(rows) {
+          if (!Array.isArray(rows) || rows.length === 0) return [];
+          const clean = [];
+          let needsSort = false;
+          let hasDuplicates = false;
+          let prevTime = -Infinity;
+
+          for (let i = 0; i < rows.length; i++) {
+            const b = rows[i];
+            if (!b) continue;
+            const rawT = this.normalizeEpochSeconds(b.time !== undefined ? b.time : b.t);
+            const o = Number(b.open !== undefined ? b.open : b.o);
+            const h = Number(b.high !== undefined ? b.high : b.h);
+            const l = Number(b.low !== undefined ? b.low : b.l);
+            const c = Number(b.close !== undefined ? b.close : b.c);
+            const vRaw = Number(b.volume !== undefined ? b.volume : b.v);
+
+            if (!Number.isFinite(rawT) || !Number.isFinite(o) || !Number.isFinite(h) || !Number.isFinite(l) || !Number.isFinite(c)) {
+              continue;
+            }
+
+            const normHigh = Math.max(h, o, c);
+            const normLow = Math.min(l, o, c);
+            const v = (Number.isFinite(vRaw) && vRaw > 0) ? vRaw : 0;
+            if (rawT < prevTime) needsSort = true;
+            else if (rawT === prevTime) hasDuplicates = true;
+            prevTime = rawT;
+
+            clean.push({ time: rawT, open: o, high: normHigh, low: normLow, close: c, volume: v, _seq: Number.isFinite(b.seq) ? b.seq : i });
+          }
+
+          if (needsSort) {
+            clean.sort((a, b) => (a.time - b.time) || (a._seq - b._seq));
+          }
+
+          const out = [];
+          for (let i = 0; i < clean.length; i++) {
+            const cur = clean[i];
+            if (out.length > 0 && out[out.length - 1].time === cur.time) {
+              hasDuplicates = true;
+              const prev = out[out.length - 1];
+              if (cur.high > prev.high) prev.high = cur.high;
+              if (cur.low < prev.low) prev.low = cur.low;
+              prev.close = cur.close;
+              prev.volume += cur.volume;
+            } else {
+              out.push({
+                time: cur.time,
+                open: cur.open,
+                high: cur.high,
+                low: cur.low,
+                close: cur.close,
+                volume: cur.volume
+              });
+            }
+          }
+
+          if (Number.isInteger(rows._csvPrecision)) {
+            Object.defineProperty(out, '_csvPrecision', { value: rows._csvPrecision, enumerable: false });
+          }
+          if (typeof rows._hasRealTimestamps === 'boolean') {
+            Object.defineProperty(out, '_hasRealTimestamps', { value: rows._hasRealTimestamps, enumerable: false });
+          }
+          if (typeof rows._hasOhlcColumns === 'boolean') {
+            Object.defineProperty(out, '_hasOhlcColumns', { value: rows._hasOhlcColumns, enumerable: false });
+          }
+          void hasDuplicates;
+          return out;
+        },
+
+        normalizeCanonicalSeries(candles) {
+          return this.normalizeOneMinuteSeries(candles);
+        },
+
+        findLastIndexAtOrBefore(candles, cutoffTime) {
+          if (!Array.isArray(candles) || candles.length === 0) return -1;
+          if (cutoffTime === null || cutoffTime === undefined) return candles.length - 1;
+          const target = this.normalizeEpochSeconds(cutoffTime);
+          if (!Number.isFinite(target)) return candles.length - 1;
+          if (target < candles[0].time) return -1;
+          if (target >= candles[candles.length - 1].time) return candles.length - 1;
+          let lo = 0;
+          let hi = candles.length - 1;
+          let best = -1;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (candles[mid].time <= target) {
+              best = mid;
+              lo = mid + 1;
+            } else {
+              hi = mid - 1;
+            }
+          }
+          return best;
+        },
+
+        findFirstIndexAtOrAfter(candles, startTime) {
+          if (!Array.isArray(candles) || candles.length === 0) return 0;
+          const target = this.normalizeEpochSeconds(startTime);
+          if (!Number.isFinite(target) || target <= candles[0].time) return 0;
+          if (target > candles[candles.length - 1].time) return candles.length;
+          let lo = 0;
+          let hi = candles.length - 1;
+          let best = candles.length;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (candles[mid].time >= target) {
+              best = mid;
+              hi = mid - 1;
+            } else {
+              lo = mid + 1;
+            }
+          }
+          return best;
+        },
+
+        aggregateRange(rawCandles, startIdx, endIdx, bucketStart) {
+          if (!Array.isArray(rawCandles) || startIdx < 0 || endIdx < startIdx || endIdx >= rawCandles.length) {
+            return null;
+          }
+          let agg = null;
+          for (let i = startIdx; i <= endIdx; i++) {
             const bar = rawCandles[i];
-            const bucket = weekEpochOffset
-              ? Math.floor((bar.time + weekEpochOffset) / targetTfSec) * targetTfSec - weekEpochOffset
-              : Math.floor(bar.time / targetTfSec) * targetTfSec;
+            if (!bar) continue;
+            const o = Number(bar.open);
+            const h = Number(bar.high);
+            const l = Number(bar.low);
+            const c = Number(bar.close);
+            if (!Number.isFinite(o) || !Number.isFinite(h) || !Number.isFinite(l) || !Number.isFinite(c)) continue;
+            const vRaw = Number(bar.volume);
+            const vol = (Number.isFinite(vRaw) && vRaw > 0) ? vRaw : 0;
+            if (!agg) {
+              agg = { time: bucketStart, open: o, high: h, low: l, close: c, volume: vol };
+            } else {
+              if (h > agg.high) agg.high = h;
+              if (l < agg.low) agg.low = l;
+              agg.close = c;
+              agg.volume += vol;
+            }
+          }
+          return agg;
+        },
+
+        aggregateFromOneMinute(bars1m, tfSeconds, cutoffTime = null) {
+          if (!Array.isArray(bars1m) || !bars1m.length) return [];
+          const dur = Number(tfSeconds);
+          if (!Number.isFinite(dur) || dur <= 0) return [];
+          const normCutoff = (cutoffTime !== null && cutoffTime !== undefined)
+            ? this.normalizeEpochSeconds(cutoffTime)
+            : NaN;
+          const hasCutoff = Number.isFinite(normCutoff);
+          const endIdx = hasCutoff
+            ? this.findLastIndexAtOrBefore(bars1m, normCutoff)
+            : bars1m.length - 1;
+          if (endIdx < 0) return [];
+
+          const result = [];
+          let currentBucket = NaN;
+          let agg = null;
+
+          for (let i = 0; i <= endIdx; i++) {
+            const bar = bars1m[i];
+            if (!bar) continue;
+            const t = this.normalizeEpochSeconds(bar.time);
+            const o = Number(bar.open);
+            const h = Number(bar.high);
+            const l = Number(bar.low);
+            const c = Number(bar.close);
+            if (!Number.isFinite(t) || !Number.isFinite(o) || !Number.isFinite(h) || !Number.isFinite(l) || !Number.isFinite(c)) {
+              continue;
+            }
+            const hi = Math.max(h, o, c);
+            const lo = Math.min(l, o, c);
+            const volRaw = Number(bar.volume);
+            const vol = (Number.isFinite(volRaw) && volRaw > 0) ? volRaw : 0;
+            const bucket = this.getBucketStart(t, dur);
 
             if (bucket !== currentBucket) {
               if (agg) result.push(agg);
               currentBucket = bucket;
-              agg = {
-                time: bucket,
-                open: bar.open,
-                high: bar.high,
-                low: bar.low,
-                close: bar.close,
-                volume: bar.volume
-              };
+              agg = { time: bucket, open: o, high: hi, low: lo, close: c, volume: vol };
             } else {
-              if (bar.high > agg.high) agg.high = bar.high;
-              if (bar.low < agg.low) agg.low = bar.low;
-              agg.close = bar.close;
-              agg.volume += bar.volume;
+              if (hi > agg.high) agg.high = hi;
+              if (lo < agg.low) agg.low = lo;
+              agg.close = c;
+              agg.volume += vol;
             }
           }
           if (agg) result.push(agg);
           return result;
         },
 
-        buildSeriesForTimeframe(rawCandles, baseTfSec, tfSec) {
-          if (!rawCandles.length) return [];
+        resample(rawCandles, targetTfSec, cutoffTime = null) {
+          return this.aggregateFromOneMinute(rawCandles, targetTfSec, cutoffTime);
+        },
+
+        buildSeriesForTimeframe(rawCandles, baseTfSec, tfSec, cutoffTime = null) {
+          if (!Array.isArray(rawCandles) || !rawCandles.length) return [];
+          const hasCutoff = cutoffTime !== null && cutoffTime !== undefined && Number.isFinite(Number(cutoffTime));
           if (tfSec <= baseTfSec) {
-            return rawCandles;
+            if (!hasCutoff) return rawCandles;
+            const endIdx = this.findLastIndexAtOrBefore(rawCandles, Number(cutoffTime));
+            return endIdx < 0 ? [] : rawCandles.slice(0, endIdx + 1);
           }
-          return this.resample(rawCandles, tfSec);
+          return this.resample(rawCandles, tfSec, hasCutoff ? Number(cutoffTime) : null);
+        },
+
+        getCacheKey(tfId, datasetId = null) {
+          const ds = datasetId || (typeof AppState !== 'undefined' && AppState.activeDatasetId) || '__default';
+          return `${ds}|${tfId}`;
+        },
+
+        getOrBuildFullSeries(tfId, rawCandles = null, baseTfSec = null, datasetId = null) {
+          const raw = Array.isArray(rawCandles)
+            ? rawCandles
+            : ((typeof AppState !== 'undefined' && Array.isArray(AppState.rawCandles)) ? AppState.rawCandles : []);
+          if (!raw.length || typeof TF_MAP === 'undefined' || !TF_MAP[tfId]) return [];
+          const tfSec = TF_MAP[tfId].sec;
+          const baseSec = Number.isFinite(Number(baseTfSec)) && Number(baseTfSec) > 0
+            ? Number(baseTfSec)
+            : ((typeof AppState !== 'undefined' && AppState.sourceIntervalSec) ? AppState.sourceIntervalSec : 60);
+          const dsId = datasetId || (typeof AppState !== 'undefined' && AppState.activeDatasetId) || '__default';
+          const cache = (typeof AppState !== 'undefined' && AppState.resampledCache instanceof Map) ? AppState.resampledCache : null;
+          const key = `${dsId}|${tfId}`;
+          const sig = `${dsId}#${this.computeSourceSig(raw)}`;
+
+          if (cache) {
+            const cached = cache.get(key);
+            if (Array.isArray(cached) && cached._sourceSig === sig) {
+              return cached;
+            }
+          }
+
+          const built = this.buildSeriesForTimeframe(raw, baseSec, tfSec, null);
+          // Tag non-enumerable source signature without mutating canonical raw array when base === target
+          if (built !== raw && Array.isArray(built)) {
+            Object.defineProperty(built, '_sourceSig', { value: sig, enumerable: false, configurable: true });
+            if (cache) cache.set(key, built);
+          } else if (cache && built === raw) {
+            // Avoid stamping rawCandles repeatedly if already matching
+            if (built._sourceSig !== sig) {
+              Object.defineProperty(built, '_sourceSig', { value: sig, enumerable: false, configurable: true });
+            }
+            cache.set(key, built);
+          }
+          return built;
+        },
+
+        /**
+         * Strict replay cutoff isolation: O(log n) binary search on canonical 1m series + cached closed-bucket prefix.
+         * Never lets any canonical 1m bar with bar.time > cutoffTime leak into any HTF open, high, low, close, or volume.
+         */
+        buildSeriesAtCutoff(rawCandles, baseTfSec, tfSec, cutoffTime, cachedFullSeries = null) {
+          if (!Array.isArray(rawCandles) || !rawCandles.length) return [];
+          const hasCutoff = cutoffTime !== null && cutoffTime !== undefined && Number.isFinite(Number(cutoffTime));
+          if (!hasCutoff) {
+            return Array.isArray(cachedFullSeries) && cachedFullSeries.length
+              ? cachedFullSeries
+              : this.buildSeriesForTimeframe(rawCandles, baseTfSec, tfSec, null);
+          }
+          const cut = this.normalizeEpochSeconds(cutoffTime);
+          if (!Number.isFinite(cut)) {
+            return Array.isArray(cachedFullSeries) && cachedFullSeries.length
+              ? cachedFullSeries
+              : this.buildSeriesForTimeframe(rawCandles, baseTfSec, tfSec, null);
+          }
+          const rawEndIdx = this.findLastIndexAtOrBefore(rawCandles, cut);
+          if (rawEndIdx < 0) return [];
+
+          if (tfSec <= baseTfSec) {
+            return rawCandles.slice(0, rawEndIdx + 1);
+          }
+
+          // Reject missing or signature-mismatched cache so stale HTF bars can never leak
+          const expectedBodySig = this.computeSourceSig(rawCandles);
+          const cacheSigValid = Array.isArray(cachedFullSeries)
+            && cachedFullSeries.length > 0
+            && (!cachedFullSeries._sourceSig || String(cachedFullSeries._sourceSig).endsWith(`#${expectedBodySig}`));
+          if (!cacheSigValid) {
+            return this.aggregateFromOneMinute(rawCandles, tfSec, cut);
+          }
+
+          const lastRaw = rawCandles[rawEndIdx];
+          const activeBucketStart = this.getBucketStart(lastRaw.time, tfSec);
+          const nextRaw = rawEndIdx + 1 < rawCandles.length ? rawCandles[rawEndIdx + 1] : null;
+          const isBucketClosed = !nextRaw || this.getBucketStart(nextRaw.time, tfSec) !== activeBucketStart;
+
+          const fullBucketIdx = this.findLastIndexAtOrBefore(cachedFullSeries, activeBucketStart);
+          if (isBucketClosed && fullBucketIdx >= 0 && cachedFullSeries[fullBucketIdx].time === activeBucketStart) {
+            return cachedFullSeries.slice(0, fullBucketIdx + 1);
+          }
+
+          const bucketFirstRawIdx = this.findFirstIndexAtOrAfter(rawCandles, activeBucketStart);
+          const forming = this.aggregateRange(rawCandles, bucketFirstRawIdx, rawEndIdx, activeBucketStart);
+          const closedCount = (fullBucketIdx >= 0 && cachedFullSeries[fullBucketIdx].time === activeBucketStart)
+            ? fullBucketIdx
+            : Math.max(0, fullBucketIdx + 1);
+          const sliced = cachedFullSeries.slice(0, closedCount);
+          if (forming) sliced.push(forming);
+          return sliced;
         }
       };
 
@@ -11834,7 +12139,7 @@
                     ? `${Math.floor(durSec / 3600)}h ${Math.floor((durSec % 3600) / 60)}m`
                     : `${Math.floor(durSec / 86400)}d ${Math.floor((durSec % 86400) / 3600)}h`));
               const angleDeg = Math.round(-Math.atan2(dy, dx) * (180 / Math.PI));
-              const label = `${sign}${this.formatDisplayPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%) · ${angleDeg}° · ${bars}b · ${durStr}`;
+              const label = `${sign}${this.formatPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%) · ${angleDeg}° · ${bars}b · ${durStr}`;
 
               ctx.font = `600 11px ${this.UI_FONT}`;
               const tw = ctx.measureText(label).width;
@@ -11990,7 +12295,7 @@
                   : (durSec < 86400
                     ? `${Math.floor(durSec / 3600)}h ${Math.floor((durSec % 3600) / 60)}m`
                     : `${Math.floor(durSec / 86400)}d ${Math.floor((durSec % 86400) / 3600)}h`));
-              const line1 = `${sign}${this.formatDisplayPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%) · ${pips} pips`;
+              const line1 = `${sign}${this.formatPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%) · ${pips} pips`;
               const line2 = `${bars} bars · ${durStr}`;
 
               ctx.font = `600 11px ${this.UI_FONT}`;
@@ -16064,7 +16369,7 @@
 
       /* ==================== MODULE 8: BAR REPLAY ENGINE (PHASE 3) ==================== */
       const ReplayEngine = {
-        SPEEDS: [0.5, 1, 2, 3, 5],
+        SPEEDS: [0.5, 1, 2, 3, 5, 10],
         cutHitState: null,
 
         toggle() {
@@ -16157,25 +16462,62 @@
           return idx;
         },
 
+        resolveCanonicalCutoffTime(fullSeries, idx) {
+          const full = Array.isArray(fullSeries) ? fullSeries : [];
+          if (!full.length) return null;
+          const clamped = Math.max(0, Math.min(full.length - 1, Math.round(idx)));
+          const cutBar = full[clamped];
+          if (!cutBar || !Number.isFinite(Number(cutBar.time))) return null;
+          const cutTime = Number(cutBar.time);
+          const raw = Array.isArray(AppState.rawCandles) ? AppState.rawCandles : [];
+          if (!raw.length) return cutTime;
+
+          const tfSec = TF_MAP[AppState.activeTf]?.sec || 60;
+          const baseSec = AppState.sourceIntervalSec || 60;
+          if (tfSec <= baseSec) {
+            const rawIdx = CSVEngine.findLastIndexAtOrBefore(raw, cutTime);
+            return rawIdx >= 0 ? raw[rawIdx].time : raw[0].time;
+          }
+
+          // For HTF cut selection, anchor to the exact first canonical 1m bar inside the selected bucket
+          // (avoids jumping backward across weekend/holiday gaps while guaranteeing zero future-bar leak).
+          const rawFirst = CSVEngine.findFirstIndexAtOrAfter(raw, cutTime);
+          if (rawFirst < raw.length && CSVEngine.getBucketStart(raw[rawFirst].time, tfSec) === cutTime) {
+            return raw[rawFirst].time;
+          }
+          const rawFallback = CSVEngine.findLastIndexAtOrBefore(raw, cutTime);
+          return rawFallback >= 0 ? raw[rawFallback].time : raw[0].time;
+        },
+
         confirmCut() {
           const full = AppState.fullCandles;
           if (!AppState.replay.active || !full.length) return;
           const idx = Math.max(0, Math.min(full.length - 1, AppState.replay.hoverCutIdx));
+          const canonicalCutoffTime = this.resolveCanonicalCutoffTime(full, idx);
+          const raw = Array.isArray(AppState.rawCandles) ? AppState.rawCandles : [];
+          const rawIdx = raw.length ? Math.max(0, CSVEngine.findLastIndexAtOrBefore(raw, canonicalCutoffTime)) : idx;
 
-          AppState.replay.cutoffTime = full[idx].time;
+          AppState.replay.cutoffTime = canonicalCutoffTime;
+          AppState.replay.rawCutoffIdx = rawIdx;
           AppState.replay.cutoffIdx = idx;
           AppState.replay.hoverCutIdx = idx;
           AppState.replay.awaitingCut = false;
           this.cutHitState = null;
 
+          this.applySlice(false);
+          const activeIdx = AppState.replay.cutoffIdx;
           const visibleBars = Math.max(10, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
           const leftBar = AppState.rightBarIndex - visibleBars;
-          const barsRight = AppState.rightBarIndex - idx;
-          const needsRecenter = idx < leftBar + 1 || barsRight < 1 || barsRight > visibleBars - 1;
-
-          this.applySlice(needsRecenter);
+          const barsRight = AppState.rightBarIndex - activeIdx;
+          const needsRecenter = activeIdx < leftBar + 1 || barsRight < 1 || barsRight > visibleBars - 1;
+          if (needsRecenter) {
+            AppState.rightBarIndex = activeIdx + Math.max(4, Math.round(visibleBars * 0.22));
+            GestureEngine.clampPan();
+            if (AppState.autoScale) CanvasEngine.fitVisiblePriceRange();
+            CanvasEngine.requestRender();
+          }
           PersistenceEngine.scheduleWorkspaceSave(500);
-          UIController.showToast(`Replay set at bar ${idx + 1} of ${full.length.toLocaleString()}`);
+          UIController.showToast(`Replay set at bar ${activeIdx + 1} of ${full.length.toLocaleString()}`);
         },
 
         setCutoffAtCanvasPoint(x, y) {
@@ -16186,35 +16528,42 @@
         },
 
         findCutoffIndex(fullCandles, cutoffTime) {
-          if (!fullCandles.length) return 0;
-          if (cutoffTime === null) return fullCandles.length - 1;
-          let lo = 0;
-          let hi = fullCandles.length - 1;
-          let best = 0;
-          while (lo <= hi) {
-            const mid = (lo + hi) >> 1;
-            if (fullCandles[mid].time <= cutoffTime) {
-              best = mid;
-              lo = mid + 1;
-            } else {
-              hi = mid - 1;
-            }
-          }
-          return best;
+          if (!Array.isArray(fullCandles) || !fullCandles.length) return 0;
+          const idx = CSVEngine.findLastIndexAtOrBefore(fullCandles, cutoffTime);
+          return idx < 0 ? 0 : idx;
         },
 
         applySlice(recenter) {
           const full = AppState.fullCandles;
+          const raw = Array.isArray(AppState.rawCandles) ? AppState.rawCandles : [];
           const rpl = AppState.replay;
+          const tfSec = TF_MAP[AppState.activeTf]?.sec || 60;
+          const baseSec = AppState.sourceIntervalSec || 60;
 
           if (!rpl.active || rpl.awaitingCut || rpl.cutoffTime === null) {
             AppState.candles = full;
           } else {
-            const idx = this.findCutoffIndex(full, rpl.cutoffTime);
+            if (raw.length > 0) {
+              const normCut = CSVEngine.normalizeEpochSeconds(rpl.cutoffTime);
+              const rawIdx = Number.isFinite(normCut) ? CSVEngine.findLastIndexAtOrBefore(raw, normCut) : -1;
+              if (rawIdx >= 0) {
+                rpl.rawCutoffIdx = rawIdx;
+                rpl.cutoffTime = raw[rawIdx].time;
+                AppState.candles = CSVEngine.buildSeriesAtCutoff(raw, baseSec, tfSec, rpl.cutoffTime, full);
+              } else {
+                rpl.rawCutoffIdx = 0;
+                AppState.candles = [];
+              }
+            } else {
+              const idx = this.findCutoffIndex(full, rpl.cutoffTime);
+              AppState.candles = full.slice(0, idx + 1);
+            }
+            const idx = Math.max(0, AppState.candles.length - 1);
             rpl.cutoffIdx = idx;
-            AppState.candles = full.slice(0, idx + 1);
+            rpl.hoverCutIdx = idx;
             if (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive() && AppState.specialTools?.blind) {
               AppState.specialTools.blind.cutoffIdx = idx;
+              AppState.specialTools.blind.cutoffTime = rpl.cutoffTime;
             }
 
             if (recenter) {
@@ -16251,15 +16600,18 @@
 
         stepBackward() {
           const full = AppState.fullCandles;
+          const raw = Array.isArray(AppState.rawCandles) ? AppState.rawCandles : [];
           const rpl = AppState.replay;
           if (!rpl.active || !full.length) return;
           this.pause();
 
           if (rpl.awaitingCut) {
             const target = Math.max(0, rpl.hoverCutIdx - 1);
+            const cutTime = this.resolveCanonicalCutoffTime(full, target);
             rpl.hoverCutIdx = target;
             rpl.cutoffIdx = target;
-            rpl.cutoffTime = full[target].time;
+            rpl.cutoffTime = cutTime;
+            rpl.rawCutoffIdx = raw.length ? Math.max(0, CSVEngine.findLastIndexAtOrBefore(raw, cutTime)) : target;
             rpl.awaitingCut = false;
             this.cutHitState = null;
             this.applySlice(false);
@@ -16267,20 +16619,44 @@
             return;
           }
 
-          if (rpl.cutoffIdx <= 0) {
-            UIController.showToast('At first candle');
-            return;
+          const tfSec = TF_MAP[AppState.activeTf]?.sec || 60;
+          const baseSec = AppState.sourceIntervalSec || 60;
+          const prevCutoffIdx = rpl.cutoffIdx;
+          const visibleBars = Math.max(8, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
+
+          if (raw.length > 0) {
+            let rawIdx = Number.isInteger(rpl.rawCutoffIdx) && raw[rpl.rawCutoffIdx]?.time === rpl.cutoffTime
+              ? rpl.rawCutoffIdx
+              : CSVEngine.findLastIndexAtOrBefore(raw, rpl.cutoffTime);
+            if (rawIdx <= 0) {
+              UIController.showToast('At first candle');
+              return;
+            }
+            TradingEngine.commitPendingEdit(true, true);
+            rawIdx -= 1;
+            rpl.rawCutoffIdx = rawIdx;
+            rpl.cutoffTime = raw[rawIdx].time;
+            AppState.candles = CSVEngine.buildSeriesAtCutoff(raw, baseSec, tfSec, rpl.cutoffTime, full);
+            rpl.cutoffIdx = Math.max(0, AppState.candles.length - 1);
+            rpl.hoverCutIdx = rpl.cutoffIdx;
+          } else {
+            if (rpl.cutoffIdx <= 0) {
+              UIController.showToast('At first candle');
+              return;
+            }
+            TradingEngine.commitPendingEdit(true, true);
+            rpl.cutoffIdx -= 1;
+            rpl.cutoffTime = full[rpl.cutoffIdx].time;
+            rpl.hoverCutIdx = rpl.cutoffIdx;
+            AppState.candles = full.slice(0, rpl.cutoffIdx + 1);
           }
 
-          TradingEngine.commitPendingEdit(true, true);
+          if (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive() && AppState.specialTools?.blind) {
+            AppState.specialTools.blind.cutoffIdx = rpl.cutoffIdx;
+            AppState.specialTools.blind.cutoffTime = rpl.cutoffTime;
+          }
 
-          const visibleBars = Math.max(8, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
-          rpl.cutoffIdx -= 1;
-          rpl.cutoffTime = AppState.fullCandles[rpl.cutoffIdx].time;
-          rpl.hoverCutIdx = rpl.cutoffIdx;
-          AppState.candles = AppState.fullCandles.slice(0, rpl.cutoffIdx + 1);
-
-          if (!AppState.isUserPanning && !AppState.isUserZooming) {
+          if (!AppState.isUserPanning && !AppState.isUserZooming && rpl.cutoffIdx < prevCutoffIdx) {
             if (rpl.cutoffIdx < AppState.rightBarIndex - visibleBars + 1) {
               AppState.rightBarIndex -= 1;
             }
@@ -16310,48 +16686,117 @@
 
         stepForward() {
           const rpl = AppState.replay;
-          if (!rpl.active || !AppState.fullCandles.length) return;
+          const full = AppState.fullCandles;
+          const raw = Array.isArray(AppState.rawCandles) ? AppState.rawCandles : [];
+          if (!rpl.active || !full.length) return;
 
           if (rpl.awaitingCut) {
-            rpl.cutoffIdx = Math.max(0, Math.min(AppState.fullCandles.length - 1, rpl.hoverCutIdx));
-            rpl.cutoffTime = AppState.fullCandles[rpl.cutoffIdx].time;
+            const target = Math.max(0, Math.min(full.length - 1, rpl.hoverCutIdx));
+            const cutTime = this.resolveCanonicalCutoffTime(full, target);
+            rpl.cutoffTime = cutTime;
+            rpl.rawCutoffIdx = raw.length ? Math.max(0, CSVEngine.findLastIndexAtOrBefore(raw, cutTime)) : target;
             rpl.awaitingCut = false;
             this.cutHitState = null;
-            this.syncUI();
+            this.applySlice(false);
           }
 
-          const full = AppState.fullCandles;
-          if (rpl.cutoffIdx >= full.length - 1) {
-            this.pause();
-            UIController.showToast('Reached end of dataset');
-            return;
-          }
-
+          const tfSec = TF_MAP[AppState.activeTf]?.sec || 60;
+          const baseSec = AppState.sourceIntervalSec || 60;
           const prevIdx = rpl.cutoffIdx;
           const visibleBars = Math.max(8, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
           const prevWasInView = prevIdx <= AppState.rightBarIndex + 0.5 && prevIdx >= (AppState.rightBarIndex - visibleBars);
 
-          rpl.cutoffIdx += 1;
-          rpl.cutoffTime = full[rpl.cutoffIdx].time;
-          rpl.hoverCutIdx = rpl.cutoffIdx;
-          AppState.candles = full.slice(0, rpl.cutoffIdx + 1);
+          let revealedRawBar = null;
+          let revealedActiveBar = null;
+          let appendedNewBucket = false;
 
-          // Follow newly revealed candle cleanly only if user is not actively panning/zooming and was tracking the cut-off edge
-          if (!AppState.isUserPanning && !AppState.isUserZooming && prevWasInView && rpl.cutoffIdx > AppState.rightBarIndex - 1.5) {
+          if (raw.length > 0) {
+            let rawIdx = Number.isInteger(rpl.rawCutoffIdx) && raw[rpl.rawCutoffIdx]?.time === rpl.cutoffTime
+              ? rpl.rawCutoffIdx
+              : CSVEngine.findLastIndexAtOrBefore(raw, rpl.cutoffTime);
+            if (rawIdx >= raw.length - 1) {
+              this.pause();
+              UIController.showToast('Reached end of dataset');
+              return;
+            }
+
+            rawIdx += 1;
+            revealedRawBar = raw[rawIdx];
+            rpl.rawCutoffIdx = rawIdx;
+            rpl.cutoffTime = revealedRawBar.time;
+
+            if (AppState.candles === full) {
+              AppState.candles = CSVEngine.buildSeriesAtCutoff(raw, baseSec, tfSec, rpl.cutoffTime, full);
+              appendedNewBucket = AppState.candles.length - 1 > prevIdx;
+            } else if (tfSec <= baseSec) {
+              AppState.candles.push(revealedRawBar);
+              appendedNewBucket = true;
+            } else {
+              // Incremental O(1) HTF forming-bar update — never mutates cached fullCandles objects
+              const newBucket = CSVEngine.getBucketStart(revealedRawBar.time, tfSec);
+              const vol = (Number.isFinite(revealedRawBar.volume) && revealedRawBar.volume > 0) ? revealedRawBar.volume : 0;
+              const curLen = AppState.candles.length;
+              const prevLast = curLen > 0 ? AppState.candles[curLen - 1] : null;
+              if (prevLast && prevLast.time === newBucket) {
+                AppState.candles[curLen - 1] = {
+                  time: newBucket,
+                  open: prevLast.open,
+                  high: revealedRawBar.high > prevLast.high ? revealedRawBar.high : prevLast.high,
+                  low: revealedRawBar.low < prevLast.low ? revealedRawBar.low : prevLast.low,
+                  close: revealedRawBar.close,
+                  volume: prevLast.volume + vol
+                };
+              } else {
+                AppState.candles.push({
+                  time: newBucket,
+                  open: revealedRawBar.open,
+                  high: revealedRawBar.high,
+                  low: revealedRawBar.low,
+                  close: revealedRawBar.close,
+                  volume: vol
+                });
+                appendedNewBucket = true;
+              }
+            }
+
+            rpl.cutoffIdx = Math.max(0, AppState.candles.length - 1);
+            rpl.hoverCutIdx = rpl.cutoffIdx;
+            revealedActiveBar = AppState.candles[rpl.cutoffIdx];
+          } else {
+            if (rpl.cutoffIdx >= full.length - 1) {
+              this.pause();
+              UIController.showToast('Reached end of dataset');
+              return;
+            }
+            rpl.cutoffIdx += 1;
+            rpl.cutoffTime = full[rpl.cutoffIdx].time;
+            rpl.hoverCutIdx = rpl.cutoffIdx;
+            AppState.candles = full.slice(0, rpl.cutoffIdx + 1);
+            revealedActiveBar = full[rpl.cutoffIdx];
+            revealedRawBar = revealedActiveBar;
+            appendedNewBucket = true;
+          }
+
+          if (typeof BlindChartEngine !== 'undefined' && BlindChartEngine.isActive() && AppState.specialTools?.blind) {
+            AppState.specialTools.blind.cutoffIdx = rpl.cutoffIdx;
+            AppState.specialTools.blind.cutoffTime = rpl.cutoffTime;
+          }
+
+          // Follow newly appended bucket cleanly only if user is not actively panning/zooming
+          if (appendedNewBucket && !AppState.isUserPanning && !AppState.isUserZooming && prevWasInView && rpl.cutoffIdx > AppState.rightBarIndex - 1.5) {
             AppState.rightBarIndex += 1;
             GestureEngine.clampPan();
           }
 
-          const revealedBar = full[rpl.cutoffIdx];
-          if (AppState.autoScale && revealedBar && (revealedBar.high > AppState.priceMax || revealedBar.low < AppState.priceMin)) {
+          if (AppState.autoScale && revealedActiveBar && (revealedActiveBar.high > AppState.priceMax || revealedActiveBar.low < AppState.priceMin)) {
             CanvasEngine.fitVisiblePriceRange();
           }
 
-          // Phase 4: Evaluate SL/TP triggers & live wick/close PnL on the revealed bar
+          // Phase 4: Evaluate SL/TP triggers & live wick/close PnL strictly on the revealed canonical 1m bar
           if (typeof LiveCandleEngine !== 'undefined' && LiveCandleEngine.onBarStep) {
-            LiveCandleEngine.onBarStep(revealedBar);
+            LiveCandleEngine.onBarStep(revealedActiveBar);
           }
-          TradingEngine.onBarRevealed(revealedBar);
+          TradingEngine.onBarRevealed(revealedRawBar || revealedActiveBar);
 
           document.getElementById('barCountMeta').textContent = `${AppState.candles.length.toLocaleString()} bars`;
           UIController.updateJumpLatestVisibility();
@@ -16372,7 +16817,7 @@
           const total = AppState.fullCandles.length;
           const cur = AppState.replay.awaitingCut
             ? (AppState.replay.hoverCutIdx + 1)
-            : (AppState.replay.cutoffIdx + 1);
+            : AppState.candles.length;
           el.textContent = `${cur}/${total}`;
         },
 
@@ -16382,21 +16827,30 @@
 
           if (rpl.awaitingCut) {
             const full = AppState.fullCandles;
-            rpl.cutoffIdx = Math.max(0, Math.min(full.length - 1, rpl.hoverCutIdx));
-            rpl.cutoffTime = full[rpl.cutoffIdx].time;
+            const target = Math.max(0, Math.min(full.length - 1, rpl.hoverCutIdx));
+            const cutTime = this.resolveCanonicalCutoffTime(full, target);
+            rpl.cutoffTime = cutTime;
+            rpl.rawCutoffIdx = Array.isArray(AppState.rawCandles) && AppState.rawCandles.length
+              ? Math.max(0, CSVEngine.findLastIndexAtOrBefore(AppState.rawCandles, cutTime))
+              : target;
             rpl.awaitingCut = false;
             this.cutHitState = null;
+            this.applySlice(false);
             const visibleBars = Math.max(10, AppState.layout.plotWidth / Math.max(1, AppState.barSpacing));
             const leftBar = AppState.rightBarIndex - visibleBars;
             const barsRight = AppState.rightBarIndex - rpl.cutoffIdx;
             const needsRecenter = rpl.cutoffIdx < leftBar + 1 || barsRight < 2 || barsRight > visibleBars - 1;
-            this.applySlice(needsRecenter);
+            if (needsRecenter) this.applySlice(true);
           }
 
           if (rpl.playing) {
             this.pause();
           } else {
-            if (rpl.cutoffIdx >= AppState.fullCandles.length - 1) {
+            const rawLen = Array.isArray(AppState.rawCandles) ? AppState.rawCandles.length : 0;
+            const atEnd = rawLen > 0
+              ? (rpl.rawCutoffIdx >= rawLen - 1)
+              : (rpl.cutoffIdx >= AppState.fullCandles.length - 1);
+            if (atEnd) {
               UIController.showToast('Reached end of dataset — tap cut-off to rewind');
               return;
             }
@@ -16508,6 +16962,8 @@
           AppState.replay.awaitingCut = false;
           AppState.replay.playing = false;
           AppState.replay.cutoffTime = null;
+          AppState.replay.rawCutoffIdx = 0;
+          AppState.replay.cutoffIdx = 0;
           AppState.candles = Array.isArray(AppState.fullCandles) ? AppState.fullCandles : [];
 
           if (typeof LiveCandleEngine !== 'undefined' && typeof LiveCandleEngine.haltTickLoop === 'function') {
@@ -16549,7 +17005,9 @@
           UIController?.syncQuickMenuUI?.();
 
           const total = Array.isArray(AppState.fullCandles) ? AppState.fullCandles.length : 0;
-          const cur = rpl.awaitingCut ? ((rpl.hoverCutIdx || 0) + 1) : ((rpl.cutoffIdx || 0) + 1);
+          const cur = rpl.awaitingCut
+            ? ((rpl.hoverCutIdx || 0) + 1)
+            : (Array.isArray(AppState.candles) ? AppState.candles.length : 0);
 
           dock.innerHTML = `
             <button class="tv-rpl-btn ${rpl.awaitingCut ? 'cut-active' : ''}" id="rplCutBtn" title="Set / Move Cut-Off Bar">
@@ -17480,7 +17938,9 @@
             size,
             contractSize,
             entryPrice,
-            entryTime: bar.time,
+            entryTime: (AppState.replay && AppState.replay.active && !AppState.replay.awaitingCut && Number.isFinite(Number(AppState.replay.cutoffTime)))
+              ? Number(AppState.replay.cutoffTime)
+              : bar.time,
             slPrice: slPrice !== undefined ? slPrice : null,
             tpPrice: tpPrice !== undefined ? tpPrice : null,
             isLocked: true,      // Strictly auto-locked SL/TP upon trade execution
@@ -20525,7 +20985,11 @@ timestamp,open,high,low,close,volume
               AppState.replay.awaitingCut = false;
               AppState.replay.playing = false;
               AppState.replay.cutoffTime = null;
+              AppState.replay.rawCutoffIdx = 0;
               AppState.replay.cutoffIdx = 0;
+            }
+            if (typeof BlindChartEngine !== 'undefined' && typeof BlindChartEngine.disable === 'function') {
+              BlindChartEngine.disable(true);
             }
 
             const existingEntry = (AppState.datasetsById && AppState.datasetsById[nextDatasetId]) ? AppState.datasetsById[nextDatasetId] : null;
@@ -20536,14 +21000,14 @@ timestamp,open,high,low,close,volume
               AppState.nextDrawingSeq = 1;
             }
 
+            AppState.resampledCache.clear();
             AppState.activeDatasetId = nextDatasetId;
             AppState.symbol = sym;
             AppState.fileName = fileName;
-            AppState.rawCandles = parsed;
+            AppState.rawCandles = CSVEngine.normalizeOneMinuteSeries(parsed);
             AppState.pricePrecision = pricePrecision;
             AppState.sourceIntervalSec = sourceIntervalSec;
             AppState.datasetMatchInfo = opts.matchInfo || null;
-            AppState.resampledCache.clear();
             AppState.crosshair.active = false;
             AppState.trading.orderPreview = null;
             AppState.selectedDrawingId = null;
@@ -20585,25 +21049,26 @@ timestamp,open,high,low,close,volume
               fileName,
               pricePrecision,
               sourceIntervalSec,
-              rawCandles: parsed
+              rawCandles: AppState.rawCandles
             });
             if (typeof HeatmapEngine !== 'undefined' && HeatmapEngine.invalidateCache) {
               HeatmapEngine.invalidateCache();
               HeatmapEngine.syncFromChart(true);
             }
             PersistenceEngine.saveWorkspace(true);
+            const canonicalCount = AppState.rawCandles.length;
             if (restoredSavedState) {
               const drwCnt = AppState.drawings.length;
               const cutMsg = AppState.replay.active ? ' · replay cut' : '';
-              this.showToast(`Restored ${sym} (${parsed.length.toLocaleString()} bars · ${drwCnt} drawings${cutMsg})`);
+              this.showToast(`Restored ${sym} (${canonicalCount.toLocaleString()} bars · ${drwCnt} drawings${cutMsg})`);
             } else if (opts.matchInfo) {
               const mi = opts.matchInfo;
               const tag = mi.type === 'exact' ? 'Exact' : 'Approx';
-              this.showToast(`Loaded ${sym} 1m (${tag}: ${mi.actualStart} → ${mi.actualEnd} · ${parsed.length.toLocaleString()} bars)`, 4400);
+              this.showToast(`Loaded ${sym} 1m (${tag}: ${mi.actualStart} → ${mi.actualEnd} · ${canonicalCount.toLocaleString()} bars)`, 4400);
             } else {
-              this.showToast(`Loaded ${parsed.length.toLocaleString()} 1m bars (${sym})`, 2400, 'success');
+              this.showToast(`Loaded ${canonicalCount.toLocaleString()} 1m bars (${sym})`, 2400, 'success');
             }
-            return { ok: true, datasetId: nextDatasetId, symbol: sym, barCount: parsed.length, sourceIntervalSec };
+            return { ok: true, datasetId: nextDatasetId, symbol: sym, barCount: canonicalCount, sourceIntervalSec };
           } catch (err) {
             const msg = err && err.message ? err.message : 'Failed to parse CSV file';
             this.showToast(msg, 4200);
@@ -20772,15 +21237,12 @@ timestamp,open,high,low,close,volume
             : null;
           const preserveHistoricalAnchor = !isInitialLoad && AppState.candles.length > 0 && AppState.manualScrollActive && !AppState.lockToLatest;
 
-          let series = AppState.resampledCache.get(tfId);
-          if (!series) {
-            series = CSVEngine.buildSeriesForTimeframe(
-              AppState.rawCandles,
-              AppState.sourceIntervalSec,
-              tfSec
-            );
-            AppState.resampledCache.set(tfId, series);
-          }
+          const series = CSVEngine.getOrBuildFullSeries(
+            tfId,
+            AppState.rawCandles,
+            AppState.sourceIntervalSec,
+            AppState.activeDatasetId
+          );
 
           AppState.fullCandles = series;
           AppState.autoScale = true;
@@ -21083,7 +21545,7 @@ timestamp,open,high,low,close,volume
             const dp = (sel.p2 || 0) - (sel.p1 || 0);
             const sign = dp >= 0 ? '+' : '-';
             const pct = sel.p1 ? (Math.abs(dp) / Math.abs(sel.p1)) * 100 : 0;
-            extraControls += `<div class="tv-sel-divider"></div><span class="tv-sel-label muted-text" id="selMeasureMetric">${sign}${CanvasEngine.formatDisplayPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%)</span>`;
+            extraControls += `<div class="tv-sel-divider"></div><span class="tv-sel-label muted-text" id="selMeasureMetric">${sign}${CanvasEngine.formatPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%)</span>`;
           }
 
           if (sel.type === 'long' || sel.type === 'short') {
@@ -21407,7 +21869,7 @@ timestamp,open,high,low,close,volume
               const dp = (cur.p2 || 0) - (cur.p1 || 0);
               const sign = dp >= 0 ? '+' : '-';
               const pct = cur.p1 ? (Math.abs(dp) / Math.abs(cur.p1)) * 100 : 0;
-              measureEl.textContent = `${sign}${CanvasEngine.formatDisplayPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%)`;
+              measureEl.textContent = `${sign}${CanvasEngine.formatPrice(Math.abs(dp))} (${sign}${pct.toFixed(2)}%)`;
             }
           }
           const el = document.getElementById('selRrMetric');
@@ -30714,21 +31176,25 @@ timestamp,open,high,low,close,volume
           const full = AppState.fullCandles;
           if (!full.length) return;
           const clampedIdx = Math.max(4, Math.min(full.length - 1, cutoffIdx));
-          const cutBar = full[clampedIdx];
+          const canonicalCutoffTime = ReplayEngine.resolveCanonicalCutoffTime(full, clampedIdx);
+          const raw = Array.isArray(AppState.rawCandles) ? AppState.rawCandles : [];
+          const rawIdx = raw.length ? Math.max(0, CSVEngine.findLastIndexAtOrBefore(raw, canonicalCutoffTime)) : clampedIdx;
 
           ReplayEngine.stopPlay();
           AppState.replay.active = true;
           AppState.replay.awaitingCut = false;
-          AppState.replay.cutoffIdx = clampedIdx;
-          AppState.replay.cutoffTime = cutBar.time;
-          AppState.candles = full.slice(0, clampedIdx + 1);
-          AppState.rightBarIndex = Math.max(0, AppState.candles.length - 1);
+          AppState.replay.cutoffTime = canonicalCutoffTime;
+          AppState.replay.rawCutoffIdx = rawIdx;
 
           AppState.specialTools.blind.enabled = true;
-          AppState.specialTools.blind.cutoffIdx = clampedIdx;
           AppState.specialTools.blind.priceOffset = Number(priceOffset) || 0;
+          AppState.specialTools.blind.cutoffTime = canonicalCutoffTime;
 
-          if (AppState.specialTools.liveCandle.enabled) {
+          ReplayEngine.applySlice(false);
+          AppState.specialTools.blind.cutoffIdx = AppState.replay.cutoffIdx;
+          AppState.rightBarIndex = Math.max(0, AppState.candles.length - 1);
+
+          if (AppState.specialTools.liveCandle.enabled && AppState.candles.length) {
             LiveCandleEngine.onBarStep(AppState.candles[AppState.candles.length - 1]);
           }
           CanvasEngine.fitVisiblePriceRange();
@@ -30936,6 +31402,7 @@ timestamp,open,high,low,close,volume
           AppState.specialTools.blind.animating = false;
           AppState.specialTools.blind.priceOffset = 0;
           AppState.specialTools.blind.cutoffIdx = null;
+          AppState.specialTools.blind.cutoffTime = null;
 
           if (wasEnabled && AppState.candles.length) {
             CanvasEngine.fitVisiblePriceRange();
@@ -32166,15 +32633,7 @@ timestamp,open,high,low,close,volume
           let full = [];
 
           if (raw.length > 0) {
-            const cached = AppState.resampledCache instanceof Map ? AppState.resampledCache.get(tf) : null;
-            if (Array.isArray(cached) && cached.length > 0) {
-              full = cached;
-            } else {
-              full = CSVEngine.buildSeriesForTimeframe(raw, AppState.sourceIntervalSec || 60, tfSec);
-              if (AppState.resampledCache instanceof Map && full.length > 0) {
-                AppState.resampledCache.set(tf, full);
-              }
-            }
+            full = CSVEngine.getOrBuildFullSeries(tf, raw, AppState.sourceIntervalSec || 60, AppState.activeDatasetId);
           } else {
             full = (Array.isArray(AppState.fullCandles) && AppState.fullCandles.length)
               ? AppState.fullCandles
@@ -32199,6 +32658,7 @@ timestamp,open,high,low,close,volume
           }
 
           let activeEndIndex = total - 1;
+          let activeCutoffTime = null;
           let mode = 'live';
           const rpl = AppState.replay;
 
@@ -32207,32 +32667,43 @@ timestamp,open,high,low,close,volume
               const chartSeries = AppState.fullCandles;
               const hIdx = Math.max(0, Math.min((chartSeries?.length || total) - 1, Math.round(rpl.hoverCutIdx ?? (total - 1))));
               const cutTime = chartSeries && chartSeries[hIdx] ? chartSeries[hIdx].time : null;
+              activeCutoffTime = cutTime !== null ? Number(cutTime) : null;
               activeEndIndex = cutTime !== null ? ReplayEngine.findCutoffIndex(full, cutTime) : Math.min(total - 1, hIdx);
               mode = blindActive ? 'blind' : 'awaitingCut';
             } else {
               if (rpl.cutoffTime !== null && rpl.cutoffTime !== undefined && Number.isFinite(Number(rpl.cutoffTime))) {
-                activeEndIndex = ReplayEngine.findCutoffIndex(full, Number(rpl.cutoffTime));
+                activeCutoffTime = Number(rpl.cutoffTime);
+                activeEndIndex = ReplayEngine.findCutoffIndex(full, activeCutoffTime);
               } else {
                 const slicedLen = Array.isArray(AppState.candles) && AppState.candles.length ? AppState.candles.length : (Number.isFinite(rpl.cutoffIdx) ? rpl.cutoffIdx + 1 : total);
                 activeEndIndex = Math.max(0, Math.min(total - 1, slicedLen - 1));
+                activeCutoffTime = full[activeEndIndex] ? full[activeEndIndex].time : null;
               }
               mode = blindActive ? 'blind' : 'replayCut';
             }
           } else if (blindActive) {
             const chartSeries = AppState.fullCandles;
+            const blindTime = AppState.specialTools?.blind?.cutoffTime;
             const blindIdx = AppState.specialTools?.blind?.cutoffIdx;
-            const cutTime = (Number.isFinite(blindIdx) && chartSeries && chartSeries[blindIdx]) ? chartSeries[blindIdx].time : null;
+            const cutTime = Number.isFinite(Number(blindTime))
+              ? Number(blindTime)
+              : ((Number.isFinite(blindIdx) && chartSeries && chartSeries[blindIdx]) ? chartSeries[blindIdx].time : null);
             if (cutTime !== null) {
+              activeCutoffTime = cutTime;
               activeEndIndex = ReplayEngine.findCutoffIndex(full, cutTime);
             } else {
               const slicedLen = Array.isArray(AppState.candles) && AppState.candles.length ? AppState.candles.length : total;
               activeEndIndex = Math.max(0, Math.min(total - 1, slicedLen - 1));
+              activeCutoffTime = full[activeEndIndex] ? full[activeEndIndex].time : null;
             }
             mode = 'blind';
           }
 
           activeEndIndex = Math.max(0, Math.min(total - 1, activeEndIndex));
-          const sliced = full.slice(0, activeEndIndex + 1);
+          const sliced = (activeCutoffTime !== null && raw.length > 0)
+            ? CSVEngine.buildSeriesAtCutoff(raw, AppState.sourceIntervalSec || 60, tfSec, activeCutoffTime, full)
+            : full.slice(0, activeEndIndex + 1);
+          activeEndIndex = Math.max(0, sliced.length - 1);
           const firstT = sliced[0] ? sliced[0].time : 0;
           const lastT = sliced[sliced.length - 1] ? sliced[sliced.length - 1].time : 0;
           const datasetKey = `${this.datasetVersion}|${AppState.symbol}|${tf}|${AppState.fileName}|${total}|${firstT}`;
